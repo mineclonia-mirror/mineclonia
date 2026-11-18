@@ -1733,6 +1733,7 @@ local villager_trades = {
 					local stack = ItemStack("mcl_candles:candle_1")
 					if core.global_exists("mcl_candles") then
 						mcl_candles.set_candle_properties(stack, "red")
+						tt.reload_itemstack_description(stack)
 					end
 					return stack
 				end, 1, 1 }, 12, 1},
@@ -1740,6 +1741,7 @@ local villager_trades = {
 					local stack = ItemStack("mcl_candles:candle_1")
 					if core.global_exists("mcl_candles") then
 						mcl_candles.set_candle_properties(stack, "yellow")
+						tt.reload_itemstack_description(stack)
 					end
 					return stack
 				end, 1, 1 }, 12, 1}
@@ -6850,6 +6852,22 @@ function villager:post_load_staticdata ()
 		-- Old villagers had `_child_animation' lists that are
 		-- not appropriate now.
 		self.animation = nil
+	end
+
+	-- Fix librarians with candles which previously had wrong description
+	if self._profession == "librarian" and self._tier >= 5 then
+		for _, trade in ipairs(self._trades) do
+			if trade.tier == 5 then
+				local stack = ItemStack(trade.offered)
+				if stack:get_name() == "mcl_candles:candle_1" then
+					local description = stack:get_meta():get_string("description")
+					if not description or description == "" then
+						tt.reload_itemstack_description(stack)
+						trade.offered = stack:to_string()
+					end
+				end
+			end
+		end
 	end
 end
 
