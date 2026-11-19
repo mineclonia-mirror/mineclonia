@@ -76,7 +76,7 @@ local files = {
 	"zombiepig.lua",
 	"piglin.lua",
 }
-for _, file in ipairs (files) do 
+for _, file in ipairs (files) do
 	--must use ipairs because the order is significant according to previous comments even though it used to be pairs for the longest time
 	dofile (path .. "/" .. file)
 end
