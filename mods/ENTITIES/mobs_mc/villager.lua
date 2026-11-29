@@ -1741,18 +1741,14 @@ local villager_trades = {
 			{ { "mcl_core:emerald", 5, 45, "mcl_books:book", 1, 1 }, { "mcl_enchanting:book_enchanted", 1 ,1 }, 12, 30 },
 			{ E(4), {function()
 					local stack = ItemStack("mcl_candles:candle_1")
-					if core.global_exists("mcl_candles") then
-						mcl_candles.set_candle_properties(stack, "red")
-						tt.reload_itemstack_description(stack)
-					end
+					mcl_candles.set_candle_properties(stack, "red")
+					tt.reload_itemstack_description(stack)
 					return stack
 				end, 1, 1 }, 12, 1},
 			{E(4), {function()
 					local stack = ItemStack("mcl_candles:candle_1")
-					if core.global_exists("mcl_candles") then
-						mcl_candles.set_candle_properties(stack, "yellow")
-						tt.reload_itemstack_description(stack)
-					end
+					mcl_candles.set_candle_properties(stack, "yellow")
+					tt.reload_itemstack_description(stack)
 					return stack
 				end, 1, 1 }, 12, 1}
 		}
