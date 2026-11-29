@@ -59,9 +59,15 @@ end
 
 -- Dig Function for Beehives
 local dig_hive = function(pos, node, _, digger)
+	local beehive = core.get_item_group(node.name, "beehive") ~= 0
+	local beenest = core.get_item_group(node.name, "bee_nest") ~= 0
+	if not core.is_player(digger) then
+		if beehive then
+			core.add_item(pos, "mcl_beehives:beehive")
+		end
+		return
+	end
 	local wield_item = digger:get_wielded_item()
-	local beehive = string.find(node.name, "mcl_beehives:beehive")
-	local beenest = string.find(node.name, "mcl_beehives:bee_nest")
 	local silk_touch = mcl_enchanting.has_enchantment(wield_item, "silk_touch")
 	local is_creative = core.is_creative_enabled(digger:get_player_name())
 	local inv = digger:get_inventory()
