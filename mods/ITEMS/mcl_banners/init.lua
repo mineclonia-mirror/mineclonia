@@ -79,7 +79,7 @@ function mcl_banners.update_description (itemstack, limit)
 	local def, meta = itemstack:get_definition(), itemstack:get_meta()
 	local name, itemname = meta:get_string("name"), itemstack:get_name()
 	local orig_desc = def._tt_original_description or def.description
-	local base_name = orig_desc:gsub("%W", "%%%1")
+	local base_name = orig_desc:gsub("([^%w])", "%%%1")
 	local layers = mcl_banners.read_layers(meta)
 	local def_name = def.description
 	if name ~= "" and name:find("Ominous Banner") then name = "" end -- Pre-0.84.0 Ominous Banners
