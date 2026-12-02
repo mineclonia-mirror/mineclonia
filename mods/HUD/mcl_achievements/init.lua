@@ -707,3 +707,27 @@ awards.register_achievement ("mcl:very_very_frightening", {
 	type = "Advancement",
 	group = "Overworld",
 })
+
+awards.register_achievement("mcl:theWholePack", {
+	title = S("The Whole Pack"),
+	description = S("Tame one of each Wolf variant."),
+	icon = "mcl_mobitems_bone.png",
+	type = "Challenge",
+	group = "Husbandry",
+	reward_xp = 50,
+	on_unlock = function(name)
+		core.get_player_by_name(name):get_meta():set_string("mobs_mc:tamed_wolf_variants", "")
+	end
+})
+
+awards.register_achievement("mcl:aCompleteCatalogue", {
+	title = S("A Complete Catalogue"),
+	description = S("Tame all Cat variants!"),
+	icon = "mcl_fishing_fish_raw.png",
+	type = "Challenge",
+	group = "Husbandry",
+	reward_xp = 50,
+	on_unlock = function(name)
+		core.get_player_by_name(name):get_meta():set_string("mobs_mc:tamed_cat_variants", "")
+	end
+})

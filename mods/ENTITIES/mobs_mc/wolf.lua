@@ -112,6 +112,7 @@ local function wolf_variant (prefix, biomes)
 	}
 end
 
+local total_wolf_variants = 0
 local wolf_variants = {
 	pale = wolf_variant ("wolf", nil),
 	spotted = wolf_variant ("wolf_spotted", {
@@ -150,6 +151,7 @@ core.register_on_mods_loaded (function ()
 				variant_by_biome[biome] = name
 			end
 		end
+		total_wolf_variants = total_wolf_variants + 1
 	end
 end)
 
@@ -542,6 +544,18 @@ function wolf:on_rightclick (clicker)
 			self:set_textures (self.base_texture)
 			self.order = "sit"
 			self:after_tame ()
+			if not mcl_achievements.award_unlocked(playername, "mcl:theWholePack") then
+				local variant = self._wolf_variant
+				local meta = clicker:get_meta()
+				local tamed_variants = core.deserialize(meta:get_string("mobs_mc:tamed_wolf_variants")) or {}
+				if table.indexof(tamed_variants, variant) == -1 then
+					table.insert(tamed_variants, variant)
+					meta:set_string("mobs_mc:tamed_wolf_variants", core.serialize(tamed_variants))
+				end
+				if #tamed_variants == total_wolf_variants then
+					awards.unlock(playername, "mcl:theWholePack")
+				end
+			end
 		else
 			mcl_mobs.effect (vector.offset (self_pos, 0, 0.7, 0),
 					5, "mcl_particles_mob_death.png^[colorize:#000000:255",

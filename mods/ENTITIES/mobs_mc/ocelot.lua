@@ -432,6 +432,8 @@ local cat_full_moon_textures = {
 	"mobs_mc_cat_white.png",
 }
 
+local total_cat_variants = #cat_full_moon_textures
+
 local cat = table.merge (ocelot, {
 	description = S("Cat"),
 	textures = cat_default_textures,
@@ -833,6 +835,7 @@ function cat:update_textures ()
 		self._default_texture = texturelist[r]
 	end
 	local texture = self._default_texture
+	self._cat_variant = self._default_texture:gsub("mobs_mc_cat_", "")
 	if self.tamed then
 		local color = self._collar_color or "#FF0000"
 		texture = table.concat ({
@@ -873,10 +876,12 @@ function cat:on_breed (parent2)
 		if p == 1 then
 			ent_c.base_texture = self.base_texture
 			ent_c._default_texture = self._default_texture
+			ent_c._cat_variant = self._cat_variant
 			ent_c._collar_color = self._collar_color
 		else
 			ent_c.base_texture = parent2.base_texture
 			ent_c._default_texture = parent2._default_texture
+			ent_c._cat_variant = parent2._cat_variant
 			ent_c._collar_color = parent2._collar_color
 		end
 		ent_c:set_textures (ent_c.base_texture)
@@ -969,6 +974,18 @@ function cat:on_rightclick (clicker)
 			self:update_textures ()
 			self:set_textures (self.base_texture)
 			self.order = "sit"
+			if not mcl_achievements.award_unlocked(playername, "mcl:aCompleteCatalogue") then
+				local variant = self._cat_variant
+				local meta = clicker:get_meta()
+				local tamed_variants = core.deserialize(meta:get_string("mobs_mc:tamed_cat_variants")) or {}
+				if table.indexof(tamed_variants, variant) == -1 then
+					table.insert(tamed_variants, variant)
+					meta:set_string("mobs_mc:tamed_cat_variants", core.serialize(tamed_variants))
+				end
+				if #tamed_variants == total_cat_variants then
+					awards.unlock(playername, "mcl:aCompleteCatalogue")
+				end
+			end
 		else
 			mcl_mobs.effect (vector.offset (self_pos, 0, 0.7, 0),
 					5, "mcl_particles_mob_death.png^[colorize:#000000:255",
