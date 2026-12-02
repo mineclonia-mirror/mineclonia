@@ -169,7 +169,6 @@ function mcl_weather.rain.clear()
 	mcl_weather.rain.init_done = false
 	mcl_weather.rain.set_particles_mode("rain")
 	mcl_weather.skycolor.remove_layer("weather-pack-rain-sky")
-	mcl_weather.skycolor.remove_layer("weather-pack-snow-sky")
 	for player in mcl_util.connected_players() do
 		mcl_weather.rain.remove_sound(player)
 		mcl_weather.rain.remove_player(player)

@@ -64,9 +64,12 @@ function mcl_weather.add_spawner_player(pl,id,ps)
 		return particlespawners[name][id]
 	end
 end
+-- Removes the weather particle spawners of player `pl`, and forgets the
+-- precipitation kind and sky layer the player was shown.
 function mcl_weather.remove_spawners_player(pl)
 	local name=pl:get_player_name()
 	player_weather[name] = nil
+	mcl_weather.skycolor.set_player_layer(pl, nil)
 	if not particlespawners[name] then return end
 	for _, v in pairs(particlespawners[name]) do
 		core.delete_particlespawner(v, name)
@@ -77,10 +80,10 @@ end
 
 -- Records that player `pl` is now shown precipitation `kind` ("rain",
 -- "snow" or "none").  If this differs from the previous kind, the
--- player's weather particle spawners are removed and true is returned,
--- so that the caller can send its one-off updates (cloud color, sky)
--- only when the player's weather actually changes rather than on every
--- step.
+-- player's weather particle spawners and sky layer are removed and true
+-- is returned, so that the caller can send its one-off updates (cloud
+-- color, sky) only when the player's weather actually changes rather
+-- than on every step.
 function mcl_weather.set_player_weather(pl, kind)
 	local name = pl:get_player_name()
 	if player_weather[name] == kind then

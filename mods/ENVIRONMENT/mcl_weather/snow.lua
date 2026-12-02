@@ -33,28 +33,33 @@ function mcl_weather.has_snow(pos)
 	return name and mcl_biome_dispatch.is_position_cold (name, pos)
 end
 
--- Sets the cloud color of `player` if given, otherwise of every connected
--- player.
+local snow_sky = {
+	{r=0, g=0, b=0},
+	{r=85, g=86, b=86},
+	{r=135, g=135, b=135},
+	{r=85, g=86, b=86},
+	{r=0, g=0, b=0},
+}
+
+local function set_snow_sky(player)
+	mcl_weather.skycolor.set_player_layer(player, "weather-pack-snow-sky", snow_sky)
+	player:set_clouds({color="#ADADADE8"})
+end
+
+-- Sets the snow sky layer and cloud color of `player` if given, otherwise
+-- of every connected player.
 function mcl_weather.snow.set_sky_box(player)
-	mcl_weather.skycolor.add_layer(
-		"weather-pack-snow-sky",
-		{{r=0, g=0, b=0},
-		{r=85, g=86, b=86},
-		{r=135, g=135, b=135},
-		{r=85, g=86, b=86},
-		{r=0, g=0, b=0}})
 	mcl_weather.skycolor.active = true
 	if player then
-		player:set_clouds({color="#ADADADE8"})
+		set_snow_sky(player)
 	else
 		for pl in mcl_util.connected_players() do
-			pl:set_clouds({color="#ADADADE8"})
+			set_snow_sky(pl)
 		end
 	end
 end
 
 function mcl_weather.snow.clear()
-	mcl_weather.skycolor.remove_layer("weather-pack-snow-sky")
 	mcl_weather.snow.init_done = false
 	mcl_weather.remove_all_spawners()
 end

@@ -102,6 +102,10 @@ mcl_weather.skycolor = {
 	-- Table for tracking layer order
 	layer_names = {},
 
+	-- Per-player layers, by player name.  A player's layer is shown to
+	-- that player in place of the topmost layer, except a lightning flash.
+	player_layers = {},
+
 	-- To layer to colors table.  Adding a layer that is already present
 	-- only updates its colors: it is neither duplicated nor moved, and
 	-- does not force a sky update for every player.
@@ -114,13 +118,29 @@ mcl_weather.skycolor = {
 		mcl_weather.skycolor.force_update = true
 	end,
 
-	current_layer_name = function()
-		return mcl_weather.skycolor.layer_names[#mcl_weather.skycolor.layer_names]
+	-- Sets (or with nil, removes) the layer shown to `player` in place of
+	-- the topmost layer.  Does not update the player's sky; the caller
+	-- should call update_sky_color({player}) if the layer changed.
+	set_player_layer = function(player, layer_name, layer_color)
+		if layer_name and layer_color then
+			mcl_weather.skycolor.colors[layer_name] = layer_color
+		end
+		mcl_weather.skycolor.player_layers[player:get_player_name()] = layer_name
+	end,
+
+	-- Name of the layer shown to `player`, or to all players without
+	-- their own layer if `player` is nil.
+	current_layer_name = function(player)
+		local top = mcl_weather.skycolor.layer_names[#mcl_weather.skycolor.layer_names]
+		if player and top ~= "lightning" then
+			return mcl_weather.skycolor.player_layers[player:get_player_name()] or top
+		end
+		return top
 	end,
 
 	-- Retrieve layer from colors table
-	retrieve_layer = function()
-		local last_layer = mcl_weather.skycolor.current_layer_name()
+	retrieve_layer = function(player)
+		local last_layer = mcl_weather.skycolor.current_layer_name(player)
 		return mcl_weather.skycolor.colors[last_layer]
 	end,
 
@@ -206,9 +226,9 @@ mcl_weather.skycolor = {
 					player:set_stars({visible = true})
 					mcl_weather.skycolor.override_day_night_ratio(player, nil)
 				elseif not has_weather then
-					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.15)
-					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.27)
-					local night_color = mcl_weather.skycolor.get_sky_layer_color(0.1)
+					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.15, player)
+					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.27, player)
+					local night_color = mcl_weather.skycolor.get_sky_layer_color(0.1, player)
 					mcl_weather.set_sky_color(player, {
 						type = "regular",
 						sky_color = {
@@ -226,9 +246,9 @@ mcl_weather.skycolor = {
 					player:set_stars({visible = false})
 				elseif has_weather then
 					-- Weather skies
-					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.5)
-					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.75)
-					local night_color = mcl_weather.skycolor.get_sky_layer_color(0)
+					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.5, player)
+					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.75, player)
+					local night_color = mcl_weather.skycolor.get_sky_layer_color(0, player)
 					mcl_weather.set_sky_color(player, {
 						type = "regular",
 						sky_color = {
@@ -307,15 +327,17 @@ mcl_weather.skycolor = {
 		end
 	end,
 
-	-- Returns current layer color in {r, g, b} format
-	get_sky_layer_color = function(timeofday)
-		if #mcl_weather.skycolor.layer_names == 0 then
+	-- Returns current layer color (as shown to `player`, if given) in
+	-- {r, g, b} format
+	get_sky_layer_color = function(timeofday, player)
+		local layer = mcl_weather.skycolor.retrieve_layer(player)
+		if not layer then
 			return nil
 		end
 
 		-- min timeofday value 0; max timeofday value 1. So sky color gradient range will be between 0 and 1 * mcl_weather.skycolor.max_val.
 		local rounded_time = math.floor(timeofday * mcl_weather.skycolor.max_val)
-		local color = mcl_weather.skycolor.utils.convert_to_rgb(mcl_weather.skycolor.min_val, mcl_weather.skycolor.max_val, rounded_time, mcl_weather.skycolor.retrieve_layer())
+		local color = mcl_weather.skycolor.utils.convert_to_rgb(mcl_weather.skycolor.min_val, mcl_weather.skycolor.max_val, rounded_time, layer)
 		return color
 	end,
 
