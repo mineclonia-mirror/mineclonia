@@ -34,12 +34,18 @@ local function update_wieldview_entity(player, bone, position, rotation, get_ite
 		local item = get_item(player):get_name()
 
 		if item == luaentity._item then return end
+		luaentity._item = item
 		if core.get_item_group(item, "shield") > 0 then
-			luaentity.object:remove ()
-			wieldview_luaentities[bone][player] = nil
+			-- mcl_shields draws held shields itself.  Hide the
+			-- entity instead of removing it, or the branch below
+			-- would recreate it on the next step, only for it to
+			-- be removed again on the one after.
+			luaentity.object:set_properties({
+				wield_item = "",
+				is_visible = false,
+			})
 			return
 		end
-		luaentity._item = item
 
 		local def = get_item(player):get_definition()
 		if def and def._mcl_wieldview_item then
