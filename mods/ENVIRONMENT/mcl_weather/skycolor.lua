@@ -102,9 +102,14 @@ mcl_weather.skycolor = {
 	-- Table for tracking layer order
 	layer_names = {},
 
-	-- To layer to colors table
+	-- To layer to colors table.  Adding a layer that is already present
+	-- only updates its colors: it is neither duplicated nor moved, and
+	-- does not force a sky update for every player.
 	add_layer = function(layer_name, layer_color, _)
 		mcl_weather.skycolor.colors[layer_name] = layer_color
+		if table.indexof(mcl_weather.skycolor.layer_names, layer_name) ~= -1 then
+			return
+		end
 		table.insert(mcl_weather.skycolor.layer_names, layer_name)
 		mcl_weather.skycolor.force_update = true
 	end,

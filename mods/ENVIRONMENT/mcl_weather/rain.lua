@@ -67,8 +67,9 @@ function mcl_weather.rain.sound_handler(player)
 	})
 end
 
--- set skybox based on time (uses skycolor api)
-function mcl_weather.rain.set_sky_box()
+-- set skybox based on time (uses skycolor api).  Sets the cloud color of
+-- `player` if given, otherwise of every connected player.
+function mcl_weather.rain.set_sky_box(player)
 	if mcl_weather.state == "rain" then
 		mcl_weather.skycolor.add_layer(
 			"weather-pack-rain-sky",
@@ -78,8 +79,12 @@ function mcl_weather.rain.set_sky_box()
 			{r=85, g=86, b=98},
 			{r=0, g=0, b=0}})
 		mcl_weather.skycolor.active = true
-		for player in mcl_util.connected_players() do
+		if player then
 			player:set_clouds({color="#5D5D5FE8"})
+		else
+			for pl in mcl_util.connected_players() do
+				pl:set_clouds({color="#5D5D5FE8"})
+			end
 		end
 	end
 end
@@ -90,7 +95,7 @@ function mcl_weather.rain.add_rain_particles(player)
 	local l = false
 	for k,v in pairs(textures) do
 		psdef.texture=v
-		l = l or mcl_weather.add_spawner_player(player,"rain"..k,psdef)
+		l = mcl_weather.add_spawner_player(player,"rain"..k,psdef) or l
 	end
 	if l then
 		update_sound[player:get_player_name()]=true
@@ -164,6 +169,7 @@ function mcl_weather.rain.clear()
 	mcl_weather.rain.init_done = false
 	mcl_weather.rain.set_particles_mode("rain")
 	mcl_weather.skycolor.remove_layer("weather-pack-rain-sky")
+	mcl_weather.skycolor.remove_layer("weather-pack-snow-sky")
 	for player in mcl_util.connected_players() do
 		mcl_weather.rain.remove_sound(player)
 		mcl_weather.rain.remove_player(player)
@@ -179,29 +185,36 @@ function mcl_weather.rain.make_weather()
 	if mcl_weather.rain.init_done == false then
 		mcl_weather.rain.raining = true
 		mcl_weather.rain.set_sky_box()
-		mcl_weather.rain.set_particles_mode(mcl_weather.mode)
+		mcl_weather.rain.set_particles_mode(mcl_weather.state)
 		mcl_weather.rain.init_done = true
 	end
 
 	for player in mcl_util.connected_players() do
 		local pos = mcl_util.get_nodepos (player:get_pos ())
 		if mcl_serverplayer.is_csm_at_least (player, 5) then
-			mcl_weather.remove_spawners_player (player)
+			-- These clients produce rain and snow themselves; only
+			-- the cloud color is sent to them.
 			mcl_weather.rain.remove_sound (player)
+			if mcl_weather.set_player_weather (player, "none") then
+				mcl_weather.rain.set_sky_box (player)
+			end
 		elseif mcl_weather.is_underwater (player) or not mcl_weather.has_rain(pos) then
 			mcl_weather.rain.remove_sound(player)
-			mcl_weather.remove_spawners_player(player)
-			if mcl_worlds.has_weather(pos) then
-				mcl_weather.set_sky_box_clear(player)
+			if mcl_weather.set_player_weather(player, "none") then
+				mcl_weather.rain.set_sky_box(player)
+				mcl_weather.skycolor.update_sky_color({player})
 			end
 		else
 			if mcl_weather.has_snow(pos) then
 				mcl_weather.snow.make_weather_for_player(player)
 			else
 				mcl_weather.rain.add_player(player)
+				if mcl_weather.set_player_weather(player, "rain") then
+					mcl_weather.rain.set_sky_box(player)
+					mcl_weather.skycolor.update_sky_color({player})
+				end
 				mcl_weather.rain.add_rain_particles(player)
 				mcl_weather.rain.update_sound(player)
-				mcl_weather.rain.set_sky_box()
 			end
 		end
 	end
@@ -209,11 +222,12 @@ end
 
 -- Switch the number of raindrops: "thunder" for many raindrops, otherwise for normal raindrops
 function mcl_weather.rain.set_particles_mode(mode)
+	-- The particle count is shared between the spawners, one per texture.
 	if mode == "thunder" then
-		psdef.amount=PARTICLES_COUNT_THUNDER
+		psdef.amount=PARTICLES_COUNT_THUNDER / #textures
 		mcl_weather.rain.particles_count = PARTICLES_COUNT_THUNDER
 	else
-		psdef.amount=PARTICLES_COUNT_RAIN
+		psdef.amount=PARTICLES_COUNT_RAIN / #textures
 		mcl_weather.rain.particles_count = PARTICLES_COUNT_RAIN
 	end
 end

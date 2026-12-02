@@ -45,14 +45,19 @@ end
 core.register_on_shutdown(save_weather)
 
 local particlespawners={}
+-- The kind of precipitation ("rain", "snow", "none") each player is
+-- currently shown while it rains, so that per-player effects are only
+-- sent on transitions.  nil if nothing has been sent to the player yet.
+local player_weather = {}
+
+-- Adds the spawner `id` for player `pl` unless it already exists.
+-- Returns the new spawner's handle, or nil if it already existed.
 function mcl_weather.add_spawner_player(pl,id,ps)
 	local name=pl:get_player_name()
 	if not particlespawners[name] then
 		particlespawners[name] = {}
 	end
 	if not particlespawners[name][id] then
-		mcl_weather.remove_spawners_player(pl)
-		particlespawners[name] = {}
 		ps.playername =name
 		ps.attached = pl
 		particlespawners[name][id]=core.add_particlespawner(ps)
@@ -61,13 +66,43 @@ function mcl_weather.add_spawner_player(pl,id,ps)
 end
 function mcl_weather.remove_spawners_player(pl)
 	local name=pl:get_player_name()
+	player_weather[name] = nil
 	if not particlespawners[name] then return end
 	for _, v in pairs(particlespawners[name]) do
-		core.delete_particlespawner(v)
+		core.delete_particlespawner(v, name)
 	end
 	particlespawners[name] = nil
 	return true
 end
+
+-- Records that player `pl` is now shown precipitation `kind` ("rain",
+-- "snow" or "none").  If this differs from the previous kind, the
+-- player's weather particle spawners are removed and true is returned,
+-- so that the caller can send its one-off updates (cloud color, sky)
+-- only when the player's weather actually changes rather than on every
+-- step.
+function mcl_weather.set_player_weather(pl, kind)
+	local name = pl:get_player_name()
+	if player_weather[name] == kind then
+		return false
+	end
+	mcl_weather.remove_spawners_player(pl)
+	player_weather[name] = kind
+	return true
+end
+
+core.register_on_leaveplayer(function(pl)
+	mcl_weather.remove_spawners_player(pl)
+	-- Also forget the rain sound handle, which would otherwise keep
+	-- the sound from being started again when the player rejoins.
+	mcl_weather.players[pl:get_player_name()] = nil
+end)
+
+core.register_on_respawnplayer(function(pl)
+	-- Respawning resets the player's clouds (initsky in skycolor.lua),
+	-- so have the weather's cloud color sent again.
+	player_weather[pl:get_player_name()] = nil
+end)
 
 function mcl_weather.remove_all_spawners()
 	for pl in mcl_util.connected_players() do

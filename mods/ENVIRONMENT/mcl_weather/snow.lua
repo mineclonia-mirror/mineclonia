@@ -4,7 +4,8 @@ local PARTICLES_COUNT_SNOW = 100
 mcl_weather.snow.init_done = false
 
 local psdef= {
-	amount = PARTICLES_COUNT_SNOW,
+	-- Shared between the two snowflake spawners.
+	amount = PARTICLES_COUNT_SNOW / 2,
 	time = 0, --stay on til we turn it off
 	minpos = vector.new(-25,20,-25),
 	maxpos =vector.new(25,25,25),
@@ -32,7 +33,9 @@ function mcl_weather.has_snow(pos)
 	return name and mcl_biome_dispatch.is_position_cold (name, pos)
 end
 
-function mcl_weather.snow.set_sky_box()
+-- Sets the cloud color of `player` if given, otherwise of every connected
+-- player.
+function mcl_weather.snow.set_sky_box(player)
 	mcl_weather.skycolor.add_layer(
 		"weather-pack-snow-sky",
 		{{r=0, g=0, b=0},
@@ -41,10 +44,13 @@ function mcl_weather.snow.set_sky_box()
 		{r=85, g=86, b=86},
 		{r=0, g=0, b=0}})
 	mcl_weather.skycolor.active = true
-	for player in mcl_util.connected_players() do
+	if player then
 		player:set_clouds({color="#ADADADE8"})
+	else
+		for pl in mcl_util.connected_players() do
+			pl:set_clouds({color="#ADADADE8"})
+		end
 	end
-	mcl_weather.skycolor.active = true
 end
 
 function mcl_weather.snow.clear()
@@ -55,8 +61,11 @@ end
 
 local function make_weather_for_player(player)
 	mcl_weather.rain.remove_sound(player)
+	if mcl_weather.set_player_weather(player, "snow") then
+		mcl_weather.snow.set_sky_box(player)
+		mcl_weather.skycolor.update_sky_color({player})
+	end
 	mcl_weather.snow.add_player(player)
-	mcl_weather.snow.set_sky_box()
 end
 mcl_weather.snow.make_weather_for_player = make_weather_for_player
 
