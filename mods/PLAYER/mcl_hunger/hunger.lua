@@ -22,6 +22,20 @@ function core.do_item_eat(hunger_points, replace_with_item, itemstack, user, poi
 		def._mcl_eat_effect(itemstack, user)
 	end
 
+	if not mcl_achievements.award_unlocked(playername, "mcl:aBalancedDiet") then
+		local meta = user:get_meta()
+		local eaten_items = core.deserialize(meta:get_string("mcl_hunger:eaten_items")) or {}
+
+		if table.indexof(eaten_items, itemname) == -1 then
+			table.insert(eaten_items, itemname)
+			meta:set_string("mcl_hunger:eaten_items", core.serialize(eaten_items))
+		end
+
+		if mcl_hunger.active and #eaten_items == mcl_hunger.eatable_items_count then
+			awards.unlock(playername, "mcl:aBalancedDiet")
+		end
+	end
+
 	local old_itemstack = itemstack
 
 	if mcl_hunger.active and hunger_points then

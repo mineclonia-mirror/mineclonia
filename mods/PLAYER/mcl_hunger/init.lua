@@ -256,3 +256,26 @@ core.register_on_dignode(function(_, _, player)
 	-- dig event
 	mcl_hunger.exhaust(name, mcl_hunger.EXHAUST_DIG)
 end)
+-- Code related to the "A Balanced Diet" advancement
+awards.register_achievement("mcl:aBalancedDiet", {
+	title = S("A Balanced Diet"),
+	description = S("Eat everything that is edible, even if it's not good for you"),
+	icon = "default_apple.png",
+	type = "Challenge",
+	group = "Husbandry",
+	reward_xp = 100,
+	on_unlock = function(name)
+		core.get_player_by_name(name):get_meta():set_string("mcl_hunger:eaten_items", "")
+	end
+})
+
+local eatable_items_count = 0
+
+core.register_on_mods_loaded(function()
+	for name, _ in pairs(core.registered_items) do
+		if core.get_item_group(name, "eatable") > 0 then
+			eatable_items_count = eatable_items_count + 1
+		end
+	end
+	mcl_hunger.eatable_items_count = eatable_items_count
+end)
