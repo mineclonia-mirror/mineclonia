@@ -490,6 +490,7 @@ awards.register_achievement("mcl:lots_of_trimming", {
 		-- delete json that is no longer needed
 		core.get_player_by_name(name):get_meta():set_string("mcl_smithing_table:achievement_trims", "")
 	end,
+	reward_xp = 150,
 })
 
 -- NON-PC ACHIEVEMENTS (XBox, Pocket Edition, etc.)
