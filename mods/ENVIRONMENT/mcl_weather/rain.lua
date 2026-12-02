@@ -68,8 +68,10 @@ function mcl_weather.rain.sound_handler(player)
 end
 
 -- set skybox based on time (uses skycolor api).  Sets the cloud color of
--- `player` if given, otherwise of every connected player.
+-- the current weather (rain or thunderstorm) for `player` if given,
+-- otherwise for every connected player.
 function mcl_weather.rain.set_sky_box(player)
+	local cloud_color
 	if mcl_weather.state == "rain" then
 		mcl_weather.skycolor.add_layer(
 			"weather-pack-rain-sky",
@@ -79,12 +81,18 @@ function mcl_weather.rain.set_sky_box(player)
 			{r=85, g=86, b=98},
 			{r=0, g=0, b=0}})
 		mcl_weather.skycolor.active = true
-		if player then
-			player:set_clouds({color="#5D5D5FE8"})
-		else
-			for pl in mcl_util.connected_players() do
-				pl:set_clouds({color="#5D5D5FE8"})
-			end
+		cloud_color = "#5D5D5FE8"
+	elseif mcl_weather.state == "thunder" then
+		-- thunder.step() adds the thunderstorm's sky layer itself
+		cloud_color = mcl_weather.thunder.cloud_color
+	else
+		return
+	end
+	if player then
+		player:set_clouds({color=cloud_color})
+	else
+		for pl in mcl_util.connected_players() do
+			pl:set_clouds({color=cloud_color})
 		end
 	end
 end

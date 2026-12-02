@@ -3,6 +3,8 @@ mcl_weather.thunder = {
 	min_delay = 3,
 	max_delay = 12,
 	init_done = false,
+	-- sent to players by mcl_weather.rain.set_sky_box()
+	cloud_color = "#3D3D3FE8",
 }
 
 mcl_lightning.register_on_strike(function(pos, pos2, objects)
@@ -22,9 +24,6 @@ function mcl_weather.thunder.step(_)
 			{r=0, g=0, b=0},
 		})
 		mcl_weather.skycolor.active = true
-		for player in mcl_util.connected_players() do
-			player:set_clouds({color="#3D3D3FE8"})
-		end
 		mcl_weather.thunder.init_done = true
 	end
 	if (mcl_weather.thunder.next_strike <= core.get_gametime()) then
