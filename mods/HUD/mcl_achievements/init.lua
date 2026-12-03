@@ -388,6 +388,7 @@ awards.register_achievement("mcl:seriousDedication", {
 	icon = "farming_tool_netheritehoe.png",
 	type = "Challenge",
 	group = "Husbandry",
+	reward_xp = 100
 })
 
 -- Triggered in mcl_brewing
