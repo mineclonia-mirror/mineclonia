@@ -455,6 +455,31 @@ function mcl_biome_dispatch.make_biome_test (ids_or_tags)
 	return (test_dispatchers[#list] or test_dispatcher_generic) (unpack (list))
 end
 
+-- Biome specific grass palette index at `pos`. Returns `nil` if it - for
+-- whatever reason - can't be determined. In that case log a warning if valid
+-- biome data was found.
+function mcl_biome_dispatch.get_grass_palette_index(pos)
+	local index, biome_name
+	if mcl_levelgen.levelgen_enabled then
+		biome_name = mcl_levelgen.get_biome (pos, true)
+		local biome_data = biome_name and mcl_levelgen.registered_biomes[biome_name]
+		index = biome_data and biome_data.grass_palette_index
+	else
+		local biome_data = core.get_biome_data(pos)
+		if biome_data then
+			local biome = biome_data.biome
+			biome_name = core.get_biome_name(biome)
+			local reg_biome = biome_name and core.registered_biomes[biome_name]
+			index = reg_biome and reg_biome._mcl_palette_index
+		end
+	end
+	if biome_name and not index then
+		mcl_util.warn_once("[mcl_biome_dispatch] biome " .. biome_name .. " defines no grass palette index")
+	end
+	return index
+end
+
+
 ------------------------------------------------------------------------
 -- Spawn position computation.
 ------------------------------------------------------------------------

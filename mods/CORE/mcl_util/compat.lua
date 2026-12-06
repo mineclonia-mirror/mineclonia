@@ -1,5 +1,13 @@
 -- Compatibility functions
 
+local warned = {}
+function mcl_util.warn_once(msg)
+	if not warned[msg] then
+		core.log("warning", msg)
+		warned[msg] = true
+	end
+end
+
 -- Write a luanti-style deprecation message to the log.
 -- Optionally log an added custom message.
 function mcl_util.log_deprecated_call(level, moreinfo_msg)
