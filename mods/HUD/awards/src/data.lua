@@ -11,9 +11,9 @@ function awards.load_player(pl)
 	awards.compat_load(pl)
 	local m = pl:get_meta()
 	local name = pl:get_player_name()
-	local s =core.parse_json(m:get_string("awards:data"))
-	if not __player_data then
-		__player_data = {}
+	local s = m:get_string("awards:data")
+	if s ~= "" then
+		s = core.parse_json(s)
 	end
 	__player_data[name] = (s ~= "" and s) or {}
 end
