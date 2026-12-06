@@ -22,7 +22,6 @@ dofile(modpath.."/chat_commands.lua")
 dofile(modpath.."/gui.lua")
 dofile(modpath.."/triggers.lua")
 
-awards.load()
 core.register_on_shutdown(awards.save)
 
 local function check_save()
