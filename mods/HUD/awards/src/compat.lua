@@ -100,8 +100,6 @@ function awards.compat_load(pl)
 	if ms and ms ~= "" then
 		m:set_string("awards:data", ms)
 		storage:set_string("player_data_"..name, "") --delete the temporary per-player field - data is in playermeta now
-		awards.load_player(pl)
-		return true
 	end
 end
 
