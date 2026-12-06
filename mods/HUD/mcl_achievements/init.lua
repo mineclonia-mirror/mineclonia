@@ -155,8 +155,9 @@ awards.register_achievement("mcl:bullseye", {
 	title = S("Bullseye"),
 	description = S("Hit the bullseye of a target block from at least 30 blocks away."),
 	icon = "mcl_target_target_side.png",
-	type = "Advancement",
-	group = "Overworld"
+	type = "Challenge",
+	group = "Adventure",
+	reward_xp = 50
 })
 
 -- Item pickup achievements: These are awarded when picking up a certain item.
