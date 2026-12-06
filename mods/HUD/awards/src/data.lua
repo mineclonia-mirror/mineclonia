@@ -8,7 +8,7 @@ function awards.save_player(pl)
 end
 
 function awards.load_player(pl)
-	if awards.compat_load(pl) then return end
+	awards.compat_load(pl)
 	local m = pl:get_meta()
 	local name = pl:get_player_name()
 	local s =core.parse_json(m:get_string("awards:data"))
