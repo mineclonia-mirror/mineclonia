@@ -99,6 +99,15 @@ awards.register_achievement("mcl:bakeCake", {
 	type = "Advancement",
 	group = "Husbandry",
 })
+
+awards.register_achievement("mcl:aSeedyPlace", {
+	title = S("A Seedy Place"),
+	description = S("Plant a seed and watch it grow"),
+	icon = "farming_wheat_harvested.png",
+	type = "Advancement",
+	group = "Husbandry"
+})
+
 awards.register_achievement("mcl:buildBetterPickaxe", {
 	title = S("Getting an Upgrade"),
 	-- TODO: This achievement should support all non-wood pickaxes

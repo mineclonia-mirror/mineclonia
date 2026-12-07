@@ -126,11 +126,12 @@ core.register_craftitem("mcl_nether:nether_wart_item", {
 		if chk and chk ~= 0 then
 			-- Check if node above soil node allows placement
 			if core.registered_items[core.get_node(placepos).name].buildable_to then
+				local player_name = placer:get_player_name()
 				-- Place nether wart
 				core.sound_play({name="default_place_node", gain=1.0}, {pos=placepos}, true)
 				core.set_node(placepos, {name="mcl_nether:nether_wart_0", param2 = 3})
-
-				if not core.is_creative_enabled(placer:get_player_name()) then
+				awards.unlock(player_name, "mcl:aSeedyPlace")
+				if not core.is_creative_enabled(player_name) then
 					itemstack:take_item()
 				end
 				return itemstack

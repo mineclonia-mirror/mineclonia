@@ -137,6 +137,12 @@ function mcl_farming:grow_plant(identifier, pos, node, stages, ignore_light, low
 	return true
 end
 
+local advancement_seeds = {
+	"mcl_farming:beetroot_seeds", "mcl_farming:melon_seeds", "mcl_farming:pumpkin_seeds",
+	"mcl_farming:wheat_seeds"
+	-- TODO: Add torchflower seeds and pitcher pod as soon as possible
+}
+
 function mcl_farming:place_seed(itemstack, placer, pointed_thing, plantname)
 	local pt = pointed_thing
 	if not pt then
@@ -159,15 +165,18 @@ function mcl_farming:place_seed(itemstack, placer, pointed_thing, plantname)
 	local farmland = core.get_node(pos)
 	pos = pt.above
 	local place_s = core.get_node(pos)
-
+	local player_name = placer:get_player_name()
 	if core.get_item_group(farmland.name, "soil") > 1 and place_s.name == "air" then
 		core.sound_play(core.registered_nodes[plantname].sounds.place, { pos = pos }, true)
 		core.set_node(pos, { name = plantname, param2 = core.registered_nodes[plantname].place_param2 })
+		if table.indexof(advancement_seeds, itemstack:get_name()) ~= -1 then
+			awards.unlock(player_name, "mcl:aSeedyPlace")
+		end
 	else
 		return
 	end
 
-	if not core.is_creative_enabled(placer:get_player_name()) then
+	if not core.is_creative_enabled(player_name) then
 		itemstack:take_item()
 	end
 	return itemstack
