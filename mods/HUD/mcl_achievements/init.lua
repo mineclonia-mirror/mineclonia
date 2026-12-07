@@ -492,6 +492,15 @@ awards.register_achievement("mcl:lots_of_trimming", {
 	end,
 })
 
+-- Triggered in mcl_pottery_sherds
+awards.register_achievement("mcl:carefulRestoration", {
+	title = S("Careful Restoration"),
+	description = S("Make a Decorated Pot out of 4 Pottery Sherds"),
+	icon = "mcl_pottery_sherds_arms_up.png",
+	type = "Advancement",
+	group = "Adventure"
+})
+
 -- NON-PC ACHIEVEMENTS (XBox, Pocket Edition, etc.)
 
 if non_pc_achievements then

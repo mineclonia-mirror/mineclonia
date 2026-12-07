@@ -272,7 +272,18 @@ local function get_craft(itemstack, _, old_craft_grid, _)
 end
 
 core.register_craft_predict(get_craft)
-core.register_on_craft(get_craft)
+core.register_on_craft(function(itemstack, player, old_craft_grid, _)
+	local count = 0
+	for i = 2, 8, 2 do
+		if core.get_item_group(old_craft_grid[i]:get_name(), "pottery_sherd") > 0 then
+			count = count + 1
+		end
+	end
+	if count == 4 then
+		awards.unlock(player:get_player_name(), "mcl:carefulRestoration")
+	end
+	return get_craft(itemstack, _, old_craft_grid)
+end)
 
 core.register_craft({
 	output = "mcl_pottery_sherds:pot",
