@@ -329,7 +329,16 @@ core.register_node("mcl_composters:composter_ready", {
 		pathfinder_partial = 2,
 	},
 	sounds = mcl_sounds.node_sound_wood_defaults(),
-	drop = "mcl_composters:composter",
+	drop = {
+		items = {
+			{
+				items = {
+					"mcl_composters:composter",
+					"mcl_bone_meal:bone_meal"
+				}
+			}
+		}
+	},
 	_mcl_hardness = 0.6,
 	_mcl_compost_level = 8,
 	on_rightclick = composter_harvest,
