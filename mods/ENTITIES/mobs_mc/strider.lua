@@ -94,6 +94,7 @@ local strider = {
 	drive_bonus = 0.55,
 	view_range = 16.0,
 	tracking_distance = 16.0,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

@@ -89,6 +89,7 @@ local hoglin = {
 	_convert_to = "mobs_mc:zoglin",
 	_nearby_piglin_list = {},
 	_nearby_hoglin_list = {},
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

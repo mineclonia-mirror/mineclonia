@@ -98,6 +98,7 @@ local piglin_base = {
 	},
 	makes_footstep_sound = true,
 	_inventory_size = 8,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

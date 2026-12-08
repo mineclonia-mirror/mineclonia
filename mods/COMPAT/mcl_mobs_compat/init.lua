@@ -22,19 +22,6 @@ function mcl_mobs.register_mob(self,name,def) ---@diagnostic disable-line: dupli
 	return oldregmob(name,def)
 end
 
-local oldregegg = mcl_mobs.register_egg
-function mcl_mobs.register_egg(self, mob, desc, background_color, overlay_color, addegg, no_creative) ---@diagnostic disable-line: duplicate-set-field
-	if type(self) == "string" then
-		no_creative = addegg
-		addegg = overlay_color
-		overlay_color = background_color
-		background_color = desc
-		desc = mob
-		mob = self
-	end
-	return oldregegg(mob, desc, background_color, overlay_color, addegg, no_creative)
-end
-
 local oldregarrow = mcl_mobs.register_arrow
 function mcl_mobs.register_arrow(self,name,def) ---@diagnostic disable-line: duplicate-set-field
 	if type(self) == "string" then

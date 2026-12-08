@@ -104,6 +104,7 @@ local sheep = {
 	},
 	follow_bonus = 1.1,
 	follow_herd_bonus = 1.1,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

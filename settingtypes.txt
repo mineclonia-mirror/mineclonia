@@ -279,9 +279,21 @@ mcl_enable_commandblocks (Command blocks) bool true
 # This is fine for players, but expect all the villagers to die very quickly
 mcl_villages_allow_water_villages (Spawn village buildings on top of water) bool false
 
-# Display mob icons in inventory instead of Minecraft-like spawn eggs.
-# Note that mob icons does not exist for all mobs.
-mcl_old_spawn_icons (Old spawn icons instead of eggs) bool false
+# Changes the texture type of mob spawn eggs.
+# - old_spawn_eggs: Uses a colored mask as a texture for spawn eggs;
+#   equivalent to Minecraft spawn eggs from before version 1.21.5.
+# - old_spawn_icons: Display mob icons in inventory instead of Minecraft-like spawn eggs.
+#   Note that mob icons does not exist for all mobs.
+# - new_spawn_eggs: Uses an individual texture for each spawn egg;
+#   equivalent to the new Minecraft spawn eggs.
+# If the individual icon or texture for a spawn egg is unavailable,
+# the old_spawn_eggs option will be used instead.
+mcl_spawn_egg_texture_type (Spawn egg texture type) enum old_spawn_eggs old_spawn_eggs,old_spawn_icons,new_spawn_eggs
+
+# Removes the Illusioner spawn egg from the Creative inventory.
+# Ideal for those who want to maintain consistency among spawn egg textures,
+# as the Illusioner spawn egg does not exist in texture packs.
+mcl_illusioner_no_creative (Remove Illusioner spawn egg from creative inventory) bool false
 
 # Enables the serverside functionality for the mineclonia CSM.
 # Enabling this setting by itself will do nothing. A special luanti fork and the csm (mcl_localplayer).

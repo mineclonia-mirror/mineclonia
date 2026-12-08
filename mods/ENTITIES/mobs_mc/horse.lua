@@ -199,6 +199,7 @@ local horse = {
 	_horse_armor_stack = "",
 	_eats = true,
 	_csm_driving_enabled = true,
+	_has_child_variant = true
 }
 
 function horse:on_spawn ()

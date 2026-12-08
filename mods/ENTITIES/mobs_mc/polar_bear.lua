@@ -76,6 +76,7 @@ local polar_bear = {
 	water_friction = 0.98,
 	_standing = false,
 	_rearing_time = nil,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

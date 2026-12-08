@@ -66,6 +66,7 @@ local cow_def = {
 		"mcl_farming:wheat_item",
 	},
 	run_bonus = 2.0,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

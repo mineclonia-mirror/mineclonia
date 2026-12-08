@@ -80,6 +80,7 @@ local pig = {
 	steer_item = "group:controls_pig",
 	follow_herd_bonus = 1.1,
 	_csm_driving_enabled = true,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

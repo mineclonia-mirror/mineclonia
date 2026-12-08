@@ -87,6 +87,7 @@ local ocelot = {
 	runaway_bonus_near = 1.33,
 	runaway_bonus_far = 0.8,
 	_is_ocelot_tamable = false,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

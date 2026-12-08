@@ -15,8 +15,6 @@ local modname = core.get_current_modname()
 local path = core.get_modpath(modname)
 local S = core.get_translator(modname)
 
-local old_spawn_icons = core.settings:get_bool("mcl_old_spawn_icons",false)
-
 local object_properties = {
 	"hp_max",
 	"breath_max",
@@ -360,6 +358,13 @@ local on_rightclick_prefix = function(self, clicker)
 			clicker:set_wielded_item(item)
 		end
 		return true
+	elseif item_name == self.name and self._has_child_variant then
+		mcl_mobs.spawn_child(self.object:get_pos(), self.name)
+		if self:set_nametag(item:get_meta():get_string("name")) and not core.is_creative_enabled(playername) then
+			item:take_item()
+			clicker:set_wielded_item(item)
+		end
+		return true
 	end
 	return false
 end
@@ -648,72 +653,111 @@ function mcl_mobs.register_arrow(name, def)
 	}, def), mcl_mobs.arrow_class_meta))
 end
 
--- Overwritten in COMPAT for compatibility with old mcl_mobs/mobs_redo
----@diagnostic disable-next-line: duplicate-set-field
-function mcl_mobs.register_egg(mob, desc, background_color, overlay_color, addegg, no_creative)
-	local grp = {spawn_egg = 1}
-	-- do NOT add this egg to creative inventory (e.g. dungeon master)
-	if no_creative then
-		grp.not_in_creative_inventory = 1
+local spawn_egg_texture_type = core.settings:get("mcl_spawn_egg_texture_type")
+
+local function get_spawn_egg_image(modname, mob_id, defs)
+	local image
+	local fn = ""
+
+	if spawn_egg_texture_type == "old_spawn_icons" then
+		fn = modname.."_spawn_icon_"..mob_id..".png"
+	elseif spawn_egg_texture_type == "new_spawn_eggs" then
+		fn = modname.."_spawn_egg_"..mob_id..".png"
 	end
 
-	local invimg = "(spawn_egg.png^[multiply:" .. background_color ..")^(spawn_egg_overlay.png^[multiply:" .. overlay_color .. ")"
-	if old_spawn_icons then
-		local mobname = mob:gsub("mobs_mc:","")
-		local fn = "mobs_mc_spawn_icon_"..mobname..".png"
-		if mcl_util.file_exists(core.get_modpath("mobs_mc").."/textures/"..fn) then
-			invimg = fn
-		end
-	end
-	if addegg == 1 then
-		invimg = "mobs_chicken_egg.png^(" .. invimg ..
-			"^[mask:mobs_chicken_egg_overlay.png)"
+	if fn ~= "" and mcl_util.file_exists(core.get_modpath(modname).."/textures/"..fn) then
+		image = fn
+	else
+		local background_color = defs.background_color
+		local overlay_color = defs.overlay_color
+		image = "(spawn_egg.png^[multiply:" .. background_color ..")^(spawn_egg_overlay.png^[multiply:" .. overlay_color .. ")"
 	end
 
-	-- register old stackable mob egg
-	core.register_craftitem(mob, {
+	if defs.addegg == 1 then
+		image = "mobs_chicken_egg.png^("..image.."^[mask:mobs_chicken_egg_overlay.png)"
+	end
 
-		description = desc,
-		inventory_image = invimg,
-		groups = grp,
+	return image
+end
 
+local function register_egg(name, defs)
+	local modname = core.get_current_modname()
+	local groups = {spawn_egg = 1}
+
+	if defs.no_creative then
+		groups.not_in_creative_inventory = 1
+	end
+
+	local mob_id = name:gsub(modname..":", "")
+	local image = get_spawn_egg_image(modname, mob_id, defs)
+
+	core.register_craftitem(name, {
+		description = defs.description,
+		inventory_image = image,
+		groups = groups,
 		_doc_items_longdesc = S("This allows you to place a single mob."),
 		_doc_items_usagehelp = S("Just place it where you want the mob to appear. Animals will spawn tamed, unless you hold down the sneak key while placing. If you place this on a mob spawner, you change the mob it spawns."),
-
+		_placement_def = {
+			[name] = "default",
+			inherit = "magic_victuals"
+		},
 		on_place = function(itemstack, placer, pointed_thing)
+			if pointed_thing.type == "node" then
+				if not core.registered_entities[name] then
+					return itemstack
+				end
 
-			local pos = pointed_thing.above
+				local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
 
-			-- am I clicking on something with existing on_rightclick function?
-			local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
-			if rc then return rc end
+				if rc then return rc end
 
-			if pos
-			and not core.is_protected(pos, placer:get_player_name()) then
+				local pos = pointed_thing.above
+				local player_name = placer:get_player_name()
 
-				local name = placer:get_player_name()
-				if not core.registered_entities[mob] then
+				if core.is_protected(pos, player_name) then
+					core.record_protection_violation(pos, player_name)
 					return itemstack
 				end
 
 				pos.y = pos.y - 0.5
 
-				local mob = core.add_entity(pos, mob, core.serialize({ persist_in_peaceful = true }))
-				local entityname = itemstack:get_name()
-				core.log("action", "Player " ..name.." spawned "..entityname.." at "..core.pos_to_string(pos))
+				local mob = core.add_entity(pos, name, core.serialize({persist_in_peaceful = true}))
 				local ent = mob:get_luaentity()
 
-				-- set nametag
 				ent:set_nametag(itemstack:get_meta():get_string("name"))
 
-				-- if not in creative then take item
-				if not core.is_creative_enabled(placer:get_player_name()) then
+				if not core.is_creative_enabled(player_name) then
 					itemstack:take_item()
 				end
+
+				core.log("action", "Player "..player_name.." spawned "..name.." at "..core.pos_to_string(pos))
 			end
 
 			return itemstack
-		end,
+		end
 	})
+end
 
+function mcl_mobs.register_egg(name, ...)
+	local mob_name
+	local defs = {}
+	local index_offset = 1
+
+	if name == mcl_mobs then
+		mob_name = select(1, ...)
+	elseif type(select(2, ...)) ~= "table" then
+		mob_name = name
+		index_offset = 2
+	else
+		register_egg(name, ...)
+		return
+	end
+
+	defs.description = select(3 - index_offset, ...)
+	defs.background_color = select(4 - index_offset, ...)
+	defs.overlay_color = select(5 - index_offset, ...)
+	defs.addegg = select(6 - index_offset, ...)
+	defs.no_creative = select(7 - index_offset, ...)
+
+	register_egg(mob_name, defs)
 end

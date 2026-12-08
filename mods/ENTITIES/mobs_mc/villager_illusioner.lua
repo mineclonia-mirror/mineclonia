@@ -642,5 +642,6 @@ mcl_mobs.register_mob ("mobs_mc:illusioner", illusioner)
 ------------------------------------------------------------------------
 -- Illusioner spawning.
 ------------------------------------------------------------------------
+local no_creative = core.settings:get_bool("mcl_illusioner_no_creative", false)
 
-mcl_mobs.register_egg ("mobs_mc:illusioner", S("Illusioner"), "#3f5cbb", "#8a8686", 0)
+mcl_mobs.register_egg ("mobs_mc:illusioner", S("Illusioner"), "#3f5cbb", "#8a8686", 0, no_creative)

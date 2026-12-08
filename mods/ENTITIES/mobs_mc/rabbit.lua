@@ -94,6 +94,7 @@ local rabbit = {
 	_jump_delay = 0,
 	pace_interval = 0,
 	_grief_time = 0,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

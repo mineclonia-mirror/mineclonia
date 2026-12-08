@@ -77,6 +77,7 @@ local wolf = {
 	_is_wet = false,
 	_owner_attacked_serial = 0,
 	_owner_target_serial = 0,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

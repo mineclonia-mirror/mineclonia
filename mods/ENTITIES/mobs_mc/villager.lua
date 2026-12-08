@@ -64,6 +64,7 @@ local villager_base = {
 	_trades = {},
 	persistent = true,
 	floats = 1,
+	_has_child_variant = true
 }
 
 ------------------------------------------------------------------------

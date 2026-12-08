@@ -152,6 +152,7 @@ local drowned = table.merge (zombie, {
 	},
 	_convert_to = false,
 	_reinforcement_type = "mobs_mc:drowned",
+	_has_child_variant = true
 })
 
 ------------------------------------------------------------------------

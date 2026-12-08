@@ -207,6 +207,7 @@ local zombie = table.merge (posing_humanoid, {
 	_reinforcement_type = "mobs_mc:zombie",
 	_convert_to = "mobs_mc:drowned",
 	_time_submerged = 0,
+	_has_child_variant = true
 })
 
 mobs_mc.zombie = zombie
