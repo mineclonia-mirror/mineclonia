@@ -48,7 +48,10 @@ core.register_chatcommand("awpl", {
 			param = name
 		end
 		core.chat_send_player(name, param)
-		local player = awards.player(param)
-		core.chat_send_player(name, dump(player))
+		local player = core.get_player_by_name(param)
+		if not player then
+			return false, S("Player not found. Note that viewing offline players is not possible anymore")
+		end
+		return true, dump(awards.player(param))
 	end
 })
