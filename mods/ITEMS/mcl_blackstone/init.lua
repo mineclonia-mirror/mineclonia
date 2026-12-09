@@ -189,12 +189,6 @@ core.register_node("mcl_blackstone:soul_fire", {
 			core.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
 		end
 	end,
-	on_construct=function(pos)
-		local under = core.get_node(vector.offset(pos,0,-1,0)).name
-		if core.get_item_group(under, "soul_block") > 0 then
-			core.swap_node(pos, {name = "air"})
-		end
-	end
 })
 
 local old_onconstruct=core.registered_nodes["mcl_fire:fire"].on_construct
