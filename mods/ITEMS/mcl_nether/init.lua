@@ -85,44 +85,14 @@ core.register_node("mcl_nether:netheriteblock", {
 	_mcl_crafting_output = {single = {output = "mcl_nether:netherite_ingot 9"}}
 })
 
--- For eternal fire on top of netherrack and magma blocks
--- (this code does not require a dependency on mcl_fire)
-local function eternal_after_destruct(pos)
-	pos.y = pos.y + 1
-	if core.get_node(pos).name == "mcl_fire:eternal_fire" then
-		core.remove_node(pos)
-	end
-end
-
-local function eternal_on_ignite(player, pointed_thing)
-	local pos = pointed_thing.under
-	local flame_pos = {x = pos.x, y = pos.y + 1, z = pos.z}
-	local fn = core.get_node(flame_pos)
-	local pname = player:get_player_name()
-	if core.is_protected(flame_pos, pname) then
-		core.record_protection_violation(flame_pos, pname)
-		return
-	end
-	if fn.name == "air" and pointed_thing.under.y < pointed_thing.above.y then
-		core.set_node(flame_pos, {name = "mcl_fire:eternal_fire"})
-		return true
-	else
-		return false
-	end
-end
-
 core.register_node("mcl_nether:netherrack", {
 	description = S("Netherrack"),
 	_doc_items_longdesc = S("Netherrack is a stone-like block home to the Nether. Starting a fire on this block will create an eternal fire."),
 	tiles = {"mcl_nether_netherrack.png"},
-	groups = {pickaxey=1, building_block=1, material_stone=1, nether_ore_target=1,},
+	groups = {pickaxey=1, building_block=1, material_stone=1, nether_ore_target=1, eternal_fire_base=1},
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	_mcl_hardness = 0.4,
 	_mcl_cooking_output = "mcl_nether:netherbrick",
-
-	-- Eternal fire on top
-	after_destruct = eternal_after_destruct,
-	_on_ignite = eternal_on_ignite,
 	_on_bone_meal = function(_, _, _, pos , _)
 		local n = core.find_node_near(pos,1,{"mcl_crimson:warped_nylium","mcl_crimson:crimson_nylium"})
 		if n then
@@ -137,13 +107,9 @@ core.register_node("mcl_nether:magma", {
 	_doc_items_longdesc = S("Magma blocks are hot solid blocks which hurt anyone standing on it, unless they have fire resistance. Starting a fire on this block will create an eternal fire."),
 	tiles = {{name="mcl_nether_magma.png", animation={type="vertical_frames", aspect_w=32, aspect_h=32, length=1.5}}},
 	light_source = 3,
-	groups = {pickaxey=1, building_block=1, material_stone=1, fire=1},
+	groups = {pickaxey=1, building_block=1, material_stone=1, fire=1, eternal_fire_base=1},
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	_mcl_hardness = 0.5,
-
-	-- Eternal fire on top
-	after_destruct = eternal_after_destruct,
-	_on_ignite = eternal_on_ignite,
 })
 
 mcl_player.register_globalstep_slow(function(player)
