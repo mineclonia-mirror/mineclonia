@@ -90,6 +90,8 @@ Please read <https://minecraft.wiki/w/Breaking> to learn how digging times work 
 * `compostability=X`: Item can be used on a composter block; X (1-100) is the % chance of adding a level of compost
 * `leaves=X`: Node will spotaneously decay if no tree trunk nodes remain within 6 blocks distance.
 * `leaves_orphan`: See above, these nodes are in the process of decayed.
+* `eternal_fire_base`: This node will always ignite an eternal fire at its top whenever something tries to ignite the node.
+* `eternal_soul_fire_base`: Same as the above but with soul fire instead of eternal fire. Using `soul_block` (see below) also works but this specific group does not alter crafting recipes.
 
 #### Footnotes
 
