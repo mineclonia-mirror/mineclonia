@@ -33,6 +33,10 @@ local function drop_items(pos)
 end
 
 local function campfire_drops(pos, digger, drops, nodename)
+	if not digger or not digger:is_player() then
+		core.add_item(pos, drops)
+		return
+	end
 	local wield_item = digger:get_wielded_item()
 	local inv = digger:get_inventory()
 	if not core.is_creative_enabled(digger:get_player_name()) then
