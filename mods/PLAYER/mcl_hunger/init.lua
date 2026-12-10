@@ -279,3 +279,21 @@ core.register_on_mods_loaded(function()
 	end
 	mcl_hunger.eatable_items_count = eatable_items_count
 end)
+
+core.register_on_joinplayer(function(player)
+	local need_update = false
+	local meta = player:get_meta()
+	local eaten_items = core.deserialize(meta:get_string("mcl_hunger:eaten_items")) or {}
+	if #eaten_items > 0 then
+		for i = #eaten_items, 1, -1 do
+			local name = eaten_items[i]
+			if not core.registered_items[name] then
+				table.remove(eaten_items, i)
+				need_update = true
+			end
+		end
+		if need_update then
+			meta:set_string("mcl_hunger:eaten_items", core.serialize(eaten_items))
+		end
+	end
+end)

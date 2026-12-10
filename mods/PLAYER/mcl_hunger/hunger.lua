@@ -26,7 +26,7 @@ function core.do_item_eat(hunger_points, replace_with_item, itemstack, user, poi
 		local meta = user:get_meta()
 		local eaten_items = core.deserialize(meta:get_string("mcl_hunger:eaten_items")) or {}
 
-		if table.indexof(eaten_items, itemname) == -1 then
+		if core.get_item_group(itemname, "eatable") > 0 and table.indexof(eaten_items, itemname) == -1 then
 			table.insert(eaten_items, itemname)
 			meta:set_string("mcl_hunger:eaten_items", core.serialize(eaten_items))
 		end
