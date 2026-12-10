@@ -408,7 +408,6 @@ dofile(modpath.."/fire_charge.lua")
 core.register_on_mods_loaded(function()
 	for name, defs in pairs(core.registered_nodes) do
 		local fire = ""
-		local old_on_ignite = defs._on_ignite
 		local old_after_destruct = defs.after_destruct
 		if core.get_item_group(name, "soul_block") > 0 or
 		core.get_item_group(name, "soul_fire_base") > 0 then
@@ -419,25 +418,6 @@ core.register_on_mods_loaded(function()
 
 		if fire ~= "" then
 			core.override_item(name, {
-				_on_ignite = function(player, pointed_thing)
-					if not player:get_player_control().sneak and old_on_ignite then
-						return old_on_ignite(player, pointed_thing)
-					end
-					local pos = pointed_thing.under
-					local flame_pos = {x = pos.x, y = pos.y + 1, z = pos.z}
-					local fn = core.get_node(flame_pos)
-					local pname = player:get_player_name()
-					if core.is_protected(flame_pos, pname) then
-						core.record_protection_violation(flame_pos, pname)
-						return
-					end
-					if fn.name == "air" and pointed_thing.under.y < pointed_thing.above.y then
-						core.set_node(flame_pos, {name = fire})
-						return true
-					else
-						return false
-					end
-				end,
 				after_destruct = function(pos, oldnode)
 					pos.y = pos.y + 1
 					if core.get_node(pos).name == fire then

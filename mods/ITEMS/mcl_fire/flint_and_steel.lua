@@ -1,5 +1,20 @@
 local S = core.get_translator(core.get_current_modname())
 
+local function set_eternal_fire(above, under, anode, uname, player)
+	local fire = ""
+	if core.get_item_group(uname, "eternal_fire_base") > 0 then
+		fire = "mcl_fire:eternal_fire"
+	elseif core.get_item_group(uname, "soul_block") > 0 or
+	core.get_item_group(uname, "eternal_soul_fire_base") > 0 then
+		fire = "mcl_blackstone:soul_fire"
+	end
+	if anode.name == "air" and fire ~= "" and above.y > under.y then
+		core.set_node(above, {name = fire})
+	else
+		mcl_fire.set_fire({type = "node", above = above, under = under}, player, false)
+	end
+end
+
 -- Flint and Steel
 core.register_tool("mcl_fire:flint_and_steel", {
 	description = S("Flint and Steel"),
@@ -16,28 +31,36 @@ core.register_tool("mcl_fire:flint_and_steel", {
 			return new_stack
 		end
 		-- Check protection
-		local protname = user:get_player_name()
-		if core.is_protected(pointed_thing.under, protname) then
-			core.record_protection_violation(pointed_thing.under, protname)
+		local above = pointed_thing.above
+		local under = pointed_thing.under
+		local player_name = user:get_player_name()
+		if core.is_protected(under, player_name) then
+			core.record_protection_violation(under, player_name)
 			return itemstack
 		end
-
+		local anode = core.get_node(above)
+		local unode = core.get_node(under)
 		local idef = itemstack:get_definition()
 		core.sound_play(
 			"fire_flint_and_steel",
-			{pos = pointed_thing.above, gain = 0.5, max_hear_distance = 8},
+			{pos = above, gain = 0.5, max_hear_distance = 8},
 			true
 		)
 		local used = false
 		if pointed_thing.type == "node" then
-			local nodedef = core.registered_nodes[core.get_node(pointed_thing.under).name]
-			if nodedef and nodedef._on_ignite then
-				local overwrite = nodedef._on_ignite(user, pointed_thing)
-				if not overwrite then
-					mcl_fire.set_fire(pointed_thing, user, false)
+			local uname = unode.name
+			local udefs = core.registered_nodes[uname]
+			if udefs and udefs._on_ignite then
+				if not user:get_player_control().sneak then
+					local overwrite = udefs._on_ignite(user, pointed_thing)
+					if not overwrite then
+						mcl_fire.set_fire(pointed_thing, user, false)
+					end
+				else
+					set_eternal_fire(above, under, anode, uname, user)
 				end
 			else
-				mcl_fire.set_fire(pointed_thing, user, false)
+				set_eternal_fire(above, under, anode, uname, user)
 			end
 			used = true
 		end
