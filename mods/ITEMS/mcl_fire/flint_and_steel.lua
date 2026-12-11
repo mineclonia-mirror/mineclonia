@@ -1,14 +1,14 @@
 local S = core.get_translator(core.get_current_modname())
 
 local function set_eternal_fire(above, under, anode, uname, player)
-	local fire = ""
-	if core.get_item_group(uname, "eternal_fire_base") > 0 then
-		fire = "mcl_fire:eternal_fire"
-	elseif core.get_item_group(uname, "soul_block") > 0 or
-	core.get_item_group(uname, "eternal_soul_fire_base") > 0 then
+	local fire_nodes = {"mcl_fire:eternal_fire", "mcl_blackstone:soul_fire"}
+	local fire_group = core.get_item_group(uname, "eternal_fire_base")
+	local fire = fire_nodes[fire_group]
+	-- Conditional retained to avoid unnecessary use of a new group in the soul_* nodes
+	if fire and core.get_item_group(uname, "soul_block") > 0 then
 		fire = "mcl_blackstone:soul_fire"
 	end
-	if anode.name == "air" and fire ~= "" and above.y > under.y then
+	if anode.name == "air" and fire and above.y > under.y then
 		core.set_node(above, {name = fire})
 	else
 		mcl_fire.set_fire({type = "node", above = above, under = under}, player, false)
