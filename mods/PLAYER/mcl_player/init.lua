@@ -162,7 +162,8 @@ mcl_player.register_globalstep_slow(function(player)
 		or mcl_serverplayer.in_singleheight_pose (player) then
 		ndef = core.registered_nodes[mcl_player.players[player].nodes.feet]
 	end
-	if (ndef.walkable == nil or ndef.walkable == true)
+	if ndef
+	and (ndef.walkable == nil or ndef.walkable == true)
 	and (ndef.collision_box == nil or ndef.collision_box.type == "regular")
 	and (ndef.node_box == nil or ndef.node_box.type == "regular")
 	and (ndef.groups.disable_suffocation ~= 1)
