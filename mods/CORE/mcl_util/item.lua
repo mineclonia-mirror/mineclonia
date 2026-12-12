@@ -40,8 +40,8 @@ function mcl_util.calculate_durability(itemstack)
 	return uses or 0
 end
 
-function mcl_util.use_item_durability(itemstack, n)
-	local chance = 0
+function mcl_util.use_item_durability(itemstack, uses_points, wear_points)
+	local chance = 1.0
 	local item_name = itemstack:get_name()
 	local elytra = core.get_item_group(item_name, "elytra")
 	local armor_uses = core.get_item_group(item_name, "mcl_armor_uses")
@@ -55,10 +55,13 @@ function mcl_util.use_item_durability(itemstack, n)
 		end
 	end
 
-	if n > 0 then
-		local uses = mcl_util.calculate_durability(itemstack)
-		if math.random() < chance then
-			itemstack:add_wear_by_uses(math.floor(uses / n))
+	if math.random() < chance then
+		if uses_points and uses_points > 0 then
+			local uses = mcl_util.calculate_durability(itemstack)
+
+			itemstack:add_wear_by_uses(math.floor(uses / uses_points))
+		elseif wear_points and wear_points > 0 then
+			itemstack:add_wear(wear_points)
 		end
 	end
 end
