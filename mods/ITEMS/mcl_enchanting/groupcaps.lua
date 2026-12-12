@@ -52,8 +52,8 @@ function mcl_enchanting.update_groupcaps(itemstack, ignore_hash)
 	end
 
 	local efficiency = mcl_enchanting.get_enchantment(itemstack, "efficiency")
-	local unbreaking = mcl_enchanting.get_enchantment(itemstack, "unbreaking")
-	if unbreaking == 0 and efficiency == 0 then
+
+	if efficiency == 0 then
 		return
 	end
 
@@ -63,12 +63,6 @@ function mcl_enchanting.update_groupcaps(itemstack, ignore_hash)
 	if ignore_hash or not hash or hash ~= groupcaps.hash then
 		local tool_capabilities = itemstack:get_tool_capabilities()
 		tool_capabilities.groupcaps = table.copy(groupcaps.values)
-
-		-- Increase the number of uses depending on the unbreaking level
-		-- of the tool.
-		for _, capability in pairs(tool_capabilities.groupcaps) do
-			capability.uses = capability.uses * (1 + unbreaking)
-		end
 
 		itemstack:get_meta():set_tool_capabilities(tool_capabilities)
 		itemstack:get_meta():set_string("groupcaps_hash", groupcaps.hash)
