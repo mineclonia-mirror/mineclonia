@@ -158,183 +158,135 @@ end)
 -- Client-side item placement.
 ------------------------------------------------------------------------
 
-
 -- This is a list defining how items should be placed when something
 -- is being pointed at.
+core.register_on_mods_loaded(function()
+	-- The hand.
+	local hand = {
+		default = "undefined",
+	}
+	local node_defaults = {}
+	local placeable_on_any_thing = {}
+	local placeable_on_actionable = {}
+	local handshake_item_defs = mcl_serverplayer.handshake_item_defs
 
-core.register_on_mods_loaded (function ()
+	for name, defs in pairs(core.registered_items) do
+		local is_node = core.registered_nodes[name]
+		local is_food_group = core.get_item_group(name, "food") > 0
+		-- The following placement classes exist:
+		--   food
+		--   food_edible_whilst_full
+		--   shield
+		--   bow
+		--
+		-- When proto >= 4, the following placement class(es) also
+		-- exist:
+		--   trident
+		if defs._placement_def then
+			handshake_item_defs[name] = defs._placement_def
+		elseif defs._placement_class then
+			local class = defs._placement_class
 
-local handshake_item_defs = mcl_serverplayer.handshake_item_defs
-
-for name, item in pairs (core.registered_items) do
-	-- The following placement classes exist:
-	--   food
-	--   food_edible_whilst_full
-	--   shield
-	--   bow
-	--
-	-- When proto >= 4, the following placement class(es) also
-	-- exist:
-	--   trident
-
-	if item._placement_def then
-		handshake_item_defs[name] = item._placement_def
-	elseif item._placement_class then
-		local class = item._placement_class
-
-		if class == "shield" then
-			handshake_item_defs[name] = "shields"
+			if class == "shield" then
+				handshake_item_defs[name] = "shields"
+			end
+		elseif core.get_item_group(name, "can_eat_when_full") and is_food_group then
+			handshake_item_defs[name] = "magic_victuals"
+		elseif core.get_item_group(name, "eatable") > 0 and is_food_group then
+			if defs._mcl_places_plant then
+				handshake_item_defs[name] = "farmable_victuals"
+			else
+				handshake_item_defs[name] = "victuals"
+			end
+		elseif core.get_item_group(name, "bow") > 0 or core.get_item_group(name, "crossbow") > 0 then
+			handshake_item_defs[name] = "bows"
+		elseif defs.on_place then
+			if is_node then
+				handshake_item_defs[name] = "node_defaults"
+			else
+				handshake_item_defs[name] = "placeable_on_any_thing"
+			end
+		elseif rawget(defs, "on_secondary_use") then
+			handshake_item_defs[name] = "placeable_item"
 		end
-	elseif core.get_item_group(name, "can_eat_when_full") > 0
-		and core.get_item_group(name, "food") > 0 then
-		handshake_item_defs[name] = "magic_victuals"
-	elseif core.get_item_group(name, "eatable") > 0 and core.get_item_group(name, "food") > 0 then
-		if item._mcl_places_plant then
-			handshake_item_defs[name] = "farmable_victuals"
-		else
-			handshake_item_defs[name] = "victuals"
+
+		if is_node then
+			-- Assign "default" to nodes with rightclick menus/actions.
+			if defs.on_rightclick or defs._configures_formspec or core.get_item_group(name, "container") > 0 then
+				hand[name] = "default"
+				placeable_on_actionable[name] = "default"
+			end
+
+			node_defaults[name] = "default"
 		end
-	elseif core.get_item_group(name, "crossbow") > 0 then
-		handshake_item_defs[name] = "bows"
-	elseif core.get_item_group(name, "bow") > 0 then
-		handshake_item_defs[name] = "bows"
-	elseif item.on_place and core.registered_nodes[name] then
-		-- Probably a node.  Default to being used on nodes.
-		handshake_item_defs[name] = "node_defaults"
-	elseif rawget (item, "on_secondary_use") then
-		handshake_item_defs[name] = "placeable_item"
-	elseif item.on_place then
-		handshake_item_defs[name] = "placeable_on_any_thing"
 	end
-end
 
--- The hand.
-local hand = {
-	default = "undefined",
-}
-
--- Assign "default" to entities and nodes with
--- right click menus/actions.
-
-for node, def in pairs (core.registered_nodes) do
-	if def.on_rightclick
-		or def._configures_formspec
-		or core.get_item_group(node, "container") > 0 then
-		hand[node] = "default"
+	for name, defs in pairs(core.registered_entities) do
+		placeable_on_any_thing[name] = "default"
+		if defs.on_rightclick and not defs._unplaceable_by_default then
+			-- Assign "default" to entities with rightclick menus/actions.
+			hand[name] = "default"
+			node_defaults[name] = "default"
+			placeable_on_actionable[name] = "default"
+		end
 	end
-end
 
-for entity, def in pairs (core.registered_entities) do
-	if def.on_rightclick and not def._unplaceable_by_default then
-		hand[entity] = "default"
-	end
-end
-handshake_item_defs["default"] = hand
-handshake_item_defs[""] = nil -- Remove this hand.
+	handshake_item_defs["default"] = hand
+	handshake_item_defs[""] = nil -- Remove this hand.
+	handshake_item_defs["node_defaults"] = node_defaults
+	-- Placeable items.
+	handshake_item_defs["placeable_item"] = {
+		default = "default",
+	}
+	handshake_item_defs["placeable_on_any_thing"] = table.merge(placeable_on_any_thing, {
+		inherit = "node_defaults",
+	})
+	handshake_item_defs["placeable_on_actionable"] = placeable_on_actionable
+	-- Shields.
+	local shields = {
+		default = "shield",
+		inherit = "placeable_on_actionable",
+	}
 
--- Nodes.
+	handshake_item_defs["shields"] = shields
+	-- Foods.
+	local foods = {
+		default = "food",
+		inherit = "placeable_on_actionable",
+	}
 
-local node_defaults = {
-}
+	handshake_item_defs["victuals"] = foods
+	-- Magic foods.
+	local magic_foods = {
+		default = "food_edible_whilst_full",
+		inherit = "placeable_on_actionable",
+	}
 
-for node, _ in pairs (core.registered_nodes) do
-	node_defaults[node] = "default"
-end
+	handshake_item_defs["magic_victuals"] = magic_foods
+	-- Foods placeable on farmland.
+	local farmable_victuals = {
+		inherit = "victuals",
+		["mcl_farming:soil"] = "default",
+		["mcl_farming:soil_wet"] = "default",
+	}
 
-for entity, def in pairs (core.registered_entities) do
-	if def.on_rightclick and not def._unplaceable_by_default then
-		node_defaults[entity] = "default"
-	end
-end
-handshake_item_defs["node_defaults"] = node_defaults
+	handshake_item_defs["farmable_victuals"] = farmable_victuals
+	-- Bows.
+	local bows = {
+		default = "bow",
+		inherit = "placeable_on_actionable",
+	}
 
--- Placeable items.
-handshake_item_defs["placeable_item"] = {
-	default = "default",
-}
+	handshake_item_defs["bows"] = bows
 
-handshake_item_defs["placeable_on_any_thing"] = {
-	inherit = "node_defaults",
-}
+	local handshake_item_defs_v4 = mcl_serverplayer.handshake_item_defs_v4
+	-- Tridents.
+	local tridents = {
+		default = "trident",
+		inherit = "placeable_on_actionable",
+	}
 
-local placeable_on_any_thing = handshake_item_defs["placeable_on_any_thing"]
-
--- Add all entities.
-for entity, def in pairs (core.registered_entities) do
-	placeable_on_any_thing[entity] = "default"
-end
-
-local placeable_on_actionable = {
-}
-
--- Assign "default" to entities and nodes with
--- right click menus.
-for node, def in pairs (core.registered_nodes) do
-	if def.on_rightclick
-		or def._configures_formspec
-		or core.get_item_group(node, "container") > 0 then
-		placeable_on_actionable[node] = "default"
-	end
-end
-
-for entity, def in pairs (core.registered_entities) do
-	if def.on_rightclick and not def._unplaceable_by_default then
-		placeable_on_actionable[entity] = "default"
-	end
-end
-
-handshake_item_defs["placeable_on_actionable"] = placeable_on_actionable
-
--- Shields.
-local shields = {
-	default = "shield",
-	inherit = "placeable_on_actionable",
-}
-
-handshake_item_defs["shields"] = shields
-
--- Foods.
-local foods = {
-	default = "food",
-	inherit = "placeable_on_actionable",
-}
-
-handshake_item_defs["victuals"] = foods
-
--- Magic foods.
-local magic_foods = {
-	default = "food_edible_whilst_full",
-	inherit = "placeable_on_actionable",
-}
-
-handshake_item_defs["magic_victuals"] = magic_foods
-
--- Foods placeable on farmland.
-local magic_foods = {
-	inherit = "victuals",
-	["mcl_farming:soil"] = "default",
-	["mcl_farming:soil_wet"] = "default",
-}
-
-handshake_item_defs["farmable_victuals"] = magic_foods
-
--- Bows.
-local bows = {
-	default = "bow",
-	inherit = "placeable_on_actionable",
-}
-
-handshake_item_defs["bows"] = bows
-
-local handshake_item_defs_v4 = mcl_serverplayer.handshake_item_defs_v4
-
--- Tridents.
-local tridents = {
-	default = "trident",
-	inherit = "placeable_on_actionable",
-}
-handshake_item_defs_v4["tridents"] = tridents
-handshake_item_defs_v4["mcl_tridents:trident"] = "tridents"
-handshake_item_defs_v4["mcl_tridents:trident_enchanted"] = "tridents"
-
+	handshake_item_defs_v4["tridents"] = tridents
+	handshake_item_defs_v4["mcl_tridents:trident"] = "tridents"
+	handshake_item_defs_v4["mcl_tridents:trident_enchanted"] = "tridents"
 end)
