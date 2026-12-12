@@ -28,11 +28,14 @@ core.register_node("mcl_tools:heavy_core", {
 })
 
 local WIND_BURST_BOUNCE_MULTIPLIER = 8
+local MACE_DURABILITY = 500
 
 --Mace
 core.register_tool("mcl_tools:mace", {
 	description = S("Mace"),
 	_doc_items_longdesc = mace_longdesc,
+	_doc_items_durability = MACE_DURABILITY,
+	_mcl_uses = MACE_DURABILITY,
 	inventory_image = "mcl_tools_mace.png",
 	groups = { weapon=1, mace=1, dig_speed_class=1, enchantability=10, rarity = 3 },
 	wield_scale = mcl_vars.tool_wield_scale,
@@ -104,7 +107,7 @@ core.register_tool("mcl_tools:mace", {
 					}, nil)
 
 					if not core.is_creative_enabled(user:get_player_name()) then
-						itemstack:add_wear(65535 / 500)
+						mcl_util.use_item_durability(itemstack, 1)
 						return mcl_util.return_itemstack_if_alive(user, itemstack)
 					end
 				end

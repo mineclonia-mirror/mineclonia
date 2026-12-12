@@ -165,7 +165,7 @@ function screwdriver.handler(itemstack, user, pointed_thing, mode, uses)
 	end
 
 	if not (core.is_creative_enabled(user:get_player_name())) then
-		itemstack:add_wear_by_uses(mcl_util.calculate_durability(itemstack))
+		mcl_util.use_item_durability(itemstack, 1)
 	end
 
 	return itemstack

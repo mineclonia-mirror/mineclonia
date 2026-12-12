@@ -45,30 +45,28 @@ core.register_tool("mcl_fire:flint_and_steel", {
 			core.sound_play(idef.sound.breaks, {pos=user:get_pos(), gain=0.5}, true)
 		end
 		if (not core.is_creative_enabled(user:get_player_name())) and used == true then
-			itemstack:add_wear_by_uses(mcl_util.calculate_durability(itemstack))
+			mcl_util.use_item_durability(itemstack, 1)
 		end
 		return itemstack
 	end,
 	_dispense_into_walkable = true,
 	_on_dispense = function(stack, _, droppos, dropnode, _)
+		local success = false
 		-- Ignite air
 		if dropnode.name == "air" then
 			core.set_node(droppos, {name="mcl_fire:fire"})
-			if not core.is_creative_enabled("") then
-				stack:add_wear(65535/65) -- 65 uses
-			end
+			success = true
 		-- Ignite TNT
 		elseif dropnode.name == "mcl_tnt:tnt" then
 			mcl_tnt.ignite(droppos)
-			if not core.is_creative_enabled("") then
-				stack:add_wear(65535/65) -- 65 uses
-			end
+			success = true
 		-- Ignite Campfire
 		elseif core.get_item_group(dropnode.name, "campfire") ~= 0 then
 			core.set_node(droppos, {name=dropnode.name.."_lit"})
-			if not core.is_creative_enabled("") then
-				stack:add_wear(65535/65) -- 65 uses
-			end
+			success = true
+		end
+		if success and not core.is_creative_enabled("") then
+			mcl_util.use_item_durability(stack, 1)
 		end
 		return stack
 	end,
