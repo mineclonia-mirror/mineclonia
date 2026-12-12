@@ -342,9 +342,8 @@ mcl_experience.register_on_add_xp(function(player, xp)
 	if #final_candidates > 0 then
 		local can = final_candidates[math.random(#final_candidates)]
 		local stack, list, index, wear = can.stack, can.list, can.index, can.wear
-		local unbreaking_level = mcl_enchanting.get_enchantment(stack, "unbreaking") or 0
 		local uses = mcl_util.calculate_durability(stack)
-		local multiplier = 2 * 65535 / uses * ( unbreaking_level + 1 )
+		local multiplier = 2 * 65535 / uses
 		local repair = xp * multiplier
 		local new_wear = wear - repair
 

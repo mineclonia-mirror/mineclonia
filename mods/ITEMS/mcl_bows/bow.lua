@@ -183,7 +183,7 @@ S("The speed and damage of the arrow increases the longer you charge. The regula
 	end,
 	touch_interaction = "short_dig_long_place",
 	groups = {weapon = 2, weapon_ranged = 1, bow = 1, enchantability = 1, offhand_item = 1},
-	_mcl_uses = 385,
+	_mcl_uses = BOW_DURABILITY,
 	_mcl_burntime = 15
 })
 
@@ -247,7 +247,7 @@ for level=0, 2 do
 			return itemstack
 		end,
 		touch_interaction = "short_dig_long_place",
-		_mcl_uses = 385,
+		_mcl_uses = BOW_DURABILITY,
 	})
 end
 
@@ -272,12 +272,7 @@ function mcl_bows.player_shoot (player, wielditem, usetime_us)
 	end
 
 	if has_shot and not core.is_creative_enabled(player:get_player_name()) then
-		local durability = BOW_DURABILITY
-		local unbreaking = mcl_enchanting.get_enchantment(wielditem, "unbreaking")
-		if unbreaking > 0 then
-			durability = durability * (unbreaking + 1)
-		end
-		wielditem:add_wear(65535/durability)
+		mcl_util.use_item_durability(wielditem, 1)
 	end
 	player:set_wielded_item (wielditem)
 end

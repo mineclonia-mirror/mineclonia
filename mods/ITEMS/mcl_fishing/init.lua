@@ -115,15 +115,9 @@ local function loot(index, biome)
 end
 
 local function wear(itemstack, player, multiplier)
-    local durability = 65
-	local unbreaking = mcl_enchanting.get_enchantment(itemstack, "unbreaking")
-	if unbreaking > 0 then
-		durability = durability * (unbreaking + 1)
-	end
-
     if not core.is_creative_enabled(player:get_player_name()) then
 		local idef = itemstack:get_definition()
-		itemstack:add_wear((65535 / durability) * multiplier)
+		mcl_util.use_item_durability(itemstack, multiplier)
 		if itemstack:get_count() == 0 and idef.sound and idef.sound.breaks then
 			core.sound_play(idef.sound.breaks, {pos=player:get_pos(), gain=0.5}, true)
 		end
