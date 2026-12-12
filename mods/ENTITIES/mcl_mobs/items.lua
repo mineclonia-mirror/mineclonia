@@ -232,7 +232,7 @@ function mob_class:scale_durability_for_drop (stack, drop_probability)
 		if uses > 0 then
 			local max = math.random (0, math.max (uses - 4, 0))
 			local amount = math.random (0, max)
-			stack:add_wear (65535 / uses * amount)
+			mcl_util.use_item_durability(stack, nil, 65535 / uses * amount)
 		end
 	end
 end

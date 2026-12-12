@@ -98,10 +98,12 @@ local function on_tool_place(itemstack, placer, pointed_thing, tool)
 		-- Add wear using the usages of the tool defined in
 		-- _mcl_diggroups. This assumes the tool only has one diggroups
 		-- (which is the case in Mineclonia).
-		local tdef = core.registered_tools[itemstack:get_name()]
+		local tname = itemstack:get_name()
+		local tdef = core.registered_tools[tname]
 		if tdef and tdef._mcl_diggroups then
 			for group, _ in pairs(tdef._mcl_diggroups) do
-				itemstack:add_wear(mcl_autogroup.get_wear(itemstack:get_name(), group))
+				local wear = mcl_autogroup.get_wear(tname, group)
+				mcl_util.use_item_durability(itemstack, nil, wear)
 				return itemstack
 			end
 		end

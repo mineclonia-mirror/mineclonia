@@ -914,7 +914,7 @@ register_minecart(
 		local held = clicker:get_wielded_item()
 		if core.get_item_group(held:get_name(),"flint_and_steel") > 0 then
 			if not core.is_creative_enabled(clicker:get_player_name()) then
-				held:add_wear(65535/65) -- 65 uses
+				mcl_util.use_item_durability(held, 1)
 				local index = clicker:get_wield_index()
 				local inv = clicker:get_inventory()
 				inv:set_stack("main", index, held)

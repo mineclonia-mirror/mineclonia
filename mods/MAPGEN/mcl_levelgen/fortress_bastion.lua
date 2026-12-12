@@ -162,7 +162,7 @@ mcl_levelgen.register_template_pool ("mcl_levelgen:bastion_treasure_ramparts", {
 
 local function bastion_remnant_enchant (stack, pr)
 	mcl_enchanting.enchant_uniform_randomly (stack, {}, pr)
-	stack:add_wear (pr:next (0, 13107))
+	mcl_util.use_item_durability(stack, nil, pr:next(0, 13107))
 end
 
 ------------------------------------------------------------------------

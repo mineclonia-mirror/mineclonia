@@ -74,7 +74,7 @@ function creeper_defs:on_rightclick (clicker)
 		if not core.is_creative_enabled(clicker:get_player_name()) then
 			-- Wear tool
 			local wdef = item:get_definition()
-			item:add_wear(1000)
+			mcl_util.use_item_durability(item, 1)
 			-- Tool break sound
 			if item:get_count() == 0 and wdef.sound and wdef.sound.breaks then
 				core.sound_play(wdef.sound.breaks, {pos = clicker:get_pos(), gain = 0.5}, true)
