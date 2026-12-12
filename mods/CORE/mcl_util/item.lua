@@ -18,31 +18,18 @@ function mcl_util.is_fuel(item)
 end
 
 function mcl_util.calculate_durability(itemstack)
-	local name = itemstack:get_name()
-	local unbreaking_level = mcl_enchanting.get_enchantment(itemstack, "unbreaking")
-	local armor_uses = core.get_item_group(name, "mcl_armor_uses")
-	local elytra = core.get_item_group(name, "elytra")
-
 	local uses
+	local name = itemstack:get_name()
+	local armor_uses = core.get_item_group(name, "mcl_armor_uses")
 
 	if armor_uses > 0 then
 		uses = armor_uses
-		if unbreaking_level > 0 then
-			if elytra <= 0 then
-				uses = uses / (0.6 + 0.4 / (unbreaking_level + 1))
-			else
-				uses = uses * (unbreaking_level + 1)
-			end
-		end
 	else
 		local def = itemstack:get_definition()
 		if def then
 			local fixed_uses = def._mcl_uses
 			if fixed_uses then
 				uses = fixed_uses
-				if unbreaking_level > 0 then
-					uses = uses * (unbreaking_level + 1)
-				end
 			end
 		end
 
@@ -54,9 +41,25 @@ function mcl_util.calculate_durability(itemstack)
 end
 
 function mcl_util.use_item_durability(itemstack, n)
+	local chance = 0
+	local item_name = itemstack:get_name()
+	local elytra = core.get_item_group(item_name, "elytra")
+	local armor_uses = core.get_item_group(item_name, "mcl_armor_uses")
+	local unbreaking = mcl_enchanting.get_enchantment(itemstack, "unbreaking")
+
+	if unbreaking > 0 then
+		if armor_uses > 0 and elytra == 0 then
+			chance = 0.6 + 0.4 / (unbreaking + 1)
+		else
+			chance = 1.0 / (unbreaking + 1)
+		end
+	end
+
 	if n > 0 then
 		local uses = mcl_util.calculate_durability(itemstack)
-		itemstack:add_wear_by_uses (math.floor (uses / n))
+		if math.random() < chance then
+			itemstack:add_wear_by_uses(math.floor(uses / n))
+		end
 	end
 end
 
