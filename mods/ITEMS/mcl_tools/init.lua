@@ -103,7 +103,7 @@ local function on_tool_place(itemstack, placer, pointed_thing, tool)
 		if tdef and tdef._mcl_diggroups then
 			for group, _ in pairs(tdef._mcl_diggroups) do
 				local wear = mcl_autogroup.get_wear(tname, group)
-				mcl_util.use_item_durability(itemstack, nil, wear)
+				mcl_util.use_item_durability(itemstack, -wear)
 				return itemstack
 			end
 		end
@@ -281,7 +281,7 @@ core.register_tool("mcl_tools:shears", {
 		if core.get_item_group(dropnode.name, "honey_level") == 5 then
 			core.swap_node(droppos, {name = dropnode.name:gsub("_5", ""), param2 = dropnode.param2})
 			core.add_item(vector.add(droppos, dropdir), "mcl_honey:honeycomb 3")
-			mcl_util.use_item_durability(stack, 1)
+			mcl_util.use_item_durability(stack)
 		end
 		return stack
 	end,

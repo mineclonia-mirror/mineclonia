@@ -13,7 +13,7 @@ local function carve_pumpkin(itemstack, placer, pointed_thing)
 		-- Add wear (as if digging a shearsy node)
 		local toolname = itemstack:get_name()
 		local wear = mcl_autogroup.get_wear(toolname, "shearsy")
-		mcl_util.use_item_durability(itemstack, nil, wear)
+		mcl_util.use_item_durability(itemstack, -wear)
 	end
 	core.sound_play({name="default_grass_footstep", gain=1}, {pos = pointed_thing.above}, true)
 	local dir = vector.subtract(pointed_thing.under, pointed_thing.above)

@@ -187,7 +187,7 @@ function elytra_entity:consume_durability(dtime)
 			self:detach(player)
 			mcl_armor.disable_elytra (itemstack)
 		else
-			mcl_util.use_item_durability(itemstack, 1)
+			mcl_util.use_item_durability(itemstack)
 			inv:set_stack("armor", 3, itemstack)
 		end
 

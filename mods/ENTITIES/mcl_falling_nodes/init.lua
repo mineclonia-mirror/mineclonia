@@ -34,7 +34,7 @@ local function deal_falling_damage(self, _)
 					local helmet = inv:get_stack("armor", 2)
 					if core.get_item_group(helmet:get_name(), "combat_armor") > 0 then
 						damage = damage / 4 * 3
-						mcl_util.use_item_durability(helmet, 1)
+						mcl_util.use_item_durability(helmet)
 						inv:set_stack("armor", 2, helmet)
 					end
 				end

@@ -272,7 +272,7 @@ function mcl_bows.player_shoot (player, wielditem, usetime_us)
 	end
 
 	if has_shot and not core.is_creative_enabled(player:get_player_name()) then
-		mcl_util.use_item_durability(wielditem, 1)
+		mcl_util.use_item_durability(wielditem)
 	end
 	player:set_wielded_item (wielditem)
 end

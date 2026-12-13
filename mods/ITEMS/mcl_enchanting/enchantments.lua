@@ -541,19 +541,6 @@ mcl_enchanting.register_enchantment("unbreaking", {
 	disallow = {non_combat_armor = true},
 	weight = 5,
 	description = S("Increases item durability."),
-	on_enchant = function(itemstack, level)
-		local name = itemstack:get_name()
-		if not core.registered_tools[name].tool_capabilities then
-			return
-		end
-
-		local tool_capabilities = itemstack:get_tool_capabilities()
-		tool_capabilities.punch_attack_uses = tool_capabilities.punch_attack_uses * (1 + level)
-		itemstack:get_meta():set_tool_capabilities(tool_capabilities)
-
-		-- Updating digging durability is handled by update_groupcaps
-		-- which is called from load_enchantments.
-	end,
 	requires_tool = true,
 	power_range_table = {{5, 61}, {13, 71}, {21, 81}},
 	inv_combat_tab = true,

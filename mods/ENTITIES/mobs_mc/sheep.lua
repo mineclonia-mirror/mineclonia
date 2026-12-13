@@ -180,7 +180,7 @@ function sheep:on_rightclick (clicker)
 		self.drops = {{ name = "mcl_mobitems:mutton", chance = 1, min = 1, max = 2 },}
 		if not core.is_creative_enabled(clicker:get_player_name()) then
 			local wear = mcl_autogroup.get_wear(item_name, "shearsy")
-			mcl_util.use_item_durability(item, nil, wear)
+			mcl_util.use_item_durability(item, -wear)
 			clicker:get_inventory():set_stack("main", clicker:get_wield_index(), item)
 		end
 		return
