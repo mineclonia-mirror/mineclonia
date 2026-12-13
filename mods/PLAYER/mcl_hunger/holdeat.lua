@@ -162,7 +162,8 @@ local function get_sprite_scale(player)
 	}
 end
 
-controls.register_on_hold (function (player, key)
+controls.register_on_hold (function (player, key, _, elapsed_us)
+	if elapsed_us < 200000 then return end
 	if not is_player_trying_to_eat (player, key) then
 		-- special case. can happen when the player switches the wielded item while eating
 		if key == "RMB" and eat_duration[player] then

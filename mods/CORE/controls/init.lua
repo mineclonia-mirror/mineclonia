@@ -53,15 +53,17 @@ mcl_player.register_globalstep(function(player)
 			for _, func in pairs(controls.registered_on_press) do
 				func(player, cname)
 			end
-			controls.players[player_name][cname] = {true, os.clock()}
+			controls.players[player_name][cname] = {true, core.get_us_time()}
 		elseif cbool==true and controls.players[player_name][cname][1]==true then
+			local elapsed = core.get_us_time() - controls.players[player_name][cname][2]
 			for _, func in pairs(controls.registered_on_hold) do
-				func(player, cname, os.clock()-controls.players[player_name][cname][2])
+				func(player, cname, elapsed/1000000, elapsed)
 			end
 		--Release a key
 		elseif cbool==false and controls.players[player_name][cname][1]==true then
+			local elapsed = core.get_us_time() - controls.players[player_name][cname][2]
 			for _, func in pairs(controls.registered_on_release) do
-				func(player, cname, os.clock()-controls.players[player_name][cname][2])
+				func(player, cname, elapsed/1000000, elapsed)
 			end
 			controls.players[player_name][cname] = {false}
 		end
