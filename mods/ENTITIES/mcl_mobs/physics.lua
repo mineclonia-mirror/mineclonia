@@ -565,7 +565,7 @@ function mob_class:apply_environment_damage (attach_pos, immersion_depth,
 					self:fast_ignite (10.0)
 				elseif math.random (2) == 1 then
 					local stack = ItemStack (self.armor_list.head)
-					mcl_util.use_item_durability (stack, 1)
+					mcl_util.use_item_durability (stack)
 					-- Apply wear to head armor.
 					self.armor_list.head = stack:to_string ()
 					if stack:is_empty () then

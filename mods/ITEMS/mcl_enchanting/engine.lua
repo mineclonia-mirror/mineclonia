@@ -329,7 +329,7 @@ local function get_after_use_callback(itemdef)
 	-- after_use was registered.
 	return function(itemstack, user, _, digparams)
 		if not core.is_creative_enabled(user:get_player_name()) then
-			mcl_util.use_item_durability(itemstack, nil, digparams.wear)
+			mcl_util.use_item_durability(itemstack, -digparams.wear)
 		end
 
 		--local enchantments = mcl_enchanting.get_enchantments(itemstack)

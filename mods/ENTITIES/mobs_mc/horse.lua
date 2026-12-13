@@ -888,7 +888,7 @@ function horse:on_rightclick (clicker)
 			core.sound_play("mcl_tools_shears_cut", {pos = pos}, true)
 			if not creative then
 				local wear = mcl_autogroup.get_wear(iname, "shearsy")
-				mcl_util.use_item_durability(item, nil, wear)
+				mcl_util.use_item_durability(item, -wear)
 				clicker:get_inventory():set_stack("main", clicker:get_wield_index(), item)
 			end
 			return

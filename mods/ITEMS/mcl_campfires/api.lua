@@ -213,7 +213,7 @@ function mcl_campfires.register_campfire(name, def)
 						local toolname = itemstack:get_name()
 						local wear = mcl_autogroup.get_wear(toolname, "shovely")
 						if wear then
-							mcl_util.use_item_durability(itemstack, nil, wear)
+							mcl_util.use_item_durability(itemstack, -wear)
 						end
 					end
 					node.name = name

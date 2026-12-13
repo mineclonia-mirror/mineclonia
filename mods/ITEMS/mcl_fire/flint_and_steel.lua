@@ -45,7 +45,7 @@ core.register_tool("mcl_fire:flint_and_steel", {
 			core.sound_play(idef.sound.breaks, {pos=user:get_pos(), gain=0.5}, true)
 		end
 		if (not core.is_creative_enabled(user:get_player_name())) and used == true then
-			mcl_util.use_item_durability(itemstack, 1)
+			mcl_util.use_item_durability(itemstack)
 		end
 		return itemstack
 	end,
@@ -66,7 +66,7 @@ core.register_tool("mcl_fire:flint_and_steel", {
 			success = true
 		end
 		if success and not core.is_creative_enabled("") then
-			mcl_util.use_item_durability(stack, 1)
+			mcl_util.use_item_durability(stack)
 		end
 		return stack
 	end,

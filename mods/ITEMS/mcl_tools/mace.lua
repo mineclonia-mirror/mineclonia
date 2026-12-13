@@ -107,7 +107,7 @@ core.register_tool("mcl_tools:mace", {
 					}, nil)
 
 					if not core.is_creative_enabled(user:get_player_name()) then
-						mcl_util.use_item_durability(itemstack, 1)
+						mcl_util.use_item_durability(itemstack)
 						return mcl_util.return_itemstack_if_alive(user, itemstack)
 					end
 				end

@@ -698,7 +698,7 @@ function mcl_core.make_dirtpath(itemstack, placer, pointed_thing)
 			-- Add wear (as if digging a shovely node)
 			local toolname = itemstack:get_name()
 			local wear = mcl_autogroup.get_wear(toolname, "shovely")
-			mcl_util.use_item_durability(itemstack, nil, wear)
+			mcl_util.use_item_durability(itemstack, -wear)
 		end
 		core.sound_play({name="default_grass_footstep", gain=1}, {pos = above}, true)
 		core.set_node(pointed_thing.under, {name="mcl_core:grass_path"})

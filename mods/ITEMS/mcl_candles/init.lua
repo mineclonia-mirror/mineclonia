@@ -352,7 +352,7 @@ local tpl_cake = {
 				if core.get_item_group(itemstack:get_name(), "flint_and_steel") > 0 then
 					core.swap_node(pos, {name = node.name .. "_lit", param2 = node.param2})
 					if not core.is_creative_enabled(clicker:get_player_name()) then
-						mcl_util.use_item_durability(itemstack, 1)
+						mcl_util.use_item_durability(itemstack)
 					end
 				end
 			end

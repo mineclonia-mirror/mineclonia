@@ -607,7 +607,7 @@ function mob_class:on_punch(hitter, tflp, tool_capabilities, dir)
 	and tool_capabilities.punch_attack_uses > 0
 	and weapon then
 		local wear = math.floor(65535/tool_capabilities.punch_attack_uses)
-		mcl_util.use_item_durability(weapon, nil, wear)
+		mcl_util.use_item_durability(weapon, -wear)
 		hitter:set_wielded_item(weapon)
 	end
 	-- Don't access the weapon item stack below, because it may now - after

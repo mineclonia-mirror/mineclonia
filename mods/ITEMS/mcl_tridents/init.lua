@@ -650,7 +650,7 @@ function mcl_tridents.shoot_trident (stack, obj, pos, yaw, pitch, dir, collectab
 		end
 		entity._loyalty
 			= mcl_enchanting.get_enchantment (stack, "loyalty")
-		mcl_util.use_item_durability (stack, 1)
+		mcl_util.use_item_durability (stack)
 		entity._itemstack = stack
 		entity._can_pick_up = collectable
 		if riptide_level > 0 then
@@ -714,7 +714,7 @@ function mcl_tridents.player_shoot (player, stack)
 		if not creative and riptide <= 0 then
 			player:set_wielded_item (stack)
 		elseif not creative then
-			mcl_util.use_item_durability (item, 1)
+			mcl_util.use_item_durability (item)
 			player:set_wielded_item (item)
 		end
 		return true
@@ -794,7 +794,7 @@ controls.register_on_release (function (player, key)
 		if elytra.active then
 			elytra.riptide = 0.05
 			if not creative then
-				mcl_util.use_item_durability (wielditem, 1)
+				mcl_util.use_item_durability (wielditem)
 				player:set_wielded_item (wielditem)
 			end
 		else
