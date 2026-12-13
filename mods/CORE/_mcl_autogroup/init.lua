@@ -398,6 +398,7 @@ local function overwrite()
 
 		if core.get_item_group(name, "eatable") > 0 then
 			overrides.touch_interaction = "short_dig_long_place"
+			overrides._mcl_emulate_rightclick = true
 		end
 		-- Changes the color of the description based on item's rarity.
 		-- It runs before `tt` adds the snippets to the description.

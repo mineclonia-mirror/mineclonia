@@ -350,6 +350,39 @@ function mcl_player.set_inventory_formspec (player, formspec, priority)
 	end
 end
 
+-- On the touch UI some items (e.g. food) need to have their touch interaction
+-- overridden to 'short_dig_long_place', because they require the "place" action
+-- to be sustained for their interaction (e.g. eating). The consequence is that
+-- these items can't be used for digging and a short tap will cause a "punch"
+-- interaction instead of the place "interaction" with the default touch
+-- interaction setting. The first problem can't be solved, but for nodes that
+-- use the default on_punch the short tap interaction of items marked with
+--   _mcl_emulate_rightclick = true
+-- gets reinterpreted as a "place" interaction.
+local default_node_punch = core.node_punch
+function core.node_punch(pos, node, player, pointed_thing)
+	local pname = player:get_player_name ()
+	local pinfo = core.get_player_window_information (pname)
+	if pinfo and pinfo.touch_controls then
+		local itemstack = player:get_wielded_item ()
+		local itemdef = itemstack:get_definition ()
+		if itemdef and itemdef._mcl_emulate_rightclick then
+			if pointed_thing and pointed_thing.type == "node" then
+				local meta = core.get_meta (pos)
+				local fs = meta:get_string ("formspec")
+				if fs ~= "" then
+					core.show_formspec(pname, node.name, fs)
+				end
+			end
+			local rc = mcl_util.call_on_rightclick (itemstack, player, pointed_thing)
+			if rc then
+				player:set_wielded_item(rc)
+			end
+		end
+	end
+	default_node_punch(pos, node, player, pointed_thing)
+end
+
 local modpath = core.get_modpath(core.get_current_modname())
 dofile(modpath.."/animations.lua")
 dofile(modpath.."/settings.lua")
