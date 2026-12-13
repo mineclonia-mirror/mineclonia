@@ -27,7 +27,6 @@ core.register_node("mcl_nether:glowstone", {
 		cap = 4,
 	},
 	_on_dispense = function(stack, _, droppos, dropnode, _)
-		print(dump(dropnode))
 		if core.get_item_group(dropnode.name, "respawn_anchor") > 0 then
 			if mcl_beds.charge_respawn_anchor(droppos, dropnode) then
 				return nil
