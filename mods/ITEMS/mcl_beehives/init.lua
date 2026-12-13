@@ -41,7 +41,7 @@ local honey_harvest = function(pos, node, player, itemstack)
 			core.add_item(pos, "mcl_honey:honeycomb 3")
 			if not core.is_creative_enabled(player:get_player_name()) then
 				local idef = itemstack:get_definition()
-				mcl_util.use_item_durability(itemstack, 1)
+				mcl_util.use_item_durability(itemstack)
 				if itemstack:get_count() == 0 and idef.sound and idef.sound.breaks then
 					core.sound_play(idef.sound.breaks, {pos=player:get_pos(), gain=0.5}, true)
 				end

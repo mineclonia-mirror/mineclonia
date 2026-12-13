@@ -304,7 +304,7 @@ local function brush_node(itemstack, user, pointed_thing)
 			item_entities[ph] = nil
 			core.swap_node(pos,{name = def._mcl_sus_nodes_parent})
 			if not core.is_creative_enabled(user and user:get_player_name()) then
-				mcl_util.use_item_durability(itemstack, 1)
+				mcl_util.use_item_durability(itemstack)
 			end
 		elseif item_entities[ph]._stage <= 0 then
 			core.swap_node(pos,{name=def._mcl_sus_nodes_main})
