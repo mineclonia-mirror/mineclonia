@@ -47,16 +47,28 @@ function mcl_armor.colorize_leather_armor(itemstack, colorstring)
 	return itemstack
 end
 
-
 function mcl_armor.wash_leather_armor(itemstack)
-	if not itemstack or itemstack:get_definition().groups.armor_leather ~= 1 then
+	if not itemstack or core.get_item_group(itemstack:get_name(), "armor_leather") ~= 1 then
 		return
 	end
+	local inventory_image = ""
+	local color_removed = true
 	local meta = itemstack:get_meta()
+	local color = meta:get_string("mcl_armor:color")
+	if color == "" then
+		return itemstack, false
+	end
+	local inv_overlay = meta:get_string("mcl_armor:inv")
+	local trim_material = meta:get_string("mcl_armor:trim_material")
+	if inv_overlay ~= "" and trim_material ~= "" then
+		local item_defs = itemstack:get_definition()
+		inventory_image = item_defs.inventory_image..inv_overlay
+		color_removed = color ~= ""
+	end
 	meta:set_string("mcl_armor:color", "")
-	meta:set_string("inventory_image", "")
+	meta:set_string("inventory_image", inventory_image)
 	tt.reload_itemstack_description(itemstack)
-	return itemstack
+	return itemstack, color_removed
 end
 
 mcl_armor.register_set({
@@ -80,12 +92,12 @@ mcl_armor.register_set({
 	on_place = function(itemstack, placer, pointed_thing)
 		if mcl_util.check_position_protection(pointed_thing.under, placer) then return itemstack end
 		if core.get_item_group(core.get_node(pointed_thing.under).name, "cauldron_water") <= 0 then return end
-		if mcl_cauldrons.add_level(pointed_thing.under, -1) then
-			local outcome = mcl_armor.wash_leather_armor(itemstack)
-			if outcome then
+		local outcome, color_removed = mcl_armor.wash_leather_armor(itemstack)
+		if outcome and color_removed then
+			if mcl_cauldrons.add_level(pointed_thing.under, -1) then
 				core.sound_play("mcl_potions_bottle_pour", {pos=pointed_thing.under, gain=0.5, max_hear_range=16}, true)
-				return outcome
 			end
+			return outcome
 		end
 	end,
 })

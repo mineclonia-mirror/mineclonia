@@ -454,10 +454,12 @@ function mcl_armor.update(obj)
 end
 
 function mcl_armor.trim(itemstack, overlay, trim_material)
+	local name = itemstack:get_name()
 	local def = itemstack:get_definition()
-	if not def._mcl_armor_texture and not mcl_armor.trims.blacklisted[itemstack:get_name()] then return end
-	local meta = itemstack:get_meta()
 
+	if not def._mcl_armor_texture and not mcl_armor.trims.blacklisted[name] then return end
+
+	local meta = itemstack:get_meta()
 	local piece_overlay = overlay
 	local inv_overlay = ""
 	local piece_type = def._mcl_armor_element
@@ -475,6 +477,8 @@ function mcl_armor.trim(itemstack, overlay, trim_material)
 		inv_overlay = "^(boots_trim.png"
 		piece_overlay = piece_overlay .. "_boots"
 	end
+
+	local inv_image = def.inventory_image
 	local color = trim_material:get_definition()._mcl_armor_trim_color
 
 	inv_overlay = inv_overlay .. "^[colorize:" .. color .. ":150)"
@@ -482,10 +486,15 @@ function mcl_armor.trim(itemstack, overlay, trim_material)
 
 	piece_overlay = "^(" .. piece_overlay .. "^[colorize:" .. color .. ":150)"
 
+	if core.get_item_group(name, "armor_leather") == 1 then
+		local color = meta:get_string("mcl_armor:color")
+		inv_image = inv_image.."^"..inv_image:gsub(".png$", "_desat.png").."^[multiply:"..color
+	end
+
 	meta:set_string("mcl_armor:trim_overlay" , piece_overlay) -- set textures to render on the player, will work for clients below 5.8 as well
 	meta:set_string("mcl_armor:trim_material", trim_material:get_name())
 	meta:set_string("mcl_armor:inv", inv_overlay) -- make 5.8+ clients display the fancy inv image, older ones will see no change in the *inventory* image
-	meta:set_string("inventory_image", def.inventory_image .. inv_overlay) -- dont use reload_inv_image as it's a one liner in this enviorment
+	meta:set_string("inventory_image", inv_image .. inv_overlay) -- dont use reload_inv_image as it's a one liner in this enviorment
 end
 
 function mcl_armor.reload_trim_inv_image(itemstack)
