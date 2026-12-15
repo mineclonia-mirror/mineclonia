@@ -632,16 +632,15 @@ local function load_map_error ()
 		z_start = 0,
 		scale = 1,
 	}
-	local file = assert (io.open (modpath .. "/error.zst", "rb"))
-	local data = file:read ("*all")
-	file:close ()
 
-	local str = assert (core.decompress (data, "zstd"))
+	local texture_file = assert (io.open (modpath .. "/error.tga", "rb"))
+	local texture_data = texture_file:read ("*all")
+	texture_file:close()
 	map.data = {}
-	map.heightmap = {}
-	local offset = (HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH * 4)
-	deserialize_data (map.data, str, 0)
-	deserialize_data (map.heightmap, str, offset)
+	deserialize_texture (map.data, texture_data, 18)
+
+	map.heightmap = alloc_heightmap_data()
+
 	return map
 end
 
