@@ -46,6 +46,7 @@ local bee = {
 	movement_speed = 4.0,
 	airborne = true,
 	makes_footstep_sound = false,
+	tracking_distance = 48.0,
 	chase_owner_distance = 5.0,
 	stop_chasing_distance = 1.0,
 	pace_height = 7,
@@ -206,27 +207,6 @@ function bee:airborne_pacing_target(pos, width, height, groups)
 	return target
 end
 
-function bee:_alert_other_bees()
-	local self_pos = self.object:get_pos()
-	local aa = vector.offset(self_pos, -self.view_range, -10, -self.view_range)
-	local bb = vector.offset(self_pos, self.view_range, 10, self.view_range)
-	for object in core.objects_in_area(aa, bb) do
-		local entity = object:get_luaentity()
-		if entity and entity.name == "mobs_mc:bee"
-			and not entity.attack and entity ~= self then
-			entity:do_attack(self.attack, 15)
-			self:update_textures()
-		end
-	end
-end
-
-function bee:retaliate_against(source)
-	if source:is_player() then
-		mob_class.retaliate_against(self, source)
-		self:update_textures()
-	end
-end
-
 function bee:_get_overlaid_texture()
 	local base = "mobs_mc_bee" .. (self._got_nectar and "_nectar" or "") .. ".png"
 	local angry = self.attack and "mobs_mc_bee_angry_e.png"
@@ -244,6 +224,8 @@ function bee:update_textures()
 	self.base_selbox = self.initial_properties.selectionbox
 end
 
+local bee_search_predicate = mcl_mobs.build_search_predicate({"mobs_mc:bee"})
+
 function bee:ai_step(dtime)
 	local pos = self.object:get_pos()
 
@@ -256,7 +238,8 @@ function bee:ai_step(dtime)
 	elseif self.attack and not self.dead then
 		self._alert_interval = self._alert_interval - dtime
 		if self._alert_interval <= 0 then
-			self:_alert_other_bees()
+			local objects = self:objects_for_targeting(pos, 10)
+			self:broadcast_attack(pos, self.attack, objects, bee_search_predicate)
 			self._alert_interval = mcl_util.float_random(2, 5)
 		end
 	elseif self._home and vector.distance(pos, self._home) < 2.5 then
@@ -293,6 +276,11 @@ bee.ai_functions = {
 bee.gwp_penalties = table.copy(mob_class.gwp_penalties)
 bee.gwp_penalties.DANGER_FIRE = -1.0
 bee.gwp_penalties.DAMAGE_FIRE = -1.0
+
+bee._targeting_rules = {
+	mcl_mobs.build_retaliation_target_rule (nil, true, {"mobs_mc:bee",}),
+	mcl_mobs.build_alert_receiver_rule (),
+}
 
 mcl_mobs.register_mob("mobs_mc:bee", bee)
 

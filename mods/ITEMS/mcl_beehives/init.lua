@@ -217,7 +217,7 @@ function mcl_beehives.release_bees(pos, bees, digger)
 				if digger and o then
 					local l = o:get_luaentity()
 					if l then
-						l:do_attack(digger)
+						l:receive_attack(digger)
 					end
 				end
 			end
