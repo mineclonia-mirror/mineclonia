@@ -112,7 +112,6 @@ local function check_active_tracks()
 			active_tracks[k] = nil
 		end
 	end
-
 end
 
 core.register_on_leaveplayer(function(player)
@@ -131,22 +130,43 @@ core.register_craft({
 	}
 })
 
+local function spit_disc(meta, inv, pos)
+	local record = inv:get_stack("main", 1)
+	local dropped_item = core.add_item(pos, record)
+	-- Rotate record to match with “slot” texture
+	dropped_item:set_yaw(math.pi/2)
+	inv:set_stack("main", 1, "")
+	meta:set_string("mcl_jukebox:playing", "")
+end
+
 local function play_record(pos, itemstack, player)
 	local item_name = itemstack:get_name()
 	-- ensure the jukebox uses the new record names for old records
 	local name = core.registered_aliases[item_name] or item_name
 	local ph = core.hash_node_position(pos)
+	local meta = core.get_meta(pos)
 	if mcl_jukebox.registered_records[name] then
+		local record_defs = mcl_jukebox.registered_records[name]
 		if active_tracks[ph] then
 			core.sound_stop(active_tracks[ph])
 			active_tracks[ph] = nil
 		end
-		active_tracks[ph] = core.sound_play(mcl_jukebox.registered_records[name].sound, {
+		active_tracks[ph] = core.sound_play(record_defs.sound, {
 			gain = 1,
 			pos = pos,
 			max_hear_distance = HEAR_DISTANCE,
 		})
+		meta:set_string("mcl_jukebox:playing", name)
 		now_playing(player, name)
+		local duration = record_defs.duration
+		if duration then
+			core.after(duration, function()
+				local inv = meta and meta:get_inventory()
+				if not (inv and active_tracks[ph]) then return end
+				spit_disc(meta, inv, pos)
+				active_tracks[ph] = nil
+			end)
+		end
 		return true
 	end
 	return false
@@ -167,7 +187,7 @@ core.register_node("mcl_jukebox:jukebox", {
 		local inv = meta:get_inventory()
 		inv:set_size("main", 1)
 	end,
-	on_rightclick= function(pos, _, clicker, itemstack, _)
+	on_rightclick = function(pos, _, clicker, itemstack, _)
 		if not clicker then return itemstack end
 		local cname = clicker:get_player_name()
 		local ph = core.hash_node_position(pos)
@@ -182,14 +202,7 @@ core.register_node("mcl_jukebox:jukebox", {
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 			end
-			local lx = pos.x
-			local ly = pos.y+1
-			local lz = pos.z
-			local record = inv:get_stack("main", 1)
-			local dropped_item = core.add_item({x=lx, y=ly, z=lz}, record)
-			-- Rotate record to match with “slot” texture
-			dropped_item:set_yaw(math.pi/2)
-			inv:set_stack("main", 1, "")
+			spit_disc(meta, inv, vector.offset(pos, 0, 1, 0))
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 				active_tracks[ph] = nil
@@ -256,6 +269,7 @@ core.register_node("mcl_jukebox:jukebox", {
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 				active_tracks[ph] = nil
+				meta:set_string("mcl_jukebox:playing", "")
 			end
 			if active_huds[name] then
 				digger:hud_remove(active_huds[name])
@@ -273,6 +287,7 @@ mcl_jukebox.register_record({
 	title = "The Evil Sister (Jordach's Mix)",
 	author = "SoundHelix",
 	id = "13",
+	duration = 288,
 	texture = "mcl_jukebox_record_13.png",
 	sound = "mcl_jukebox_track_1",
 	exclude_from_creeperdrop = false,
@@ -282,6 +297,7 @@ mcl_jukebox.register_record({
 	title = "The Energetic Rat (Jordach's Mix)",
 	author = "SoundHelix",
 	id = "wait",
+	duration = 197,
 	texture = "mcl_jukebox_record_wait.png",
 	sound = "mcl_jukebox_track_2",
 	comparator_signal = 12,
@@ -290,6 +306,7 @@ mcl_jukebox.register_record({
 	title = "Eastern Feeling",
 	author = "Jordach",
 	id = "blocks",
+	duration = 230,
 	texture = "mcl_jukebox_record_blocks.png",
 	sound = "mcl_jukebox_track_3",
 	comparator_signal = 3,
@@ -298,6 +315,7 @@ mcl_jukebox.register_record({
 	title = "Minetest",
 	author = "Jordach",
 	id = "far",
+	duration = 271,
 	texture = "mcl_jukebox_record_far.png",
 	sound = "mcl_jukebox_track_4",
 	comparator_signal = 5,
@@ -306,6 +324,7 @@ mcl_jukebox.register_record({
 	title =  "Soaring over the sea",
 	author =  "mactonite",
 	id = "chirp",
+	duration = 205,
 	texture = "mcl_jukebox_record_chirp.png",
 	sound = "mcl_jukebox_track_5",
 	exclude_from_creeperdrop = true,
@@ -315,6 +334,7 @@ mcl_jukebox.register_record({
 	title = "Winter Feeling",
 	author = "Tom Peter",
 	id = "strad",
+	duration = 236,
 	texture = "mcl_jukebox_record_strad.png",
 	sound = "mcl_jukebox_track_6",
 	comparator_signal = 9,
@@ -323,6 +343,7 @@ mcl_jukebox.register_record({
 	title = "Synthgroove (Jordach's Mix)",
 	author = "HeroOfTheWinds",
 	id = "mellohi",
+	duration = 125,
 	texture = "mcl_jukebox_record_mellohi.png",
 	sound = "mcl_jukebox_track_7",
 	comparator_signal = 7,
@@ -331,10 +352,67 @@ mcl_jukebox.register_record({
 	title = "The Clueless Frog (Jordach's Mix)",
 	author = "SoundHelix",
 	id = "mall",
+	duration = 643,
 	texture = "mcl_jukebox_record_mall.png",
 	sound = "mcl_jukebox_track_8",
 	exclude_from_creeperdrop = true,
 	comparator_signal = 6,
 })
 
+local note_colors = {
+	"#59E800",
+	"#82CE00",
+	"#ACAC00",
+	"#CE8400",
+	"#E85900",
+	"#F92E00",
+	"#FF0606",
+	"#F9002E",
+	"#E80059",
+	"#CE0082",
+	"#AC00AC",
+	"#8200CE",
+	"#5900E8",
+	"#2E00F9",
+	"#0606FF",
+	"#002EF9",
+	"#0059E8",
+	"#0082CE",
+	"#00ACAC",
+	"#00CE82",
+	"#00E859",
+	"#00F92E",
+	"#06FF06",
+	"#2EF900",
+	"#59E800"
+}
+
+mcl_jukebox.note_colors = note_colors
+
 --add backward compatibility
+core.register_abm({
+	label = "Spawn note particle while playing record",
+	nodenames = {"mcl_jukebox:jukebox"},
+	chance = 1,
+	interval = 2,
+	action = function(pos)
+		local meta = core.get_meta(pos)
+		local inv = meta:get_inventory()
+		local record = inv:get_stack("main", 1)
+		local ph = core.hash_node_position(pos)
+		local playing = meta:get_string("mcl_jukebox:playing")
+		if not (record and active_tracks[ph]) or playing == "" then
+			return
+		end
+		local note_color = note_colors[math.random(1, #note_colors)]
+		core.add_particle({
+			texture = "mcl_particles_note.png^[colorize:"..note_color..":92",
+			pos = { x = pos.x, y = pos.y + 0.35, z = pos.z },
+			velocity = { x = 0, y = 2, z = 0 },
+			acceleration = { x = 0, y = -2, z = 0 },
+			expirationtime = 1.0,
+			collisiondetection = false,
+			size = 3,
+		})
+	end
+})
