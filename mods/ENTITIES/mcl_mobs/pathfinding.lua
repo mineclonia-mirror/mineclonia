@@ -465,9 +465,7 @@ local function manhattan3d (ax, ay, az, bx, by, bz)
 	return math.abs (ax - bx) + math.abs (az - bz) + math.abs (ay - by)
 end
 
-local function d (node1, node2)
-	return vector.distance (node1, node2)
-end
+local d = vector.distance
 
 local function h_to_nearest_target (node, context)
 	local best_distance
