@@ -4694,7 +4694,7 @@ function villager:preview_trades (self_pos, dtime)
 			self._player_wielditem = nil
 			self._displayed_trades = nil
 		end
-		if self._wielditem ~= "" then
+		if self._wielditem then
 			self:set_wielditem (ItemStack ())
 		end
 	end
