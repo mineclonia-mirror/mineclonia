@@ -38,8 +38,12 @@ end
 
 function awards.player(name)
 	assert(type(name) == "string")
-	local data = __player_data[name] or {}
-	__player_data[name] = data
+	local data = __player_data[name]
+	if data == nil then
+		core.log("warning", "[awards] attempt to access offline player awards. This is not supported anymore")
+		data = {}
+		__player_data[name] = data
+	end
 
 	data.name     = data.name or name
 	data.unlocked = data.unlocked or {}
