@@ -1,7 +1,6 @@
-local S = core.get_translator(core.get_current_modname())
-
 local modname = core.get_current_modname()
 local modpath = core.get_modpath(modname)
+local S = core.get_translator(modname)
 
 local shelf_mushroom_canditates = {
 	{

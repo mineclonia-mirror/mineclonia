@@ -1,6 +1,7 @@
 -- Tree nodes: Wood, Wooden Planks, Sapling, Leaves, Stripped Wood
-local S = core.get_translator(core.get_current_modname())
-local D = mcl_util.get_dynamic_translator()
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
+local D = mcl_util.get_dynamic_translator(modname)
 local extra_nodes = core.settings:get_bool("mcl_extra_nodes",true)
 
 local wood_groups = {
@@ -712,7 +713,7 @@ function mcl_trees.register_wood(name, p)
 	end
 end
 
-local modpath = core.get_modpath(core.get_current_modname())
+local modpath = core.get_modpath(modname)
 core.register_on_mods_loaded(function()
 	mcl_structures.register_structure("wood_test", {
 	filenames = {

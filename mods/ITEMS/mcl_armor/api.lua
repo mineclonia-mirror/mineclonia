@@ -1,4 +1,5 @@
 local S = core.get_translator(core.get_current_modname())
+local C = core.colorize
 
 function mcl_armor.play_equip_sound(stack, obj, pos, unequip)
 	local def = stack:get_definition()
@@ -515,8 +516,8 @@ tt.register_snippet(function(_, _, stack)
 	local trim_mat_color = trim_mat_def._mcl_armor_trim_tt_color or trim_mat_def._mcl_armor_trim_color
 	local trim_mat_desc = trim_mat_def._mcl_armor_trim_desc
 
-	return upgrade .. core.colorize(trim_mat_color, template_desc) .. "\n " ..
-		core.colorize(trim_mat_color, trim_mat_desc)
+	return upgrade .. C(trim_mat_color, template_desc) .. "\n " ..
+		C(trim_mat_color, trim_mat_desc)
 end)
 
 function mcl_armor.is_trimmed(itemstack)

@@ -1,4 +1,5 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 mcl_sculk = {}
 
 --local mt_sound_play = core.sound_play
@@ -292,6 +293,6 @@ core.register_craftitem("mcl_sculk:echo_shard", {
 	wield_image = "mcl_sculk_echo_shard.png"
 })
 
-local modpath = core.get_modpath (core.get_current_modname ())
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+local modpath = core.get_modpath(modname)
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")
 

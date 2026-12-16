@@ -1,5 +1,6 @@
 local S = core.get_translator(core.get_current_modname())
 local D = mcl_util.get_dynamic_translator()
+local C = core.colorize
 
 mcl_potions.registered_potions = {}
 -- shorthand
@@ -380,7 +381,7 @@ tt.register_snippet(function(itemstring, _, itemstack)
 		end
 	end
 
-	return core.colorize(mcl_colors.BLUE, S("Bad Omen @1: 1:40:00", mcl_util.to_roman(level)))
+	return C(mcl_colors.BLUE, S("Bad Omen @1: 1:40:00", mcl_util.to_roman(level)))
 end)
 
 mcl_potions.register_potion({
@@ -724,14 +725,14 @@ end
 local compat = "mcl_potions:compat_potion"
 local compat_arrow = "mcl_potions:compat_arrow"
 local compat_def = {
-	description = S("Unknown Potion") .. "\n" .. core.colorize("#ff0", S("Right-click to identify")),
+	description = S("Unknown Potion") .. "\n" .. C("#ff0", S("Right-click to identify")),
 	inventory_image = "mcl_potions_potion_overlay.png^[colorize:#00F:127^mcl_potions_potion_bottle.png^mcl_unknown.png",
 	groups = {not_in_creative_inventory = 1},
 	on_secondary_use = replace_legacy_potion,
 	on_place = replace_legacy_potion,
 }
 local compat_arrow_def = {
-	description = S("Unknown Tipped Arrow") .. "\n" .. core.colorize("#ff0", S("Right-click to identify")),
+	description = S("Unknown Tipped Arrow") .. "\n" .. C("#ff0", S("Right-click to identify")),
 	inventory_image = "mcl_bows_arrow_inv.png^(mcl_potions_arrow_inv.png^[colorize:#FFF:100)^mcl_unknown.png",
 	groups = {not_in_creative_inventory = 1},
 	on_secondary_use = replace_legacy_potion,

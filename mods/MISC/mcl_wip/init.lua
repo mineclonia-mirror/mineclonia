@@ -1,6 +1,7 @@
 -- Allow items or nodes to be marked as WIP (Work In Progress) or Experimental
 
 local S = core.get_translator(core.get_current_modname())
+local C = core.colorize
 
 mcl_wip = {}
 mcl_wip.registered_wip_items = {}
@@ -25,7 +26,7 @@ core.register_on_mods_loaded(function()
 		if new_description == "" then
 			new_description = name
 		end
-		new_description = new_description .. "\n"..core.colorize(mcl_colors.RED, S("(WIP)"))
+		new_description = new_description .. "\n"..C(mcl_colors.RED, S("(WIP)"))
 		core.override_item(name, {description = new_description})
 	end
 
@@ -39,7 +40,7 @@ core.register_on_mods_loaded(function()
 		if new_description == "" then
 			new_description = name
 		end
-		new_description = new_description .. "\n"..core.colorize(mcl_colors.YELLOW, S("(Temporary)"))
+		new_description = new_description .. "\n"..C(mcl_colors.YELLOW, S("(Temporary)"))
 		core.override_item(name, {description = new_description})
 	end
 end)

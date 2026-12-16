@@ -1,5 +1,6 @@
 local S = core.get_translator(core.get_current_modname())
 local F = core.formspec_escape
+local C = core.colorize
 
 local command_blocks_activated = core.settings:get_bool("mcl_enable_commandblocks", true)
 local msg_not_activated = S("Command blocks are not enabled on this server")
@@ -67,7 +68,7 @@ local function check_commands(commands, player_name)
 			if string.sub(cmd, 1, 1) == "/" then
 				msg = S("Error: The command “@1” does not exist; your command block has not been changed. Use the “help” chat command for a list of available commands. Hint: Try to remove the leading slash.", cmd)
 			end
-			return false, core.colorize(mcl_colors.RED, msg)
+			return false, C(mcl_colors.RED, msg)
 		end
 		if player_name then
 			local player_privs = core.get_player_privs(player_name)
@@ -75,7 +76,7 @@ local function check_commands(commands, player_name)
 			for cmd_priv, _ in pairs(cmddef.privs) do
 				if player_privs[cmd_priv] ~= true then
 					local msg = S("Error: You have insufficient privileges to use the command “@1” (missing privilege: @2)! The command block has not been changed.", cmd, cmd_priv)
-					return false, core.colorize(mcl_colors.RED, msg)
+					return false, C(mcl_colors.RED, msg)
 				end
 			end
 		end

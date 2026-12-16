@@ -1,4 +1,5 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 
 local sounds = mcl_sounds.node_sound_glass_defaults({
 	footstep = {name = "mcl_amethyst_amethyst_walk",  gain = 0.4},
@@ -177,7 +178,7 @@ core.register_craft({
 })
 
 -- Amethyst Growth
-local modpath = core.get_modpath (core.get_current_modname ())
+local modpath = core.get_modpath(modname)
 dofile(modpath .. "/grow.lua")
 
 -- Level generation.
