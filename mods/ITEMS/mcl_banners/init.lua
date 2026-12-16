@@ -3,6 +3,7 @@ local modname = core.get_current_modname()
 local modpath = core.get_modpath(modname)
 local S = core.get_translator(modname)
 local D = mcl_util.get_dynamic_translator(modname)
+local C = core.colorize
 
 -- Maximum number of layers which can be put on a banner by players.
 mcl_banners.max_craftable_layers = 12
@@ -89,7 +90,7 @@ function mcl_banners.update_description (itemstack, limit)
 			name = def_name:gsub(base_name, mcl_raids.ominous_banner_name)
 		end
 	else
-		name = def_name:gsub(base_name, core.colorize(tt.NAME_COLOR, name))
+		name = def_name:gsub(base_name, C(tt.NAME_COLOR, name))
 	end
 	if mcl_enchanting.is_enchanted(itemname) then -- Enchanted shield
 		local enchantments = mcl_enchanting.get_enchantments(itemstack)
@@ -132,7 +133,7 @@ function mcl_banners.make_advanced_banner_description (name, layers, limit)
 
 	-- Final string concatenations: Just a list of strings
 	local append = table.concat(layerstrings, "\n")
-	return name .. "\n" .. core.colorize(mcl_colors.GRAY, append)
+	return name .. "\n" .. C(mcl_colors.GRAY, append)
 end
 
 -- Add pattern/emblazoning crafting recipes

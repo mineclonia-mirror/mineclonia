@@ -205,9 +205,10 @@ end
 ---@param tools table
 ---@param overrides table|nil
 function mcl_tools.add_to_sets(toolname, commondefs, tools, overrides)
+	local modname = core.get_current_modname()
 	if mcl_tools.commondefs[toolname] then
 		local msg = "[mcl_tools] mod '%s' trying to register tool '%s' a second time"
-		core.log("error", msg:format(core.get_current_modname(), toolname))
+		core.log("error", msg:format(modname, toolname))
 		return
 	end
 
@@ -220,7 +221,7 @@ function mcl_tools.add_to_sets(toolname, commondefs, tools, overrides)
 			register_tool(setname, materialdefs, toolname, tooldefs, overrides)
 		else
 			local msg = "[mcl_tools] mod '%s' trying to register tool '%s' for undefined set '%s'; dependency missing?"
-			core.log("warning", msg:format(core.get_current_modname(), toolname, setname))
+			core.log("warning", msg:format(modname, toolname, setname))
 		end
 	end
 end
@@ -231,9 +232,10 @@ end
 ---@param tools table
 ---@param overrides table|nil
 function mcl_tools.register_set(setname, materialdefs, tools, overrides)
+	local modname = core.get_current_modname()
 	if mcl_tools.sets[setname] then
 		local msg = "[mcl_tools] mod '%s' trying to register set '%s' a second time"
-		core.log("error", msg:format(core.get_current_modname(), setname))
+		core.log("error", msg:format(modname, setname))
 		return
 	end
 
@@ -249,7 +251,7 @@ function mcl_tools.register_set(setname, materialdefs, tools, overrides)
 			else
 				msg = msg .. "; dependency missing?"
 			end
-			core.log("warning", msg:format(core.get_current_modname(), tool, setname))
+			core.log("warning", msg:format(modname, tool, setname))
 		end
 	end
 end

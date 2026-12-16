@@ -1,4 +1,5 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 
 local dripstone_directions =
 {
@@ -472,5 +473,5 @@ mcl_structures.register_structure("dripstone_stalagtite", {
 	end,
 })
 
-local modpath = core.get_modpath (core.get_current_modname ())
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+local modpath = core.get_modpath(modname)
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

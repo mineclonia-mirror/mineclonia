@@ -1,5 +1,6 @@
-local S = core.get_translator(core.get_current_modname())
-local modpath = core.get_modpath(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
+local modpath = core.get_modpath(modname)
 
 local on_place = mcl_util.generate_on_place_plant_function(function(place_pos, _)
 	local soil_node = core.get_node_or_nil({x=place_pos.x, y=place_pos.y-1, z=place_pos.z})

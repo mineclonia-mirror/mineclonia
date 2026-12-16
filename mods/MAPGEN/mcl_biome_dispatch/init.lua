@@ -1,6 +1,7 @@
 local ipairs = ipairs
 local pairs = pairs
-local S, PS = core.get_translator (core.get_current_modname ())
+local modname = core.get_current_modname()
+local S, PS = core.get_translator(modname)
 
 mcl_biome_dispatch = {}
 
@@ -1290,13 +1291,13 @@ function mcl_biome_dispatch.list_registered_biomes_and_groups ()
 	return biomes_and_groups or {}
 end
 
+local modpath = core.get_modpath(modname)
+
 if levelgen_enabled then
-	local modpath = core.get_modpath (core.get_current_modname ())
-	core.register_async_dofile (modpath .. "/async_init.lua")
+	core.register_async_dofile(modpath .. "/async_init.lua")
 elseif enable_ersatz then
-	local modpath = core.get_modpath (core.get_current_modname ())
-	core.register_on_mods_loaded (function ()
-		dofile (modpath .. "/async_init.lua")
+	core.register_on_mods_loaded(function()
+		dofile(modpath .. "/async_init.lua")
 	end)
 end
 

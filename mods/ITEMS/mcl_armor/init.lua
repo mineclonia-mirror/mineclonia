@@ -1,4 +1,5 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 
 mcl_armor = {
 	longdesc = S("This is a piece of equippable armor which reduces the amount of damage you receive."),
@@ -124,7 +125,7 @@ mcl_armor.trims = {
 -- example: mcl_armor.head_entity[player:get_player_name()] = entity
 mcl_armor.head_entity = {}
 
-local modpath = core.get_modpath(core.get_current_modname())
+local modpath = core.get_modpath(modname)
 
 dofile(modpath .. "/api.lua")
 dofile(modpath .. "/player.lua")

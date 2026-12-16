@@ -2,6 +2,7 @@ local ipairs = ipairs
 local ipos1 = mcl_levelgen.ipos1
 local ipos2 = mcl_levelgen.ipos2
 local insert = table.insert
+local C = core.colorize
 
 local function get_generation_extents (mt_chunksize, center, limit)
 	assert (center.x == center.z)
@@ -3024,7 +3025,7 @@ local function init_hud (player)
 				x = 1,
 				y = -1,
 			},
-			text = core.colorize ("#808080", hud_text (pos)),
+			text = C("#808080", hud_text (pos)),
 			style = 5,
 			position = {x = 0.0073, y = 0.889},
 		})
@@ -3045,7 +3046,7 @@ local function update_hud (player)
 	if hud then
 		local pos = mcl_util.get_nodepos (player:get_pos ())
 		player:hud_change (hud, "text",
-				   core.colorize ("#808080", hud_text (pos)))
+				   C("#808080", hud_text (pos)))
 	end
 end
 

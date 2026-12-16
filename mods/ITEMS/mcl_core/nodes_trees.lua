@@ -1,9 +1,6 @@
 local modname = core.get_current_modname()
 local modpath = core.get_modpath(modname)
 
--- All required translation strings are currently generated in mcl_trees
--- local S = core.get_translator(core.get_current_modname())
-
 mcl_trees.register_wood("oak",{
 	readable_name = "Oak",
 	sign_color="#917056",

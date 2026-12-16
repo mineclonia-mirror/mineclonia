@@ -1,4 +1,5 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 local C = core.colorize
 
 core.register_node("mcl_nether:glowstone", {
@@ -102,7 +103,7 @@ core.register_node("mcl_nether:netherrack", {
 
 core.register_node("mcl_nether:magma", {
 	description = S("Magma Block"),
-	_tt_help = core.colorize(mcl_colors.YELLOW, S("Burns your feet")),
+	_tt_help = C(mcl_colors.YELLOW, S("Burns your feet")),
 	_doc_items_longdesc = S("Magma blocks are hot solid blocks which hurt anyone standing on it, unless they have fire resistance. Starting a fire on this block will create an eternal fire."),
 	tiles = {{name="mcl_nether_magma.png", animation={type="vertical_frames", aspect_w=32, aspect_h=32, length=1.5}}},
 	light_source = 3,
@@ -431,7 +432,7 @@ core.register_craft({
 		"mcl_core:gold_ingot", "mcl_core:gold_ingot", },
 })
 
-local modpath = core.get_modpath (core.get_current_modname ())
+local modpath = core.get_modpath(modname)
 dofile(modpath.."/nether_wart.lua")
 dofile(modpath.."/lava.lua")
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

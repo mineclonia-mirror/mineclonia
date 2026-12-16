@@ -1,5 +1,6 @@
 local S = core.get_translator(core.get_current_modname())
 local F = core.formspec_escape
+local C = core.colorize
 
 local enchantment_default = {
 	max_level = 1,
@@ -87,10 +88,10 @@ end
 
 function mcl_enchanting.get_colorized_enchantment_description(enchantment, level)
 	if mcl_enchanting.enchantments[enchantment] then
-		return core.colorize(mcl_enchanting.enchantments[enchantment].curse and mcl_colors.RED or mcl_colors.GRAY,
+		return C(mcl_enchanting.enchantments[enchantment].curse and mcl_colors.RED or mcl_colors.GRAY,
 			mcl_enchanting.get_enchantment_description(enchantment, level))
 	end
-	return core.colorize(mcl_colors.DARK_GRAY, S("Unknown Enchantment")..": "..tostring(enchantment))
+	return C(mcl_colors.DARK_GRAY, S("Unknown Enchantment")..": "..tostring(enchantment))
 end
 
 function mcl_enchanting.get_enchanted_itemstring(itemname)

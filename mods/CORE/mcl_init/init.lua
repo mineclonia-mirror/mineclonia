@@ -1,8 +1,8 @@
-local S = core.get_translator(core.get_current_modname())
+local modname = core.get_current_modname()
+local S = core.get_translator(modname)
 local mod_storage = core.get_mod_storage()
 local normal_vars_in_singlenode = false
-
-local modpath = core.get_modpath(core.get_current_modname())
+local modpath = core.get_modpath(modname)
 
 -- Some global variables (don't overwrite them!)
 mcl_vars = {}

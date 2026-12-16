@@ -1,5 +1,6 @@
 -- Other nodes
 local S = core.get_translator(core.get_current_modname())
+local C = core.colorize
 
 core.register_node("mcl_core:bone_block", {
 	description = S("Bone Block"),
@@ -194,7 +195,7 @@ core.register_node("mcl_core:realm_barrier", {
 	on_place = function(_, placer, _)
 		if placer then
 			core.chat_send_player(placer:get_player_name(),
-				core.colorize(mcl_colors.RED, "You can't just place a realm barrier by hand!"))
+				C(mcl_colors.RED, "You can't just place a realm barrier by hand!"))
 		end
 	end,
 })
@@ -276,7 +277,7 @@ core.register_node("mcl_core:void", {
 	on_place = function(_, placer, _)
 		if placer then
 			core.chat_send_player(placer:get_player_name(),
-				core.colorize(mcl_colors.RED, "You can't just place the void by hand!"))
+				C(mcl_colors.RED, "You can't just place the void by hand!"))
 		end
 	end,
 	drop = "",
