@@ -116,7 +116,7 @@ function mcl_util.calculate_knockback (velocity, factor, resistance, standing, x
 end
 
 function mcl_util.return_itemstack_if_alive(player, itemstack)
-	if player:get_hp() <= 0 then
+	if player:get_hp() <= 0 and not core.settings:get_bool("mcl_keepInventory", false) then
 		return ItemStack()
 	end
 	return itemstack
