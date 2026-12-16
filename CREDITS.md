@@ -134,6 +134,9 @@
 * SmokeyDope
 * pixelzone
 * Miguel P.L
+* bramaudi
+* Polak_Patriota
+* mirtilo
 
 ## Translations
 * Wuzzy
