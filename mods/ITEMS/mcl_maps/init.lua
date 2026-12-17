@@ -1722,6 +1722,7 @@ core.register_on_joinplayer(function(player)
 		map = player:hud_add (map_def),
 		treasure = player:hud_add (treasure_def),
 		marker = player:hud_add (marker_def),
+		light = core.LIGHT_MAX,
 	}
 end)
 
@@ -1737,7 +1738,7 @@ local function adjust_marker(player, id, marker, pos, minp, maxp)
 		return
 	end
 
-	local text = marker
+	local text = marker .. "^[colorize:black:" .. 255 - (huds[player].light * 17)
 	if text ~= huds[player].last_marker_text then
 		huds[player].last_marker_text = text
 		player:hud_change (id, "text", text)
@@ -1830,11 +1831,15 @@ mcl_player.register_globalstep (function (player)
 	-- unloaded and subsequently removed.
 	local map = id and load_map_data (id)
 	if texture and map then
-		if texture ~= maps[player] then
+		local eye_pos = mcl_util.target_eye_pos (player)
+		local light = core.get_node_light (eye_pos) or 0
+		if texture ~= maps[player] or light ~= hud.light then
+			local light_overlay = "^[colorize:black:" .. 255 - (light * 17)
 			local data = "[combine:140x140:0,0=mcl_maps_map_background.png\\^[resize\\:140x140:6,6="
-				.. texture
+				.. texture .. light_overlay
 			player:hud_change (hud.map, "text", data)
 			maps[player] = texture
+			hud.light = light
 		end
 
 		local pos = mcl_util.get_nodepos (player:get_pos ())
