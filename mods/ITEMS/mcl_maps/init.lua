@@ -834,7 +834,23 @@ local function create_new_map (itemstack, placer, pointed_thing)
 
 	-- Save the map and initialize the ItemStack.
 	write_map_data (id, map)
-	stack:get_meta ():set_string ("mcl_maps:map_id", id)
+
+	local meta = stack:get_meta ()
+	-- these keys have the same names as in mcl_maps:filled_map
+	-- so that maps code does not have to handle different keys
+	meta:set_string ("mcl_maps:map_id", id)
+	local minp = {
+	      x = map.x_start,
+	      y = pos.y,  -- determines map dimension
+	      z = map.z_start,
+	}
+	meta:set_string ("mcl_maps:minp", core.pos_to_string (minp))
+	-- mcl_maps:maxp does not seem to be necessary here
+	meta:set_int ("mcl_maps:scale", map.scale)
+	if map.structure_pos then
+		meta:set_string ("mcl_maps:structure_pos", core.pos_to_string (map.structure_pos))
+	end
+	meta:set_int("date", os.time())
 	tt.reload_itemstack_description (stack)
 
 	itemstack:take_item ()
