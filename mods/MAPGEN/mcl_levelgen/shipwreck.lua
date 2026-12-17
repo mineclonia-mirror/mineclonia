@@ -11,13 +11,13 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_map", {
 		stacks_min = 3,
 		stacks_max = 3,
 		items = {
-			{ itemstring = "mcl_maps:buried_treasure_map", weight = 8, amount_min = 1, amount_max = 5 },
+			--{ itemstring = "FIXME TREASURE MAP", weight = 8, amount_min = 1, amount_max = 5 },
 			{ itemstring = "mcl_core:paper", weight = 20, amount_min = 1, amount_max = 10 },
 			{ itemstring = "mcl_mobitems:feather", weight = 10, amount_min = 1, amount_max = 5 },
 			{ itemstring = "mcl_books:book", weight = 5, amount_min = 1, amount_max = 5 },
 			{ itemstring = "mcl_clock:clock", weight = 1, amount_min = 1, amount_max = 1 },
 			{ itemstring = "mcl_compass:compass", weight = 1, amount_min = 1, amount_max = 1 },
-			{ itemstring = "mcl_maps:map_empty", weight = 1, amount_min = 1, amount_max = 1 },
+			{ itemstring = "mcl_maps:empty_map", weight = 1, amount_min = 1, amount_max = 1 },
 		},
 	},
 	{
