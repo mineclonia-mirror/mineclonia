@@ -2222,6 +2222,7 @@ local function convert_old_map_1 (itemstack)
 
 	itemstack:set_name ("mcl_maps:map_locked")
 	meta:set_string ("mcl_maps:map_id", id)
+	meta:set_int ("mcl_maps:scale", 1)
 	tt.reload_itemstack_description (itemstack)
 	return itemstack, nil
 end
