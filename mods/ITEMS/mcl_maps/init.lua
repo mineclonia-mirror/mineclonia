@@ -1710,17 +1710,28 @@ end
 mcl_maps.copy_map_data = copy_map_data
 
 function mcl_maps.lock_map_item (stack)
-	local map_id = stack:get_meta ():get_string ("mcl_maps:map_id")
-	local map = load_map_data (map_id)
-	if not map then
+	local old_meta = stack:get_meta ()
+	local old_map_id = old_meta:get_string ("mcl_maps:map_id")
+	local old_map = load_map_data (old_map_id)
+	if not old_map then
 		return nil
 	end
 
-	local id, dst = copy_map_data (map)
-	if dst then
-		local stack = ItemStack ("mcl_maps:map_locked")
-		stack:get_meta ():set_string ("mcl_maps:map_id", id)
-		return stack
+	local new_map_id, new_map = copy_map_data (old_map)
+	if new_map then
+		local new_stack = ItemStack ("mcl_maps:map_locked")
+		local new_meta = new_stack:get_meta ()
+		local old_minp = old_meta:get_string ("mcl_maps:minp")
+		local new_minp = old_minp
+		new_meta:set_string ("mcl_maps:minp", new_minp)
+		-- mcl_maps:maxp does not seem to be necessary here
+		new_meta:set_int ("mcl_maps:scale", new_map.scale)
+		if new_map.structure_pos then
+			new_meta.set_string ("mcl_maps:structure_pos", core.pos_to_string (new_map.structure_pos))
+		end
+		new_meta:set_string ("mcl_maps:map_id", new_map_id)
+		new_meta:set_int ("date", os.time ())
+		return new_stack
 	end
 	return nil
 end
