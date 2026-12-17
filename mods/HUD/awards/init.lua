@@ -1,8 +1,7 @@
 -- Copyright (c) 2013-18 rubenwardy. MIT.
 
 -- Internationalization support.
-local modname = core.get_current_modname()
-local S = core.get_translator(modname)
+local S = core.get_translator(core.get_current_modname())
 
 -- The global award namespace
 awards = {
@@ -14,7 +13,7 @@ awards = {
 }
 
 -- Load files
-local modpath = core.get_modpath(modname).."/src"
+local modpath = core.get_modpath(core.get_current_modname()).."/src"
 dofile(modpath.."/compat.lua")
 dofile(modpath.."/data.lua")
 dofile(modpath.."/api_awards.lua")

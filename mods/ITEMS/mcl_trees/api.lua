@@ -1,7 +1,7 @@
 -- Tree nodes: Wood, Wooden Planks, Sapling, Leaves, Stripped Wood
 local modname = core.get_current_modname()
 local S = core.get_translator(modname)
-local D = mcl_util.get_dynamic_translator(modname)
+local D = mcl_util.get_dynamic_translator()
 local extra_nodes = core.settings:get_bool("mcl_extra_nodes",true)
 
 local wood_groups = {
