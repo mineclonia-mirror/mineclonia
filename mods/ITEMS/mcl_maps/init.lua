@@ -2257,6 +2257,7 @@ core.register_chatcommand ("create_old_map", {
 			pos.z = band (pos.z, -128)
 			meta:set_string ("mcl_maps:minp",
 					 core.pos_to_string (pos))
+			meta:set_int("date", os.time())
 			mcl_util.give_item_to_player(player, stack)
 		end
 	end
