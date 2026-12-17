@@ -64,17 +64,29 @@ local function get_pixels_fmt_2 (pixels, width, height, data, offset)
 	end
 end
 
-local function expand5 (x)
-	x = band (x, 0x1f)
-	return bor (lshift (x, 3), rshift (x, 2))
+local function scale_sample_5_to_8 (input_sample)
+	-- this function scales a 5 bit sample to 8 bit
+	-- <https://www.w3.org/TR/2003/REC-PNG-20031110/#12Sample-depth-scaling>
+	return math.floor ((input_sample * 255 / 31) + 0.5)
+end
+
+local SCALE_CACHE_5_TO_8 = {}
+
+for i = 0,31 do
+	SCALE_CACHE_5_TO_8[i] = scale_sample_5_to_8 (i)
 end
 
 local function convert (pixel)
-	local r = lshift (expand5 (rshift (pixel, 10)), 16)
-	local g = lshift (expand5 (rshift (pixel, 5)), 8)
-	local b = expand5 (pixel)
-	local a = band (-rshift (pixel, 15), 0xff000000)
-	return bor (a, r, g, b)
+	-- converts A1R5G5B5 pixel to B8G8R8A8 pixel
+	local r = SCALE_CACHE_5_TO_8[band (rshift (pixel, 10), 31)]
+	local g = SCALE_CACHE_5_TO_8[band (rshift (pixel, 5), 31)]
+	local b = SCALE_CACHE_5_TO_8[band (pixel, 31)]
+	return bor (
+		band (-rshift (pixel, 15), 0xff000000),
+		lshift (r, 16),
+		lshift (g, 8),
+		b
+	)
 end
 
 local function get_pixels_fmt_10_16 (pixels, width, height, data, offset)
