@@ -1,6 +1,5 @@
 -- Copyright (c) 2013-18 rubenwardy. MIT.
 local S = awards.translator
-local C = core.colorize
 
 function awards.register_award(name, def)
 	def.name = name
@@ -67,7 +66,7 @@ function awards.unlock(name, award)
 	-- Unlock Award
 	core.log("action", name.." has unlocked award "..award)
 	if core.settings:get_bool("mcl_showAdvancementMessages", true) then
-		core.chat_send_all(S("@1 has made the advancement @2", name, C(mcl_colors.GREEN, "[" .. (awdef.title or award) .. "]")))
+		core.chat_send_all(S("@1 has made the advancement @2", name, core.colorize(mcl_colors.GREEN, "[" .. (awdef.title or award) .. "]")))
 	end
 	data.unlocked[award] = award
 	awards.save()
@@ -144,13 +143,13 @@ function awards.unlock(name, award)
 		})
         local hud_announce
         if awdef.secret == true then
-	        hud_announce = C("#ff0000", S("Hidden Advancement Unlocked!"))
+	        hud_announce = core.colorize("#ff0000", S("Hidden Advancement Unlocked!"))
         elseif awdef.type == "Goal" then
-            hud_announce = C("#ffff00", S("Goal Reached!"))
+            hud_announce = core.colorize("#ffff00", S("Goal Reached!"))
         elseif awdef.type == "Challenge" then
-            hud_announce = C("#fc86fc", S("Challenge Complete!"))
+            hud_announce = core.colorize("#fc86fc", S("Challenge Complete!"))
         else
-            hud_announce = C("#ffff00", S("Advancement Made!"))
+            hud_announce = core.colorize("#ffff00", S("Advancement Made!"))
         end
 		local two = player:hud_add({
 			type = "text",

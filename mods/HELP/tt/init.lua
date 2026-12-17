@@ -17,8 +17,6 @@ end
 
 dofile(core.get_modpath(core.get_current_modname()).."/snippets.lua")
 
-local C = core.colorize
-
 -- Apply item description updates
 
 local function apply_snippets(desc, itemstring, toolcaps, itemstack)
@@ -31,7 +29,7 @@ local function apply_snippets(desc, itemstring, toolcaps, itemstack)
 		if str then
 			desc = desc .. "\n"
 			if snippet_color then
-				desc = desc .. C(snippet_color, str)
+				desc = desc .. core.colorize(snippet_color, str)
 			else
 				desc = desc .. str
 			end
@@ -76,7 +74,7 @@ function tt.reload_itemstack_description(itemstack)
 		end
 		local metaname = meta:get_string("name")
 		if metaname ~= "" then
-			orig_desc = C(tt.NAME_COLOR, mcl_util.sanitize_utf8(metaname))
+			orig_desc = core.colorize(tt.NAME_COLOR, mcl_util.sanitize_utf8(metaname))
 		end
 		local desc = apply_snippets(orig_desc, itemstring, toolcaps or def.tool_capabilities, itemstack)
 		if desc ~= def.description then
