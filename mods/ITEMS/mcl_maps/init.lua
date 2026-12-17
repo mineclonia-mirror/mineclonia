@@ -113,9 +113,9 @@ end
 
 local MAP_UPDATE_AREA = 128
 local MAP_UPDATE_AREA_Y = 96
-local HEIGHTMAP_SIDE_LENGTH = 130
-local TEXTURE_SIDE_LENGTH = HEIGHTMAP_SIDE_LENGTH - 2
-mcl_maps.TEXTURE_SIDE_LENGTH = TEXTURE_SIDE_LENGTH
+local MAP_SIDE_LENGTH = 130
+local MAP_DATA_LENGTH = MAP_SIDE_LENGTH - 2
+mcl_maps.MAP_DATA_LENGTH = MAP_DATA_LENGTH
 
 local cid_ignore = core.CONTENT_IGNORE
 local map_get_node_raw = core.get_node_raw
@@ -208,7 +208,7 @@ local function produce_rgb_turn (map, z1, base_first, base, base_next,
 	local heightmap = map.heightmap
 	local data = map.data
 	local map_r = 4.0 / (lshift (1, scale) + 4.0)
-	local cz = z1 - TEXTURE_SIDE_LENGTH - 1
+	local cz = z1 - MAP_DATA_LENGTH - 1
 
 	for i = i_start, i_end do
 		local current = heightmap[base + i]
@@ -271,15 +271,15 @@ local function produce_rgb_turn (map, z1, base_first, base, base_next,
 end
 
 local function prepare_map_heights (map, y1)
-	for turn = 0, HEIGHTMAP_SIDE_LENGTH - 1 do
-		local idx = turn * HEIGHTMAP_SIDE_LENGTH + 1
+	for turn = 0, MAP_SIDE_LENGTH - 1 do
+		local idx = turn * MAP_SIDE_LENGTH + 1
 		produce_heightmap_turn_1 (map, -1, y1, turn - 1, idx, 0,
-					  HEIGHTMAP_SIDE_LENGTH - 1)
+					  MAP_SIDE_LENGTH - 1)
 	end
 end
 
 local function produce_heightmap_turn (map, x1, y1, z1, n)
-	local idx = (z1 + 1) * HEIGHTMAP_SIDE_LENGTH + 1
+	local idx = (z1 + 1) * MAP_SIDE_LENGTH + 1
 	produce_heightmap_turn_1 (map, x1 - 1, y1, z1, idx, x1,
 				  -- The heightmap extends beyond the
 				  -- image in both directions.
@@ -287,22 +287,22 @@ local function produce_heightmap_turn (map, x1, y1, z1, n)
 end
 
 local function produce_map_turn (map, x1, y1, z1, n)
-	-- Each index addresses a row of HEIGHTMAP_SIDE_LENGTH elements in
+	-- Each index addresses a row of MAP_SIDE_LENGTH elements in
 	-- DATA and HEIGHTMAP representing the maximum recorded height
 	-- and the current value of the map at that row.
 	local turn = z1 + 1
-	local idx_first = (turn - 1) * HEIGHTMAP_SIDE_LENGTH + 1
-	local idx_turn = turn * HEIGHTMAP_SIDE_LENGTH + 1
-	local idx_next = (turn + 1) * HEIGHTMAP_SIDE_LENGTH + 1
+	local idx_first = (turn - 1) * MAP_SIDE_LENGTH + 1
+	local idx_turn = turn * MAP_SIDE_LENGTH + 1
+	local idx_next = (turn + 1) * MAP_SIDE_LENGTH + 1
 	local i_start, i_end
-		= x1 + 1, mathmin (x1 + n, TEXTURE_SIDE_LENGTH)
+		= x1 + 1, mathmin (x1 + n, MAP_DATA_LENGTH)
 	produce_rgb_turn (map, z1, idx_first, idx_turn,
 			  idx_next, i_start, i_end)
 end
 
 local function alloc_map_data ()
 	local tbl = {}
-	for i = 1, HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH do
+	for i = 1, MAP_SIDE_LENGTH * MAP_SIDE_LENGTH do
 		tbl[i] = 0x0
 	end
 	return tbl
@@ -310,7 +310,7 @@ end
 
 local function alloc_heightmap_data ()
 	local tbl = {}
-	for i = 1, HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH do
+	for i = 1, MAP_SIDE_LENGTH * MAP_SIDE_LENGTH do
 		tbl[i] = -32767
 	end
 	return tbl
@@ -322,9 +322,9 @@ local concat = table.concat
 local function map_data_to_string (buf, map)
 	local i = 0
 	local data = map.data
-	for z = TEXTURE_SIDE_LENGTH - 1, 0, -1 do
-		for x = 0, TEXTURE_SIDE_LENGTH - 1 do
-			local pixel = data[(z + 1) * HEIGHTMAP_SIDE_LENGTH + x + 2]
+	for z = MAP_DATA_LENGTH - 1, 0, -1 do
+		for x = 0, MAP_DATA_LENGTH - 1 do
+			local pixel = data[(z + 1) * MAP_SIDE_LENGTH + x + 2]
 			i = i + 4
 			buf[i] = char (rshift (pixel, 24))
 			buf[i - 1] = char (band (pixel, 0xff))
@@ -379,8 +379,8 @@ local str_data = {}
 
 local function encode_map_png (map, compression)
 	local str = map_data_to_string (str_data, map)
-	local png = core.encode_png (TEXTURE_SIDE_LENGTH,
-				     TEXTURE_SIDE_LENGTH,
+	local png = core.encode_png (MAP_DATA_LENGTH,
+				     MAP_DATA_LENGTH,
 				     str, compression)
 	return png
 end
@@ -390,10 +390,10 @@ local converted_data = {}
 local function irr_convert_map_data (dst, map)
 	local i = 0
 	local data = map.data
-	for z = 0, TEXTURE_SIDE_LENGTH - 1 do
-		for x = 0, TEXTURE_SIDE_LENGTH - 1 do
+	for z = 0, MAP_DATA_LENGTH - 1 do
+		for x = 0, MAP_DATA_LENGTH - 1 do
 			i = i + 1
-			dst[i] = data[(z + 1) * HEIGHTMAP_SIDE_LENGTH + x + 2]
+			dst[i] = data[(z + 1) * MAP_SIDE_LENGTH + x + 2]
 		end
 	end
 end
@@ -401,6 +401,31 @@ end
 function mcl_maps.convert_map_data (map)
 	irr_convert_map_data (converted_data, map)
 	return converted_data
+end
+
+function mcl_maps.produce_map_test (player_name, scale)
+	local player = core.get_player_by_name (player_name)
+	if player then
+		local pos = mcl_util.get_nodepos (player:get_pos ())
+		local map = {
+			x_start = pos.x - 64 * (scale or 1),
+			z_start = pos.z - 64 * (scale or 1),
+			scale = scale or 1,
+			data = alloc_map_data (),
+			heightmap = alloc_heightmap_data (),
+		}
+		local y1 = pos.y - floor (MAP_UPDATE_AREA_Y / 2)
+		prepare_map_generation_vm (map, y1)
+		prepare_map_heights (map, y1)
+		for i = 0, MAP_DATA_LENGTH - 1 do
+			produce_map_turn (map, 0, y1, i, MAP_DATA_LENGTH)
+		end
+		local png = encode_map_png (map, 9)
+		local worldpath = core.get_worldpath ()
+		local file = worldpath .. "/" .. os.date ("map_%Y%m%d%H%M%S.png")
+		core.safe_file_write (file, png)
+		return map
+	end
 end
 
 ------------------------------------------------------------------------
@@ -413,125 +438,42 @@ local ERROR_MAP_ID = "error"
 local loaded_maps = {}
 local update_all_maps
 
+local function image_name (id)
+	return map_textures_path .. id .. ".bin"
+end
+
 local function map_name (id)
-	return map_textures_path  .. "mcl_maps_map_meta_" .. id .. ".lua"
-end
-
-local function texture_name (id)
-	return map_textures_path .. "mcl_maps_map_texture_" .. id .. '.tga'
-end
-
-local function heightmap_name (id)
-	return map_textures_path .. "mcl_maps_map_heightmap_" .. id .. ".tga"
+	return map_textures_path .. id .. ".lua"
 end
 
 local function allocate_map_id ()
-	local base = os.date ("%Y%m%d%H%M%S_")
+	local base = os.date ("map_%Y%m%d%H%M%S_")
 	local i = 0
 	while core.path_exists (map_name (base .. i)) do
 		i = i + 1
 	end
 
-	local texture_name = texture_name (base .. i)
-	local heightmap_name = heightmap_name (base .. i)
+	local image_name = image_name (base .. i)
 	local map_name = map_name (base .. i)
-	return base .. i, texture_name, heightmap_name, map_name
+	return base .. i, image_name, map_name
 end
 
 local byte = string.byte
 
-local function rescale_sample_8_to_5 (input_sample)
-	-- this function rescales an 8 bit sample to 5 bit
-	-- <https://www.w3.org/TR/2003/REC-PNG-20031110/#13Sample-depth-rescaling>
-	return math.floor ((input_sample * 31 / 255) + 0.5)
-end
-
-local RESCALE_CACHE_8_TO_5 = {}
-
-for i = 0,255 do
-	RESCALE_CACHE_8_TO_5[i] = rescale_sample_8_to_5 (i)
-end
-
-local function serialize_texture (dst, list, off)
-	assert (#list == HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH)
-	-- When serializing a map texture, a one pixel wide border
-	-- that is used as padding in the internal representation of
-	-- map textures (to make them match heightmap dimensions) is
-	-- removed … to not write ~2kb of useless transparent pixels.
-	--
-	-- This is a kludge to hide the questionable internal 130×130
-	-- representation of map textures used for the “minimap-like”
-	-- shading algorithm from the outside world. If this was not
-	-- done, all texture processing (internal and external to
-	-- Luanti) would have to take the padding into account.
-	--
-	-- Ideally the overscan of the heightmap should not affect the
-	-- representation of any map textures, but the original author
-	-- wrote the code that way. Not forcing others to take it into
-	-- account helps reducing the “blast radius” of that decision.
-	--
-	-- If you think this is not elegant and should be removed, fix
-	-- the shading code first so that it does not require textures
-	-- to have 1px padding at each border. Fixing that should not
-	-- only simplify code overall, but result in a minor speedup.
-	local j = 1
-	for i = 1, #list do
-		if not (
-			i <= HEIGHTMAP_SIDE_LENGTH or -- top
-			i > HEIGHTMAP_SIDE_LENGTH * (HEIGHTMAP_SIDE_LENGTH - 1) or -- bottom
-			i % HEIGHTMAP_SIDE_LENGTH <= 1 -- sides
-		) then
-			local value = list[i]
-			local b0 = band (value, 0xff)
-			local b1 = rshift (band (value, 0xff00), 8)
-			local b2 = rshift (band (value, 0xff0000), 16)
-			local b3 = rshift (band (value, 0xff000000), 24)
-
-			-- encode A1R5G5B5
-			local a1 = b3 > 128 and 1 or 0
-			local r5 = RESCALE_CACHE_8_TO_5[b2]
-			local g5 = RESCALE_CACHE_8_TO_5[b1]
-			local b5 = RESCALE_CACHE_8_TO_5[b0]
-
-			local pixel = bor(
-				lshift (a1, 15),
-				lshift (r5, 10),
-				lshift (g5, 5),
-				b5
-			)
-			local b0 = band (pixel, 0xff)
-			local b1 = rshift (pixel, 8)
-			dst[off + j * 2 - 1] = char (b0)
-			dst[off + j * 2] = char (b1)
-			j = j + 1
-		end
-	end
-end
-
-local function serialize_heightmap (dst, list, off)
-	assert (#list == HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH)
+local function serialize_data (dst, list, off)
+	assert (#list == MAP_SIDE_LENGTH * MAP_SIDE_LENGTH)
 	for i = 1, #list do
 		local value = list[i]
 		local b0 = band (value, 0xff)
 		local b1 = rshift (band (value, 0xff00), 8)
-		dst[off + i * 2 - 1] = char (b0)
-		dst[off + i * 2] = char (b1)
+		local b2 = rshift (band (value, 0xff0000), 16)
+		local b3 = rshift (band (value, 0xff000000), 24)
+		dst[off + i * 4 - 3] = char (b0)
+		dst[off + i * 4 - 2] = char (b1)
+		dst[off + i * 4 - 1] = char (b2)
+		dst[off + i * 4] = char (b3)
 	end
 end
-
-local function encode_tga_header (tga_type, width, height, bpp, bpp_alpha)
-	return char (
-		0, 0, tga_type, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		width % 256, math.floor (width / 256),
-		height % 256, math.floor (height / 256),
-		bpp,  -- bits per pixel (8, 16, 24, 32)
-		bpp_alpha  -- bits per pixel alpha channel (0, 1, 8)
-	)
-end
-
-local texture_tga_header = encode_tga_header (2, TEXTURE_SIDE_LENGTH, TEXTURE_SIDE_LENGTH, 16, 1)
-local heightmap_tga_header = encode_tga_header (2, HEIGHTMAP_SIDE_LENGTH, HEIGHTMAP_SIDE_LENGTH, 16, 0)
-local tga_footer = char (0, 0, 0, 0, 0, 0, 0, 0) .. "TRUEVISION-XFILE." .. char (0)
 
 local function write_map_data (id, map)
 	local tbl = {
@@ -542,86 +484,30 @@ local function write_map_data (id, map)
 		scale = map.scale,
 	}
 	local str = core.serialize (tbl)
+	local bin = {}
+	serialize_data (bin, map.data, 0)
+	serialize_data (bin, map.heightmap, #bin)
+	local image = table.concat (bin)
+
 	local rc = core.safe_file_write (map_name (id), str)
 	if not rc then
 		error ("Could not write map metadata for " .. id)
 	end
 
-	local texture = {}
-	serialize_texture (texture, map.data, #texture)
-	local texture_bytes = texture_tga_header .. table.concat (texture) .. tga_footer
-	local rc = core.safe_file_write (texture_name (id), texture_bytes)
+	local rc = core.safe_file_write (image_name (id), image)
 	if not rc then
-		error ("Could not write map texture for " .. id)
-	end
-
-	local heightmap = {}
-	serialize_heightmap (heightmap, map.heightmap, #heightmap)
-	local heightmap_bytes = heightmap_tga_header .. table.concat (heightmap) .. tga_footer
-	local rc = core.safe_file_write (heightmap_name (id), heightmap_bytes)
-	if not rc then
-		error ("Could not write map heightmap for " .. id)
+		error ("Could not write map data for " .. id)
 	end
 end
 
-
-local function scale_sample_5_to_8 (input_sample)
-	-- this function scales a 5 bit sample to 8 bit
-	-- <https://www.w3.org/TR/2003/REC-PNG-20031110/#12Sample-depth-scaling>
-	return math.floor ((input_sample * 255 / 31) + 0.5)
-end
-
-local SCALE_CACHE_5_TO_8 = {}
-
-for i = 0,31 do
-	SCALE_CACHE_5_TO_8[i] = scale_sample_5_to_8 (i)
-end
-
-local function deserialize_texture (dst, str, offset)
-	-- When deserializing a map texture, a one pixel wide border
-	-- that is used as padding in the internal representation of
-	-- map textures (to make them match heightmap dimensions) is
-	-- added.
-	--
-	-- All border processing code in texture (de)serialization can
-	-- be safely removed once the shading code no longer relies on
-	-- the internal heightmap and texture buffers having exactly
-	-- the same dimensions.
-	local j = 1
-	for i = 1, HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH do
-		if (
-			i <= HEIGHTMAP_SIDE_LENGTH or -- top
-			i > HEIGHTMAP_SIDE_LENGTH * (HEIGHTMAP_SIDE_LENGTH - 1) or -- bottom
-			i % HEIGHTMAP_SIDE_LENGTH <= 1 -- sides
-		) then
-			dst[i] = byte(0)
-		else
-			-- decode A1R5G5B5
-			local b0 = byte (str, j * 2 - 1 + offset)
-			local b1 = byte (str, j * 2 + offset)
-
-			local pixel = bor (lshift (b1, 8), b0)
-
-			local r = SCALE_CACHE_5_TO_8[band (rshift (pixel, 10), 31)]
-			local g = SCALE_CACHE_5_TO_8[band (rshift (pixel, 5), 31)]
-			local b = SCALE_CACHE_5_TO_8[band (pixel, 31)]
-
-			dst[i] = bor (
-			   band (-rshift (pixel, 15), 0xff000000),
-			   lshift (r, 16),
-			   lshift (g, 8),
-			   b
-			)
-			j = j + 1
-		end
-	end
-end
-
-local function deserialize_heightmap(dst, str, offset)
-	for i = 1, HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH do
-		local b0 = byte (str, i * 2 - 1 + offset)
-		local b1 = byte (str, i * 2 + offset)
-		dst[i] = bor (b0, lshift (b1, 8))
+local function deserialize_data (dst, str, offset)
+	for i = 1, MAP_SIDE_LENGTH * MAP_SIDE_LENGTH do
+		local b0 = byte (str, i * 4 - 3 + offset)
+		local b1 = byte (str, i * 4 - 2 + offset)
+		local b2 = byte (str, i * 4 - 1 + offset)
+		local b3 = byte (str, i * 4 + offset)
+		dst[i] = bor (b0, lshift (b1, 8), lshift (b2, 16),
+			      lshift (b3, 24))
 	end
 end
 
@@ -632,16 +518,25 @@ local function load_map_error ()
 		z_start = 0,
 		scale = 1,
 	}
+	local file = assert (io.open (modpath .. "/error.zst", "rb"))
+	local data = file:read ("*all")
+	file:close ()
 
-	local texture_file = assert (io.open (modpath .. "/error.tga", "rb"))
-	local texture_data = texture_file:read ("*all")
-	texture_file:close()
+	local str = assert (core.decompress (data, "zstd"))
 	map.data = {}
-	deserialize_texture (map.data, texture_data, 18)
-
-	map.heightmap = alloc_heightmap_data()
-
+	map.heightmap = {}
+	local offset = (MAP_SIDE_LENGTH * MAP_SIDE_LENGTH * 4)
+	deserialize_data (map.data, str, 0)
+	deserialize_data (map.heightmap, str, offset)
 	return map
+end
+
+local function read_map_data (map, data)
+	map.data = {}
+	map.heightmap = {}
+	local offset = (MAP_SIDE_LENGTH * MAP_SIDE_LENGTH * 4)
+	deserialize_data (map.data, data, 0)
+	deserialize_data (map.heightmap, data, offset)
 end
 
 local function load_map_1 (id)
@@ -672,18 +567,11 @@ local function load_map_1 (id)
 		map.structure_pos = vector.copy (map.structure_pos)
 	end
 
-	local texture_file = assert (io.open (texture_name (id), "rb"))
-	local texture_data = texture_file:read ("*all")
-	texture_file:close()
-	map.data = {}
-	deserialize_texture (map.data, texture_data, 18)
+	local file = assert (io.open (image_name (id), "rb"))
+	local data = file:read ("*all")
+	file:close ()
 
-	local heightmap_file = assert (io.open (heightmap_name (id), "rb"))
-	local heightmap_data = heightmap_file:read ("*all")
-	heightmap_file:close()
-	map.heightmap = {}
-	deserialize_heightmap (map.heightmap, heightmap_data, 18)
-
+	read_map_data (map, data)
 	return map
 end
 
@@ -924,14 +812,14 @@ core.register_craftitem ("mcl_maps:map_locked", {
 local map_update_cnt = 0
 local N = 4 -- Number of rows to update on each globalstep.
 mcl_maps.N = N
-local STEPS_PER_MAP = TEXTURE_SIDE_LENGTH / N
+local STEPS_PER_MAP = MAP_DATA_LENGTH / N
 local STEP_MASK = 0x1f
 
 local function update_one_map_unscaled (nodepos, map)
 	local radius = CIRCLE_RADIUS
 	local xmin = nodepos.x - radius
 	local xmax = nodepos.x + radius - 1
-	local x_end = map.x_start + TEXTURE_SIDE_LENGTH - 1
+	local x_end = map.x_start + MAP_DATA_LENGTH - 1
 	local map_updated = false
 	if xmin <= x_end and xmax >= map.x_start then
 		local y1 = nodepos.y - floor (MAP_UPDATE_AREA_Y / 2)
@@ -939,7 +827,7 @@ local function update_one_map_unscaled (nodepos, map)
 			- map.x_start
 		local x2 = mathmin (xmax, x_end)
 			- map.x_start
-		local z_end = map.z_start + TEXTURE_SIDE_LENGTH - 1
+		local z_end = map.z_start + MAP_DATA_LENGTH - 1
 		local z1 = mathmax (nodepos.z - radius, map.z_start)
 			- map.z_start
 		local z2 = mathmin (nodepos.z + radius - 1, z_end)
@@ -966,7 +854,7 @@ local function update_one_map_unscaled (nodepos, map)
 					if i == 0 then
 						produce_heightmap_turn (map, x1, y1, i - 1,
 									x2 - x1 + 1)
-					elseif i == TEXTURE_SIDE_LENGTH - 1 then
+					elseif i == MAP_DATA_LENGTH - 1 then
 						produce_heightmap_turn (map, x1, y1, i + 1,
 									x2 - x1 + 1)
 					end
@@ -984,7 +872,7 @@ local function update_one_map (nodepos, map)
 	local radius = CIRCLE_RADIUS
 	local xmin = nodepos.x - radius
 	local xmax = nodepos.x + radius - 1
-	local data_compass = lshift (TEXTURE_SIDE_LENGTH - 1, scale)
+	local data_compass = lshift (MAP_DATA_LENGTH - 1, scale)
 	local x_end = map.x_start + data_compass
 	local map_updated = false
 	if xmin <= x_end and xmax >= map.x_start then
@@ -1071,10 +959,10 @@ local dst = {}
 function mcl_maps.encode_map_update (map, update_cnt)
 	local data = map.data
 	local idx = 1
-	for i = 0, TEXTURE_SIDE_LENGTH - 1 do
+	for i = 0, MAP_DATA_LENGTH - 1 do
 		if band (i, STEP_MASK) == update_cnt then
-			local base = (i + 1) * HEIGHTMAP_SIDE_LENGTH + 2
-			for src_idx = base, base + TEXTURE_SIDE_LENGTH - 1 do
+			local base = (i + 1) * MAP_SIDE_LENGTH + 2
+			for src_idx = base, base + MAP_DATA_LENGTH - 1 do
 				dst[idx] = data[src_idx]
 				idx = idx + 1
 			end
@@ -1144,7 +1032,7 @@ local get_cartography_biome
 
 local function fill_explorer_map (map, y)
 	local s = map.scale - 1
-	local compass = lshift (TEXTURE_SIDE_LENGTH - 1, s)
+	local compass = lshift (MAP_DATA_LENGTH - 1, s)
 	local x1 = map.x_start
 	local z1 = map.z_start
 	local dim = prepare_cartography_biomes (y, x1, z1, compass,
@@ -1154,9 +1042,9 @@ local function fill_explorer_map (map, y)
 	end
 
 	local data = map.data
-	for dz = 0, TEXTURE_SIDE_LENGTH - 1 do
-		local base = (dz + 1) * HEIGHTMAP_SIDE_LENGTH + 1
-		for dx = 0, TEXTURE_SIDE_LENGTH - 1 do
+	for dz = 0, MAP_DATA_LENGTH - 1 do
+		local base = (dz + 1) * MAP_SIDE_LENGTH + 1
+		for dx = 0, MAP_DATA_LENGTH - 1 do
 			local i = dx + 1
 			local biome
 				= get_cartography_biome (dim, x1 + lshift (dx, s),
@@ -1595,15 +1483,15 @@ local function scale_map_data (map)
 	local dst_heightmap = dst.heightmap
 	local dst_data = dst.data
 
-	for z = 1, HEIGHTMAP_SIDE_LENGTH - 1, 2 do
-		local src_base = z * HEIGHTMAP_SIDE_LENGTH + 1
+	for z = 1, MAP_SIDE_LENGTH - 1, 2 do
+		local src_base = z * MAP_SIDE_LENGTH + 1
 		local i = rshift (z, 1) + dz + 1
-		local dst_base = i * HEIGHTMAP_SIDE_LENGTH + 1
+		local dst_base = i * MAP_SIDE_LENGTH + 1
 		-- The first item is never preserved in the scaled
 		-- map, as node indices are scaled by the map's scale,
 		-- and `-1' would yield `-2', which is not present in
 		-- the map data.
-		for x = 1, HEIGHTMAP_SIDE_LENGTH - 1, 2 do
+		for x = 1, MAP_SIDE_LENGTH - 1, 2 do
 			local i = rshift (x, 1) + dx + 1
 			dst_heightmap[dst_base + i] = src_heightmap[src_base + x]
 			dst_data[dst_base + i] = src_data[src_base + x]
@@ -1647,7 +1535,7 @@ local function copy_map_data (src)
 	local dst_data = map.data
 	local dst_heightmap = map.heightmap
 
-	for i = 1, HEIGHTMAP_SIDE_LENGTH * HEIGHTMAP_SIDE_LENGTH do
+	for i = 1, MAP_SIDE_LENGTH * MAP_SIDE_LENGTH do
 		dst_data[i] = src_data[i]
 		dst_heightmap[i] = src_heightmap[i]
 	end
@@ -1843,7 +1731,7 @@ mcl_player.register_globalstep (function (player)
 		end
 
 		local pos = mcl_util.get_nodepos (player:get_pos ())
-		local width = lshift (TEXTURE_SIDE_LENGTH, map.scale - 1)
+		local width = lshift (MAP_DATA_LENGTH, map.scale - 1)
 		local minp = vector.new (map.x_start, 0, map.z_start)
 		local maxp = vector.new (map.x_start + width - 1, 0,
 					 map.z_start + width - 1)
@@ -1992,7 +1880,7 @@ local function is_scaling_recipe (craft_grid)
 end
 
 local function describe_map (start_x, start_z, scale)
-	local compass = lshift (TEXTURE_SIDE_LENGTH, scale - 1)
+	local compass = lshift (MAP_DATA_LENGTH, scale - 1)
 	local tbl = {
 		S ("Displays area: (@1, @2) - (@3, @4)", start_x, start_z,
 		   start_x + compass - 1, start_z + compass - 1), "\n",
@@ -2141,7 +2029,7 @@ local function convert_old_map_1 (itemstack)
 		file:close ()
 		local ok, width, height, pixels
 			= pcall (mcl_maps.get_targa_pixels, data)
-		if not ok or width ~= TEXTURE_SIDE_LENGTH or height ~= TEXTURE_SIDE_LENGTH then
+		if not ok or width ~= MAP_DATA_LENGTH or height ~= MAP_DATA_LENGTH then
 			local msg = S ("Format of existing map data is invalid: @1",
 				       tostring (width))
 			return nil, msg
@@ -2154,10 +2042,10 @@ local function convert_old_map_1 (itemstack)
 
 		-- Write pixels into the updated map.
 		local dst = map.data
-		for z = 0, TEXTURE_SIDE_LENGTH - 1 do
+		for z = 0, MAP_DATA_LENGTH - 1 do
 			local src_base = z * width + 1
-			local dst_base = (z + 1) * HEIGHTMAP_SIDE_LENGTH + 2
-			for x = 0, TEXTURE_SIDE_LENGTH - 1 do
+			local dst_base = (z + 1) * MAP_SIDE_LENGTH + 2
+			for x = 0, MAP_DATA_LENGTH - 1 do
 				dst[dst_base + x] = pixels[src_base + x]
 			end
 		end
