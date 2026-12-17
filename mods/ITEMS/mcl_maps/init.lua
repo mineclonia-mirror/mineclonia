@@ -834,23 +834,7 @@ local function create_new_map (itemstack, placer, pointed_thing)
 
 	-- Save the map and initialize the ItemStack.
 	write_map_data (id, map)
-
-	local meta = stack:get_meta ()
-	-- these keys have the same names as in mcl_maps:filled_map
-	-- so that maps code does not have to handle different keys
-	meta:set_string ("mcl_maps:map_id", id)
-	local minp = {
-	      x = map.x_start,
-	      y = pos.y,  -- determines map dimension
-	      z = map.z_start,
-	}
-	meta:set_string ("mcl_maps:minp", core.pos_to_string (minp))
-	-- mcl_maps:maxp does not seem to be necessary here
-	meta:set_int ("mcl_maps:scale", map.scale)
-	if map.structure_pos then
-		meta:set_string ("mcl_maps:structure_pos", core.pos_to_string (map.structure_pos))
-	end
-	meta:set_int("date", os.time())
+	stack:get_meta ():set_string ("mcl_maps:map_id", id)
 	tt.reload_itemstack_description (stack)
 
 	itemstack:take_item ()
@@ -1207,23 +1191,7 @@ function mcl_maps.create_explorer_map_now (pos, item)
 	if id and map then
 		-- Initialize the ItemStack.
 		local stack = ItemStack (item)
-		local meta = stack:get_meta ()
-		-- these keys have the same names as in mcl_maps:filled_map
-		-- so that maps code does not have to handle different keys
-		meta:set_string ("mcl_maps:map_id", id)
-		local minp = {
-			x = map.x_start,
-			y = pos.y,  -- determines map dimension
-			z = map.z_start,
-		}
-		meta:set_string ("mcl_maps:minp", core.pos_to_string (minp))
-		-- mcl_maps:maxp does not seem to be necessary here
-		meta:set_int ("mcl_maps:scale", map.scale)
-		if map.structure_pos then
-			meta:set_string ("mcl_maps:structure_pos", core.pos_to_string (map.structure_pos))
-		end
-		meta:set_int("date", os.time())
-
+		stack:get_meta ():set_string ("mcl_maps:map_id", id)
 		tt.reload_itemstack_description (stack)
 		return stack
 	end
@@ -1649,33 +1617,17 @@ end
 mcl_maps.scale_map_data = scale_map_data
 
 function mcl_maps.scale_map_item (stack)
-	local old_meta = stack:get_meta ()
-	local old_map_id = old_meta:get_string ("mcl_maps:map_id")
-	local old_map = load_map_data (old_map_id)
-	if not old_map then
+	local map_id = stack:get_meta ():get_string ("mcl_maps:map_id")
+	local map = load_map_data (map_id)
+	if not map then
 		return nil
 	end
 
-	local new_map_id, new_map = scale_map_data (old_map)
-	if new_map then
-		local new_stack = ItemStack ("mcl_maps:map")
-		local new_meta = new_stack:get_meta ()
-		new_meta:set_string ("mcl_maps:map_id", new_map_id)
-		local old_minp = old_meta:get_string ("mcl_maps:minp")
-		local old_pos = core.string_to_pos(old_minp)
-		local new_minp = {
-			x = new_map.x_start,
-			y = old_pos.y,  -- determines map dimension
-			z = new_map.z_start,
-		}
-		new_meta:set_string ("mcl_maps:minp", core.pos_to_string (new_minp))
-		-- mcl_maps:maxp does not seem to be necessary here
-		new_meta:set_int ("mcl_maps:scale", new_map.scale)
-		if new_map.structure_pos then
-			new_meta:set_string ("mcl_maps:structure_pos", core.pos_to_string(new_map.structure_pos))
-		end
-		new_meta:set_int ("date", os.time())
-		return new_stack
+	local id, dst = scale_map_data (map)
+	if dst then
+		local stack = ItemStack ("mcl_maps:map")
+		stack:get_meta ():set_string ("mcl_maps:map_id", id)
+		return stack
 	end
 	return nil
 end
@@ -1710,28 +1662,17 @@ end
 mcl_maps.copy_map_data = copy_map_data
 
 function mcl_maps.lock_map_item (stack)
-	local old_meta = stack:get_meta ()
-	local old_map_id = old_meta:get_string ("mcl_maps:map_id")
-	local old_map = load_map_data (old_map_id)
-	if not old_map then
+	local map_id = stack:get_meta ():get_string ("mcl_maps:map_id")
+	local map = load_map_data (map_id)
+	if not map then
 		return nil
 	end
 
-	local new_map_id, new_map = copy_map_data (old_map)
-	if new_map then
-		local new_stack = ItemStack ("mcl_maps:map_locked")
-		local new_meta = new_stack:get_meta ()
-		local old_minp = old_meta:get_string ("mcl_maps:minp")
-		local new_minp = old_minp
-		new_meta:set_string ("mcl_maps:minp", new_minp)
-		-- mcl_maps:maxp does not seem to be necessary here
-		new_meta:set_int ("mcl_maps:scale", new_map.scale)
-		if new_map.structure_pos then
-			new_meta.set_string ("mcl_maps:structure_pos", core.pos_to_string (new_map.structure_pos))
-		end
-		new_meta:set_string ("mcl_maps:map_id", new_map_id)
-		new_meta:set_int ("date", os.time ())
-		return new_stack
+	local id, dst = copy_map_data (map)
+	if dst then
+		local stack = ItemStack ("mcl_maps:map_locked")
+		stack:get_meta ():set_string ("mcl_maps:map_id", id)
+		return stack
 	end
 	return nil
 end
@@ -2222,7 +2163,6 @@ local function convert_old_map_1 (itemstack)
 
 	itemstack:set_name ("mcl_maps:map_locked")
 	meta:set_string ("mcl_maps:map_id", id)
-	meta:set_int ("mcl_maps:scale", 1)
 	tt.reload_itemstack_description (itemstack)
 	return itemstack, nil
 end
@@ -2301,7 +2241,6 @@ core.register_chatcommand ("create_old_map", {
 			pos.z = band (pos.z, -128)
 			meta:set_string ("mcl_maps:minp",
 					 core.pos_to_string (pos))
-			meta:set_int("date", os.time())
 			mcl_util.give_item_to_player(player, stack)
 		end
 	end
