@@ -89,6 +89,12 @@ local function adjust_pos_to_biome_limits(pos, biome_id)
 			end
 		end
 	end
+	-- Adjust y to actual map height for surface biomes to prevent finding
+	-- "floating" biomes. Assume biomes near water level are surface biomes.
+	if bpos.y > -48 then
+		local model = mcl_mapgen_models.get_mapgen_model ()
+		bpos.y = model.get_column_height (bpos.x, bpos.z)
+	end
 	return bpos, out_of_bounds
 end
 
@@ -166,27 +172,15 @@ function findbiome.find_biome(pos, biomes, res, checks)
 
 	-- Position search
 	local function search()
-		local model = mcl_mapgen_models.get_mapgen_model ()
 		local attempt = 1
 		while attempt < 3 do
 			for _ = 1, checks do
-				-- If the position is near the
-				-- surface, locate the biome at the
-				-- true surface of the map, rather
-				-- than at the position in the grid,
-				-- in order to distinguish clearly
-				-- between mountain biomes and Meadows
-				-- and Snowy Slopes which generate
-				-- beneath them.
-				if pos.y > -48 then
-					pos.y = model.get_column_height (pos.x, pos.z)
-				end
-				local biome_data = core.get_biome_data(pos)
-				-- Sometimes biome_data is nil
-				local biome = biome_data and biome_data.biome
 				for id_ind = 1, #biome_ids do
 					local biome_id = biome_ids[id_ind]
 					pos = adjust_pos_to_biome_limits(pos, biome_id)
+					local biome_data = core.get_biome_data(pos)
+					-- Sometimes biome_data is nil
+					local biome = biome_data and biome_data.biome
 					local spos = table.copy(pos)
 					if biome == biome_id then
 						local good_spawn_height = pos.y <= water_level + 16 and pos.y >= water_level
