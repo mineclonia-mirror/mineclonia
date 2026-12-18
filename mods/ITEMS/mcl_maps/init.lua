@@ -428,8 +428,18 @@ end
 local function allocate_map_id ()
 	local base = os.date ("%Y%m%d%H%M%S_")
 	local i = 0
+	local t1 = core.get_us_time()
 	while core.path_exists (map_name (base .. i)) do
 		i = i + 1
+		-- Fail loudly instead of hanging the server if this loop can
+		-- never exit (issue #5083 class of bug). 1 second budget.
+		if core.get_us_time() - t1 > 1000 * 1000 then
+			error ("[mcl_maps] could not find a free map id within the time limit. "
+				.. "Either world_dir/mcl_maps/ contains an implausibly large number "
+				.. "of maps sharing one timestamp, or core.path_exists() is "
+				.. "misbehaving again (issue #5083: "
+				.. "https://codeberg.org/mineclonia/mineclonia/issues/5083).")
+		end
 	end
 
 	local texture_name = texture_name (base .. i)

@@ -121,9 +121,16 @@ end
 -- pre-5.15 polyfill
 if not core.path_exists then
 	function core.path_exists(path)
-		local file_exists = mcl_util.file_exists(path)
-		if file_exists then return file_exists end
-		return core.get_dir_list(path) ~= nil
+		if mcl_util.file_exists(path) then
+			return true
+		end
+		-- core.get_dir_list() returns an empty table (never nil) for
+		-- paths that do not exist, so check for content; `~= nil`
+		-- would always be true (the #5083 freeze on Luanti < 5.15).
+		-- Known edge case: an existing but empty directory
+		-- reports as missing on Windows (io.open cannot open
+		-- directories there); harmless for current callers.
+		return #core.get_dir_list(path) ~= 0
 	end
 end
 
