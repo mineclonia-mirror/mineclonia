@@ -89,9 +89,10 @@ local function adjust_pos_to_biome_limits(pos, biome_id)
 			end
 		end
 	end
-	-- Adjust y to actual map height for surface biomes to prevent finding
-	-- "floating" biomes. Assume biomes near water level are surface biomes.
-	if bpos.y > -48 then
+	-- For surface biomes prevent finding "floating" biomes by forcing y to
+	-- map height. Biomes that specify filler or riverbed depth are assumed
+	-- to be surface biomes.
+	if biome.depth_filler or biome.depth_riverbed then
 		local model = mcl_mapgen_models.get_mapgen_model ()
 		bpos.y = model.get_column_height (bpos.x, bpos.z)
 	end
