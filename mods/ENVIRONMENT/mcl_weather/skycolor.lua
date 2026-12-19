@@ -192,7 +192,6 @@ mcl_weather.skycolor = {
 		for _, player in ipairs(players) do
 			local pos = player:get_pos()
 			local dim = mcl_worlds.pos_to_dimension(pos)
-			local has_weather = (mcl_worlds.has_weather(pos) and (mcl_weather.state =="rain" or mcl_weather.state == "thunder") and mcl_weather.has_snow(pos)) or ((mcl_weather.state =="rain" or mcl_weather.state == "thunder") and mcl_weather.has_rain(pos))
 			local checkname = core.get_node(vector.new(pos.x,pos.y+1.5,pos.z)).name
 			if core.get_item_group(checkname, "water") ~= 0 then
 				local water_color = "#3F76E4"
@@ -225,27 +224,9 @@ mcl_weather.skycolor = {
 					player:set_moon({visible = true})
 					player:set_stars({visible = true})
 					mcl_weather.skycolor.override_day_night_ratio(player, nil)
-				elseif not has_weather then
-					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.15, player)
-					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.27, player)
-					local night_color = mcl_weather.skycolor.get_sky_layer_color(0.1, player)
-					mcl_weather.set_sky_color(player, {
-						type = "regular",
-						sky_color = {
-							day_sky = day_color,
-							day_horizon = day_color,
-							dawn_sky = dawn_color,
-							dawn_horizon = dawn_color,
-							night_sky = night_color,
-							night_horizon = night_color,
-						},
-						clouds =  mcl_player.get_player_setting(player, "mcl_weather:enable_clouds", true),
-					})
-					player:set_sun({visible = false, sunrise_visible = false})
-					player:set_moon({visible = false})
-					player:set_stars({visible = false})
-				elseif has_weather then
-					-- Weather skies
+				else
+					-- Weather skies.  These are shown throughout the
+					-- Overworld, also where no rain or snow falls.
 					local day_color = mcl_weather.skycolor.get_sky_layer_color(0.5, player)
 					local dawn_color = mcl_weather.skycolor.get_sky_layer_color(0.75, player)
 					local night_color = mcl_weather.skycolor.get_sky_layer_color(0, player)
@@ -258,6 +239,9 @@ mcl_weather.skycolor = {
 							dawn_horizon = dawn_color,
 							night_sky = night_color,
 							night_horizon = night_color,
+							-- Replace the color left behind by
+							-- water or the Nether.
+							indoors = "#C0D8FF",
 						},
 						clouds =  mcl_player.get_player_setting(player, "mcl_weather:enable_clouds", true),
 					})
