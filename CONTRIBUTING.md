@@ -46,6 +46,18 @@ features which are not available in this version. If one sees reason to drop
 compatibility in order to use later engine features, then one should make an
 issue about it so it can be discussed.
 
+## Use of AI tools
+AI tools like claude code or opencode are encouraged to be used for reviews,
+help understanding the code and making simple bugfixes.
+Usage of AI is not allowed to create mods or other large chunks of code from
+scratch as this project being a clone we consider the scenario plausible where
+it would reproduce copyrighted code here.
+We expect the author to coherently (and without AI spam) interact with PR reviews.
+Usage of AI *assistance* is permitted in writing posts to assist with translations
+and understanding code and other contributors reviews. Large chunks of purely AI
+generated text should not be used in posts.
+AI usage must always be pointed pointed out by the author.
+
 ## Review guidelines
 - Legitimate review questions must be answered by the author. "Just read the
 code" is not an acceptable answer.
