@@ -3,7 +3,7 @@ local NS = function(s) return s end
 
 findbiome = {}
 
-local water_level = tonumber(core.get_mapgen_setting("water_level"))
+-- local water_level = tonumber(core.get_mapgen_setting("water_level"))
 
 -- Calculate the playable area of the world
 local playable_limit_min, playable_limit_max
@@ -90,13 +90,23 @@ local function adjust_pos_to_biome_limits(pos, biome_id)
 		end
 	end
 	-- For surface biomes prevent finding "floating" biomes by forcing y to
-	-- map height. Biomes that specify filler or riverbed depth are assumed
-	-- to be surface biomes.
+	-- map height, if known. Biomes that specify filler or riverbed depth
+	-- are assumed to be surface biomes. Let caller know whether map height
+	-- was tested and whether it was successful.
+	local good
 	if biome.depth_filler or biome.depth_riverbed then
-		local model = mcl_mapgen_models.get_mapgen_model ()
-		bpos.y = model.get_column_height (bpos.x, bpos.z)
+		-- Pass target biome and sampling y as additional parameter to help
+		-- custom mapgens determining a good spawn position inside e.g.
+		-- cave biomes.
+		local spawn_level = core.get_spawn_level(bpos.x, bpos.z, biome_id, bpos.y)
+		if spawn_level then
+			bpos.y = spawn_level
+			good = true
+		else
+			good = false
+		end
 	end
-	return bpos, out_of_bounds
+	return bpos, out_of_bounds, good
 end
 
 -- Find the special default biome
@@ -177,27 +187,16 @@ function findbiome.find_biome(pos, biomes, res, checks)
 		while attempt < 3 do
 			for _ = 1, checks do
 				for id_ind = 1, #biome_ids do
-					local biome_id = biome_ids[id_ind]
-					pos = adjust_pos_to_biome_limits(pos, biome_id)
+					local biome_id, good = biome_ids[id_ind]
+					pos, _, good = adjust_pos_to_biome_limits(pos, biome_id)
 					local biome_data = core.get_biome_data(pos)
 					-- Sometimes biome_data is nil
 					local biome = biome_data and biome_data.biome
-					local spos = table.copy(pos)
-					if biome == biome_id then
-						local good_spawn_height = pos.y <= water_level + 16 and pos.y >= water_level
-						local spawn_y = core.get_spawn_level(spos.x, spos.z)
-						if spawn_y then
-							spawn_pos = vector.new(spos.x, spawn_y, spos.z)
-						elseif not good_spawn_height then
-							spawn_pos = vector.new(spos.x, spos.y, spos.z)
-						elseif attempt >= 2 then
-							spawn_pos = vector.new(spos.x, spos.y, spos.z)
-						end
-						if spawn_pos then
-							local _, outside = adjust_pos_to_biome_limits(spawn_pos, biome_id)
-							if is_in_world(spawn_pos) and not outside then
-								return true
-							end
+					if biome == biome_id and is_in_world(pos) then
+						-- Retry for surface biomes if map height can't be determined.
+						if good ~= false or attempt >= 2 then
+							spawn_pos = vector.copy(pos)
+							return true
 						end
 					end
 				end

@@ -73,3 +73,16 @@ function mcl_mapgen_models.get_mapgen_model ()
 	end
 	return model
 end
+
+------------------------------------------------------------------------
+-- Override core.get_spawn_level.
+------------------------------------------------------------------------
+
+local default_get_spawn_level = core.get_spawn_level
+function core.get_spawn_level(x, z, biome_id, _)
+	if biome_id then
+		return mcl_mapgen_models.get_mapgen_model().get_column_height(x, z)
+	else
+		return default_get_spawn_level(x, z)
+	end
+end
