@@ -78,14 +78,14 @@ local function adjust_pos_to_biome_limits(pos, biome_id)
 			out_of_bounds = true
 			bpos[ax] = min
 			if max-min > 16 then
-				bpos[ax] = math.max(bpos[ax] + 8, playable_limit_min[ax])
+				bpos[ax] = math.max((min+max)/2, playable_limit_min[ax])
 			end
 		end
 		if bpos[ax] > max then
 			out_of_bounds = true
 			bpos[ax] = max
 			if max-min > 16 then
-				bpos[ax] = math.min(bpos[ax] - 8, playable_limit_max[ax])
+				bpos[ax] = math.min((min+max)/2, playable_limit_max[ax])
 			end
 		end
 	end
