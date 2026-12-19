@@ -183,6 +183,7 @@ local function register_biomes()
 		"MangroveSwamp",
 		"Grove",
 		"Meadow",
+		"PaleGarden",
 	}
 
 
