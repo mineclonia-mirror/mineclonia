@@ -53,7 +53,8 @@ do
 	-- while a different Git layout *is* possible, it's very uncommon to be stored differently
 	-- ... at least not for a Mineclonia repo
 	local git_dir = game_root .. DIR_DELIM .. ".git"
-	if core.path_exists(git_dir) then
+	-- FIXME: use core.path_exists() when 5.15 is minimum version
+	if #core.get_dir_list(git_dir) ~= 0 then
 		local git_str = get_git_str(git_dir)
 		if git_str then
 			version_str = version_str .. " (git " .. git_str:sub(1, 10) .. ")"

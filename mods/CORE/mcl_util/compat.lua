@@ -118,22 +118,6 @@ else
 	mcl_util.get_node_raw = core.get_node_raw
 end
 
--- pre-5.15 polyfill
-if not core.path_exists then
-	function core.path_exists(path)
-		if mcl_util.file_exists(path) then
-			return true
-		end
-		-- core.get_dir_list() returns an empty table (never nil) for
-		-- paths that do not exist, so check for content; `~= nil`
-		-- would always be true (the #5083 freeze on Luanti < 5.15).
-		-- Known edge case: an existing but empty directory
-		-- reports as missing on Windows (io.open cannot open
-		-- directories there); harmless for current callers.
-		return #core.get_dir_list(path) ~= 0
-	end
-end
-
 -- pre-5.13 polyfill for VoxelManip:close()
 function mcl_util.vm_close(vm)
 	if vm.close then

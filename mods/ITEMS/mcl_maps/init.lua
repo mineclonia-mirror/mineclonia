@@ -11,7 +11,9 @@ local worldpath = core.get_worldpath()
 local map_textures_path = worldpath .. "/mcl_maps/"
 
 local detected_old_maps = false
-if core.path_exists (map_textures_path) then
+
+-- FIXME: Use core.path_exists() when minimum version is 5.15
+if #core.get_dir_list(map_textures_path) ~= 0 then
 	for _, name in ipairs (core.get_dir_list (map_textures_path)) do
 		if name:find ("^mcl_maps_map_texture_") then
 			detected_old_maps = true
@@ -428,7 +430,7 @@ end
 local function allocate_map_id ()
 	local base = os.date ("%Y%m%d%H%M%S_")
 	local i = 0
-	while core.path_exists (map_name (base .. i)) do
+	while mcl_util.file_exists(map_name (base .. i)) do
 		i = i + 1
 	end
 
@@ -2173,7 +2175,7 @@ local function convert_old_map_1 (itemstack)
 	if not id or id == "" then
 		local data_file = map_textures_path .. "mcl_maps_map_texture_"
 			.. old_map_id .. ".tga"
-		if not core.path_exists (data_file) then
+		if not mcl_util.file_exists(data_file) then
 			local msg = S ("The map data previously generated for this map does not exist.")
 			return nil, msg
 		end
