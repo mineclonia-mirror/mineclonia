@@ -102,7 +102,7 @@ mcl_weather.skycolor = {
 	-- Table for tracking layer order
 	layer_names = {},
 
-	-- Per-player layers, by player name.  A player's layer is shown to
+	-- Per-player layers, by player object.  A player's layer is shown to
 	-- that player in place of the topmost layer, except a lightning flash.
 	player_layers = {},
 
@@ -125,7 +125,7 @@ mcl_weather.skycolor = {
 		if layer_name and layer_color then
 			mcl_weather.skycolor.colors[layer_name] = layer_color
 		end
-		mcl_weather.skycolor.player_layers[player:get_player_name()] = layer_name
+		mcl_weather.skycolor.player_layers[player] = layer_name
 	end,
 
 	-- Name of the layer shown to `player`, or to all players without
@@ -133,7 +133,7 @@ mcl_weather.skycolor = {
 	current_layer_name = function(player)
 		local top = mcl_weather.skycolor.layer_names[#mcl_weather.skycolor.layer_names]
 		if player and top ~= "lightning" then
-			return mcl_weather.skycolor.player_layers[player:get_player_name()] or top
+			return mcl_weather.skycolor.player_layers[player] or top
 		end
 		return top
 	end,

@@ -46,8 +46,9 @@ core.register_on_shutdown(save_weather)
 
 local particlespawners={}
 -- The kind of precipitation ("rain", "snow", "none") each player is
--- currently shown while it rains, so that per-player effects are only
--- sent on transitions.  nil if nothing has been sent to the player yet.
+-- currently shown while it rains, by player object, so that per-player
+-- effects are only sent on transitions.  nil if nothing has been sent to
+-- the player yet.
 local player_weather = {}
 
 -- Adds the spawner `id` for player `pl` unless it already exists.
@@ -68,7 +69,7 @@ end
 -- precipitation kind and sky layer the player was shown.
 function mcl_weather.remove_spawners_player(pl)
 	local name=pl:get_player_name()
-	player_weather[name] = nil
+	player_weather[pl] = nil
 	mcl_weather.skycolor.set_player_layer(pl, nil)
 	if not particlespawners[name] then return end
 	for _, v in pairs(particlespawners[name]) do
@@ -85,12 +86,11 @@ end
 -- color, sky) only when the player's weather actually changes rather
 -- than on every step.
 function mcl_weather.set_player_weather(pl, kind)
-	local name = pl:get_player_name()
-	if player_weather[name] == kind then
+	if player_weather[pl] == kind then
 		return false
 	end
 	mcl_weather.remove_spawners_player(pl)
-	player_weather[name] = kind
+	player_weather[pl] = kind
 	return true
 end
 
@@ -104,7 +104,7 @@ end)
 core.register_on_respawnplayer(function(pl)
 	-- Respawning resets the player's clouds (initsky in skycolor.lua),
 	-- so have the weather's cloud color sent again.
-	player_weather[pl:get_player_name()] = nil
+	player_weather[pl] = nil
 end)
 
 function mcl_weather.remove_all_spawners()
