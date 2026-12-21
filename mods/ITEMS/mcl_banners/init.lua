@@ -90,7 +90,7 @@ function mcl_banners.update_description (itemstack, limit)
 			name = def_name:gsub(base_name, mcl_raids.ominous_banner_name)
 		end
 	else
-		name = def_name:gsub(base_name, C(tt.NAME_COLOR, name))
+		name = def_name:gsub(base_name, C(tt.NAME_COLOR, name):gsub("%%", "%%%%"))
 	end
 	if mcl_enchanting.is_enchanted(itemname) then -- Enchanted shield
 		local enchantments = mcl_enchanting.get_enchantments(itemstack)
