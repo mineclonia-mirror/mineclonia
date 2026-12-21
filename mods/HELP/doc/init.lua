@@ -962,6 +962,8 @@ function doc.process_form(player,formname,fields)
 					doc.mark_entry_as_viewed(playername, cid, eid)
 				end
 				subformname = "entry"
+			else
+				return
 			end
 			formspec = doc.formspec_core(tab)..contents
 			core.show_formspec(playername, "doc:" .. subformname, formspec)
