@@ -1173,13 +1173,18 @@ end
 
 function mcl_util.find_nodes_adjacent(pos, node_names)
 	local matching = {}
+	local ignore = 0
 	for adjacent_pos in mcl_util.iterate_adjacent(pos) do
 		local node_name = core.get_node(adjacent_pos).name
-		for _, group_or_name in pairs(node_names) do
-			if mcl_util.is_item_or_in_group(node_name, group_or_name) then
-				table.insert(matching, adjacent_pos)
+		if node_name == "ignore" then
+			ignore = ignore + 1
+		else
+			for _, group_or_name in pairs(node_names) do
+				if mcl_util.is_item_or_in_group(node_name, group_or_name) then
+					table.insert(matching, adjacent_pos)
+				end
 			end
 		end
 	end
-	return matching
+	return matching, ignore
 end

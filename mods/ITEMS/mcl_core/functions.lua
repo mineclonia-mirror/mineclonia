@@ -76,10 +76,14 @@ function mcl_core.grow_reeds(pos, amount)
 
 	local name = core.get_node(ground_pos).name
 	if core.get_item_group(name, "soil_sugarcane") ~= 0 then
-		if #mcl_util.find_nodes_adjacent(ground_pos, {"group:water", "group:frosted_ice"}) == 0 then
-			core.remove_node(vector.offset(ground_pos,0,1,0))
-			core.add_item(vector.offset(ground_pos,0,1,0), "mcl_core:reeds")
-			core.check_for_falling(vector.offset(ground_pos,0,2,0))
+		local adjacent, ignore = mcl_util.find_nodes_adjacent(ground_pos, {"group:water", "group:frosted_ice"})
+		if #adjacent == 0 then
+			-- Don't break if adjacent to unloaded nodes, but don't grow either.
+			if ignore == 0 then
+				core.remove_node(vector.offset(ground_pos,0,1,0))
+				core.add_item(vector.offset(ground_pos,0,1,0), "mcl_core:reeds")
+				core.check_for_falling(vector.offset(ground_pos,0,2,0))
+			end
 			return false
 		end
 
