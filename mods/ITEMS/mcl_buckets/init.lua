@@ -175,6 +175,7 @@ local function on_place_bucket_empty(itemstack, user, pointed_thing)
 	if pointable_sources[node_name] then
 		if core.is_protected(under, user:get_player_name()) then
 			core.record_protection_violation(under, user:get_player_name())
+			return itemstack
 		end
 		local liquid_def = mcl_buckets.liquids[node_name]
 		if liquid_def then
