@@ -86,7 +86,7 @@ local registered_pois = mcl_villages.registered_pois
 
 -- Register a point of interest applicable to nodes.
 -- DEF should be a table with the following fields:
---   `village_center': whether to increase the heat of of MapBlocks
+--   `village_center': whether to increase the heat of MapBlocks
 --   containing instances of this POI and those adjoining.
 --   `is_valid': function called to confirm the continued existence and
 --   validity of a POI.

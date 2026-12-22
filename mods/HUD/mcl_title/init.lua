@@ -8,8 +8,8 @@
 --TODO: allow colorizing and styling of part of the text (NEEDS ENGINE CHANGE!!!)
 --TODO: exactly mc like layout
 
---Note that the table storing timeouts use playername as index insteed of player objects (faster)
---This is intended in order to speedup the process of removing HUD elements the the timeout is up
+--Note that the table storing timeouts use playername as index instead of player objects (faster)
+--This is intended in order to speedup the process of removing HUD elements when the timeout is up
 
 local huds_idx = {}
 local hud_hide_timeouts = {}

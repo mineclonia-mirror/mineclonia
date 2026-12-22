@@ -14,7 +14,7 @@ end
 
 -------------------------------------------------------------------------------
 -- function to find surface block y coordinate
--- returns surface postion
+-- returns surface position
 -------------------------------------------------------------------------------
 function mcl_villages.find_surface(pos, _, quick)
 	local p6 = vector.new(pos)

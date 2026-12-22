@@ -162,7 +162,7 @@ local function spawn_mobs(pos)
 
 	--[[ HACK!
 	The doll may not stay spawned if the mob spawner is placed far away from
-	players, so we will check for its existance periodically when a player is nearby.
+	players, so we will check for its existence periodically when a player is nearby.
 	This would happen almost always when the mob spawner is placed by the mapgen.
 	This is probably caused by a Minetest bug:
 	https://github.com/minetest/minetest/issues/4759

@@ -312,9 +312,9 @@ end
 --
 -- It does this by calling apply_efficiency to reapply the efficiency
 -- enchantment.  That function is written to use hash values to only update the
--- tool if neccessary.
+-- tool if necessary.
 --
--- This is neccessary for digging times of tools to be in sync when Mineclonia
+-- This is necessary for digging times of tools to be in sync when Mineclonia
 -- or mods add new hardness values.
 local function get_after_use_callback(itemdef)
 	if itemdef.after_use then

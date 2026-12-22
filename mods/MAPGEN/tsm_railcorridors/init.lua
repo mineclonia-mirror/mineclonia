@@ -560,7 +560,7 @@ local function dig_corridor_section(start_point, segment_vector, segment_count, 
 			dug = Cube(p, 1, {name="air"}, false)
 		end
 		if not chaos_mode and segmentindex > 0 and not dug then return false, segmentindex end
-		-- Add wooden platform, if neccessary. To avoid floating rails
+		-- Add wooden platform, if necessary. To avoid floating rails
 		if segment_vector.y == 0 then
 			if segmentindex == 0 and up_or_down_prev then
 				-- Thin 1×1 platform directly after going up or down.
@@ -773,10 +773,10 @@ local function create_corridor_section(waypoint, axis, sign, up_or_down, up_or_d
 					local cpos = {x=basepos.x+vek.x, y=basepos.y+h, z=basepos.z+vek.z}
 					if webperlin_major:get_3d(cpos) > 0.05 and webperlin_minor:get_3d(cpos) > 0.1 then
 						if h == 0 then
-							-- No check neccessary at height offset 0 since the cobweb is on the floor
+							-- No check necessary at height offset 0 since the cobweb is on the floor
 							return TryPlaceCobweb(cpos)
 						else
-							-- Check nessessary
+							-- Check necessary
 							return TryPlaceCobweb(cpos, true, vek)
 						end
 					end

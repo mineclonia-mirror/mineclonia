@@ -157,7 +157,7 @@ local measure_tab = {
 	["mcl_itemframes:glow_frame"] = measure_item_frames,
 	["mcl_itemframes:invisible_frame"] = measure_item_frames,
 	["mcl_itemframes:invisible_glow_frame"] = measure_item_frames,
-	--[[ initalized using after_mods_loaded
+	--[[ initialized using after_mods_loaded
 	["mcl_beds:respawn_anchor"] = measure_constant(comparator_signal),
 	["mcl_beds:respawn_anchor_charged_xxx"] = measure_constant(comparator_signal),
 	["mcl_brewing:stand_xxx"] = measure_brewing_stand,

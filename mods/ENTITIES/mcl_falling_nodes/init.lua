@@ -92,7 +92,7 @@ core.register_entity(":__builtin:falling_node", {
 	end,
 	get_staticdata = function(self)
 		local meta = self.meta
-		-- Workaround: Save inventory seperately from metadata.
+		-- Workaround: Save inventory separately from metadata.
 		-- Because Minetest crashes when a node with inventory gets deactivated
 		-- (GitHub issue #7020).
 		-- FIXME: Remove the _inv workaround when it is no longer needed

@@ -185,7 +185,7 @@ core.register_chatcommand("spawn_mob",{
 						mob_entity[variable] = value
 
 					else
-						core.log("warning", n.." couldn't modify "..mobname.." at "..core.pos_to_string(pos).. ", missing paramaters")
+						core.log("warning", n.." couldn't modify "..mobname.." at "..core.pos_to_string(pos).. ", missing parameters")
 					end
 				else
 					core.log("warning", n.." couldn't modify "..mobname.." at "..core.pos_to_string(pos).. ", missing modification type")

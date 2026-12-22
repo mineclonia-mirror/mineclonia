@@ -52,7 +52,7 @@ local function groups_to_string(grouptable, filter)
 		if (filter == nil or filter[id] == true) then
 			-- Readable group name
 			if groups_count > 0 then
-				-- List seperator
+				-- List separator
 				gstring = gstring .. S(", ")
 			end
 			if groupdefs[id] and doc.sub.items.settings.friendly_group_names == true then
@@ -89,7 +89,7 @@ local function newline(text)
 	end
 end
 
---[[ Make sure the text ends with two newlines by appending any missing newlines at the end, if neccessary. ]]
+--[[ Make sure the text ends with two newlines by appending any missing newlines at the end, if necessary. ]]
 local function newline2(text)
 	if string.sub(text, #text-1, #text) == "\n\n" or text == "" then
 		return text
@@ -911,7 +911,7 @@ doc.add_category("nodes", {
 					local pcount = 0
 					for i=1, #probtables do
 						if pcount > 0 then
-							-- List seperator
+							-- List separator
 							dropstring = dropstring .. S(", ")
 						end
 						local probtable = probtables[i]
@@ -919,7 +919,7 @@ doc.add_category("nodes", {
 						local dropstring_this = ""
 						for _, itemtable in pairs(probtable.items) do
 							if icount > 0 then
-								-- Final list seperator
+								-- Final list separator
 								dropstring_this = dropstring_this .. S(" and ")
 							end
 							local desc = itemtable.desc

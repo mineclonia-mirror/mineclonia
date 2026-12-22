@@ -3975,7 +3975,7 @@ local function register_decorations()
 			spread = {x = 20, y = 20, z = 20},
 			seed = 101,
 			octaves = 3,
-			persistance = 1,
+			persist = 1,
 			lacunarity = 2,
 		},
 		decoration = "mcl_dripstone:dripstone_block",

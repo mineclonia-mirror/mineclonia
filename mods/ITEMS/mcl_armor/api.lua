@@ -494,7 +494,7 @@ function mcl_armor.trim(itemstack, overlay, trim_material)
 	meta:set_string("mcl_armor:trim_overlay" , piece_overlay) -- set textures to render on the player, will work for clients below 5.8 as well
 	meta:set_string("mcl_armor:trim_material", trim_material:get_name())
 	meta:set_string("mcl_armor:inv", inv_overlay) -- make 5.8+ clients display the fancy inv image, older ones will see no change in the *inventory* image
-	meta:set_string("inventory_image", inv_image .. inv_overlay) -- dont use reload_inv_image as it's a one liner in this enviorment
+	meta:set_string("inventory_image", inv_image .. inv_overlay) -- don't use reload_inv_image as it's a one liner in this environment
 end
 
 function mcl_armor.reload_trim_inv_image(itemstack)

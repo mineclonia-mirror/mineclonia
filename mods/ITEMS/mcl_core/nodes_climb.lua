@@ -141,8 +141,8 @@ core.register_node("mcl_core:vine", {
 		return itemstack
 	end,
 
-	-- If dug, also dig a “dependant” vine below it.
-	-- A vine is dependant if it hangs from this node and has no supporting block.
+	-- If dug, also dig a “dependent” vine below it.
+	-- A vine is dependent if it hangs from this node and has no supporting block.
 	_mcl_hardness = 0.2,
 	on_rotate = false,
 })

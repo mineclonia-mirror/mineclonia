@@ -43,7 +43,7 @@ local function clear_shelf_entities(pos)
 	shelf_item_entities[hash] = nil
 end
 
-local function initalize_shelf(pos, inv)
+local function initialize_shelf(pos, inv)
 	local node = core.get_node(pos)
 	local dir = core.fourdir_to_dir(node.param2)
 	local rot_dir = rotate_dir_90_deg_clockwise(dir)
@@ -74,7 +74,7 @@ local function set_shelf_entities(pos, inv)
 	local hash = core.hash_node_position(pos)
 
 	if not shelf_item_entities[hash] then
-		initalize_shelf(pos, inv)
+		initialize_shelf(pos, inv)
 		return
 	end
 
@@ -389,7 +389,7 @@ mcl_shelves.tpl_shelf = {
 		local inv = meta:get_inventory()
 		inv:set_size("main", 3)
 
-		initalize_shelf(pos, inv)
+		initialize_shelf(pos, inv)
 	end,
 	on_destruct = function(pos)
 		local inv = core.get_inventory({type = "node", pos = pos})
@@ -489,7 +489,7 @@ core.register_lbm({
 	run_at_every_load = true,
 	bulk_action = function(pos_list)
 		for _, pos in pairs(pos_list) do
-			initalize_shelf(pos, core.get_inventory({type = "node", pos = pos}))
+			initialize_shelf(pos, core.get_inventory({type = "node", pos = pos}))
 		end
 	end
 })

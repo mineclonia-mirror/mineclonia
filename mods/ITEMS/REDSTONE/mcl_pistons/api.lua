@@ -197,7 +197,7 @@ function mcl_pistons.push(pos, movedir, maximum, player_name, piston_pos)
 	-- Collect positions/nodes where objects should be moved.
 	local move_positions = {}
 	for id, n in ipairs(nodes) do
-		-- If moving up, dont add positions above moved nodes. The second table.insert does it already.
+		-- If moving up, don't add positions above moved nodes. The second table.insert does it already.
 		if movedir.y ~= 1 then
 			table.insert(move_positions, {pos = n.old_pos:offset(0, 1, 0), node = n, is_pulled = true})
 		end
@@ -209,7 +209,7 @@ function mcl_pistons.push(pos, movedir, maximum, player_name, piston_pos)
 		table.insert(move_positions, {pos = n.old_pos, node = n, is_pulled = false})
 	end
 
-	-- Search for and move objects. Make sure they dont get moved more than once.
+	-- Search for and move objects. Make sure they don't get moved more than once.
 	local moved_objects = {}
 	local processed = {}
 	for id, p in ipairs(move_positions) do

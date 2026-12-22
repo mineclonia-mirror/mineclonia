@@ -136,7 +136,7 @@ S("• Default key: [L]").."\n"..
 S("• No privilege required").."\n\n"..
 
 S("Fast mode:").."\n"..
-S("• Description: Allows you to move much faster. Hold down the the “Use” key [E] to move faster. In the client configuration, you can further customize fast mode.").."\n"..
+S("• Description: Allows you to move much faster. Hold down the “Use” key [E] to move faster. In the client configuration, you can further customize fast mode.").."\n"..
 S("• Default key: [J]").."\n"..
 S("• Required privilege: fast").."\n\n"..
 

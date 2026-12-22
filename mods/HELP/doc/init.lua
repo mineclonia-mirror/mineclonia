@@ -50,7 +50,7 @@ local function new_player_data()
 		maxgalidx = 1,
 		-- Number of rows in a gallery of the current entry
 		galrows = 1,
-		-- Table for persistant data
+		-- Table for persistent data
 		stored_data = {
 			-- Contains viewed entries indexed by category
 			viewed = {},

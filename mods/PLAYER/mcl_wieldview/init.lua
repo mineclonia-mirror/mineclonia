@@ -13,22 +13,22 @@ core.register_entity("mcl_wieldview:wieldview", {
 	}
 })
 
-local wieldview_luaentites = {
+local wieldview_luaentities = {
 	Wield_Item = {},
 	Arm_Left = {},
 }
 
 local function remove_wieldview(player)
-	for bone,_ in pairs(wieldview_luaentites) do
-		if wieldview_luaentites[bone][player] then
-			wieldview_luaentites[bone][player].object:remove()
+	for bone,_ in pairs(wieldview_luaentities) do
+		if wieldview_luaentities[bone][player] then
+			wieldview_luaentities[bone][player].object:remove()
 		end
-		wieldview_luaentites[bone][player] = nil
+		wieldview_luaentities[bone][player] = nil
 	end
 end
 
 local function update_wieldview_entity(player, bone, position, rotation, get_item)
-	local luaentity = wieldview_luaentites[bone][player]
+	local luaentity = wieldview_luaentities[bone][player]
 
 	if luaentity and luaentity.object:get_yaw() then
 		local item = get_item(player):get_name()
@@ -36,7 +36,7 @@ local function update_wieldview_entity(player, bone, position, rotation, get_ite
 		if item == luaentity._item then return end
 		if core.get_item_group(item, "shield") > 0 then
 			luaentity.object:remove ()
-			wieldview_luaentites[bone][player] = nil
+			wieldview_luaentities[bone][player] = nil
 			return
 		end
 		luaentity._item = item
@@ -55,14 +55,14 @@ local function update_wieldview_entity(player, bone, position, rotation, get_ite
 	else
 		-- If the player is running through an unloaded area,
 		-- the wieldview entity will sometimes get unloaded.
-		-- This code path is also used to initalize the wieldview.
-		-- Creating entites from core.register_on_joinplayer
+		-- This code path is also used to initialize the wieldview.
+		-- Creating entities from core.register_on_joinplayer
 		-- is unreliable as of Minetest 5.6
 		local obj_ref = core.add_entity(player:get_pos(), "mcl_wieldview:wieldview")
 		if not obj_ref then return end
 		obj_ref:set_attach(player, bone, position, rotation)
 		obj_ref:set_armor_groups({ immortal = 1 })
-		wieldview_luaentites[bone][player] = obj_ref:get_luaentity()
+		wieldview_luaentities[bone][player] = obj_ref:get_luaentity()
 	end
 end
 
