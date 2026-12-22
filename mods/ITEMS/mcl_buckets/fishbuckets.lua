@@ -24,6 +24,15 @@ local function on_place_fish(itemstack, placer, pointed_thing)
 	local defs = core.registered_nodes[n.name]
 
 	if not defs or (core.get_item_group(n.name, "solid") ~= 0 or core.get_item_group(n.name, "opaque") ~= 0) then return end
+	if n.name ~= "air" and not defs.buildable_to then return end
+	if placer then
+		local pname = placer:get_player_name()
+		if core.is_protected(pos, pname) then
+			core.record_protection_violation(pos, pname)
+			return itemstack
+		end
+	end
+
 
 	local fish = itemstack:get_definition()._mcl_buckets_fish
 	if fish_names[fish] then
