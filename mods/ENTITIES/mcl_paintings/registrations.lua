@@ -206,9 +206,29 @@ mcl_paintings.register_painting("mcl_paintings:volendam_costume", {
 	legacy_motive = 3,
 })
 
-mcl_paintings.register_painting_alias("mcl_paintings:elf_utopia", "mcl_paintings:village_view")
-mcl_paintings.register_painting_alias("mcl_paintings:mountain_tower", "mcl_paintings:forest_and_clouds")
-mcl_paintings.register_painting_alias("mcl_paintings:waterfall_bridge", "mcl_paintings:puppy_in_the_forest")
+mcl_paintings.register_painting("mcl_paintings:elf_utopia", {
+	title = "Elf Utopia",
+	texture = "mcl_paintings_painting_elf_utopia.png",
+	width = 4,
+	height = 3,
+	legacy_motive = 2,
+})
+
+mcl_paintings.register_painting("mcl_paintings:waterfall_bridge", {
+	title = "Waterfall Bridge",
+	texture = "mcl_paintings_painting_waterfall_bridge.png",
+	width = 4,
+	height = 4,
+	legacy_motive = 1,
+})
+
+mcl_paintings.register_painting("mcl_paintings:mountain_tower", {
+	title = "Mountain Tower",
+	texture = "mcl_paintings_painting_mountain_tower.png",
+	width = 4,
+	height = 4,
+	legacy_motive = 2,
+})
 
 mcl_paintings.register_painting_alias("ancient octupus", "mcl_paintings:ancient_octopus")
 mcl_paintings.register_painting_alias("snowy mountain", "mcl_paintings:snowy_mountain")
