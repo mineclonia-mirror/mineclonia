@@ -1,6 +1,28 @@
 mcl_beehives = {}
 local S = core.get_translator(core.get_current_modname())
 
+local MAX_BEES = 3
+local MIN_RESIDENCE_TIME = 120
+
+local function bee_key(i)
+	return "mcl_beehives:bee_" .. i
+end
+
+local function release_bee(home, front, digger)
+	local o = core.add_entity(front, "mobs_mc:bee", core.serialize({ _home = home }))
+	if not o then
+		core.log("warning", ("Failed to spawn mobs_mc:bee at %s"):format(core.pos_to_string(front)))
+		return false
+	end
+	if digger then
+		local l = o:get_luaentity()
+		if l then
+			l:receive_attack(digger)
+		end
+	end
+	return true
+end
+
 -- Function to allow harvesting honey and honeycomb from the beehive and bee nest.
 local function honey_harvest(pos, node, player, itemstack)
 	local inv = player:get_inventory()
@@ -42,10 +64,8 @@ local function honey_harvest(pos, node, player, itemstack)
 				end
 			end
 		end
-		--TODO: damage type = "mob" since this is supposed to be done by bee mobs which aren't a thing yet
-		--Once bees exist this branch should spawn them and/or make them aggro
 		if not campfire[1] then
-			mcl_beehives.release_bees(pos, nil, player)
+			mcl_beehives.release_bees(pos, true, player)
 		end
 		node.name = original_block
 		mcl_redstone.swap_node(pos, node)
@@ -71,7 +91,7 @@ local function dig_hive(pos, node, oldmeta, digger)
 	if beehive then
 		if not is_creative then
 			if not silk_touch then
-				mcl_beehives.release_bees(pos, tonumber(oldmeta.fields["mobs_mc:bees_present"]) or 0, digger)
+				mcl_beehives.release_bees(pos, true, digger)
 			else
 				core.add_item(pos, node.name)
 			end
@@ -84,7 +104,7 @@ local function dig_hive(pos, node, oldmeta, digger)
 				awards.unlock(digger:get_player_name(), "mcl:total_beelocation")
 				core.add_item(pos, node.name)
 			else
-				mcl_beehives.release_bees(pos, tonumber(oldmeta.fields["mobs_mc:bees_present"]) or 0, digger)
+				mcl_beehives.release_bees(pos, true, digger)
 			end
 		elseif is_creative and inv:room_for_item("main", "mcl_beehives:bee_nest") and not inv:contains_item("main", "mcl_beehives:bee_nest") then
 			inv:add_item("main", "mcl_beehives:bee_nest")
@@ -175,13 +195,15 @@ core.register_craft({
 	},
 })
 
-function mcl_beehives.add_level(pos, add_levels)
-	local node = core.get_node(pos)
-	if not (core.get_item_group(node.name, "beehive") ~= 0
-		or core.get_item_group(node.name, "bee_nest") ~= 0) then
-		core.log("error", debug.traceback("[mcl_beehives] trying to call add_level on non bee hive/nest at " .. core.pos_to_string(pos)))
-		return
+local function is_bee_hive_or_nest(node)
+	if not node or not node.name then
+		return false
 	end
+	return core.get_item_group(node.name, "beehive") ~= 0
+		or core.get_item_group(node.name, "bee_nest") ~= 0
+end
+
+local function add_level(pos, node, add_levels)
 	local def = core.registered_nodes[node.name]
 	if def and def._mcl_baseitem then
 		local honey_level = core.get_item_group(node.name, "honey_level")
@@ -201,27 +223,87 @@ function mcl_beehives.bees_should_sleep(pos)
 	return false
 end
 
-local max_bees = 3
-
-function mcl_beehives.release_bees(pos, bees, digger)
+local function initialize(pos)
 	local m = core.get_meta(pos)
-	local bees_current = m:get_int("mobs_mc:bees_present")
-	bees = bees or bees_current
-	if bees_current > 0 then
-		local node = core.get_node(pos)
-		local front = vector.subtract(pos, core.facedir_to_dir(node.param2))
-		if core.get_node(front).name =="air" then
-			for i = 1, bees do
-				if i > bees_current then break end
-				local o = mcl_mobs.spawn(front, "mobs_mc:bee", core.serialize({_home = pos, _home_front = front}))
-				if digger and o then
-					local l = o:get_luaentity()
-					if l then
-						l:receive_attack(digger)
-					end
+	if m:get_string("mcl_beehives:initialized") == "" then
+		local n = math.random(MAX_BEES - 1, MAX_BEES)
+		local time = core.get_gametime()
+		for i = 1, MAX_BEES do
+			if i <= n then
+				m:set_int(bee_key(i), time)
+			else
+				m:set_string(bee_key(i), "")
+			end
+		end
+		m:set_string("mcl_beehives:initialized", "true")
+	end
+end
+
+local function find_empty_slot(meta)
+	for i = 1, MAX_BEES do
+		local key = bee_key(i)
+		if not meta:contains(key) then
+			return key
+		end
+	end
+end
+
+function mcl_beehives.has_space(pos)
+	if not is_bee_hive_or_nest(core.get_node(pos)) then
+		return false
+	end
+	initialize(pos)
+	return find_empty_slot(core.get_meta(pos)) ~= nil
+end
+
+function mcl_beehives.receive_bee(pos, bee)
+	local node = core.get_node(pos)
+	if not is_bee_hive_or_nest(node) then
+		core.log("error",
+			debug.traceback("[mcl_beehives] trying to call receive_bee on non bee hive/nest at " ..
+				core.pos_to_string(pos)))
+		return false
+	end
+
+	initialize(pos)
+
+	-- make sure the bee is adjacent
+	if bee.removed then return false end
+	local bee_pos = vector.round(bee.object:get_pos())
+	if vector.distance(bee_pos, pos) ~= 1 then
+		return false
+	end
+
+	-- can the bee fit in?
+	local m = core.get_meta(pos)
+	local key = find_empty_slot(m)
+	if not key then
+		return false
+	end
+
+	-- let the bee in
+	m:set_int(key, core.get_gametime())
+	if bee._got_nectar then
+		local amount = (math.random() < 0.01) and 2 or 1
+		add_level(pos, node, amount)
+	end
+	bee:safe_remove()
+	return true
+end
+
+function mcl_beehives.release_bees(pos, emergency, digger)
+	local meta = core.get_meta(pos)
+	local node = core.get_node(pos)
+	local front = vector.subtract(pos, core.facedir_to_dir(node.param2))
+	local now = core.get_gametime()
+	if core.get_node(front).name == "air" then
+		for i = 1, MAX_BEES do
+			local key = bee_key(i)
+			if meta:contains(key) and (emergency or now - meta:get_int(key) >= MIN_RESIDENCE_TIME) then
+				if release_bee(pos, front, digger) then
+					meta:set_string(key, "")
 				end
 			end
-			m:set_int("mobs_mc:bees_present", bees_current - bees)
 		end
 	end
 end
@@ -232,15 +314,9 @@ core.register_abm({
 	interval = 25,
 	chance = 2,
 	action = function(pos, _)
-		local m = core.get_meta(pos)
-		if m:get_string("mcl_beehives:initialized") == "" then
-			m:set_int("mobs_mc:bees_present", max_bees)
-			m:set_int("mobs_mc:bees", max_bees)
-			m:set_string("mcl_beehives:initialized", "true")
-		end
-
+		initialize(pos)
 		if not mcl_beehives.bees_should_sleep(pos) then
-			mcl_beehives.release_bees(pos, 1)
+			mcl_beehives.release_bees(pos)
 		end
 	end,
 })

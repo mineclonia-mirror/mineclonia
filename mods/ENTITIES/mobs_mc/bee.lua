@@ -2,7 +2,6 @@ local S = core.get_translator("mobs_mc")
 
 local mob_class = mcl_mobs.mob_class
 
-local BEES_PER_HIVE = 3
 local FERTILIZE_CHANCE = 0.01 -- 1% chance each tick to attempt fertilization
 local bee = {
 	description = S("Bee"),
@@ -89,9 +88,6 @@ function bee:_validate_home()
 	local n = core.get_node(self._home)
 	if core.get_item_group(n.name, "beehive") == 0 and core.get_item_group(n.name, "bee_nest") == 0 then
 		self._home = nil
-		self._home_front = nil
-	elseif not self._home_front then
-		self._home_front = vector.subtract(self._home, core.facedir_to_dir(n.param2))
 	end
 end
 
@@ -100,14 +96,8 @@ function bee:_find_new_home()
 	local p = self.object:get_pos()
 	local nn = core.find_nodes_in_area(p:add(-v), p:add(v), {"group:beehive", "group:bee_nest"})
 	for _, n in pairs(nn) do
-		local node = core.get_node(n)
-		local front = vector.subtract(n, core.facedir_to_dir(node.param2))
-		local m = core.get_meta(n)
-		local bees = m:get_int("mobs_mc:bees")
-		if bees < BEES_PER_HIVE then
+		if mcl_beehives.has_space(n) then
 			self._home = n
-			self._home_front = front
-			m:set_int("mobs_mc:bees", bees + 1)
 			return true
 		end
 	end
@@ -121,17 +111,9 @@ function bee:_nest()
 	-- make sure home actually exists
 	self:_validate_home()
 	if not self._home then return end
-
-	local m = core.get_meta(self._home)
-	local bees = m:get_int("mobs_mc:bees")
-	local bees_current = m:get_int("mobs_mc:bees_present")
-	if bees_current < BEES_PER_HIVE then
-		m:set_int("mobs_mc:bees_present", bees_current + 1)
-		if bees == bees_current then
-			core.log("warning", "[bee] missed bee changing home to " .. core.pos_to_string(self._home))
-			m:set_int("mobs_mc:bees", bees_current + 1)
-		end
-		self:safe_remove()
+	if not mcl_beehives.receive_bee(self._home, self) then
+		self._home = nil
+		self:_find_new_home()
 	end
 end
 
@@ -146,7 +128,7 @@ function bee:_collect_nectar(pos)
 				self._nectar_timer = nil
 				self._fertilize_count = 10
 				self:update_textures()
-				return self._home_front
+				return self._home
 			else
 				if not self._nectar_timer then
 					self._nectar_timer = 20
@@ -181,10 +163,10 @@ function bee:_fertilize(pos)
 end
 
 function bee:_get_home_target()
-	if not self._home_front then
+	if not self._home then
 		self:_validate_home()
 	end
-	return self._home_front
+	return self._home
 end
 
 function bee:airborne_pacing_target(pos, width, height, groups)
@@ -245,17 +227,8 @@ function bee:ai_step(dtime)
 	elseif self._home and vector.distance(pos, self._home) < 2.5 then
 		-- check whether home still exists
 		self:_validate_home()
-		if self._home and vector.distance(pos, self._home_front) < 0.5 then
-			if self._got_nectar then
-				mcl_beehives.add_level(self._home, 1)
-				self._got_nectar = false
-				self._fertilize_count = 0
-				self:update_textures()
-				self:_nest()
-			end
-			if mcl_beehives.bees_should_sleep(pos) then
-				self:_nest()
-			end
+		if self._home and self:_should_go_home() and vector.distance(vector.round(pos), self._home) == 1 then
+			self:_nest()
 		end
 	end
 	if self.attack then
