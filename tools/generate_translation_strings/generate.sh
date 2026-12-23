@@ -11,7 +11,7 @@
 # also assume that the directory name chosen by ``mktemp`` contains no space
 # characters.
 
-env >/dev/null 2>&1 which "$1" || (echo mod_translation_updater not found at $1, pass the python script as first argument!; false) || exit 1
+env >/dev/null 2>&1 which "$1" || (echo translation update script not found at $1, pass the python script as first argument!; false) || exit 1
 
 # get directory of this script (with trailing slash)
 mypath=$(realpath "$0")
@@ -20,20 +20,20 @@ mydir=${mypath%generate.sh}
 # toplevel mineclonia directory
 mcladir=$(realpath "${mydir}../..")
 
-minetest=
+luanti=
 parameters=
 
-# search ``minetest`` or ``minetestserver`` executable
+# search ``luanti`` or ``luantiserver`` executable
 #
-# First check whether we are inside the ``games`` directory of a minetest
-# source build directory, alternatively check for minetest installed in
-# ``PATH``. If the executable is ``minetest``, add ``--server`` parameter.
+# First check whether we are inside the ``games`` directory of a Luanti
+# source build directory, alternatively check for luanti installed in
+# ``PATH``. If the executable is ``luanti``, add ``--server`` parameter.
 for dir in "${mydir}../../../../bin/" ""; do
-	for program in minetest minetestserver; do
+	for program in luanti luantiserver; do
 		command=$(command -v "${dir}${program}")
 		if [ -x "${command}" ]; then
-			minetest=$(realpath "${command}")
-			if [ "${program}" = "minetest" ]; then
+			luanti=$(realpath "${command}")
+			if [ "${program}" = "luanti" ]; then
 				parameters="${parameters} --server"
 			fi
 			break 2
@@ -41,8 +41,8 @@ for dir in "${mydir}../../../../bin/" ""; do
 	done
 done
 
-if [ -z "${minetest}" ]; then
-	echo minetest not found, either move mineclonia to the games directory of a run_in_place build of minetest, or make minetest available in PATH
+if [ -z "${luanti}" ]; then
+	echo luanti not found, either move mineclonia to the games directory of a run_in_place build of Luanti, or make luanti available in PATH
 	exit 1
 fi
 
@@ -62,13 +62,13 @@ ln -s "${mcladir}" "${tmpdir}/${gameid}"
 # initialize world in temporary directory
 cp -r "${mydir}world.conf" "${mydir}/world" "${tmpdir}"
 
-echo Running ${minetest} to extract complex translation strings in ${tmpdir}...
-MINETEST_GAME_PATH="${tmpdir}" "${minetest}" ${parameters} --config "${tmpdir}/world.conf" --world "${tmpdir}/world" --logfile "${tmpdir}/debug.txt" --quiet
+echo Running ${luanti} to extract complex translation strings in ${tmpdir}...
+MINETEST_GAME_PATH="${tmpdir}" "${luanti}" ${parameters} --config "${tmpdir}/world.conf" --world "${tmpdir}/world" --logfile "${tmpdir}/debug.txt" --quiet
 
 # the following only works when ``tmpdir`` contains no space characters
 # (which would be written to mod_dirs.txt, too)
 if [ ! -f ${tmpdir}/world/mcla_translate/mod_dirs.txt ]; then
-	echo Running minetest did not produce any translation files.
+	echo Running luanti did not produce any translation files.
 	echo The temporary directory has been preserved so the situation can be investigated:
 	echo You can delete it by running rm -rf \'${tmpdir}\'
 	exit 1
@@ -81,13 +81,19 @@ cat ${tmpdir}/world/mcla_translate/mod_dirs.txt |while read f; do
 done
 
 echo Running $1 on ${mcladir}/mods
-"$1" pot #"${mcladir}/mods"
-"$1" po #-r "${mcladir}/mods"
+status=0
+"$1" pot || status=$?
+"$1" po || status=$?
 
 cat ${tmpdir}/world/mcla_translate/mod_dirs.txt |while read f; do
 	mod=$(echo $f|cut -d " " -f1)
 	file=$(echo $f|cut -d " " -f2)
 	rm $mod/$file
 done
+
+if [ "${status}" -ne 0 ]; then
+	echo Translation update failed, see errors above.
+	exit 1
+fi
 
 echo Mod translation strings have been extracted and updated. You will now want to create a new commit containing the new translation strings
