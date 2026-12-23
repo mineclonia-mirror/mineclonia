@@ -23,6 +23,25 @@ local function release_bee(home, front, digger)
 	return true
 end
 
+local function release_destroyed_hive(pos, oldmeta, digger)
+	for i = 1, MAX_BEES do
+		local key = bee_key(i)
+		if oldmeta.fields[key] then
+			release_bee(nil, pos, digger)
+		end
+	end
+end
+
+local function count_bees(oldmeta)
+	local count = 0
+	for i = 1, MAX_BEES do
+		if oldmeta.fields[bee_key(i)] then
+			count = count + 1
+		end
+	end
+	return count
+end
+
 -- Function to allow harvesting honey and honeycomb from the beehive and bee nest.
 local function honey_harvest(pos, node, player, itemstack)
 	local inv = player:get_inventory()
@@ -74,6 +93,18 @@ local function honey_harvest(pos, node, player, itemstack)
 	-- returning the old itemstack here would result in it still being in hand *after* death
 end
 
+local function make_silktouch_stack(node_name, oldmeta)
+	local stack = ItemStack(node_name)
+	local meta = stack:get_meta()
+	for i = 1, MAX_BEES do
+		local key = bee_key(i)
+		if oldmeta.fields[key] then
+			meta:set_string(key, oldmeta.fields[key])
+		end
+	end
+	return stack
+end
+
 local function dig_hive(pos, node, oldmeta, digger)
 	local beehive = core.get_item_group(node.name, "beehive") ~= 0
 	local beenest = core.get_item_group(node.name, "bee_nest") ~= 0
@@ -91,9 +122,10 @@ local function dig_hive(pos, node, oldmeta, digger)
 	if beehive then
 		if not is_creative then
 			if not silk_touch then
-				mcl_beehives.release_bees(pos, true, digger)
+				release_destroyed_hive(pos, oldmeta, digger)
+				core.add_item(pos, "mcl_beehives:beehive")
 			else
-				core.add_item(pos, node.name)
+				core.add_item(pos, make_silktouch_stack(node.name, oldmeta))
 			end
 		elseif is_creative and inv:room_for_item("main", "mcl_beehives:beehive") and not inv:contains_item("main", "mcl_beehives:beehive") then
 			inv:add_item("main", "mcl_beehives:beehive")
@@ -101,10 +133,12 @@ local function dig_hive(pos, node, oldmeta, digger)
 	elseif beenest then
 		if not is_creative then
 			if silk_touch and wield_item:get_name() ~= "mcl_enchanting:book_enchanted" then
-				awards.unlock(digger:get_player_name(), "mcl:total_beelocation")
-				core.add_item(pos, node.name)
+				if count_bees(oldmeta) == MAX_BEES then
+					awards.unlock(digger:get_player_name(), "mcl:total_beelocation")
+				end
+				core.add_item(pos, make_silktouch_stack(node.name, oldmeta))
 			else
-				mcl_beehives.release_bees(pos, true, digger)
+				release_destroyed_hive(pos, oldmeta, digger)
 			end
 		elseif is_creative and inv:room_for_item("main", "mcl_beehives:bee_nest") and not inv:contains_item("main", "mcl_beehives:bee_nest") then
 			inv:add_item("main", "mcl_beehives:bee_nest")
@@ -128,8 +162,15 @@ local tpl_beehive = {
 	_mcl_baseitem = "mcl_beehives:beehive",
 	drop = "",
 	after_dig_node = dig_hive,
-	after_place_node = function(pos)
+	after_place_node = function(pos, _, itemstack)
 		local m = core.get_meta(pos)
+		local item_meta = itemstack:get_meta()
+		for i = 1, MAX_BEES do
+			local key = bee_key(i)
+			if item_meta:contains(key) then
+				m:set_string(key, item_meta:get_string(key))
+			end
+		end
 		m:set_string("mcl_beehives:initialized", "true")
 	end,
 }
