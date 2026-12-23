@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Luanti textdomain mcl_achievements x.x.x\n"
 "Report-Msgid-Bugs-To: no@example.com\n"
-"POT-Creation-Date: 2026-07-24 06:38+0200\n"
+"POT-Creation-Date: 2026-12-07 23:39+0100\n"
 "PO-Revision-Date: 2026-08-28 06:36+0000\n"
 "Last-Translator: Anonymous <anonymous@noreply.codeberg.org>\n"
 "Language-Team: Finnish <https://translate.codeberg.org/projects/mineclonia/"
@@ -370,11 +370,11 @@ msgstr ""
 "Päivitä kuokka horniittiharkolla ja arvioi sitten täysin uudelleen "
 "elämänvalintojasi."
 
-#: mods/HUD/mcl_achievements/init.lua:395
+#: mods/HUD/mcl_achievements/init.lua:396
 msgid "Local Brewery"
 msgstr "Paikallinen panimo"
 
-#: mods/HUD/mcl_achievements/init.lua:396
+#: mods/HUD/mcl_achievements/init.lua:397
 msgid ""
 "Brew a Potion.\n"
 "Hint: Take a potion or glass bottle out of the brewing stand."
@@ -382,43 +382,43 @@ msgstr ""
 "Valmista taikajuoma.\n"
 "Vinkki: Ota taikajuoma tai lasipullo haudutustelineestä."
 
-#: mods/HUD/mcl_achievements/init.lua:404
+#: mods/HUD/mcl_achievements/init.lua:405
 msgid "Enchanter"
 msgstr "Lumoaja"
 
-#: mods/HUD/mcl_achievements/init.lua:405
+#: mods/HUD/mcl_achievements/init.lua:406
 msgid "Enchant an item using an Enchantment Table."
 msgstr "Lumoa esine lumouspöydällä."
 
-#: mods/HUD/mcl_achievements/init.lua:413
+#: mods/HUD/mcl_achievements/init.lua:414
 msgid "Bring Home the Beacon"
 msgstr "Majakka pitää ansaitseman"
 
-#: mods/HUD/mcl_achievements/init.lua:414
+#: mods/HUD/mcl_achievements/init.lua:415
 msgid "Use a beacon."
 msgstr "Käytä majakkaa."
 
-#: mods/HUD/mcl_achievements/init.lua:421
+#: mods/HUD/mcl_achievements/init.lua:422
 msgid "Beaconator"
 msgstr "Täyteen loistoon"
 
-#: mods/HUD/mcl_achievements/init.lua:422
+#: mods/HUD/mcl_achievements/init.lua:423
 msgid "Use a fully powered beacon."
 msgstr "Käytä täydessä voimassaan olevaa majakkaa."
 
-#: mods/HUD/mcl_achievements/init.lua:430
+#: mods/HUD/mcl_achievements/init.lua:431
 msgid "The End... Again..."
 msgstr "Loppu... taas..."
 
-#: mods/HUD/mcl_achievements/init.lua:431
+#: mods/HUD/mcl_achievements/init.lua:432
 msgid "Respawn the Ender Dragon."
 msgstr "Luo äärilisko uudelleen."
 
-#: mods/HUD/mcl_achievements/init.lua:439
+#: mods/HUD/mcl_achievements/init.lua:440
 msgid "Bee Our Guest"
 msgstr "Mitä ZZZaisi olla"
 
-#: mods/HUD/mcl_achievements/init.lua:440
+#: mods/HUD/mcl_achievements/init.lua:441
 msgid ""
 "Use a campfire to collect a bottle of honey from a beehive without "
 "aggrivating the bees inside."
@@ -426,45 +426,45 @@ msgstr ""
 "Kerää pullollinen hunajaa mehiläispesästä nuotion avulla suututtamatta "
 "sisällä olevia mehiläisiä."
 
-#: mods/HUD/mcl_achievements/init.lua:447
+#: mods/HUD/mcl_achievements/init.lua:448
 msgid "Total Beelocation"
 msgstr "Makea muutto"
 
-#: mods/HUD/mcl_achievements/init.lua:448
+#: mods/HUD/mcl_achievements/init.lua:449
 msgid "Move a bee nest, with 3 bees inside, using a silk touch enchanted tool."
 msgstr ""
 "Siirrä silkkisellä kosketuksella lumotun työkalun avulla mehiläispesä, jonka "
 "sisällä on kolme (3) mehiläistä."
 
-#: mods/HUD/mcl_achievements/init.lua:459
+#: mods/HUD/mcl_achievements/init.lua:460
 msgid "Wax On"
 msgstr "Vaha päälle"
 
-#: mods/HUD/mcl_achievements/init.lua:460
+#: mods/HUD/mcl_achievements/init.lua:461
 msgid "Apply honeycomb to a copper block to protect it from the elements."
 msgstr "Levitä hunajakenno kuparikuutiolle suojataksesi sen säältä."
 
-#: mods/HUD/mcl_achievements/init.lua:467
+#: mods/HUD/mcl_achievements/init.lua:468
 msgid "Wax Off"
 msgstr "Vaha pois"
 
-#: mods/HUD/mcl_achievements/init.lua:468
+#: mods/HUD/mcl_achievements/init.lua:469
 msgid "Scrape wax off of a copper block."
 msgstr "Kaavi vaha pois kuparikuutiolta."
 
-#: mods/HUD/mcl_achievements/init.lua:476
+#: mods/HUD/mcl_achievements/init.lua:477
 msgid "Crafting a New Look"
 msgstr "Omannäköinen tyyli"
 
-#: mods/HUD/mcl_achievements/init.lua:477
+#: mods/HUD/mcl_achievements/init.lua:478
 msgid "Craft a trimmed armor at a Smithing Table"
 msgstr "Valmista koristeltu haarniska taontapöydällä"
 
-#: mods/HUD/mcl_achievements/init.lua:484
+#: mods/HUD/mcl_achievements/init.lua:485
 msgid "Smithing with Style"
 msgstr "Muotitietoinen haarniskaseppä"
 
-#: mods/HUD/mcl_achievements/init.lua:485
+#: mods/HUD/mcl_achievements/init.lua:486
 msgid ""
 "Apply these smithing templates at least once: Spire, Snout, Rib, Ward, "
 "Silence, Vex, Tide, Wayfinder"
@@ -473,90 +473,98 @@ msgstr ""
 "Suojelija, Hiljaisuus, Kiusanhenki, Vuorovesi, Suunnistaja"
 
 #: mods/HUD/mcl_achievements/init.lua:499
+msgid "Careful Restoration"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:500
+msgid "Make a Decorated Pot out of 4 Pottery Sherds"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:510
 msgid "Dispense With This"
 msgstr "Anna jakaa"
 
-#: mods/HUD/mcl_achievements/init.lua:500
+#: mods/HUD/mcl_achievements/init.lua:511
 msgid "Place a dispenser."
 msgstr "Sijoita jakelulaite."
 
-#: mods/HUD/mcl_achievements/init.lua:511
+#: mods/HUD/mcl_achievements/init.lua:522
 msgid "Pork Chop"
 msgstr "Porsaankyljys"
 
-#: mods/HUD/mcl_achievements/init.lua:512
+#: mods/HUD/mcl_achievements/init.lua:523
 msgid "Eat a cooked porkchop."
 msgstr "Syö paistettu porsaankyljys."
 
-#: mods/HUD/mcl_achievements/init.lua:521
+#: mods/HUD/mcl_achievements/init.lua:532
 msgid "Rabbit Season"
 msgstr "Jänissesonki"
 
-#: mods/HUD/mcl_achievements/init.lua:523
+#: mods/HUD/mcl_achievements/init.lua:534
 msgid "Eat a cooked rabbit."
 msgstr "Syö paistettu jänis."
 
-#: mods/HUD/mcl_achievements/init.lua:531
+#: mods/HUD/mcl_achievements/init.lua:542
 msgid "Iron Belly"
 msgstr "Rautavatsa"
 
-#: mods/HUD/mcl_achievements/init.lua:532
+#: mods/HUD/mcl_achievements/init.lua:543
 msgid "Get really desperate and eat rotten flesh."
 msgstr "Epätoivoisena syö mädäntynyttä lihaa."
 
-#: mods/HUD/mcl_achievements/init.lua:541
+#: mods/HUD/mcl_achievements/init.lua:552
 msgid "Pot Planter"
 msgstr "Ruukkukasvatusta"
 
-#: mods/HUD/mcl_achievements/init.lua:542
+#: mods/HUD/mcl_achievements/init.lua:553
 msgid "Place a flower pot."
 msgstr "Sijoita kukkaruukku."
 
-#: mods/HUD/mcl_achievements/init.lua:552
+#: mods/HUD/mcl_achievements/init.lua:563
 msgid "The Haggler"
 msgstr "Tinkijä"
 
-#: mods/HUD/mcl_achievements/init.lua:553
+#: mods/HUD/mcl_achievements/init.lua:564
 msgid "Mine emerald ore."
 msgstr "Kaiva smaragdimalmia."
 
-#: mods/HUD/mcl_achievements/init.lua:573
+#: mods/HUD/mcl_achievements/init.lua:584
 msgid "Stone Age"
 msgstr "Kivikausi"
 
-#: mods/HUD/mcl_achievements/init.lua:574
+#: mods/HUD/mcl_achievements/init.lua:585
 msgid "Mine a stone with new pickaxe."
 msgstr "Kaiva kiveä uudella hakulla."
 
-#: mods/HUD/mcl_achievements/init.lua:580
+#: mods/HUD/mcl_achievements/init.lua:591
 msgid "Hot Stuff"
 msgstr "Kuumaa kamaa"
 
-#: mods/HUD/mcl_achievements/init.lua:581
+#: mods/HUD/mcl_achievements/init.lua:592
 msgid "Put lava in a bucket."
 msgstr "Laita laavaa ämpäriin."
 
-#: mods/HUD/mcl_achievements/init.lua:587
+#: mods/HUD/mcl_achievements/init.lua:598
 msgid "Ice Bucket Challenge"
 msgstr "Jäävesihaaste"
 
-#: mods/HUD/mcl_achievements/init.lua:588
+#: mods/HUD/mcl_achievements/init.lua:599
 msgid "Obtain an obsidian block."
 msgstr "Hanki obsidiaani."
 
-#: mods/HUD/mcl_achievements/init.lua:595
+#: mods/HUD/mcl_achievements/init.lua:606
 msgid "Hero of the Village"
 msgstr "Kylän sankari"
 
-#: mods/HUD/mcl_achievements/init.lua:596
+#: mods/HUD/mcl_achievements/init.lua:607
 msgid "Successfully defend a village from a raid"
 msgstr "Pelasta kylä ryöväreiden hyökkäykseltä"
 
-#: mods/HUD/mcl_achievements/init.lua:605
+#: mods/HUD/mcl_achievements/init.lua:616
 msgid "Voluntary Exile"
 msgstr "Vapaaehtoinen maanpako"
 
-#: mods/HUD/mcl_achievements/init.lua:606
+#: mods/HUD/mcl_achievements/init.lua:617
 msgid ""
 "Kill a raid captain. Maybe consider staying away from the local villages for "
 "the time being..."
@@ -564,19 +572,19 @@ msgstr ""
 "Tapa ryövärijoukon kapteeni. Kannattanee toistaiseksi pysytellä etäällä "
 "paikallisista kylistä."
 
-#: mods/HUD/mcl_achievements/init.lua:614
+#: mods/HUD/mcl_achievements/init.lua:625
 msgid "Return to Sender"
 msgstr "Paluulähetys"
 
-#: mods/HUD/mcl_achievements/init.lua:615
+#: mods/HUD/mcl_achievements/init.lua:626
 msgid "Destroy a Ghast with a Fireball"
 msgstr "Tuhoa hornanhenki tulipallolla"
 
-#: mods/HUD/mcl_achievements/init.lua:623
+#: mods/HUD/mcl_achievements/init.lua:634
 msgid "Zombie Doctor"
 msgstr "Zombilääkäri"
 
-#: mods/HUD/mcl_achievements/init.lua:624
+#: mods/HUD/mcl_achievements/init.lua:635
 msgid ""
 "Use a golden apple on a zombie villager under the Weakness effect; the "
 "advancement is granted when the zombie villager converts into a villager."
@@ -585,51 +593,51 @@ msgstr ""
 "vaikutuksen alainen; edistysaskel myönnetään, kun zombikyläläinen muuttuu "
 "kyläläiseksi."
 
-#: mods/HUD/mcl_achievements/init.lua:634
+#: mods/HUD/mcl_achievements/init.lua:645
 msgid "A Terrible Fortress"
 msgstr "Kammottava linnake"
 
-#: mods/HUD/mcl_achievements/init.lua:635
+#: mods/HUD/mcl_achievements/init.lua:646
 msgid "Break your way into a Nether Fortress"
 msgstr "Murtaudu hornalinnakkeeseen"
 
-#: mods/HUD/mcl_achievements/init.lua:646
+#: mods/HUD/mcl_achievements/init.lua:657
 msgid "Eye Spy"
 msgstr "Silmänkyttääjä"
 
-#: mods/HUD/mcl_achievements/init.lua:647
+#: mods/HUD/mcl_achievements/init.lua:658
 msgid "Follow an Eye of Ender"
 msgstr "Seuraa äärensilmää"
 
-#: mods/HUD/mcl_achievements/init.lua:658
+#: mods/HUD/mcl_achievements/init.lua:669
 msgid "The City at the End of the Game"
 msgstr "Loppupelin kaupunki"
 
-#: mods/HUD/mcl_achievements/init.lua:659
+#: mods/HUD/mcl_achievements/init.lua:670
 msgid "Go on in, what could happen?"
 msgstr "Mene vain. Mitä voisi tapahtua?"
 
-#: mods/HUD/mcl_achievements/init.lua:670
+#: mods/HUD/mcl_achievements/init.lua:681
 msgid "Those Were The Days"
 msgstr "Oi niitä aikoja"
 
-#: mods/HUD/mcl_achievements/init.lua:671
+#: mods/HUD/mcl_achievements/init.lua:682
 msgid "Enter a Bastion Remnant"
 msgstr "Astu Linnanraunioihin"
 
-#: mods/HUD/mcl_achievements/init.lua:682
+#: mods/HUD/mcl_achievements/init.lua:693
 msgid "Mineclonia: Trial(s) edition"
 msgstr "Otatko haasteen vastaan?"
 
-#: mods/HUD/mcl_achievements/init.lua:683
+#: mods/HUD/mcl_achievements/init.lua:694
 msgid "Step foot in a Trial Chamber"
 msgstr "Astu koettelukammioon"
 
-#: mods/HUD/mcl_achievements/init.lua:695
+#: mods/HUD/mcl_achievements/init.lua:706
 msgid "A Throwaway Joke"
 msgstr "Vitsillä heitetty"
 
-#: mods/HUD/mcl_achievements/init.lua:696
+#: mods/HUD/mcl_achievements/init.lua:707
 msgid ""
 "Throw a Trident at something.\n"
 "Note: Throwing away your only weapon is not a good idea."
@@ -637,11 +645,11 @@ msgstr ""
 "Heitä atrain jotakuta kohti.\n"
 "Huomautus: Ei kannata heittää pois ainoaa asettasi."
 
-#: mods/HUD/mcl_achievements/init.lua:704
+#: mods/HUD/mcl_achievements/init.lua:715
 msgid "Very Very Frightening"
 msgstr "Pop-tähti"
 
-#: mods/HUD/mcl_achievements/init.lua:705
+#: mods/HUD/mcl_achievements/init.lua:716
 msgid "Strike a Villager with lightning."
 msgstr "Iske kyläläistä salamalla."
 

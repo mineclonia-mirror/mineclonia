@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Luanti textdomain mcl_achievements x.x.x\n"
 "Report-Msgid-Bugs-To: no@example.com\n"
-"POT-Creation-Date: 2026-07-24 06:38+0200\n"
+"POT-Creation-Date: 2026-12-07 23:39+0100\n"
 "PO-Revision-Date: 2026-08-28 06:37+0000\n"
 "Last-Translator: Anonymous <anonymous@noreply.codeberg.org>\n"
 "Language-Team: Russian <https://translate.codeberg.org/projects/mineclonia/"
@@ -373,11 +373,11 @@ msgstr ""
 "Улучшите мотыгу с помощью незеритового слитка, а потом попробуйте "
 "переосмыслить свою жизнь."
 
-#: mods/HUD/mcl_achievements/init.lua:395
+#: mods/HUD/mcl_achievements/init.lua:396
 msgid "Local Brewery"
 msgstr "Местный зельевар"
 
-#: mods/HUD/mcl_achievements/init.lua:396
+#: mods/HUD/mcl_achievements/init.lua:397
 msgid ""
 "Brew a Potion.\n"
 "Hint: Take a potion or glass bottle out of the brewing stand."
@@ -385,87 +385,87 @@ msgstr ""
 "Сварите зелье.\n"
 "Подсказка: Заберите зелье или пузырёк из варочной стойки."
 
-#: mods/HUD/mcl_achievements/init.lua:404
+#: mods/HUD/mcl_achievements/init.lua:405
 msgid "Enchanter"
 msgstr "Чародей"
 
-#: mods/HUD/mcl_achievements/init.lua:405
+#: mods/HUD/mcl_achievements/init.lua:406
 msgid "Enchant an item using an Enchantment Table."
 msgstr "Зачаруйте предмет на столе зачарований."
 
-#: mods/HUD/mcl_achievements/init.lua:413
+#: mods/HUD/mcl_achievements/init.lua:414
 msgid "Bring Home the Beacon"
 msgstr "Желанный свет"
 
-#: mods/HUD/mcl_achievements/init.lua:414
+#: mods/HUD/mcl_achievements/init.lua:415
 msgid "Use a beacon."
 msgstr "Постройте и установите маяк."
 
-#: mods/HUD/mcl_achievements/init.lua:421
+#: mods/HUD/mcl_achievements/init.lua:422
 msgid "Beaconator"
 msgstr "Маяковский"
 
-#: mods/HUD/mcl_achievements/init.lua:422
+#: mods/HUD/mcl_achievements/init.lua:423
 msgid "Use a fully powered beacon."
 msgstr "Доведите маяк до полной мощности."
 
-#: mods/HUD/mcl_achievements/init.lua:430
+#: mods/HUD/mcl_achievements/init.lua:431
 msgid "The End... Again..."
 msgstr "Дежавю"
 
-#: mods/HUD/mcl_achievements/init.lua:431
+#: mods/HUD/mcl_achievements/init.lua:432
 msgid "Respawn the Ender Dragon."
 msgstr "Возродите Дракона Края."
 
-#: mods/HUD/mcl_achievements/init.lua:439
+#: mods/HUD/mcl_achievements/init.lua:440
 msgid "Bee Our Guest"
 msgstr "Пора подкрепиться"
 
-#: mods/HUD/mcl_achievements/init.lua:440
+#: mods/HUD/mcl_achievements/init.lua:441
 msgid ""
 "Use a campfire to collect a bottle of honey from a beehive without "
 "aggrivating the bees inside."
 msgstr ""
 "Поставьте костёр под ульем и соберите мёд в бутылочку, не разозлив пчёл."
 
-#: mods/HUD/mcl_achievements/init.lua:447
+#: mods/HUD/mcl_achievements/init.lua:448
 msgid "Total Beelocation"
 msgstr "Полосатый груз"
 
-#: mods/HUD/mcl_achievements/init.lua:448
+#: mods/HUD/mcl_achievements/init.lua:449
 msgid "Move a bee nest, with 3 bees inside, using a silk touch enchanted tool."
 msgstr ""
 "С помощью «шёлкового касания» переместите пчелиное гнездо с 3 пчёлами внутри."
 
-#: mods/HUD/mcl_achievements/init.lua:459
+#: mods/HUD/mcl_achievements/init.lua:460
 msgid "Wax On"
 msgstr "Навести воск"
 
-#: mods/HUD/mcl_achievements/init.lua:460
+#: mods/HUD/mcl_achievements/init.lua:461
 msgid "Apply honeycomb to a copper block to protect it from the elements."
 msgstr "Нанесите воск на медный блок с помощью пчелиных сот."
 
-#: mods/HUD/mcl_achievements/init.lua:467
+#: mods/HUD/mcl_achievements/init.lua:468
 msgid "Wax Off"
 msgstr "Убрать воск"
 
-#: mods/HUD/mcl_achievements/init.lua:468
+#: mods/HUD/mcl_achievements/init.lua:469
 msgid "Scrape wax off of a copper block."
 msgstr "Соскребите воск с медного блока."
 
-#: mods/HUD/mcl_achievements/init.lua:476
+#: mods/HUD/mcl_achievements/init.lua:477
 msgid "Crafting a New Look"
 msgstr "С чистого литья"
 
-#: mods/HUD/mcl_achievements/init.lua:477
+#: mods/HUD/mcl_achievements/init.lua:478
 msgid "Craft a trimmed armor at a Smithing Table"
 msgstr "Создайте отделанную броню за кузнечным столом"
 
-#: mods/HUD/mcl_achievements/init.lua:484
+#: mods/HUD/mcl_achievements/init.lua:485
 msgid "Smithing with Style"
 msgstr "Кузнец своего стиля"
 
-#: mods/HUD/mcl_achievements/init.lua:485
+#: mods/HUD/mcl_achievements/init.lua:486
 msgid ""
 "Apply these smithing templates at least once: Spire, Snout, Rib, Ward, "
 "Silence, Vex, Tide, Wayfinder"
@@ -474,90 +474,98 @@ msgstr ""
 "«Тишина», «Вредина», «Прилив» и «Искатель»"
 
 #: mods/HUD/mcl_achievements/init.lua:499
+msgid "Careful Restoration"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:500
+msgid "Make a Decorated Pot out of 4 Pottery Sherds"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:510
 msgid "Dispense With This"
 msgstr "Раздайте с этим"
 
-#: mods/HUD/mcl_achievements/init.lua:500
+#: mods/HUD/mcl_achievements/init.lua:511
 msgid "Place a dispenser."
 msgstr "Поставьте раздатчик."
 
-#: mods/HUD/mcl_achievements/init.lua:511
+#: mods/HUD/mcl_achievements/init.lua:522
 msgid "Pork Chop"
 msgstr "Свиная отбивная"
 
-#: mods/HUD/mcl_achievements/init.lua:512
+#: mods/HUD/mcl_achievements/init.lua:523
 msgid "Eat a cooked porkchop."
 msgstr "Съешьте приготовленную свинину."
 
-#: mods/HUD/mcl_achievements/init.lua:521
+#: mods/HUD/mcl_achievements/init.lua:532
 msgid "Rabbit Season"
 msgstr "Сезон кроликов"
 
-#: mods/HUD/mcl_achievements/init.lua:523
+#: mods/HUD/mcl_achievements/init.lua:534
 msgid "Eat a cooked rabbit."
 msgstr "Съешьте приготовленную крольчатину."
 
-#: mods/HUD/mcl_achievements/init.lua:531
+#: mods/HUD/mcl_achievements/init.lua:542
 msgid "Iron Belly"
 msgstr "Железный живот"
 
-#: mods/HUD/mcl_achievements/init.lua:532
+#: mods/HUD/mcl_achievements/init.lua:543
 msgid "Get really desperate and eat rotten flesh."
 msgstr "Отчайтесь и съешьте гнилое мясо."
 
-#: mods/HUD/mcl_achievements/init.lua:541
+#: mods/HUD/mcl_achievements/init.lua:552
 msgid "Pot Planter"
 msgstr "Садовод"
 
-#: mods/HUD/mcl_achievements/init.lua:542
+#: mods/HUD/mcl_achievements/init.lua:553
 msgid "Place a flower pot."
 msgstr "Поставьте цветочный горшок."
 
-#: mods/HUD/mcl_achievements/init.lua:552
+#: mods/HUD/mcl_achievements/init.lua:563
 msgid "The Haggler"
 msgstr "Торгаш"
 
-#: mods/HUD/mcl_achievements/init.lua:553
+#: mods/HUD/mcl_achievements/init.lua:564
 msgid "Mine emerald ore."
 msgstr "Добудьте изумрудную руду."
 
-#: mods/HUD/mcl_achievements/init.lua:573
+#: mods/HUD/mcl_achievements/init.lua:584
 msgid "Stone Age"
 msgstr "Каменный век"
 
-#: mods/HUD/mcl_achievements/init.lua:574
+#: mods/HUD/mcl_achievements/init.lua:585
 msgid "Mine a stone with new pickaxe."
 msgstr "Добудьте камень новой киркой."
 
-#: mods/HUD/mcl_achievements/init.lua:580
+#: mods/HUD/mcl_achievements/init.lua:591
 msgid "Hot Stuff"
 msgstr "Горячая штучка"
 
-#: mods/HUD/mcl_achievements/init.lua:581
+#: mods/HUD/mcl_achievements/init.lua:592
 msgid "Put lava in a bucket."
 msgstr "Наберите ведро лавы."
 
-#: mods/HUD/mcl_achievements/init.lua:587
+#: mods/HUD/mcl_achievements/init.lua:598
 msgid "Ice Bucket Challenge"
 msgstr "Две стихии"
 
-#: mods/HUD/mcl_achievements/init.lua:588
+#: mods/HUD/mcl_achievements/init.lua:599
 msgid "Obtain an obsidian block."
 msgstr "Получите обсидиан."
 
-#: mods/HUD/mcl_achievements/init.lua:595
+#: mods/HUD/mcl_achievements/init.lua:606
 msgid "Hero of the Village"
 msgstr "Герой деревни"
 
-#: mods/HUD/mcl_achievements/init.lua:596
+#: mods/HUD/mcl_achievements/init.lua:607
 msgid "Successfully defend a village from a raid"
 msgstr "Успешно отразите нападение на деревню"
 
-#: mods/HUD/mcl_achievements/init.lua:605
+#: mods/HUD/mcl_achievements/init.lua:616
 msgid "Voluntary Exile"
 msgstr "Добровольное изгнание"
 
-#: mods/HUD/mcl_achievements/init.lua:606
+#: mods/HUD/mcl_achievements/init.lua:617
 msgid ""
 "Kill a raid captain. Maybe consider staying away from the local villages for "
 "the time being..."
@@ -565,19 +573,19 @@ msgstr ""
 "Убейте главаря разбойников. Может, стоит пока держаться подальше от "
 "деревень..."
 
-#: mods/HUD/mcl_achievements/init.lua:614
+#: mods/HUD/mcl_achievements/init.lua:625
 msgid "Return to Sender"
 msgstr "Вернуть отправителю"
 
-#: mods/HUD/mcl_achievements/init.lua:615
+#: mods/HUD/mcl_achievements/init.lua:626
 msgid "Destroy a Ghast with a Fireball"
 msgstr "Убейте гаста файерболом"
 
-#: mods/HUD/mcl_achievements/init.lua:623
+#: mods/HUD/mcl_achievements/init.lua:634
 msgid "Zombie Doctor"
 msgstr "Доктор для зомби"
 
-#: mods/HUD/mcl_achievements/init.lua:624
+#: mods/HUD/mcl_achievements/init.lua:635
 msgid ""
 "Use a golden apple on a zombie villager under the Weakness effect; the "
 "advancement is granted when the zombie villager converts into a villager."
@@ -585,51 +593,51 @@ msgstr ""
 "Используйте золотое яблоко на зомби-жителе под эффектом Слабости; достижение "
 "выдаётся когда зомби-житель превратится в деревенского жителя."
 
-#: mods/HUD/mcl_achievements/init.lua:634
+#: mods/HUD/mcl_achievements/init.lua:645
 msgid "A Terrible Fortress"
 msgstr "Чертоги страха"
 
-#: mods/HUD/mcl_achievements/init.lua:635
+#: mods/HUD/mcl_achievements/init.lua:646
 msgid "Break your way into a Nether Fortress"
 msgstr "Ворвитесь в крепость Незера"
 
-#: mods/HUD/mcl_achievements/init.lua:646
+#: mods/HUD/mcl_achievements/init.lua:657
 msgid "Eye Spy"
 msgstr "Недрёманное око"
 
-#: mods/HUD/mcl_achievements/init.lua:647
+#: mods/HUD/mcl_achievements/init.lua:658
 msgid "Follow an Eye of Ender"
 msgstr "Следуйте за оком Эндера"
 
-#: mods/HUD/mcl_achievements/init.lua:658
+#: mods/HUD/mcl_achievements/init.lua:669
 msgid "The City at the End of the Game"
 msgstr "Будь как дома, путник"
 
-#: mods/HUD/mcl_achievements/init.lua:659
+#: mods/HUD/mcl_achievements/init.lua:670
 msgid "Go on in, what could happen?"
 msgstr "Заходите, что тут может случиться?"
 
-#: mods/HUD/mcl_achievements/init.lua:670
+#: mods/HUD/mcl_achievements/init.lua:681
 msgid "Those Were The Days"
 msgstr "Наф-Наф тут больше не живёт"
 
-#: mods/HUD/mcl_achievements/init.lua:671
+#: mods/HUD/mcl_achievements/init.lua:682
 msgid "Enter a Bastion Remnant"
 msgstr "Посетите развалины бастиона"
 
-#: mods/HUD/mcl_achievements/init.lua:682
+#: mods/HUD/mcl_achievements/init.lua:693
 msgid "Mineclonia: Trial(s) edition"
 msgstr "Mineclonia: пробное издание"
 
-#: mods/HUD/mcl_achievements/init.lua:683
+#: mods/HUD/mcl_achievements/init.lua:694
 msgid "Step foot in a Trial Chamber"
 msgstr "Войдите в камеру испытаний"
 
-#: mods/HUD/mcl_achievements/init.lua:695
+#: mods/HUD/mcl_achievements/init.lua:706
 msgid "A Throwaway Joke"
 msgstr "Попасть впросак"
 
-#: mods/HUD/mcl_achievements/init.lua:696
+#: mods/HUD/mcl_achievements/init.lua:707
 msgid ""
 "Throw a Trident at something.\n"
 "Note: Throwing away your only weapon is not a good idea."
@@ -637,11 +645,11 @@ msgstr ""
 "Метните трезубец в цель.\n"
 "Примечание: выбрасывать единственное оружие — это не лучшая затея."
 
-#: mods/HUD/mcl_achievements/init.lua:704
+#: mods/HUD/mcl_achievements/init.lua:715
 msgid "Very Very Frightening"
 msgstr "Грянул майский гром"
 
-#: mods/HUD/mcl_achievements/init.lua:705
+#: mods/HUD/mcl_achievements/init.lua:716
 msgid "Strike a Villager with lightning."
 msgstr "Поразите крестьянина молнией."
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Luanti textdomain mcl_achievements x.x.x\n"
 "Report-Msgid-Bugs-To: no@example.com\n"
-"POT-Creation-Date: 2026-07-24 06:38+0200\n"
+"POT-Creation-Date: 2026-12-07 23:39+0100\n"
 "PO-Revision-Date: 2026-08-28 06:35+0000\n"
 "Last-Translator: Anonymous <anonymous@noreply.codeberg.org>\n"
 "Language-Team: Spanish <https://translate.codeberg.org/projects/mineclonia/"
@@ -379,11 +379,11 @@ msgid ""
 msgstr ""
 "Usa un lingote de netherita para mejorar una azada y replantéate tu vida."
 
-#: mods/HUD/mcl_achievements/init.lua:395
+#: mods/HUD/mcl_achievements/init.lua:396
 msgid "Local Brewery"
 msgstr "Destilería local"
 
-#: mods/HUD/mcl_achievements/init.lua:396
+#: mods/HUD/mcl_achievements/init.lua:397
 msgid ""
 "Brew a Potion.\n"
 "Hint: Take a potion or glass bottle out of the brewing stand."
@@ -391,43 +391,43 @@ msgstr ""
 "Prepara una poción.\n"
 "Sugerencia: Saca una poción o botella de cristal de la destiladora."
 
-#: mods/HUD/mcl_achievements/init.lua:404
+#: mods/HUD/mcl_achievements/init.lua:405
 msgid "Enchanter"
 msgstr "Hechicero"
 
-#: mods/HUD/mcl_achievements/init.lua:405
+#: mods/HUD/mcl_achievements/init.lua:406
 msgid "Enchant an item using an Enchantment Table."
 msgstr "Encanta un ítem usando la mesa de encantamientos."
 
-#: mods/HUD/mcl_achievements/init.lua:413
+#: mods/HUD/mcl_achievements/init.lua:414
 msgid "Bring Home the Beacon"
 msgstr "Hágase la luz"
 
-#: mods/HUD/mcl_achievements/init.lua:414
+#: mods/HUD/mcl_achievements/init.lua:415
 msgid "Use a beacon."
 msgstr "Usa un faro."
 
-#: mods/HUD/mcl_achievements/init.lua:421
+#: mods/HUD/mcl_achievements/init.lua:422
 msgid "Beaconator"
 msgstr "Faroneitor"
 
-#: mods/HUD/mcl_achievements/init.lua:422
+#: mods/HUD/mcl_achievements/init.lua:423
 msgid "Use a fully powered beacon."
 msgstr "Utiliza un faro a máxima potencia."
 
-#: mods/HUD/mcl_achievements/init.lua:430
+#: mods/HUD/mcl_achievements/init.lua:431
 msgid "The End... Again..."
 msgstr "Se acabó... de nuevo..."
 
-#: mods/HUD/mcl_achievements/init.lua:431
+#: mods/HUD/mcl_achievements/init.lua:432
 msgid "Respawn the Ender Dragon."
 msgstr "Vuelve a invocar al Enderdragón."
 
-#: mods/HUD/mcl_achievements/init.lua:439
+#: mods/HUD/mcl_achievements/init.lua:440
 msgid "Bee Our Guest"
 msgstr "Abelante, esta es tu casa"
 
-#: mods/HUD/mcl_achievements/init.lua:440
+#: mods/HUD/mcl_achievements/init.lua:441
 msgid ""
 "Use a campfire to collect a bottle of honey from a beehive without "
 "aggrivating the bees inside."
@@ -435,47 +435,47 @@ msgstr ""
 "Usa una fogata y una botella para obtener miel de una colmena sin enojar a "
 "las abejas."
 
-#: mods/HUD/mcl_achievements/init.lua:447
+#: mods/HUD/mcl_achievements/init.lua:448
 msgid "Total Beelocation"
 msgstr "Abejémonos de aquí"
 
-#: mods/HUD/mcl_achievements/init.lua:448
+#: mods/HUD/mcl_achievements/init.lua:449
 msgid "Move a bee nest, with 3 bees inside, using a silk touch enchanted tool."
 msgstr ""
 "Mueve una colmena que tenga 3 abejas usando una herramienta con toque de "
 "seda."
 
-#: mods/HUD/mcl_achievements/init.lua:459
+#: mods/HUD/mcl_achievements/init.lua:460
 msgid "Wax On"
 msgstr "Encerado"
 
-#: mods/HUD/mcl_achievements/init.lua:460
+#: mods/HUD/mcl_achievements/init.lua:461
 msgid "Apply honeycomb to a copper block to protect it from the elements."
 msgstr ""
 "Encera un bloque de cobre con un panal de abejas para protegerlo de los "
 "elementos."
 
-#: mods/HUD/mcl_achievements/init.lua:467
+#: mods/HUD/mcl_achievements/init.lua:468
 msgid "Wax Off"
 msgstr "Pulir cera"
 
-#: mods/HUD/mcl_achievements/init.lua:468
+#: mods/HUD/mcl_achievements/init.lua:469
 msgid "Scrape wax off of a copper block."
 msgstr "Quita la cera de un bloque de cobre."
 
-#: mods/HUD/mcl_achievements/init.lua:476
+#: mods/HUD/mcl_achievements/init.lua:477
 msgid "Crafting a New Look"
 msgstr "Forjando un nuevo estilo"
 
-#: mods/HUD/mcl_achievements/init.lua:477
+#: mods/HUD/mcl_achievements/init.lua:478
 msgid "Craft a trimmed armor at a Smithing Table"
 msgstr "Decora una pieza de armadura en una mesa de herrería"
 
-#: mods/HUD/mcl_achievements/init.lua:484
+#: mods/HUD/mcl_achievements/init.lua:485
 msgid "Smithing with Style"
 msgstr "Herrería con estilo"
 
-#: mods/HUD/mcl_achievements/init.lua:485
+#: mods/HUD/mcl_achievements/init.lua:486
 msgid ""
 "Apply these smithing templates at least once: Spire, Snout, Rib, Ward, "
 "Silence, Vex, Tide, Wayfinder"
@@ -484,90 +484,98 @@ msgstr ""
 "costillas, warden, silencio, vex, marea, buscacaminos"
 
 #: mods/HUD/mcl_achievements/init.lua:499
+msgid "Careful Restoration"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:500
+msgid "Make a Decorated Pot out of 4 Pottery Sherds"
+msgstr ""
+
+#: mods/HUD/mcl_achievements/init.lua:510
 msgid "Dispense With This"
 msgstr "Pensando en dispensadores"
 
-#: mods/HUD/mcl_achievements/init.lua:500
+#: mods/HUD/mcl_achievements/init.lua:511
 msgid "Place a dispenser."
 msgstr "Coloca un dispensador."
 
-#: mods/HUD/mcl_achievements/init.lua:511
+#: mods/HUD/mcl_achievements/init.lua:522
 msgid "Pork Chop"
 msgstr "Chuleta de cerdo"
 
-#: mods/HUD/mcl_achievements/init.lua:512
+#: mods/HUD/mcl_achievements/init.lua:523
 msgid "Eat a cooked porkchop."
 msgstr "Come una chuleta de cerdo cocinado."
 
-#: mods/HUD/mcl_achievements/init.lua:521
+#: mods/HUD/mcl_achievements/init.lua:532
 msgid "Rabbit Season"
 msgstr "Temporada del conejo"
 
-#: mods/HUD/mcl_achievements/init.lua:523
+#: mods/HUD/mcl_achievements/init.lua:534
 msgid "Eat a cooked rabbit."
 msgstr "Come un conejo cocinado."
 
-#: mods/HUD/mcl_achievements/init.lua:531
+#: mods/HUD/mcl_achievements/init.lua:542
 msgid "Iron Belly"
 msgstr "Estómago de acero"
 
-#: mods/HUD/mcl_achievements/init.lua:532
+#: mods/HUD/mcl_achievements/init.lua:543
 msgid "Get really desperate and eat rotten flesh."
 msgstr "Desesperate y come carne podrida."
 
-#: mods/HUD/mcl_achievements/init.lua:541
+#: mods/HUD/mcl_achievements/init.lua:552
 msgid "Pot Planter"
 msgstr "Macetero"
 
-#: mods/HUD/mcl_achievements/init.lua:542
+#: mods/HUD/mcl_achievements/init.lua:553
 msgid "Place a flower pot."
 msgstr "Coloca una maceta."
 
-#: mods/HUD/mcl_achievements/init.lua:552
+#: mods/HUD/mcl_achievements/init.lua:563
 msgid "The Haggler"
 msgstr "El regateador"
 
-#: mods/HUD/mcl_achievements/init.lua:553
+#: mods/HUD/mcl_achievements/init.lua:564
 msgid "Mine emerald ore."
 msgstr "Mina un mineral de esmeralda."
 
-#: mods/HUD/mcl_achievements/init.lua:573
+#: mods/HUD/mcl_achievements/init.lua:584
 msgid "Stone Age"
 msgstr "La Edad de Piedra"
 
-#: mods/HUD/mcl_achievements/init.lua:574
+#: mods/HUD/mcl_achievements/init.lua:585
 msgid "Mine a stone with new pickaxe."
 msgstr "Mina piedra con tu nuevo pico."
 
-#: mods/HUD/mcl_achievements/init.lua:580
+#: mods/HUD/mcl_achievements/init.lua:591
 msgid "Hot Stuff"
 msgstr "Lo más destacado"
 
-#: mods/HUD/mcl_achievements/init.lua:581
+#: mods/HUD/mcl_achievements/init.lua:592
 msgid "Put lava in a bucket."
 msgstr "Pon lava en un cubo."
 
-#: mods/HUD/mcl_achievements/init.lua:587
+#: mods/HUD/mcl_achievements/init.lua:598
 msgid "Ice Bucket Challenge"
 msgstr "Mente fría"
 
-#: mods/HUD/mcl_achievements/init.lua:588
+#: mods/HUD/mcl_achievements/init.lua:599
 msgid "Obtain an obsidian block."
 msgstr "Consigue un bloque de obsidiana."
 
-#: mods/HUD/mcl_achievements/init.lua:595
+#: mods/HUD/mcl_achievements/init.lua:606
 msgid "Hero of the Village"
 msgstr "Héroe de la aldea"
 
-#: mods/HUD/mcl_achievements/init.lua:596
+#: mods/HUD/mcl_achievements/init.lua:607
 msgid "Successfully defend a village from a raid"
 msgstr "Defiende con éxito una aldea de una invasión"
 
-#: mods/HUD/mcl_achievements/init.lua:605
+#: mods/HUD/mcl_achievements/init.lua:616
 msgid "Voluntary Exile"
 msgstr "Exilio voluntario"
 
-#: mods/HUD/mcl_achievements/init.lua:606
+#: mods/HUD/mcl_achievements/init.lua:617
 msgid ""
 "Kill a raid captain. Maybe consider staying away from the local villages for "
 "the time being..."
@@ -575,19 +583,19 @@ msgstr ""
 "Mata al capitán de una invasión. Será mejor mantenerse alejado de las aldeas "
 "locales por un tiempo..."
 
-#: mods/HUD/mcl_achievements/init.lua:614
+#: mods/HUD/mcl_achievements/init.lua:625
 msgid "Return to Sender"
 msgstr "Devolver al remitente"
 
-#: mods/HUD/mcl_achievements/init.lua:615
+#: mods/HUD/mcl_achievements/init.lua:626
 msgid "Destroy a Ghast with a Fireball"
 msgstr "Destruye a un Ghast con una bola de fuego"
 
-#: mods/HUD/mcl_achievements/init.lua:623
+#: mods/HUD/mcl_achievements/init.lua:634
 msgid "Zombie Doctor"
 msgstr "Dr. Zombi"
 
-#: mods/HUD/mcl_achievements/init.lua:624
+#: mods/HUD/mcl_achievements/init.lua:635
 msgid ""
 "Use a golden apple on a zombie villager under the Weakness effect; the "
 "advancement is granted when the zombie villager converts into a villager."
@@ -596,51 +604,51 @@ msgstr ""
 "«Debilidad»; la mejora se obtendrá cuando el aldeano zombi se convierta en "
 "un aldeano."
 
-#: mods/HUD/mcl_achievements/init.lua:634
+#: mods/HUD/mcl_achievements/init.lua:645
 msgid "A Terrible Fortress"
 msgstr "Una fortaleza terrible"
 
-#: mods/HUD/mcl_achievements/init.lua:635
+#: mods/HUD/mcl_achievements/init.lua:646
 msgid "Break your way into a Nether Fortress"
 msgstr "Ábrete paso hasta una fortaleza del Nether"
 
-#: mods/HUD/mcl_achievements/init.lua:646
+#: mods/HUD/mcl_achievements/init.lua:657
 msgid "Eye Spy"
 msgstr "Ojo espía"
 
-#: mods/HUD/mcl_achievements/init.lua:647
+#: mods/HUD/mcl_achievements/init.lua:658
 msgid "Follow an Eye of Ender"
 msgstr "Sigue un Ojo de Ender"
 
-#: mods/HUD/mcl_achievements/init.lua:658
+#: mods/HUD/mcl_achievements/init.lua:669
 msgid "The City at the End of the Game"
 msgstr "La ciudad al final del juego"
 
-#: mods/HUD/mcl_achievements/init.lua:659
+#: mods/HUD/mcl_achievements/init.lua:670
 msgid "Go on in, what could happen?"
 msgstr "Entra, ¿qué puede pasar?"
 
-#: mods/HUD/mcl_achievements/init.lua:670
+#: mods/HUD/mcl_achievements/init.lua:681
 msgid "Those Were The Days"
 msgstr "Those Were The Days\" (Aquellos fueron los días)"
 
-#: mods/HUD/mcl_achievements/init.lua:671
+#: mods/HUD/mcl_achievements/init.lua:682
 msgid "Enter a Bastion Remnant"
 msgstr "Entra en un bastión en ruinas"
 
-#: mods/HUD/mcl_achievements/init.lua:682
+#: mods/HUD/mcl_achievements/init.lua:693
 msgid "Mineclonia: Trial(s) edition"
 msgstr "Mineclonia: Edición de prueba"
 
-#: mods/HUD/mcl_achievements/init.lua:683
+#: mods/HUD/mcl_achievements/init.lua:694
 msgid "Step foot in a Trial Chamber"
 msgstr "Entra en una sala de pruebas"
 
-#: mods/HUD/mcl_achievements/init.lua:695
+#: mods/HUD/mcl_achievements/init.lua:706
 msgid "A Throwaway Joke"
 msgstr "Chiste desechable"
 
-#: mods/HUD/mcl_achievements/init.lua:696
+#: mods/HUD/mcl_achievements/init.lua:707
 msgid ""
 "Throw a Trident at something.\n"
 "Note: Throwing away your only weapon is not a good idea."
@@ -648,11 +656,11 @@ msgstr ""
 "Lanza un tridente a algo.\n"
 "Nota: Deshacerte de tu única arma no es una buena idea."
 
-#: mods/HUD/mcl_achievements/init.lua:704
+#: mods/HUD/mcl_achievements/init.lua:715
 msgid "Very Very Frightening"
 msgstr "Muy, muy aterrador"
 
-#: mods/HUD/mcl_achievements/init.lua:705
+#: mods/HUD/mcl_achievements/init.lua:716
 msgid "Strike a Villager with lightning."
 msgstr "Golpea a un aldeano con un rayo."
 

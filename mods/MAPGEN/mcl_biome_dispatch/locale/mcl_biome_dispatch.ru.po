@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Luanti textdomain mcl_biome_dispatch x.x.x\n"
 "Report-Msgid-Bugs-To: no@example.com\n"
-"POT-Creation-Date: 2026-10-29 18:09+0100\n"
+"POT-Creation-Date: 2026-12-07 22:16+0100\n"
 "PO-Revision-Date: 2026-08-28 05:29+0000\n"
 "Last-Translator: Nana M <nana_m@noreply.codeberg.org>\n"
 "Language-Team: Russian <https://translate.codeberg.org/projects/mineclonia/"
@@ -15,12 +15,12 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 2026.8.1\n"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:791
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:816
 #, fuzzy
 msgid "Loading terrain..."
 msgstr "Загрузка местности"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1303
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1328
 msgid ""
 "Locate a structure, biome, or point of interest identified by ID in the "
 "current dimension."
@@ -28,7 +28,7 @@ msgstr ""
 "Ищет структуру, биом или точку интереса по идентификатору в текущем "
 "измерении."
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1309
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1334
 msgid ""
 "/locate structure requires a structure ID.\n"
 "These structures are available: "
@@ -36,7 +36,7 @@ msgstr ""
 "/locate structure требует идентификатор структуры.\n"
 "Доступны следующие структуры: "
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1324
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1349
 msgid ""
 "The nearest structure of type @1 is located at (@2,@3,@4) (@5 block away)"
 msgid_plural ""
@@ -48,11 +48,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Ближайшая структура типа @1 расположена на (@2,@3,@4) (@5 блоков отсюда)"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1329
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1354
 msgid "No structure of type @1 exists near your position"
 msgstr "Рядом с вашей позицией не существует структур типа @1"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1338
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1363
 msgid ""
 "/locate biome requires a biome ID or a tag prefixed with `#'.\n"
 "These biomes and tags are available: "
@@ -60,7 +60,7 @@ msgstr ""
 "/locate biome требует идентификатор биома или тег с префиксом `#'.\n"
 "Доступны следующие биомы и теги: "
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1350
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1375
 msgid "The nearest biome matching @1 is located at (@2,@3,@4) (@5 block away)"
 msgid_plural ""
 "The nearest biome matching @1 is located at (@2,@3,@4) (@5 blocks away)"
@@ -71,11 +71,11 @@ msgstr[1] ""
 msgstr[2] ""
 "Ближайший биом, совпадающий с @1 расположен на (@2,@3,@4) (@5 блоков отсюда)"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1355
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1380
 msgid "No biome matching @1 exists near your position"
 msgstr "Рядом с вашей позицией не существует биома, соответствующего @1"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1362
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1387
 msgid ""
 "/locate poi requires an identifier designating a valid point of interest.\n"
 "These points of interest are available: "
@@ -84,15 +84,15 @@ msgstr ""
 "интереса.\n"
 "Доступны следующие достопримечательности: "
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1371
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1396
 msgid "@1 does not identify a valid point of interest"
 msgstr "@1 не идентифицирует действительную точку интереса"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1398
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1423
 msgid "No point of interest named @1 exists near your position"
 msgstr "Рядом с вашей позицией нет объекта с названием @1"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1403
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1428
 msgid ""
 "The nearest point of interest named @1 is located at (@2,@3,@4) (@5 block "
 "away)"
@@ -109,7 +109,7 @@ msgstr[2] ""
 "Ближайшая точка интереса с именем @1 расположена на (@2,@3,@4) (@5 блоков "
 "отсюда)"
 
-#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1410
+#: mods/MAPGEN/mcl_biome_dispatch/init.lua:1435
 msgid "Usage: /locate [structure | biome | poi] <ID>"
 msgstr "Использование: /locate [structure | biome | poi] <ID>"
 
