@@ -254,7 +254,7 @@ function mcl_itemframes.tpl_entity:on_step(dtime)
 	self._timer = (self._timer and self._timer - dtime) or 1
 	if self._timer > 0 then return end
 	self._timer = 1
-	if core.get_item_group(core.get_node(self._itemframe_pos).name, "itemframe") <= 0 then
+	if not self._itemframe_pos or core.get_item_group(core.get_node(self._itemframe_pos).name, "itemframe") <= 0 then
 		self.object:remove()
 		return
 	end
