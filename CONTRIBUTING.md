@@ -47,7 +47,7 @@ compatibility in order to use later engine features, then one should make an
 issue about it so it can be discussed.
 
 ## Use of AI tools
-AI tools like claude code or opencode are encouraged to be used for reviews,
+AI tools like claude code or opencode are allowed to be used for reviews,
 help understanding the code and making simple bugfixes.
 Usage of AI is not allowed to create mods or other large chunks of code from
 scratch as this project being a clone we consider the scenario plausible where
