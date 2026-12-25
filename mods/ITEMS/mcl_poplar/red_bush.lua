@@ -1,8 +1,7 @@
 local S = core.get_translator(core.get_current_modname())
 
 core.register_node("mcl_poplar:red_shrub", {
-	description = S("Red Bush"),
-	drop = "mcl_flowers:firefly_bush",
+	description = S("Red Shrub"),
 	drawtype = "plantlike",
 	waving = 1,
 	paramtype = "light",
