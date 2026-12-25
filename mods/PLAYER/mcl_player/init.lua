@@ -64,7 +64,7 @@ local function create_fake_player(player)
 		player = player,
 		cache = {},
 		cached = {},
-		is_fake_player = true,
+		_mcl_player_proxy = true,
 	}
 
 	function obj:refresh()
@@ -100,6 +100,14 @@ end
 
 function mcl_player.real(obj)
 	return mcl_player.players[obj] and mcl_player.players[obj].player or obj
+end
+
+-- The cached player is a view of a real player, not a pipeworks-style fake
+-- player, so it deliberately does not set is_fake_player: guards like
+-- core.do_item_eat or the awards triggers must treat it as the real player
+-- it represents. Use this to detect the cached player itself.
+function mcl_player.is_proxy(obj)
+	return type(obj) == "table" and obj._mcl_player_proxy == true
 end
 
 
