@@ -48,15 +48,22 @@ end
 
 local slow_gs_timer = 0.5
 
-local cache_funcs = {
-	"get_pos",
-	"get_wielded_item",
-	"get_properties",
-	"get_inventory",
-	"get_player_name",
-	"get_velocity",
-	"get_look_horizontal",
-	"get_look_vertical",
+-- Bumped once per globalstep; snapshot caches are keyed by it so every step
+-- sees fresh values without eagerly querying the player.
+local step_epoch = 0
+
+-- Snapshot getters are copied at most once per step and served from the
+-- cache afterwards. Everything else - notably the reference-returning
+-- get_inventory and get_meta - is forwarded to the real player on every
+-- call so references never go stale.
+local snapshot_funcs = {
+	get_pos = true,
+	get_wielded_item = true,
+	get_properties = true,
+	get_player_name = true,
+	get_velocity = true,
+	get_look_horizontal = true,
+	get_look_vertical = true,
 }
 
 local function create_fake_player(player)
@@ -67,26 +74,27 @@ local function create_fake_player(player)
 		_mcl_player_proxy = true,
 	}
 
-	function obj:refresh()
-		for _, f in pairs(cache_funcs) do
-			self.cache[f] = self.player[f](self.player)
-			self.cached[f] = true
-		end
-	end
-
 	function obj:get(f, ...)
-		if self.cached[f] then
-			return self.cache[f]
-		elseif type(self.player[f]) == "function" then
-			return self.player[f](self.player, ...)
+		if type(self.player[f]) ~= "function" then
+			return
 		end
+		if snapshot_funcs[f] and self.cached[f] == step_epoch then
+			return self.cache[f]
+		end
+		local v = self.player[f](self.player, ...)
+		if snapshot_funcs[f] then
+			self.cache[f] = v
+			self.cached[f] = step_epoch
+		end
+		return v
 	end
 
 	setmetatable(obj, {
 		__index = function(self, k)
 			if type(self.player[k]) == "function" then
 				if k:sub(1,4) == "set_" and type(self.player["get_"..k:sub(5)]) == "function" then
-					self.cached["get_"..k:sub(5)] = nil --if the set_ was used essentially disables cache returns for the rest of the step
+					--a set_ through the proxy makes the paired get_ recompute on its next use
+					self.cached["get_"..k:sub(5)] = nil
 				end
 				return function(_, ...)
 					return self:get(k, ...)
@@ -189,10 +197,10 @@ end
 
 -- Check each player and run callbacks
 core.register_globalstep(function(dtime)
+	step_epoch = step_epoch + 1
 	connected_player_cache = {}
 	for player in mcl_util.connected_players() do
 		if mcl_player.players[player] then
-			mcl_player.players[player].fake_player:refresh()
 			for _, func in pairs(mcl_player.registered_globalsteps) do
 				func(player, dtime, mcl_player.players[player].fake_player)
 			end
