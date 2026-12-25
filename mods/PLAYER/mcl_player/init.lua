@@ -216,12 +216,12 @@ core.register_globalstep(function(dtime)
 	if slow_gs_timer > 0 then return end
 	slow_gs_timer = 0.5
 	for player in mcl_util.connected_players() do
-		for _, func in pairs(mcl_player.registered_globalsteps_slow) do
-			if mcl_player.players[player] then
+		if mcl_player.players[player] then
+			for _, func in pairs(mcl_player.registered_globalsteps_slow) do
 				func(player, dtime, mcl_player.players[player].fake_player)
 			end
+			mcl_player.players[player].lastPos = player:get_pos()
 		end
-		mcl_player.players[player].lastPos = player:get_pos()
 	end
 end)
 
