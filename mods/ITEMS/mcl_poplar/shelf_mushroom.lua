@@ -3,13 +3,27 @@ local function shelf_mushroom_on_place(itemstack, placer, pointed_thing)
 		return itemstack
 	end
 
-	local node = core.get_node(pointed_thing.under)
+	local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
+	if rc then return rc end
 
-	if core.get_item_group(node.name, "solid") <= 0 then
+	local above = pointed_thing.above
+	local under = pointed_thing.under
+	local node = core.get_node(under)
+
+	if core.get_item_group(node.name, "solid") <= 0 or core.get_node(above).name ~= "air" then
 		return itemstack
 	end
 
-	return core.item_place_node(itemstack, placer, pointed_thing)
+	local dir = vector.direction(above, under)
+	local param2 = core.dir_to_fourdir(dir)
+
+	core.set_node(above, {name = itemstack:get_name(), param2 = param2})
+
+	if not core.is_creative_enabled(placer:get_player_name()) then
+		itemstack:take_item()
+	end
+
+	return itemstack
 end
 
 local shelf_mushroom_tpl = {
@@ -21,6 +35,7 @@ local shelf_mushroom_tpl = {
 		dig_by_piston = 1, dig_by_water = 1, destroy_by_lava_flow = 1, stew_mushroom = 1,
 		bouncy = 75, fall_damage_add_percent=-50, compostability = 65, unsticky = 1,
 		flammable = 1, fire_encouragement = 60, fire_flammability = 100, attached_node = 2,
+		handy = 1
 	},
 	node_placement_prediction = "",
 	on_place =  shelf_mushroom_on_place,
