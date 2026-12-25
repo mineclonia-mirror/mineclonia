@@ -120,8 +120,11 @@ core.register_on_joinplayer(function(player)
 end)
 
 core.register_on_leaveplayer(function(player)
-	mcl_player.players[player] = nil
-	mcl_player.players[mcl_player.players[player].fake_player] = nil
+	local pl = mcl_player.players[player]
+	if pl then
+		mcl_player.players[pl.fake_player] = nil
+		mcl_player.players[player] = nil
+	end
 end)
 
 core.register_allow_player_inventory_action(function(_, action, _, inventory_info)
