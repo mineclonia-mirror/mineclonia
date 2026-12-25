@@ -17,6 +17,43 @@ local active_huds = {}
 -- Used to make sure that core.after only applies to the latest HUD change event
 local hud_sequence_numbers = {}
 
+local texpool = {}
+
+local note_colors = {
+	"#59E800",
+	"#82CE00",
+	"#ACAC00",
+	"#CE8400",
+	"#E85900",
+	"#F92E00",
+	"#FF0606",
+	"#F9002E",
+	"#E80059",
+	"#CE0082",
+	"#AC00AC",
+	"#8200CE",
+	"#5900E8",
+	"#2E00F9",
+	"#0606FF",
+	"#002EF9",
+	"#0059E8",
+	"#0082CE",
+	"#00ACAC",
+	"#00CE82",
+	"#00E859",
+	"#00F92E",
+	"#06FF06",
+	"#2EF900",
+	"#59E800"
+}
+
+mcl_jukebox.note_colors = note_colors
+
+for _, color in pairs(note_colors) do
+	table.insert(texpool, "mcl_particles_note.png^[colorize:"..color..":92")
+end
+
+local active_ps = {}
 -- get random disc itemstring that is obtainable as creeper loot
 function mcl_jukebox.get_random_creeper_loot()
 	local _, key = table.random_element(mcl_jukebox.registered_records, function(_, v) return v.id and not v.exclude_from_creeperdrop end)
@@ -130,13 +167,12 @@ core.register_craft({
 	}
 })
 
-local function spit_disc(meta, inv, pos)
+local function spit_disc(inv, pos)
 	local record = inv:get_stack("main", 1)
 	local dropped_item = core.add_item(pos, record)
 	-- Rotate record to match with “slot” texture
 	dropped_item:set_yaw(math.pi/2)
 	inv:set_stack("main", 1, "")
-	meta:set_string("mcl_jukebox:playing", "")
 end
 
 local function play_record(pos, itemstack, player)
@@ -144,7 +180,6 @@ local function play_record(pos, itemstack, player)
 	-- ensure the jukebox uses the new record names for old records
 	local name = core.registered_aliases[item_name] or item_name
 	local ph = core.hash_node_position(pos)
-	local meta = core.get_meta(pos)
 	if mcl_jukebox.registered_records[name] then
 		local record_defs = mcl_jukebox.registered_records[name]
 		if active_tracks[ph] then
@@ -156,15 +191,33 @@ local function play_record(pos, itemstack, player)
 			pos = pos,
 			max_hear_distance = HEAR_DISTANCE,
 		})
-		meta:set_string("mcl_jukebox:playing", name)
 		now_playing(player, name)
 		local duration = record_defs.duration
+		local ps = core.add_particlespawner({
+			time = duration,
+			amount = math.floor(duration / 1.5),
+			playername = player:get_player_name(),
+			minsize = 1,
+			maxsize = 3,
+			minpos = {x = pos.x - 0.125, y = pos.y + 0.3125, z = pos.z - 0.125},
+			maxpos = {x = pos.x + 0.125, y = pos.y + 0.4375, z = pos.z + 0.125},
+			minexptime = 0.75,
+			maxexptime = 1,
+			minvel = {x = 0, y = 2, z = 0},
+			maxvel = {x = 0, y = 2, z = 0},
+			minacc = vector.zero(),
+			maxacc = {x = 0, y = -2, z = 0},
+			texpool = texpool
+		})
+		active_ps[ph] = ps
 		if duration then
 			core.after(duration, function()
-				local inv = meta and meta:get_inventory()
+				local inv = core.get_meta(pos):get_inventory()
 				if not (inv and active_tracks[ph]) then return end
-				spit_disc(meta, inv, pos)
+				core.delete_particlespawner(ps)
+				spit_disc(inv, pos)
 				active_tracks[ph] = nil
+				active_ps[ph] = nil
 			end)
 		end
 		return true
@@ -202,10 +255,13 @@ core.register_node("mcl_jukebox:jukebox", {
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 			end
-			spit_disc(meta, inv, vector.offset(pos, 0, 1, 0))
+			spit_disc(inv, vector.offset(pos, 0, 1, 0))
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 				active_tracks[ph] = nil
+			end
+			if active_ps[ph] then
+				core.delete_particlespawner(active_ps[ph])
 			end
 			if active_huds[cname] then
 				clicker:hud_remove(active_huds[cname])
@@ -269,7 +325,9 @@ core.register_node("mcl_jukebox:jukebox", {
 			if active_tracks[ph] then
 				core.sound_stop(active_tracks[ph])
 				active_tracks[ph] = nil
-				meta:set_string("mcl_jukebox:playing", "")
+			end
+			if active_ps[ph] then
+				core.delete_particlespawner(active_ps[ph])
 			end
 			if active_huds[name] then
 				digger:hud_remove(active_huds[name])
@@ -357,62 +415,4 @@ mcl_jukebox.register_record({
 	sound = "mcl_jukebox_track_8",
 	exclude_from_creeperdrop = true,
 	comparator_signal = 6,
-})
-
-local note_colors = {
-	"#59E800",
-	"#82CE00",
-	"#ACAC00",
-	"#CE8400",
-	"#E85900",
-	"#F92E00",
-	"#FF0606",
-	"#F9002E",
-	"#E80059",
-	"#CE0082",
-	"#AC00AC",
-	"#8200CE",
-	"#5900E8",
-	"#2E00F9",
-	"#0606FF",
-	"#002EF9",
-	"#0059E8",
-	"#0082CE",
-	"#00ACAC",
-	"#00CE82",
-	"#00E859",
-	"#00F92E",
-	"#06FF06",
-	"#2EF900",
-	"#59E800"
-}
-
-mcl_jukebox.note_colors = note_colors
-
---add backward compatibility
-core.register_abm({
-	label = "Spawn note particle while playing record",
-	nodenames = {"mcl_jukebox:jukebox"},
-	chance = 1,
-	interval = 2,
-	action = function(pos)
-		local meta = core.get_meta(pos)
-		local inv = meta:get_inventory()
-		local record = inv:get_stack("main", 1)
-		local ph = core.hash_node_position(pos)
-		local playing = meta:get_string("mcl_jukebox:playing")
-		if not (record and active_tracks[ph]) or playing == "" then
-			return
-		end
-		local note_color = note_colors[math.random(1, #note_colors)]
-		core.add_particle({
-			texture = "mcl_particles_note.png^[colorize:"..note_color..":92",
-			pos = { x = pos.x, y = pos.y + 0.35, z = pos.z },
-			velocity = { x = 0, y = 2, z = 0 },
-			acceleration = { x = 0, y = -2, z = 0 },
-			expirationtime = 1.0,
-			collisiondetection = false,
-			size = 3,
-		})
-	end
 })
