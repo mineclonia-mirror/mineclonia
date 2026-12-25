@@ -43,11 +43,13 @@ mcl_player.register_globalstep(function(player, dtime)
 	end
 end)
 
-core.register_on_respawnplayer(function(player)
+core.register_on_respawnplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	mcl_burning.extinguish(player)
 end)
 
-core.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	local storage = {}
 	local burn_data = player:get_meta():get_string("mcl_burning:data")
 	if burn_data ~= "" then
@@ -59,13 +61,14 @@ core.register_on_joinplayer(function(player)
 	end
 end)
 
-local function on_leaveplayer(player)
+local function on_leaveplayer(pl)
+	local player = mcl_player.get_player(pl)
 	local storage = mcl_burning.storage[player]
 	if not storage then
 		-- For some unexplained reasons, mcl_burning.storage can be `nil` here.
 		-- Logging this exception to assist in finding the cause of this.
 		core.log("warning", "on_leaveplayer: missing mcl_burning.storage "
-				.. "for player " .. player:get_player_name())
+				.. "for player " .. pl:get_player_name())
 		storage = {}
 	end
 	storage.fire_hud_id = nil
@@ -78,7 +81,8 @@ core.register_on_leaveplayer(function(player)
 end)
 
 core.register_on_shutdown(function()
-	for player in mcl_util.connected_players() do
+	for pl in mcl_util.connected_players() do
+		local player = mcl_player.get_player(pl)
 		on_leaveplayer(player)
 	end
 end)

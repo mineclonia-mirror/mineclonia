@@ -1767,7 +1767,8 @@ core.register_chatcommand ("scale_map", {
 -- Server-side map item user interface.
 ------------------------------------------------------------------------
 
-core.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	local map_def = {
 		type = "image",
 		text = "blank.png",

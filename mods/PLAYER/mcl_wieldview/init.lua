@@ -18,7 +18,8 @@ local wieldview_luaentities = {
 	Arm_Left = {},
 }
 
-local function remove_wieldview(player)
+local function remove_wieldview(pl)
+	local player = mcl_player.get_player(pl)
 	for bone,_ in pairs(wieldview_luaentities) do
 		if wieldview_luaentities[bone][player] then
 			wieldview_luaentities[bone][player].object:remove()
@@ -27,7 +28,9 @@ local function remove_wieldview(player)
 	end
 end
 
-local function update_wieldview_entity(player, bone, position, rotation, get_item)
+local function update_wieldview_entity(pl, bone, position, rotation, get_item)
+	local player = mcl_player.get_player(pl)
+	if not player then return end
 	local luaentity = wieldview_luaentities[bone][player]
 
 	if luaentity and luaentity.object:get_yaw() then
@@ -66,7 +69,7 @@ local function update_wieldview_entity(player, bone, position, rotation, get_ite
 		-- is unreliable as of Minetest 5.6
 		local obj_ref = core.add_entity(player:get_pos(), "mcl_wieldview:wieldview")
 		if not obj_ref then return end
-		obj_ref:set_attach(player, bone, position, rotation)
+		obj_ref:set_attach(mcl_player.real(player), bone, position, rotation)
 		obj_ref:set_armor_groups({ immortal = 1 })
 		wieldview_luaentities[bone][player] = obj_ref:get_luaentity()
 	end

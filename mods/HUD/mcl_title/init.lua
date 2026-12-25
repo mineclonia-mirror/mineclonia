@@ -60,7 +60,8 @@ local no_style = style_to_bits(false, false)
 ---PARAMS SYSTEM
 local player_params = {}
 
-core.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	--local playername = player:get_player_name()
 	player_params[player] = {
 		stay = mcl_title.defaults.stay,
@@ -152,14 +153,16 @@ function mcl_title.set(player, type, data)
 	return true
 end
 
-function mcl_title.remove(player, type)
+function mcl_title.remove(pl, type)
+	local player = mcl_player.get_player(pl)
 	if player then
 		player:hud_change(huds_idx[type][player], "text", "")
 		player:hud_change(huds_idx[type][player], "style", no_style)
 	end
 end
 
-function mcl_title.clear(player)
+function mcl_title.clear(pl)
+	local player = mcl_player.get_player(pl)
 	mcl_title.remove(player, "title")
 	mcl_title.remove(player, "subtitle")
 	mcl_title.remove(player, "actionbar")
@@ -180,7 +183,7 @@ core.register_globalstep(function(dtime)
 		for name, timeout in pairs(content) do
 			timeout = timeout - dtime
 			if timeout <= 0 then
-				local player = core.get_player_by_name(name)
+				local player = mcl_player.get_player(name)
 				mcl_title.remove(player, element)
 			else
 				new_timeouts[element][name] = timeout

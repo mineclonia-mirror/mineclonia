@@ -673,7 +673,8 @@ mcl_player.register_globalstep(function(player, dtime)
 	end
 end)
 
-core.register_on_dieplayer(function(player)
+core.register_on_dieplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	set_interact(player, true)
 	playerphysics.remove_physics_factor(player, "speed", "shield_speed")
 	if not mcl_vars.keep_inventory then
@@ -682,7 +683,8 @@ core.register_on_dieplayer(function(player)
 	end
 end)
 
-core.register_on_leaveplayer(function(player)
+core.register_on_leaveplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	shield_hud[player] = nil
 	mcl_shields.players[player] = nil
 end)
@@ -797,7 +799,8 @@ core.register_on_craft(function(itemstack, player, old_craft_grid, craft_inv)
 	return craft_banner_on_shield(itemstack, player, old_craft_grid, craft_inv)
 end)
 
-core.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(pl)
+	local player = mcl_player.get_player(pl)
 	mcl_shields.players[player] = {
 		shields = {},
 		blocking = 0,

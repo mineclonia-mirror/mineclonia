@@ -46,6 +46,8 @@ for k, _ in pairs(nodeinfo_pos) do
 	tpl_playerinfo.nodes[k] = ""
 end
 
+local player_fake = {} --maps player to fake_player for quick access
+
 local slow_gs_timer = 0.5
 
 -- Bumped once per globalstep; snapshot caches are keyed by it so every step
@@ -67,12 +69,14 @@ local snapshot_funcs = {
 }
 
 local function create_fake_player(player)
-	local obj = {
+	local obj =table.merge(tpl_playerinfo, {
+		inventory_formspecs = {},
+		nodes = {},
 		player = player,
 		cache = {},
 		cached = {},
 		_mcl_player_proxy = true,
-	}
+	})
 
 	function obj:get(f, ...)
 		if type(self.player[f]) ~= "function" then
@@ -106,6 +110,16 @@ local function create_fake_player(player)
 	return obj
 end
 
+function mcl_player.get_player(name_or_obj)
+	if type(name_or_obj) == "string" then
+		return player_fake[core.get_player_by_name(name_or_obj)]
+	end
+	if not name_or_obj._mcl_player_proxy then
+		return player_fake[name_or_obj]
+	end
+	return name_or_obj
+end
+
 function mcl_player.real(obj)
 	return mcl_player.players[obj] and mcl_player.players[obj].player or obj
 end
@@ -118,17 +132,11 @@ function mcl_player.is_proxy(obj)
 	return type(obj) == "table" and obj._mcl_player_proxy == true
 end
 
-
 core.register_on_joinplayer(function(player)
 	local fp = create_fake_player(player)
-	local pl = table.merge(tpl_playerinfo, {
-		inventory_formspecs = {},
-		nodes = {},
-		fake_player = fp,
-		player = player,
-	})
-	mcl_player.players[fp] = pl
-	mcl_player.players[player] = pl
+	mcl_player.players[fp] = fp
+	mcl_player.players[player] = fp --WIP: temp to prevent crashes ... remove this one
+	player_fake[player] = fp
 	player:get_inventory():set_size("hand", 1)
 	for bone, pos in pairs(bone_start_positions) do
 		mcl_util.set_bone_position(player, bone, pos, vector.zero())
@@ -136,11 +144,9 @@ core.register_on_joinplayer(function(player)
 end)
 
 core.register_on_leaveplayer(function(player)
-	local pl = mcl_player.players[player]
-	if pl then
-		mcl_player.players[pl.fake_player] = nil
-		mcl_player.players[player] = nil
-	end
+	local pl = player_fake[player]
+	mcl_player.players[pl.fake_player] = nil
+	player_fake[player] = nil
 end)
 
 core.register_allow_player_inventory_action(function(_, action, _, inventory_info)
@@ -171,7 +177,7 @@ end
 function mcl_player.register_globalstep_slow(func)
 	table.insert(mcl_player.registered_globalsteps_slow, func)
 end
-
+-- TODO: remove this function, it does the
 local connected_player_cache = {}
 
 local iterator_idx
@@ -186,7 +192,7 @@ local function connected_players_iterator ()
 		end
 		iterator_idx = iterator_idx + 1
 	until player[1]:is_valid ()
-	return player[1], player[iterator_coordtype]
+	return mcl_player.get_player(player), player[iterator_coordtype]
 end
 
 function mcl_player.iterate_connected_players (attached)
@@ -202,7 +208,7 @@ core.register_globalstep(function(dtime)
 	for player in mcl_util.connected_players() do
 		if mcl_player.players[player] then
 			for _, func in pairs(mcl_player.registered_globalsteps) do
-				func(player, dtime, mcl_player.players[player].fake_player)
+				func(player_fake[player], dtime)
 			end
 		end
 		table.insert (connected_player_cache, {
@@ -218,7 +224,7 @@ core.register_globalstep(function(dtime)
 	for player in mcl_util.connected_players() do
 		if mcl_player.players[player] then
 			for _, func in pairs(mcl_player.registered_globalsteps_slow) do
-				func(player, dtime, mcl_player.players[player].fake_player)
+				func(player, dtime)
 			end
 			mcl_player.players[player].lastPos = player:get_pos()
 		end
