@@ -6,6 +6,15 @@ local mob_class = mcl_mobs.mob_class
 
 local instant_despawn_range = 128
 local random_despawn_range = 32
+local SQ_INSTANT_DESPAWN_RANGE = instant_despawn_range * instant_despawn_range
+local SQ_RANDOM_DESPAWN_RANGE = random_despawn_range * random_despawn_range
+
+local function dist_sqr (a, b)
+	local dx = b.x - a.x
+	local dy = b.y - a.y
+	local dz = b.z - a.z
+	return dx * dx + dy * dy + dz * dz
+end
 
 local logging = core.settings:get_bool("mcl_logging_mobs_spawn", false)
 
@@ -83,25 +92,39 @@ function mob_class:check_despawn (pos, dtime)
 	if not self:despawn_allowed () then
 		return
 	end
-	local min_dist = math.huge
-	for player in mcl_util.connected_players () do
-		min_dist = math.min (min_dist, vector.distance (player:get_pos (), pos))
+
+	-- Distance checks only matter on a ~0.5 s scale mobs and players
+	-- simply do not move that fast -> only check every .5 seconds
+	local acc = (self._despawn_check_timer or 0) + dtime
+	if acc < 0.5 then
+		self._despawn_check_timer = acc
+		return false
 	end
+	self._despawn_check_timer = 0
+
+	local min_d2 = math.huge
+	for player in mcl_util.connected_players () do
+		min_d2 = math.min (min_d2, dist_sqr (player:get_pos (), pos))
+	end
+	local min_dist = math.sqrt (min_d2)
 
 	if not self:despawn_ok (min_dist) then
 		self._inactivity_timer = 0
 		return false
-	elseif min_dist > instant_despawn_range then
+	elseif min_d2 > SQ_INSTANT_DESPAWN_RANGE then
 		self:kill_me ("no players within distance " .. instant_despawn_range)
 		return true
-	elseif min_dist > random_despawn_range then
+	elseif min_d2 > SQ_RANDOM_DESPAWN_RANGE then
 		if self._inactivity_timer >= 30.0 then
-			if math.random (1, scale_chance (800, dtime)) == 1 then
-				self:kill_me ("random chance at distance " .. math.round(min_dist))
+			-- acc replaces dtime in scale_chance: checks are 2x
+			-- rarer but each chance is 2x larger, so the
+			-- long-run kill rate is unchanged.
+			if math.random (1, scale_chance (800, acc)) == 1 then
+				self:kill_me ("random chance at distance " .. math.round (min_dist))
 				return true
 			end
 		else
-			local t = self._inactivity_timer + dtime
+			local t = self._inactivity_timer + acc
 
 			-- This timer should be reset once a
 			-- player approaches, or when damage
@@ -576,13 +599,6 @@ mcl_mobs.spawn_categories = spawn_categories
 
 local NUM_MONSTER_CATEGORIES = 6
 local NUM_CREATURE_CATEGORIES = 1
-
-local function dist_sqr (a, b)
-	local dx = b.x - a.x
-	local dy = b.y - a.y
-	local dz = b.z - a.z
-	return dx * dx + dy * dy + dz * dz
-end
 
 -- local function horiz_dist_sqr (ax, az, bx, bz)
 -- 	local dx = bx - ax

@@ -173,6 +173,7 @@ function mob_class:get_staticdata_table ()
 	tmp._direct_sunlight = nil
 	tmp._cached_rain_exposure = nil
 	tmp._collision_count = nil
+	tmp._despawn_check_timer = nil
 	tmp._mate_time = nil
 	tmp._yaw_fixed = nil
 
