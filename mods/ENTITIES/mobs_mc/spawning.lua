@@ -159,20 +159,18 @@ function animal_spawner:get_misc_spawning_description ()
 		  self:describe_supporting_nodes (), self:describe_mob_collision_box ())
 end
 
-function animal_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
-					     spawn_flag)
+function animal_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache, spawn_flag)
+	local node_below = self:get_node (node_cache, -1, node_pos)
+	if not self:test_supporting_node (node_below) then return false end
 	local light = core.get_node_light (node_pos)
 	if not light or light <= 8 then
 		return false
 	end
-	local node_below = self:get_node (node_cache, -1, node_pos)
-	if self:test_supporting_node (node_below) then
-		if default_spawner.test_spawn_position (self, spawn_pos,
-							node_pos, sdata,
-							node_cache,
-							spawn_flag) then
-			return true
-		end
+	if default_spawner.test_spawn_position (self, spawn_pos,
+			node_pos, sdata,
+			node_cache,
+			spawn_flag) then
+		return true
 	end
 	return false
 end
