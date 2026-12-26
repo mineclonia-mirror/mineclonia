@@ -4,8 +4,8 @@ local get_attachment_offsets = mcl_attachments.get_attachment_offsets
 
 function mob_class:target_visible (self_pos, target)
 	-- This cache is flushed on each call to on_step.
-	if self._targets_visible[target] then
-		return true
+	if self._targets_visible[target] ~= nil then
+		return self._targets_visible[target]
 	end
 
 	local target_pos = mcl_util.target_eye_pos (target)
