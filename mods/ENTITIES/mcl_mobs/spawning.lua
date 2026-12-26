@@ -749,6 +749,7 @@ local function unpack3 (x)
 end
 
 function mcl_mobs.spawn_cycle (level, chunks, n_chunks, spawn_animals)
+	if not chunks then return end
 	local scratch0 = vector.zero ()
 
 	-- Collect a list of chunks to evaluate for purposes of
@@ -1239,18 +1240,17 @@ core.register_globalstep (function (dtime)
 	if not mcl_vars.mobs_spawn then return end
 	spawn_timer = spawn_timer - dtime
 	passive_spawn_timer = passive_spawn_timer - dtime
-	local chunks, n_chunks = collect_all_unique_chunks ()
 
-	-- Calculate the number of chunks bordering this list of
-	-- chunks as if it were a single rectangle.
-	spawn_border_chunks
-		= (math.floor (math.sqrt (n_chunks)) + 1) * 4
-
+	local chunks, n_chunks
 	if spawn_timer <= 0 then
+		chunks, n_chunks = collect_all_unique_chunks ()
+		-- Calculate the number of chunks bordering this list of
+		-- chunks as if it were a single rectangle.
+		spawn_border_chunks = (math.floor (math.sqrt (n_chunks)) + 1) * 4
 		mcl_mobs.spawn_cycle ("overworld", chunks, n_chunks, false)
 		mcl_mobs.spawn_cycle ("nether", chunks, n_chunks, false)
 		mcl_mobs.spawn_cycle ("end", chunks, n_chunks, false)
-		spawn_timer = 0.05
+		spawn_timer = 0.5
 	end
 	if passive_spawn_timer <= 0 then
 		mcl_mobs.spawn_cycle ("overworld", chunks, n_chunks, true)
