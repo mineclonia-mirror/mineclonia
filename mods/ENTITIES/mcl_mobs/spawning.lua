@@ -116,9 +116,6 @@ function mob_class:check_despawn (pos, dtime)
 		return true
 	elseif min_d2 > SQ_RANDOM_DESPAWN_RANGE then
 		if self._inactivity_timer >= 30.0 then
-			-- acc replaces dtime in scale_chance: checks are 2x
-			-- rarer but each chance is 2x larger, so the
-			-- long-run kill rate is unchanged.
 			if math.random (1, scale_chance (800, acc)) == 1 then
 				self:kill_me ("random chance at distance " .. math.round (min_dist))
 				return true
@@ -1258,11 +1255,13 @@ core.register_globalstep (function (dtime)
 	passive_spawn_timer = passive_spawn_timer - dtime
 
 	local chunks, n_chunks
-	if spawn_timer <= 0 then
+	if spawn_timer <= 0 or passive_spawn_timer <= 0 then
 		chunks, n_chunks = collect_all_unique_chunks ()
 		-- Calculate the number of chunks bordering this list of
 		-- chunks as if it were a single rectangle.
 		spawn_border_chunks = (math.floor (math.sqrt (n_chunks)) + 1) * 4
+	end
+	if spawn_timer <= 0 then
 		mcl_mobs.spawn_cycle ("overworld", chunks, n_chunks, false)
 		mcl_mobs.spawn_cycle ("nether", chunks, n_chunks, false)
 		mcl_mobs.spawn_cycle ("end", chunks, n_chunks, false)
