@@ -270,6 +270,9 @@ read_globals = {
 	--GENERAL
 	"default",
 
+	--OPTIONAL
+	"unicode_text",
+
 	--ENTITIES
 	"cmi",
 

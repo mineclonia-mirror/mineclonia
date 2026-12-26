@@ -1,6 +1,7 @@
 mcl_signs = {}
 
 local modname = core.get_current_modname()
+local has_unicode_text = core.get_modpath("unicode_text")
 
 local S = core.get_translator(modname)
 local modpath = core.get_modpath(modname)
@@ -83,6 +84,25 @@ local WRAP_CODEPOINT = utf8.codepoint("‐") -- default, ellipsis for "truncate"
 
 local DEFAULT_COLOR = "#000000"
 
+-- unicode_text
+local TEXT_ENTITY_WIDTH = 0.9
+local TEXT_ENTITY_HEIGHT = 0.4
+local TEXT_ENTITY_ASPECT_RATIO = TEXT_ENTITY_WIDTH/TEXT_ENTITY_HEIGHT
+
+local COMPMETHOD = "deflate"
+
+local font
+if has_unicode_text then
+	font = unicode_text.hexfont({
+		background_color = { 0, 0, 0, 0 },
+		foreground_color = { 255, 255, 255, 255 },
+		kerning = true,
+	})
+	font:load_glyphs(io.lines(modpath.."/unifont.hex"))
+	font:load_glyphs(io.lines(modpath.."/unifont_upper.hex"))
+	font:load_glyphs(io.lines(modpath.."/plane00csur.hex"))
+	font:load_glyphs(io.lines(modpath.."/plane0Fcsur.hex"))
+end
 local F = core.formspec_escape
 
 -- Template definition
@@ -109,6 +129,35 @@ local sign_tpl = {
 	on_rotate = false,
 	_mcl_sign_type = "standing"
 }
+local make_uc_texture
+
+if has_unicode_text then
+	make_uc_texture = function(text)
+		if not text or text == "" then return end
+		local pixels
+		pcall(function() --this often crashes on unexpected input
+			pixels = font:render_text(text)
+		end)
+		-- a zero-width image (e.g. text that is only newlines) would
+		-- make tga_encoder fail, so reject it up front
+		if not pixels or not pixels[1] or #pixels[1] == 0 then
+			return
+		end
+		local image = tga_encoder.image(pixels)
+		image.pixel_depth = 32
+		local encoded = pcall(function()
+			image:encode({
+				colormap = {},
+				compression = "RLE",
+				color_format = "B8G8R8A8",
+			})
+		end)
+		if not encoded or not image.data or image.data == "" then
+			return
+		end
+		return core.encode_base64(core.compress(core.encode_base64(image.data), COMPMETHOD)), image.width, image.height
+	end
+end
 
 -- Signs data / meta
 local function normalize_rotation(rot)
@@ -123,6 +172,9 @@ local function get_signdata(pos)
 	local meta = core.get_meta(pos)
 	local text = core.deserialize(meta:get_string("utext"), true) or {}
 	local color = meta:get_string("color")
+	local texture = meta:get_string("sign_texture")
+	local width = meta:get_string("sign_texture_width")
+	local height = meta:get_string("sign_texture_height")
 	if color == "" then
 		color = DEFAULT_COLOR
 	end
@@ -150,6 +202,10 @@ local function get_signdata(pos)
 		spos = vector.add(vector.offset(pos, 0, 0.08, 0), dir * -0.05)
 	end
 
+	if has_unicode_text and texture ~= "" and spos then
+		spos.y = spos.y + 0.25
+	end
+
 	return {
 		text = text,
 		color = color,
@@ -158,14 +214,19 @@ local function get_signdata(pos)
 		typ = typ,
 		glow = glow,
 		text_pos = spos,
+		texture = texture,
+		width = tonumber(width) or 1,
+		height = tonumber(height) or 1,
 	}
 end
-
 local function set_signmeta(pos, tbl)
 	local meta = core.get_meta(pos)
 	if tbl.text then meta:set_string("utext", core.serialize(tbl.text)) end
 	if tbl.color then meta:set_string("color", tbl.color) end
 	if tbl.glow then meta:set_string("glow", tbl.glow) end
+	if tbl.texture then meta:set_string("sign_texture", tbl.texture) end
+	if tbl.width then meta:set_string("sign_texture_width", tbl.width) end
+	if tbl.height then meta:set_string("sign_texture_height", tbl.height) end
 end
 
 -- Text processing
@@ -194,6 +255,31 @@ local function ustring_to_string(ustr)
 		str = str .. utf8.char(code)
 	end
 	return str
+end
+
+local function crop_text(str)
+	local lines = { {} }
+	local cur = lines[1]
+	for _, code in utf8.codes(str) do
+		if code == CR_CODEPOINT then
+			-- dropped (see string_to_ustring)
+		elseif NEWLINE[code] then
+			if #lines >= NUMBER_OF_LINES then break end
+			cur = {}
+			table.insert(lines, cur)
+		elseif #cur < LINE_LENGTH then
+			table.insert(cur, code)
+		end
+	end
+	-- drop empty lines produced by trailing newlines
+	while #lines > 1 and #lines[#lines] == 0 do
+		table.remove(lines)
+	end
+	local out = {}
+	for i, line in ipairs(lines) do
+		out[i] = ustring_to_string(line)
+	end
+	return table.concat(out, "\n")
 end
 
 -- TODO: make shared code as table.slice()?
@@ -261,6 +347,28 @@ local function generate_line(ustr, ypos)
 end
 
 local function generate_texture(data)
+	if has_unicode_text then
+		local imagestr
+		local decoded = false
+		if data.texture and data.texture ~= "" then
+			decoded = pcall(function()
+				imagestr = core.decompress(core.decode_base64(data.texture), "deflate")
+			end)
+		end
+		if decoded and imagestr and imagestr ~= "" then
+			local ratio = math.max(data.width, 1) / math.max(data.height, 1)
+			local ewidth, eheight
+			if ratio < TEXT_ENTITY_ASPECT_RATIO then
+				ewidth = TEXT_ENTITY_WIDTH * (ratio / TEXT_ENTITY_ASPECT_RATIO)
+				eheight = TEXT_ENTITY_HEIGHT
+			else
+				ewidth = TEXT_ENTITY_WIDTH
+				eheight = TEXT_ENTITY_HEIGHT / (ratio / TEXT_ENTITY_ASPECT_RATIO)
+			end
+			return "[png:"..imagestr.."^[multiply:"..(data.color or DEFAULT_COLOR),
+				{ x = ewidth, y = eheight }
+		end
+	end
 	local lines = ustring_to_line_array(data.text)
 	local texture = "[combine:" .. SIGN_WIDTH .. "x" .. SIGN_WIDTH
 	local ypos = 0
@@ -309,11 +417,27 @@ function mcl_signs.update_sign(pos)
 		if not text_entity or not text_entity:get_pos() then return end
 	end
 
+	if has_unicode_text and (not data.texture or data.texture == "") then
+		local texture, width, height = make_uc_texture(
+			crop_text(ustring_to_string(data.text)))
+		if texture then
+			set_signmeta(pos, {
+				texture = texture,
+				width = width,
+				height = height,
+			})
+			data = get_signdata(pos)
+		end
+	end
+
+	local texture, vs = generate_texture(data)
 	text_entity:set_properties({
-		textures = {generate_texture(data)},
+		textures = {texture},
 		glow = data.glow and SIGN_GLOW_INTENSITY or 0,
+		visual_size = vs or { x = 1, y = 1, z = 1 },
 	})
 	text_entity:set_yaw(data.yaw)
+	text_entity:set_pos(data.text_pos)
 	text_entity:set_armor_groups({immortal = 1})
 	return true
 end
@@ -367,7 +491,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		if not fields or not fields.text then return end
 		if not mcl_util.check_position_protection(pos, player) and (signs_editable or core.get_meta(pos):get_string("text") == "") then
 			local utext = mcl_signs.string_to_ustring(fields.text)
-			set_signmeta(pos, {text = utext})
+			set_signmeta(pos, {text = utext, texture = ""})
 			mcl_signs.update_sign(pos)
 		end
 	end
