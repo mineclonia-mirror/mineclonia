@@ -492,7 +492,7 @@ local function is_closed_wooden_door (pos)
 	local node = core.get_node (pos)
 	return core.get_item_group (node.name, "door") > 0
 		and core.get_item_group (node.name, "door_iron") == 0
-		and not mcl_doors.is_open (node)
+		and not mcl_doors.is_open (pos)
 end
 
 local COS_100_DEG = math.cos (100)
