@@ -41,6 +41,22 @@ core.register_globalstep(function(dtime)
 	current_frame = new_frame
 end)
 
+local function get_clock_image_frame(player)
+	-- Clocks do not work in certain zones
+	if not mcl_worlds.clock_works(player:get_pos()) then
+		return random_frame
+	end
+
+	return current_frame
+end
+
+local function update_clock_image(stack, image)
+	local meta = stack:get_meta()
+
+	meta:set_string("inventory_image", image)
+	meta:set_string("wield_image", image)
+end
+
 mcl_player.register_globalstep(function(player, dtime)
 	local player_name = player:get_player_name()
 	local cache = player_cache[player_name]
@@ -50,34 +66,26 @@ mcl_player.register_globalstep(function(player, dtime)
 		return
 	end
 
-	local frame
 	local indexes = cache.inv_indexes
 
 	if #indexes == 0 then
 		return
 	end
-	-- Clocks do not work in certain zones
-	if not mcl_worlds.clock_works(player:get_pos()) then
-		frame = random_frame
-	else
-		frame = current_frame
-	end
+
+	local frame = get_clock_image_frame(player)
+	local inv = player:get_inventory()
 
 	player_cache[player_name].last_frame = frame
-
-	local inv = player:get_inventory()
 
 	for _, index in pairs(indexes) do
 		local stack = inv:get_stack("main", index)
 		local name = stack:get_name()
-		local meta = stack:get_meta()
 		-- compat to update inventories - aliases do not do this.
 		if core.get_item_group(name, "clock") > 0 and name ~= "mcl_clock:clock" then
 			stack:set_name("mcl_clock:clock")
 		end
 
-		meta:set_string("inventory_image", clock_images[frame])
-		meta:set_string("wield_image", clock_images[frame])
+		update_clock_image(stack, clock_images[frame])
 
 		inv:set_stack("main", index, stack)
 	end
@@ -137,7 +145,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		local from_list = inventory_info.from_list
 		local to_list = inventory_info.to_list
 
-		if from_list == "main" and to_list == "main" then
+		if to_list == "main" then
 			local from_index = inventory_info.from_index
 			local to_index = inventory_info.to_index
 			local from_stack = inventory:get_stack(from_list, from_index)
@@ -183,7 +191,7 @@ core.register_on_joinplayer(function(player, last_login)
 
 	for index, stack in pairs(inv:get_list("main")) do
 		if stack:get_name() == "mcl_clock:clock" then
-			table.insert(new_indexes, tostring(index))
+			table.insert(new_indexes, index)
 		end
 	end
 
@@ -195,12 +203,78 @@ local function clear_cache(player_name)
 	player_cache[player_name].inv_indexes = {}
 end
 
+local function update_player_inventory(player_name)
+	local player = core.get_player_by_name(player_name)
+	local inv = player:get_inventory()
+
+	for index, stack in pairs(inv:get_list("main")) do
+		if stack:get_name() == "mcl_clock:clock" then
+			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
+
+			if table.indexof(player_cache[player_name].inv_indexes, index) == -1 then
+				table.insert(player_cache[player_name].inv_indexes, index)
+			end
+		end
+	end
+end
+
 core.register_on_chatcommand(function(name, command, params)
-	if command == "clear" then
+	if command == "clear" or command == "clearinv" or command == "remove_player" then
+		local p_table = {}
+
+		for str in string.gmatch(params, "([^ ]+)") do
+			table.insert(p_table, str)
+		end
+
+		if command == "remove_player" then
+			name = p_table[1]
+		end
+
 		clear_cache(name)
+	elseif command == "give" or command == "giveme" then
+		local p_table = {}
+
+		for str in string.gmatch(params, "([^ ]+)") do
+			table.insert(p_table, str)
+		end
+
+		local itemstring
+
+		if command == "give" then
+			name = p_table[1]
+			itemstring = p_table[2]
+		else
+			itemstring = p_table[1]
+		end
+
+		if itemstring == "mcl_clock:clock" then
+			core.after(0.1, function()
+				update_player_inventory(name)
+			end)
+		end
+	elseif command == "pulverize" then
+		local player = core.get_player_by_name()
+		local wielded_item = player:get_wielded_item()
+
+		if wielded_item:get_name() == "mcl_clock:clock" then
+			local wield_index = player:get_wield_index()
+			local inv_index = table.indexof(player_cache[name].inv_indexes, wield_index)
+
+			if inv_index ~= -1 then
+				table.remove(player_cache[name].inv_indexes, inv_index)
+			end
+		end
 	end
 end)
 
 core.register_on_dieplayer(function(player)
 	clear_cache(player:get_player_name())
+end)
+
+core.register_on_craft(function(itemstack, player)
+	if itemstack:get_name() ~= "mcl_clock:clock" then
+		return
+	end
+
+	update_clock_image(itemstack, clock_images[get_clock_image_frame(player)])
 end)
