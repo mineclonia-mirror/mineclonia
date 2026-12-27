@@ -68,8 +68,6 @@ mcl_player.register_globalstep(function(player, dtime)
 	local inv = player:get_inventory()
 
 	for _, index in pairs(indexes) do
-		index = tonumber(index)
-
 		local stack = inv:get_stack("main", index)
 		local name = stack:get_name()
 		local meta = stack:get_meta()
@@ -192,9 +190,17 @@ core.register_on_joinplayer(function(player, last_login)
 	player_cache[player_name].inv_indexes = new_indexes
 end)
 
+local function clear_cache(player_name)
+	player_cache[player_name].last_frame = nil
+	player_cache[player_name].inv_indexes = {}
+end
+
 core.register_on_chatcommand(function(name, command, params)
 	if command == "clear" then
-		player_cache[name].last_frame = nil
-		player_cache[name].inv_indexes = {}
+		clear_cache(name)
 	end
+end)
+
+core.register_on_dieplayer(function(player)
+	clear_cache(player:get_player_name())
 end)
