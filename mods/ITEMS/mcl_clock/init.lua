@@ -3,7 +3,7 @@ mcl_clock = {}
 
 local clock_frames = 64
 local image_fmt = "mcl_clock_clock_%02d.png"
-
+local player_cache = {}
 local clock_images = {}
 -- the first and last element of clock_images are the same. This is to
 -- accomodate for `core.get_timeofday` returning values in [0, 1], where
@@ -42,9 +42,16 @@ core.register_globalstep(function(dtime)
 end)
 
 mcl_player.register_globalstep(function(player, dtime)
+	local player_name = player:get_player_name()
+	local cache = player_cache[player_name]
+	local last_frame = cache.last_frame
+
+	if last_frame == current_frame then
+		return
+	end
+
 	local frame
-	local meta = player:get_meta()
-	local indexes = core.deserialize(meta:get_string("mcl_clock:inv_indexes")) or {}
+	local indexes = cache.inv_indexes
 
 	if #indexes == 0 then
 		return
@@ -55,6 +62,8 @@ mcl_player.register_globalstep(function(player, dtime)
 	else
 		frame = current_frame
 	end
+
+	player_cache[player_name].last_frame = frame
 
 	local inv = player:get_inventory()
 
@@ -112,12 +121,8 @@ core.register_craft({
 })
 
 core.register_on_player_inventory_action(function(player, action, inventory, inventory_info)
-	local meta = player:get_meta()
-	local indexes = core.deserialize(meta:get_string("mcl_clock:inv_indexes")) or {}
-
-	for i = 1, #indexes do
-		indexes[i] = tonumber(indexes[i])
-	end
+	local player_name = player:get_player_name()
+	local indexes = table.copy(player_cache[player_name].inv_indexes)
 
 	if action == "put" then
 		local listname = inventory_info.listname
@@ -161,22 +166,17 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		end
 	end
 
-	for i = 1, #indexes do
-		indexes[i] = tostring(indexes[i])
-	end
-
-	meta:set_string("mcl_clock:inv_indexes", core.serialize(indexes))
+	player_cache[player_name].inv_indexes = indexes
 end)
 -- Compatibility: Players who already had clocks in their inventory will have the meta updated.
 core.register_on_joinplayer(function(player, last_login)
-	if not last_login then
-		return
-	end
+	local player_name = player:get_player_name()
 
-	local meta = player:get_meta()
-	local indexes = meta:get_string("mcl_clock:inv_indexes")
-
-	if indexes ~= "" then
+	if not last_login or not player_cache[player_name] then
+		player_cache[player_name] = {}
+		player_cache[player_name].last_frame = nil
+		player_cache[player_name].inv_indexes = {}
+	else
 		return
 	end
 
@@ -189,18 +189,12 @@ core.register_on_joinplayer(function(player, last_login)
 		end
 	end
 
-	meta:set_string("mcl_clock:inv_indexes", core.serialize(new_indexes))
+	player_cache[player_name].inv_indexes = new_indexes
 end)
 
 core.register_on_chatcommand(function(name, command, params)
-	local player = core.get_player_by_name(name)
-
 	if command == "clear" then
-		local meta = player:get_meta()
-		local indexes = meta:get_string("mcl_clock:inv_indexes")
-
-		if indexes ~= "" then
-			meta:set_string("mcl_clock:inv_indexes", "")
-		end
+		player_cache[name].last_frame = nil
+		player_cache[name].inv_indexes = {}
 	end
 end)
