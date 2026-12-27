@@ -1013,10 +1013,11 @@ function mob_class:pacing_target(pos, width, height, groups)
 	return #nodes > 0 and convert_top_snow(nodes[math.random(#nodes)])
 end
 
+local SHADE_GROUPS = {"group:solid", "group:water"}
+
 function mob_class:target_in_shade(pos, width, height)
-	local groups = {"group:solid", "group:water"}
 	set_search_bounds(pos, width, height)
-	local nodes = core.find_nodes_in_area_under_air(aa, bb, groups)
+	local nodes = core.find_nodes_in_area_under_air(aa, bb, SHADE_GROUPS)
 
 	-- Minecraft tries ten times every tick.
 	if #nodes == 0 then
@@ -1305,7 +1306,8 @@ function mob_class:check_following(self_pos, dtime)
 			self:go_to_stupidly(pos, self.follow_bonus)
 		end
 		return true
-	elseif self.follow and not self.follow_cooldown then
+	elseif self.follow and not self.follow_cooldown
+		and self:check_timer("check_follow", 0.5) then
 		for player in mcl_util.connected_players() do
 			local distance = vector.distance(player:get_pos(), self_pos)
 			if distance < self.follow_distance
@@ -1332,7 +1334,8 @@ function mob_class:check_avoid_sunlight(pos)
 		return true
 	elseif mcl_util.is_daytime()
 		and self._direct_sunlight >= 15
-		and mcl_burning.is_burning(self.object) then
+		and mcl_burning.is_burning(self.object)
+		and self:check_timer("avoid_sunlight", 1.0) then
 		local tpos = self:target_in_shade(pos, 10, 3)
 
 		if tpos then
@@ -1359,7 +1362,8 @@ function mob_class:check_frightened(pos, dtime)
 		end
 		return true
 	else
-		if self:is_frightened() then
+		if self:is_frightened()
+			and self:check_timer("frightened_search", 1.0) then
 			-- If this mob is burning, search for water.
 			local tpos
 
@@ -1638,7 +1642,11 @@ function mob_class:check_schooling(self_pos, dtime)
 		return true
 	elseif self._school and #self._school > 0 then
 		-- This fish already leads a school.  Remove invalid
-		-- entries from its list of members.
+		-- entries from its list of members.  The list is only
+		-- used for membership checks, so 1 Hz is plenty.
+		if not self:check_timer ("clean_school", 1.0) then
+			return false
+		end
 		local cleaned = {}
 		for _, follower in ipairs(self._school) do
 			if follower:is_valid() then
