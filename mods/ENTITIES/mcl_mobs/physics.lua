@@ -1,6 +1,7 @@
 local mob_class = mcl_mobs.mob_class
 local ipairs = ipairs
 local pairs = pairs
+local objects_inside_radius = core.objects_inside_radius
 
 local mathfloor = math.floor
 local mathsqrt = math.sqrt
@@ -119,10 +120,10 @@ local function common_collision(cbox, this_object, pos)
 	local x, z = 0, 0
 	local px, py, pz = pos.x, pos.y, pos.z
 	local count = 0
-	for object in core.objects_inside_radius(pos, w + 1.0) do
+	for object in objects_inside_radius(pos, w + 1.0) do
 		if object ~= this_object and not object:get_attach() then
-			local pos1 = object:get_pos()
 			local cbox1 = get_cbox_for_collision(object)
+			local pos1 = cbox1 and object:get_pos()
 			if cbox1 and cbox_intersect_p(cbox, px, py, pz, cbox1, pos1) then
 				count = count + 1
 				if count > ENTITY_CRAMMING_MAX then
@@ -1606,8 +1607,11 @@ local function get_node(nodepos)
 	end
 end
 
-function mob_class:check_one_immersion_depth(node, param2, base_y, pos, current, dimension)
-	local def = core.registered_nodes [node]
+-- Shared input table for flowlib.quick_flow: the callee only reads
+-- .name/.param2 and never stores it.
+local quick_flow_node = { name = "air", param2 = 0 }
+
+function mob_class:check_one_immersion_depth(def, node, param2, base_y, pos, current, dimension)
 	local liquid_type = def and (def.liquidtype or def._liquidtype)
 	if liquid_type and liquid_type ~= "none" then
 		local height
@@ -1621,10 +1625,9 @@ function mob_class:check_one_immersion_depth(node, param2, base_y, pos, current,
 			if not self.swims then
 				local fluidtype
 				-- Integrate liquid current.
-				local v = flowlib.quick_flow(pos, {
-					name = node,
-					param2 = param2,
-				})
+				quick_flow_node.name = node
+				quick_flow_node.param2 = param2
+				local v = flowlib.quick_flow(pos, quick_flow_node)
 
 				if depth < 0.4 then
 					v.x = v.x * depth
@@ -1700,9 +1703,10 @@ function mob_class:check_standin(dtime, attach_pos)
 				v.x = x
 				v.y = y
 				v.z = z
-				local node, param2 = get_node(v)
+				local node, param2 = get_node (v)
+				local def = core.registered_nodes[node]
 				local depth, liquidtype
-					= self:check_one_immersion_depth(node, param2,
+					= self:check_one_immersion_depth(def, node, param2,
 									  attach_pos.y,
 									  v, current,
 									  dimension)
@@ -1718,7 +1722,6 @@ function mob_class:check_standin(dtime, attach_pos)
 				if factors then
 					self._stuck_in = factors
 				end
-				local def = core.registered_nodes[node]
 				if node == "mcl_powder_snow:powder_snow" then
 					params.in_powder_snow = true
 				elseif node == "mcl_blackstone:soul_fire" then
@@ -1831,7 +1834,6 @@ function mob_class:post_motion_step(attach_pos, dtime, moveresult)
 		local saved_y_pos = attach_pos.y
 		local foot_pos = self.collisionbox[2] + 1.0e-2
 		attach_pos.y = mathfloor(attach_pos.y + foot_pos + 0.5)
-		local def = core.registered_nodes[self.standing_in]
 		local node = mcl_mobs.node_ok(attach_pos, "air")
 		def._on_object_in(attach_pos, node, self.object)
 		attach_pos.y = saved_y_pos
