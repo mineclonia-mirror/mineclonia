@@ -43,24 +43,36 @@ end)
 
 mcl_player.register_globalstep(function(player, dtime)
 	local frame
+	local meta = player:get_meta()
+	local indexes = core.deserialize(meta:get_string("mcl_clock:inv_indexes")) or {}
+
+	if #indexes == 0 then
+		return
+	end
 	-- Clocks do not work in certain zones
 	if not mcl_worlds.clock_works(player:get_pos()) then
 		frame = random_frame
 	else
 		frame = current_frame
 	end
+
 	local inv = player:get_inventory()
-	for s, stack in pairs(inv:get_list("main")) do
-		if core.get_item_group(stack:get_name(), "clock") > 0 then
-			if stack:get_name() ~= "mcl_clock:clock" then
-				-- compat to update inventories - aliases do not do this.
-				stack:set_name("mcl_clock:clock")
-			end
-			local m = stack:get_meta()
-			m:set_string("wield_image", clock_images[frame])
-			m:set_string("inventory_image", clock_images[frame])
-			inv:set_stack("main", s, stack)
+
+	for _, index in pairs(indexes) do
+		index = tonumber(index)
+
+		local stack = inv:get_stack("main", index)
+		local name = stack:get_name()
+		local meta = stack:get_meta()
+		-- compat to update inventories - aliases do not do this.
+		if core.get_item_group(name, "clock") > 0 and name ~= "mcl_clock:clock" then
+			stack:set_name("mcl_clock:clock")
 		end
+
+		meta:set_string("inventory_image", clock_images[frame])
+		meta:set_string("wield_image", clock_images[frame])
+
+		inv:set_stack("main", index, stack)
 	end
 end)
 
@@ -98,3 +110,73 @@ core.register_craft({
 		{"", "mcl_core:gold_ingot", ""}
 	}
 })
+
+core.register_on_player_inventory_action(function(player, action, inventory, inventory_info)
+	local meta = player:get_meta()
+	local indexes = core.deserialize(meta:get_string("mcl_clock:inv_indexes")) or {}
+
+	for i = 1, #indexes do
+		indexes[i] = tonumber(indexes[i])
+	end
+
+	if action == "put" then
+		local listname = inventory_info.listname
+		local stack = inventory_info.stack
+
+		if listname == "main" and stack:get_name() == "mcl_clock:clock" then
+			local index = inventory_info.index
+
+			if table.indexof(indexes, index) == -1 then
+				table.insert(indexes, index)
+			end
+		end
+	elseif action == "move" then
+		local from_list = inventory_info.from_list
+		local to_list = inventory_info.to_list
+
+		if from_list == "main" and to_list == "main" then
+			local from_index = inventory_info.from_index
+			local to_index = inventory_info.to_index
+			local from_stack = inventory:get_stack(from_list, from_index)
+			local to_stack = inventory:get_stack(to_list, to_index)
+
+			if to_stack:get_name() ~= "mcl_clock:clock" then
+				return
+			end
+
+			if table.indexof(indexes, to_index) == -1 then
+				table.insert(indexes, to_index)
+			end
+
+			if from_stack:get_name() ~= "mcl_clock:clock" then
+				table.remove(indexes, table.indexof(indexes, from_index))
+			end
+		end
+	elseif action == "take" then
+		local listname = inventory_info.listname
+		local stack = inventory_info.stack
+
+		if listname == "main" and stack:get_name() == "mcl_clock:clock" then
+			table.remove(indexes, table.indexof(indexes, inventory_info.index))
+		end
+	end
+
+	for i = 1, #indexes do
+		indexes[i] = tostring(indexes[i])
+	end
+
+	meta:set_string("mcl_clock:inv_indexes", core.serialize(indexes))
+end)
+
+core.register_on_chatcommand(function(name, command, params)
+	local player = core.get_player_by_name(name)
+
+	if command == "clear" then
+		local meta = player:get_meta()
+		local indexes = meta:get_string("mcl_clock:inv_indexes")
+
+		if indexes ~= "" then
+			meta:set_string("mcl_clock:inv_indexes", "")
+		end
+	end
+end)
