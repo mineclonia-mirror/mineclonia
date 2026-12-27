@@ -71,7 +71,7 @@ local function compost_item(pos, node, itemstack, auto_cycle)
 	end
 
 	if level < 7 then
-		local chance = core.get_item_group (itemstack:get_name(), "compostability")
+		local chance = core.get_item_group(itemstack:get_name(), "compostability")
 		if chance >= math.random(1, 100) then
 			-- spawn green particles above new layer
 			mcl_bone_meal.add_bone_meal_particle(vector.offset(pos, 0, level/8, 0))
@@ -91,7 +91,7 @@ local function compost_item(pos, node, itemstack, auto_cycle)
 end
 
 -- Entry point for farmer villagers.
-function mcl_composters.farmer_add_compost (pos, node, itemstack)
+function mcl_composters.farmer_add_compost(pos, node, itemstack)
 	-- make sure pos has the vector metatable
 	return compost_item(vector.copy(pos), node, itemstack, true)
 end

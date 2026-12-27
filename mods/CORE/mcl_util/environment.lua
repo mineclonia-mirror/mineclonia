@@ -184,9 +184,9 @@ end
 -- checks to prevent invalid transfers such as shulker boxes into shulker boxes
 --- source_pos: Position ({x,y,z}) of the node to take the item from
 --- destination_pos: Position ({x,y,z}) of the node to put the item into
---- source_list (optional): List name of the source inventory from which to take the item. Default is normally "main"; "dst" for furnace
---- source_stack_id (optional): The inventory position ID of the source inventory to take the item from (-1 for slot of the first valid item; -1 is default)
---- destination_list (optional): List name of the destination inventory. Default is normally "main"; "src" for furnace
+--- source_list(optional): List name of the source inventory from which to take the item. Default is normally "main"; "dst" for furnace
+--- source_stack_id(optional): The inventory position ID of the source inventory to take the item from (-1 for slot of the first valid item; -1 is default)
+--- destination_list(optional): List name of the destination inventory. Default is normally "main"; "src" for furnace
 -- Returns true on success and false on failure.
 function mcl_util.move_item_container(source_pos, destination_pos, source_list, source_stack_id, destination_list)
 	local dpos = table.copy(destination_pos)
@@ -459,13 +459,13 @@ function mcl_util.call_on_rightclick(itemstack, player, pointed_thing)
 			if on_rightclick_optional then
 				local rc = on_rightclick_optional(pos, node, player, itemstack, pointed_thing)
 				if rc ~= nil then
-					mcl_hunger.prevent_eating (player)
+					mcl_hunger.prevent_eating(player)
 					return rc
 				end
 			end
 			local on_rightclick = nodedef and nodedef.on_rightclick
 			if not player:get_player_control().sneak and on_rightclick then
-				mcl_hunger.prevent_eating (player)
+				mcl_hunger.prevent_eating(player)
 				return on_rightclick(pos, node, player, itemstack, pointed_thing) or itemstack
 			end
 		end
@@ -476,8 +476,8 @@ function mcl_util.call_on_rightclick(itemstack, player, pointed_thing)
 		if ent then
 			local def = core.registered_entities[ent.name]
 			if not def._unplaceable_by_default
-			and (ent.actionable_on_rightclick and ent:actionable_on_rightclick (player)) then
-				mcl_hunger.prevent_eating (player)
+			and (ent.actionable_on_rightclick and ent:actionable_on_rightclick(player)) then
+				mcl_hunger.prevent_eating(player)
 				return itemstack
 			end
 		end
@@ -777,7 +777,7 @@ function mcl_util.get_pos_p2(pos, for_trees)
 		local biomedef = core.registered_biomes[core.get_biome_name(core.get_biome_data(pos).biome)]
 		return biomedef and biomedef._mcl_palette_index or 0
 	else
-		local biome = mcl_levelgen.get_biome (pos, true)
+		local biome = mcl_levelgen.get_biome(pos, true)
 		local biomedef = mcl_levelgen.registered_biomes[biome]
 		if not for_trees then
 			return (biomedef and biomedef.grass_palette_index) or 0
@@ -1022,8 +1022,8 @@ if not mcl_util.luanti_minimum_version("5.17.0") then
 	end
 end
 
-function mcl_util.get_2d_block_direction (yaw)
-	local d = math.floor (yaw / (math.pi / 2) + 0.5) % 4
+function mcl_util.get_2d_block_direction(yaw)
+	local d = math.floor(yaw / (math.pi / 2) + 0.5) % 4
 	if d == 0 then
 		return 0, 1
 	elseif d == 1 then
@@ -1042,8 +1042,8 @@ end
 
 local is_halloween_week, is_halloween, is_christmas
 
-local function update_calendar_events ()
-	local date = os.date ("*t")
+local function update_calendar_events()
+	local date = os.date("*t")
 	if (date.month == 10 and date.day == 31) or mcl_util.force_halloween then
 		is_halloween = true
 	else
@@ -1064,15 +1064,15 @@ local function update_calendar_events ()
 	end
 end
 
-function mcl_util.is_halloween_week ()
+function mcl_util.is_halloween_week()
 	return is_halloween_week
 end
 
-function mcl_util.is_halloween ()
+function mcl_util.is_halloween()
 	return is_halloween
 end
 
-function mcl_util.is_christmas ()
+function mcl_util.is_christmas()
 	return is_christmas
 end
 
@@ -1081,18 +1081,18 @@ local current_time_of_day = 0.5
 
 -- This enables frequently invoked callers (such as the surface
 -- freezing ABMs) to avoid invoking Luanti C++ API functions.
-function mcl_util.get_current_day_night_ratio ()
+function mcl_util.get_current_day_night_ratio()
 	return current_day_night_ratio
 end
 
-function mcl_util.get_current_time_of_day ()
+function mcl_util.get_current_time_of_day()
 	return current_time_of_day
 end
 
-core.register_globalstep (function ()
-	update_calendar_events ()
-	local tod = core.get_timeofday ()
-	current_day_night_ratio = core.time_to_day_night_ratio (tod)
+core.register_globalstep(function()
+	update_calendar_events()
+	local tod = core.get_timeofday()
+	current_day_night_ratio = core.time_to_day_night_ratio(tod)
 	current_time_of_day = tod
 end)
 
@@ -1144,10 +1144,10 @@ end
 
 function mcl_util.give_item_to_player(player, stack)
 	local inv = player:get_inventory()
-	if inv:room_for_item ("main", stack) then
-		inv:add_item ("main", stack)
+	if inv:room_for_item("main", stack) then
+		inv:add_item("main", stack)
 	else
-		core.add_item (player:get_pos(), stack)
+		core.add_item(player:get_pos(), stack)
 	end
 end
 

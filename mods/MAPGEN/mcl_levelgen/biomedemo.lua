@@ -76,13 +76,13 @@ local biome_colors = {
 -- Main section of program.
 ------------------------------------------------------------------------
 
-dofile ("init.lua")
+dofile("init.lua")
 
 local WIDTH, HEIGHT = 1024, 1024
-local seed = mcl_levelgen.ull (0, 0)
-mcl_levelgen.stringtoull (seed, "9238542514368619060")
-mcl_levelgen.assign_biome_ids ({})
-local level = mcl_levelgen.make_overworld_preset (seed)
+local seed = mcl_levelgen.ull(0, 0)
+mcl_levelgen.stringtoull(seed, "9238542514368619060")
+mcl_levelgen.assign_biome_ids({})
+local level = mcl_levelgen.make_overworld_preset(seed)
 
 local next_color = 35
 local last_color = 126
@@ -90,22 +90,22 @@ local color_allocations = {}
 local colordefs = {}
 local n_colors = 0
 
-local function alloc_color (biome)
+local function alloc_color(biome)
 	local color = color_allocations[biome]
 	if color then
 		return color
 	end
 	local value = biome_colors[biome]
 	if not value then
-		error ("No color is defined for biome `" .. biome .. "'")
+		error("No color is defined for biome `" .. biome .. "'")
 	end
 	n_colors = n_colors + 1
 	if next_color == last_color then
-		error ("Colormap exhausted")
+		error("Colormap exhausted")
 	end
-	local char = string.char (next_color)
+	local char = string.char(next_color)
 	color_allocations[biome] = char
-	table.insert (colordefs, string.format ("\"%s c %s\",", char, value))
+	table.insert(colordefs, string.format("\"%s c %s\",", char, value))
 	next_color = next_color + 1
 	return char
 end
@@ -113,31 +113,31 @@ end
 local print_xpm = true
 
 if print_xpm then
-	print ("/* XPM */")
-	print ("static char *map[] = {")
+	print("/* XPM */")
+	print("static char *map[] = {")
 
 	local rows = {}
 	local floor = math.floor
 
-	for z = floor (-WIDTH / 2), floor (WIDTH / 2) do
+	for z = floor(-WIDTH / 2), floor(WIDTH / 2) do
 		local row = {}
-		for x = floor (-WIDTH / 2), floor (WIDTH / 2) do
-			local sample = level:index_biomes (x, 64, z)
-			table.insert (row, alloc_color (sample))
+		for x = floor(-WIDTH / 2), floor(WIDTH / 2) do
+			local sample = level:index_biomes(x, 64, z)
+			table.insert(row, alloc_color(sample))
 		end
-		table.insert (rows, "\"" .. table.concat (row) .. "\",")
+		table.insert(rows, "\"" .. table.concat(row) .. "\",")
 	end
 
-	print (string.format ("\"%d %d %d 1\",", WIDTH, HEIGHT, n_colors))
-	print (table.concat (colordefs, "\n"))
-	print (table.concat (rows, "\n"))
-	print ("\n}\n")
+	print(string.format("\"%d %d %d 1\",", WIDTH, HEIGHT, n_colors))
+	print(table.concat(colordefs, "\n"))
+	print(table.concat(rows, "\n"))
+	print("\n}\n")
 else
 	local floor = math.floor
-	for z = floor (-WIDTH / 2), floor (WIDTH / 2) do
-		for x = floor (-WIDTH / 2), floor (WIDTH / 2) do
-			local sample = level:index_biomes (x, 64, z)
-			print (x, 64, z, sample)
+	for z = floor(-WIDTH / 2), floor(WIDTH / 2) do
+		for x = floor(-WIDTH / 2), floor(WIDTH / 2) do
+			local sample = level:index_biomes(x, 64, z)
+			print(x, 64, z, sample)
 		end
 	end
 end

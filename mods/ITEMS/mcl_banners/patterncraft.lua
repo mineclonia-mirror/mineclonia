@@ -1,7 +1,7 @@
 -- Pattern crafting. This file contains the code for crafting all the
 -- emblazonings you can put on the banners through the crafting table.
 
-local function populate_patterns ()
+local function populate_patterns()
 	-- List of patterns with crafting rules
 	local d, e = "group:dye", ""
 	mcl_banners.patterns = {
@@ -243,7 +243,7 @@ end
 populate_patterns()
 
 local pattern_index = {} -- Index of patterns by ordered dye index or by special item name.
-function mcl_banners.rebuild_index ()
+function mcl_banners.rebuild_index()
 	local dummy = "mcl_banners:banner_item_white" -- Dummy banner output.  Must be in the banner group.
 	pattern_index = {}
 	for pattern_id, pattern in pairs(mcl_banners.patterns) do

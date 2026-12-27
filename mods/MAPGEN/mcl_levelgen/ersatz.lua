@@ -36,12 +36,12 @@ local pairs = pairs
 local ersatz_biome_translations = {}
 
 -- Assign biome IDs, though their values are insigificant.
-mcl_levelgen.assign_biome_ids ({})
+mcl_levelgen.assign_biome_ids({})
 
 -- Translate biomes that are frequently considered significant by
 -- structure generators.
 
-function mcl_levelgen.ersatz_translate_biome (id)
+function mcl_levelgen.ersatz_translate_biome(id)
 	return ersatz_biome_translations[id]
 end
 
@@ -60,14 +60,14 @@ local overworld_subtypes = {
 local biome_specific_overrides = {}
 biome_specific_overrides[0] = {}
 
-local function maybe_map_biome (biome, target)
-	local id = core.get_biome_id (biome)
+local function maybe_map_biome(biome, target)
+	local id = core.get_biome_id(biome)
 	if id then
 		ersatz_biome_translations[id] = target
 	end
 end
 
-local function init_ersatz_biome_translations ()
+local function init_ersatz_biome_translations()
 	local ersatz_biome_map = {
 		-- Nether.
 		["BasaltDelta"] = "BasaltDeltas",
@@ -129,10 +129,10 @@ local function init_ersatz_biome_translations ()
 		["EndSmallIslands"] = "EndSmallIslands",
 	}
 
-	for biome, target in pairs (ersatz_biome_map) do
-		maybe_map_biome (biome, target)
-		for _, subtype in ipairs (overworld_subtypes) do
-			maybe_map_biome (biome .. subtype, target)
+	for biome, target in pairs(ersatz_biome_map) do
+		maybe_map_biome(biome, target)
+		for _, subtype in ipairs(overworld_subtypes) do
+			maybe_map_biome(biome .. subtype, target)
 		end
 	end
 
@@ -153,9 +153,9 @@ local function init_ersatz_biome_translations ()
 		["DeepOcean"] = "DeepOcean",
 	}
 
-	for biome, def in pairs (core.registered_biomes) do
-		local id = core.get_biome_id (biome)
-		assert (id)
+	for biome, def in pairs(core.registered_biomes) do
+		local id = core.get_biome_id(biome)
+		assert(id)
 		if def._mcl_biome_type == "cold" then
 			biome_specific_overrides[id] = cold_biome_overrides
 		elseif def._mcl_biome_type == "hot" then
@@ -171,26 +171,26 @@ end
 -- Disable decorations; they must be placed after structures in
 -- mg_ersatz.lua.
 if core.set_mapgen_setting then
-	local str = core.get_mapgen_setting ("mg_flags")
-	local flags = string.split (str, ",", false)
-	for i, flag in ipairs (flags) do
-		if flag:find ("decorations") then
+	local str = core.get_mapgen_setting("mg_flags")
+	local flags = string.split(str, ",", false)
+	for i, flag in ipairs(flags) do
+		if flag:find("decorations") then
 			flags[i] = "nodecorations"
 		end
 	end
-	core.set_mapgen_setting ("mg_flags", table.concat (flags, ","), true)
+	core.set_mapgen_setting("mg_flags", table.concat(flags, ","), true)
 end
 
-core.register_on_mods_loaded (init_ersatz_biome_translations)
+core.register_on_mods_loaded(init_ersatz_biome_translations)
 
 ------------------------------------------------------------------------
 -- Ersatz dimensions.
 ------------------------------------------------------------------------
 
 -- Register ersatz dimensions.
-dofile (mcl_levelgen.prefix .. "/dimensions.lua")
+dofile(mcl_levelgen.prefix .. "/dimensions.lua")
 
-local v = vector.zero ()
+local v = vector.zero()
 local mg_overworld_min = mcl_vars.mg_overworld_min
 local toblock = mcl_levelgen.toblock
 local mapgen_model
@@ -205,71 +205,71 @@ if mcl_vars.mg_is_classic_superflat then
 	ersatz_overworld_y_offset = 0
 end
 
-local ersatz_preset_template_overworld = table.merge (mcl_levelgen.level_preset_template, {
+local ersatz_preset_template_overworld = table.merge(mcl_levelgen.level_preset_template, {
 	min_y = ersatz_overworld_min_y,
 	height = 384,
 	sea_level = ersatz_overworld_sea_level,
 	ersatz_default_height = 65,
-	index_biomes_block = function (self, x, y, z)
+	index_biomes_block = function(self, x, y, z)
 		v.x = x
 		v.z = -z - 1
 		v.y = y - ersatz_overworld_y_offset + mg_overworld_min
 		if mapgen_model then
-			local override = mapgen_model.get_biome_override (x, -z - 1)
+			local override = mapgen_model.get_biome_override(x, -z - 1)
 			if override then
-				local data = core.get_biome_data (v)
+				local data = core.get_biome_data(v)
 				return biome_specific_overrides[data.biome][override]
 					or override
 			end
 		end
-		local data = core.get_biome_data (v)
+		local data = core.get_biome_data(v)
 		if data then
 			return ersatz_biome_translations[data.biome] or "Plains"
 		else
 			return "Plains"
 		end
 	end,
-	index_biomes_begin = function (self, wx, wz, xorigin, zorigin)
+	index_biomes_begin = function(self, wx, wz, xorigin, zorigin)
 	end,
-	index_biomes_cached = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) - ersatz_overworld_y_offset + mg_overworld_min
+	index_biomes_cached = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) - ersatz_overworld_y_offset + mg_overworld_min
 		if mapgen_model then
-			local override = mapgen_model.get_biome_override (v.x, v.z)
+			local override = mapgen_model.get_biome_override(v.x, v.z)
 			if override then
-				local data = core.get_biome_data (v)
+				local data = core.get_biome_data(v)
 				return biome_specific_overrides[data.biome][override]
 					or override
 			end
 		end
-		local data = core.get_biome_data (v)
+		local data = core.get_biome_data(v)
 		if data then
 			return ersatz_biome_translations[data.biome] or "Plains"
 		else
 			return "Plains"
 		end
 	end,
-	index_biomes = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) - ersatz_overworld_y_offset + mg_overworld_min
+	index_biomes = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) - ersatz_overworld_y_offset + mg_overworld_min
 		if mapgen_model then
-			local override = mapgen_model.get_biome_override (v.x, v.z)
+			local override = mapgen_model.get_biome_override(v.x, v.z)
 			if override then
-				local data = core.get_biome_data (v)
+				local data = core.get_biome_data(v)
 				return biome_specific_overrides[data.biome][override]
 					or override
 			end
 		end
-		local data = core.get_biome_data (v)
+		local data = core.get_biome_data(v)
 		if data then
 			return ersatz_biome_translations[data.biome] or "Plains"
 		else
 			return "Plains"
 		end
 	end,
-	generated_biomes = function (self)
+	generated_biomes = function(self)
 		return self.all_biomes
 	end,
 	all_biomes = {
@@ -315,37 +315,37 @@ local ersatz_preset_template_overworld = table.merge (mcl_levelgen.level_preset_
 
 local mg_nether_min = mcl_vars.mg_nether_min
 
-local ersatz_preset_template_nether = table.merge (mcl_levelgen.level_preset_template, {
+local ersatz_preset_template_nether = table.merge(mcl_levelgen.level_preset_template, {
 	min_y = 0,
 	height = 128,
 	sea_level = 32,
 	ersatz_default_height = 129,
 	default_block = "mcl_nether:netherrack",
 	default_fluid = "mcl_nether:nether_lava_source",
-	index_biomes_block = function (self, x, y, z)
+	index_biomes_block = function(self, x, y, z)
 		v.x = x
 		v.z = -z - 1
 		v.y = y + mg_nether_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "NetherWastes"
 	end,
-	index_biomes_begin = function (self, wx, wz, xorigin, zorigin)
+	index_biomes_begin = function(self, wx, wz, xorigin, zorigin)
 	end,
-	index_biomes_cached = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) + mg_nether_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+	index_biomes_cached = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) + mg_nether_min
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "NetherWastes"
 	end,
-	index_biomes = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) + mg_nether_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+	index_biomes = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) + mg_nether_min
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "NetherWastes"
 	end,
-	generated_biomes = function (self)
+	generated_biomes = function(self)
 		return self.all_biomes
 	end,
 	all_biomes = {
@@ -359,37 +359,37 @@ local ersatz_preset_template_nether = table.merge (mcl_levelgen.level_preset_tem
 
 local mg_end_min = mcl_vars.mg_end_min
 
-local ersatz_preset_template_end = table.merge (mcl_levelgen.level_preset_template, {
+local ersatz_preset_template_end = table.merge(mcl_levelgen.level_preset_template, {
 	min_y = 0,
 	height = 128,
 	sea_level = 0,
 	default_block = "mcl_end:end_stone",
 	default_fluid = "air",
 	ersatz_default_height = 75,
-	index_biomes_block = function (self, x, y, z)
+	index_biomes_block = function(self, x, y, z)
 		v.x = x
 		v.z = -z - 1
 		v.y = y + mg_end_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "TheEnd"
 	end,
-	index_biomes_begin = function (self, wx, wz, xorigin, zorigin)
+	index_biomes_begin = function(self, wx, wz, xorigin, zorigin)
 	end,
-	index_biomes_cached = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) + mg_end_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+	index_biomes_cached = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) + mg_end_min
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "TheEnd"
 	end,
-	index_biomes = function (self, x, y, z)
-		v.x = toblock (x)
-		v.z = -toblock (z) - 1
-		v.y = toblock (y) + mg_end_min
-		return ersatz_biome_translations[core.get_biome_data (v).biome]
+	index_biomes = function(self, x, y, z)
+		v.x = toblock(x)
+		v.z = -toblock(z) - 1
+		v.y = toblock(y) + mg_end_min
+		return ersatz_biome_translations[core.get_biome_data(v).biome]
 			or "TheEnd"
 	end,
-	generated_biomes = function (self)
+	generated_biomes = function(self)
 		return self.all_biomes
 	end,
 	all_biomes = {
@@ -401,40 +401,40 @@ local ersatz_preset_template_end = table.merge (mcl_levelgen.level_preset_templa
 	},
 })
 
-local function make_ersatz_preset (template, seed)
-	local preset = mcl_levelgen.copy_preset (template)
-	mcl_levelgen.initialize_random (preset, seed)
+local function make_ersatz_preset(template, seed)
+	local preset = mcl_levelgen.copy_preset(template)
+	mcl_levelgen.initialize_random(preset, seed)
 	return preset
 end
 
-mcl_levelgen.register_dimension ("mcl_levelgen:overworld", {
+mcl_levelgen.register_dimension("mcl_levelgen:overworld", {
 	y_global = mcl_vars.mg_overworld_min,
 	data_namespace = 0,
-	create_preset = function (self, seed)
-		return make_ersatz_preset (ersatz_preset_template_overworld, seed)
+	create_preset = function(self, seed)
+		return make_ersatz_preset(ersatz_preset_template_overworld, seed)
 	end,
 	no_lighting = false,
 })
 
-mcl_levelgen.register_dimension ("mcl_levelgen:nether", {
+mcl_levelgen.register_dimension("mcl_levelgen:nether", {
 	y_global = mcl_vars.mg_nether_min,
 	data_namespace = 1,
-	create_preset = function (self, seed)
-		return make_ersatz_preset (ersatz_preset_template_nether, seed)
+	create_preset = function(self, seed)
+		return make_ersatz_preset(ersatz_preset_template_nether, seed)
 	end,
 	no_lighting = false,
 })
 
-mcl_levelgen.register_dimension ("mcl_levelgen:end", {
+mcl_levelgen.register_dimension("mcl_levelgen:end", {
 	y_global = mcl_vars.mg_end_min,
 	data_namespace = 2,
-	create_preset = function (self, seed)
-		return make_ersatz_preset (ersatz_preset_template_end, seed)
+	create_preset = function(self, seed)
+		return make_ersatz_preset(ersatz_preset_template_end, seed)
 	end,
 	no_lighting = false,
 })
 
-mcl_levelgen.initialize_dimensions (mcl_levelgen.seed)
+mcl_levelgen.initialize_dimensions(mcl_levelgen.seed)
 
 ------------------------------------------------------------------------
 -- Ersatz post-processing.
@@ -442,11 +442,11 @@ mcl_levelgen.initialize_dimensions (mcl_levelgen.seed)
 
 if core and core.get_mod_storage then -- Main environment.
 
-dofile (mcl_levelgen.prefix .. "/areastore.lua")
+dofile(mcl_levelgen.prefix .. "/areastore.lua")
 
 local y_offset = nil
 
-core.set_gen_notify ({ custom = true, }, nil, {
+core.set_gen_notify({ custom = true, }, nil, {
 	"mcl_levelgen:structure_pieces",
 	"mcl_levelgen:gen_notifies",
 })
@@ -458,43 +458,43 @@ local save_structure_pieces = mcl_levelgen.save_structure_pieces
 mcl_levelgen.registered_notification_handlers
 	= registered_notification_handlers
 
-function mcl_levelgen.register_notification_handler (name, handler)
-	assert (type (name) == "string")
+function mcl_levelgen.register_notification_handler(name, handler)
+	assert(type(name) == "string")
 	registered_notification_handlers[name] = handler
 end
 
-local function run_notification_handlers (gen_notifies)
+local function run_notification_handlers(gen_notifies)
 	if gen_notifies then
-		for _, notify in ipairs (gen_notifies) do
+		for _, notify in ipairs(gen_notifies) do
 			local name = notify.name
 			local handler = registered_notification_handlers[name]
 			if not handler and not warned[name] then
 				warned[name] = true
-				core.log ("warning", "Invoking unknown feature generation handler: " .. name)
+				core.log("warning", "Invoking unknown feature generation handler: " .. name)
 			elseif handler then
-				handler (notify.name, notify.data)
+				handler(notify.name, notify.data)
 			end
 		end
 	end
 end
 
-local function post_process_mapchunk_in_dim (minp, maxp, dim)
-	local custom = core.get_mapgen_object ("gennotify").custom
+local function post_process_mapchunk_in_dim(minp, maxp, dim)
+	local custom = core.get_mapgen_object("gennotify").custom
 	y_offset = dim.y_offset
-	run_notification_handlers (custom["mcl_levelgen:gen_notifies"])
+	run_notification_handlers(custom["mcl_levelgen:gen_notifies"])
 	y_offset = nil
 	local pieces = custom["mcl_levelgen:structure_pieces"]
 	if pieces then
-		save_structure_pieces (pieces)
+		save_structure_pieces(pieces)
 	end
 end
 
 local dims_intersecting = mcl_levelgen.dims_intersecting
-local temp_min, temp_max = vector.zero (), vector.zero ()
+local temp_min, temp_max = vector.zero(), vector.zero()
 
-local function post_process_mapchunk (minp, maxp)
+local function post_process_mapchunk(minp, maxp)
 	local generated = false
-	for y1, y2, ystart, yend, dim in dims_intersecting (minp.y, maxp.y) do
+	for y1, y2, ystart, yend, dim in dims_intersecting(minp.y, maxp.y) do
 		if generated then
 			break
 		end
@@ -505,14 +505,14 @@ local function post_process_mapchunk (minp, maxp)
 		temp_max.x = maxp.x
 		temp_max.z = maxp.z
 		temp_max.y = y2
-		post_process_mapchunk_in_dim (temp_min, temp_max, dim)
+		post_process_mapchunk_in_dim(temp_min, temp_max, dim)
 		generated = true
 	end
 end
 
-core.register_on_generated (post_process_mapchunk)
+core.register_on_generated(post_process_mapchunk)
 
-function mcl_levelgen.level_to_minetest_position (x, y, z)
+function mcl_levelgen.level_to_minetest_position(x, y, z)
 	if y_offset then
 		return x, y - y_offset, -z - 1
 	else
@@ -527,7 +527,7 @@ end
 -- Ersatz terrain generator object.
 ------------------------------------------------------------------------
 
-local mt_chunksize = core.ipc_get ("mcl_levelgen:mt_chunksize")
+local mt_chunksize = core.ipc_get("mcl_levelgen:mt_chunksize")
 
 local mathmin = math.min
 local mathmax = math.max
@@ -546,41 +546,41 @@ local ersatz_terrain = {
 	chunksize = chunksize,
 	chunksize_y = ychunksize,
 	preset = nil,
-	biome_seed = ull (0, 0),
+	biome_seed = ull(0, 0),
 	is_ersatz = true,
 }
 mcl_levelgen.ersatz_terrain = ersatz_terrain
 
 local cid_water_source
 
-core.register_on_mods_loaded (function ()
-	cid_water_source = core.get_content_id ("mcl_core:water_source")
+core.register_on_mods_loaded(function()
+	cid_water_source = core.get_content_id("mcl_core:water_source")
 end)
 
-function ersatz_terrain:get_one_height (x, z, is_solid)
+function ersatz_terrain:get_one_height(x, z, is_solid)
 	if mapgen_model then
 		local water_solid_p
-			= is_solid and is_solid (cid_water_source, 0)
-		return mapgen_model.get_column_height (x, -z - 1,
+			= is_solid and is_solid(cid_water_source, 0)
+		return mapgen_model.get_column_height(x, -z - 1,
 						       water_solid_p)
 			+ y_offset
 	end
 	return self.preset.ersatz_default_height
 end
 
-function ersatz_terrain:area_heightmap (x1, z1, x2, z2, heightmap, is_solid)
+function ersatz_terrain:area_heightmap(x1, z1, x2, z2, heightmap, is_solid)
 	local w = x2 - x1 + 1
 	local l = z2 - z1 + 1
 	local total = w * l
 
 	if mapgen_model then
 		local water_solid_p
-			= is_solid and is_solid (cid_water_source, 0)
+			= is_solid and is_solid(cid_water_source, 0)
 		local get_column_height = mapgen_model.get_column_height
 		for i = 1, total do
-			local dx = floor ((i - 1) / l)
+			local dx = floor((i - 1) / l)
 			local dz = (i - 1) % l
-			heightmap[i] = get_column_height (dx + x1, -(dz + z1) - 1,
+			heightmap[i] = get_column_height(dx + x1, -(dz + z1) - 1,
 							  water_solid_p)
 				+ y_offset
 		end
@@ -595,44 +595,44 @@ end
 
 local tmp_heightmap = {}
 
-function ersatz_terrain:area_min_height (x1, z1, x2, z2, is_solid)
+function ersatz_terrain:area_min_height(x1, z1, x2, z2, is_solid)
 	local heightmap = tmp_heightmap
-	local total = self:area_heightmap (x1, z1, x2, z2, heightmap,
+	local total = self:area_heightmap(x1, z1, x2, z2, heightmap,
 					   is_solid)
 	local value = heightmap[1]
 	for i = 2, total do
-		value = mathmin (value, heightmap[i])
+		value = mathmin(value, heightmap[i])
 	end
 	return value
 end
 
-local function rtz (n)
+local function rtz(n)
 	if n < 0 then
-		return ceil (n)
+		return ceil(n)
 	end
-	return floor (n)
+	return floor(n)
 end
 
-function ersatz_terrain:area_average_height (x1, z1, x2, z2, is_solid)
+function ersatz_terrain:area_average_height(x1, z1, x2, z2, is_solid)
 	local heightmap = tmp_heightmap
-	local total = self:area_heightmap (x1, z1, x2, z2, heightmap,
+	local total = self:area_heightmap(x1, z1, x2, z2, heightmap,
 					   is_solid)
 	local value = heightmap[1]
 	for i = 2, total do
 		value = value + heightmap[i]
 	end
-	return rtz (value / total)
+	return rtz(value / total)
 end
 
 local encode_node = mcl_levelgen.encode_node
 
-function ersatz_terrain:get_one_column (x, z, column_data)
+function ersatz_terrain:get_one_column(x, z, column_data)
 	local preset = self.preset
 	local level_height = preset.height
 	local y_min = preset.min_y
-	local height = self:get_one_height (x, z)
-	local default_block = encode_node (self.cid_default_block, 0)
-	local air = encode_node (cid_air, 0)
+	local height = self:get_one_height(x, z)
+	local default_block = encode_node(self.cid_default_block, 0)
+	local air = encode_node(cid_air, 0)
 	for i = 1, level_height do
 		if i + y_min >= height then
 			column_data[i] = air
@@ -647,21 +647,21 @@ end
 local structure_levels = {}
 local aquifers = {}
 
-local function create_structure_level (dim)
+local function create_structure_level(dim)
 	if not structure_levels[dim] then
 		structure_levels[dim]
-			= mcl_levelgen.make_structure_level (dim.preset)
+			= mcl_levelgen.make_structure_level(dim.preset)
 	end
 	return structure_levels[dim]
 end
 
-local function create_aquifer (dim, ersatz_terrain)
+local function create_aquifer(dim, ersatz_terrain)
 	if not aquifers[dim] then
 		-- NOTE: ERSATZ_TERRAIN is not copied.
 		local fn = dim.preset.aquifers_enabled
 			and mcl_levelgen.create_ersatz_aquifer
 			or mcl_levelgen.create_placeholder_aquifer
-		aquifers[dim] = fn (dim.preset, ersatz_terrain)
+		aquifers[dim] = fn(dim.preset, ersatz_terrain)
 	end
 	return aquifers[dim]
 end
@@ -670,22 +670,22 @@ local ersatz_surface_system = {}
 local mg_overworld_min = mcl_vars.mg_overworld_min
 local mg_overworld_max = mcl_vars.mg_overworld_max
 
-function mcl_levelgen.get_ersatz_terrain (dim)
+function mcl_levelgen.get_ersatz_terrain(dim)
 	local preset = dim.preset
 	local y_global = dim.y_global
 	y_offset = preset.min_y - y_global
 	if y_global >= mg_overworld_min
 		and y_global <= mg_overworld_max  then
-		mapgen_model = mcl_mapgen_models.get_mapgen_model ()
+		mapgen_model = mcl_mapgen_models.get_mapgen_model()
 	else
 		mapgen_model = nil
 	end
 	ersatz_terrain.preset = preset
 	ersatz_terrain.cid_default_block
-		= core.get_content_id (preset.default_block)
+		= core.get_content_id(preset.default_block)
 	ersatz_terrain.chunksize_y = ychunksize
-	ersatz_terrain.structures = create_structure_level (dim)
-	ersatz_terrain.aquifer = create_aquifer (dim, ersatz_terrain)
+	ersatz_terrain.structures = create_structure_level(dim)
+	ersatz_terrain.aquifer = create_aquifer(dim, ersatz_terrain)
 	ersatz_terrain.surface_system = ersatz_surface_system
 	return ersatz_terrain
 end
@@ -694,13 +694,13 @@ end
 -- Ersatz aquifer object.
 ------------------------------------------------------------------------
 
-local ersatz_aquifer = table.copy (mcl_levelgen.aquifer)
+local ersatz_aquifer = table.copy(mcl_levelgen.aquifer)
 
 local SURFACE_SAMPLE_INTERVAL = 8
 local SURFACE_SAMPLE_SHIFT = 3
-local SURFACE_CENTER = floor (SURFACE_SAMPLE_INTERVAL / 2)
+local SURFACE_CENTER = floor(SURFACE_SAMPLE_INTERVAL / 2)
 local cache_width = chunksize / SURFACE_SAMPLE_INTERVAL + 2
-assert (cache_width == floor (cache_width))
+assert(cache_width == floor(cache_width))
 
 local arshift = bit.arshift
 local band = bit.band
@@ -710,7 +710,7 @@ local origin_z
 
 local lerp2d = mcl_levelgen.lerp2d
 
-function ersatz_aquifer:reseat (min_x, min_y, min_z)
+function ersatz_aquifer:reseat(min_x, min_y, min_z)
 	if not mapgen_model then
 		return
 	end
@@ -724,7 +724,7 @@ function ersatz_aquifer:reseat (min_x, min_y, min_z)
 				+ SURFACE_CENTER + min_x
 			local z = (dz - 1) * SURFACE_SAMPLE_INTERVAL
 				+ SURFACE_CENTER + min_z
-			local height = mapgen_model.get_column_height (x, -z - 1, false)
+			local height = mapgen_model.get_column_height(x, -z - 1, false)
 				+ y_offset
 			cache[dx * cache_width + dz + 1] = height
 		end
@@ -733,52 +733,52 @@ end
 
 local sqrt = math.sqrt
 
-local function aquifer_height (self, gx, gz)
+local function aquifer_height(self, gx, gz)
 	return self.surface_height_cache[gx * cache_width + gz + 1]
 end
 
-local function aquifer_floodedness (self, gx, gz)
+local function aquifer_floodedness(self, gx, gz)
 	local height = self.surface_height_cache[gx * cache_width + gz + 1]
 	if height <= self.sea_level then
 		return 1.0
 	else
-		return 1.0 - sqrt (mathmin (height - self.sea_level, 8.0) / 8.0)
+		return 1.0 - sqrt(mathmin(height - self.sea_level, 8.0) / 8.0)
 	end
 end
 
-local function aquifer_lerp_values (self, gx1, gz1, gx2, gz2, x, z)
+local function aquifer_lerp_values(self, gx1, gz1, gx2, gz2, x, z)
 	local x1 = (gx1 - 1) * SURFACE_SAMPLE_INTERVAL + SURFACE_CENTER
 	local z1 = (gz1 - 1) * SURFACE_SAMPLE_INTERVAL + SURFACE_CENTER
 	local x_progress = (x - x1) / SURFACE_SAMPLE_INTERVAL
 	local z_progress = (z - z1) / SURFACE_SAMPLE_INTERVAL
-	return lerp2d (x_progress, z_progress,
-		       aquifer_floodedness (self, gx1, gz1),
-		       aquifer_floodedness (self, gx2, gz1),
-		       aquifer_floodedness (self, gx1, gz2),
-		       aquifer_floodedness (self, gx2, gz2)),
-		lerp2d (x_progress, z_progress,
-			aquifer_height (self, gx1, gz1),
-			aquifer_height (self, gx2, gz1),
-			aquifer_height (self, gx1, gz2),
-			aquifer_height (self, gx2, gz2))
+	return lerp2d(x_progress, z_progress,
+		       aquifer_floodedness(self, gx1, gz1),
+		       aquifer_floodedness(self, gx2, gz1),
+		       aquifer_floodedness(self, gx1, gz2),
+		       aquifer_floodedness(self, gx2, gz2)),
+		lerp2d(x_progress, z_progress,
+			aquifer_height(self, gx1, gz1),
+			aquifer_height(self, gx2, gz1),
+			aquifer_height(self, gx1, gz2),
+			aquifer_height(self, gx2, gz2))
 end
 
-function ersatz_aquifer:get_node (x, y, z, density)
-	local gx1 = arshift (x - origin_x, SURFACE_SAMPLE_SHIFT) + 1
-	local gz1 = arshift (z - origin_z, SURFACE_SAMPLE_SHIFT) + 1
-	local gx2 = band (x - origin_x, SURFACE_SAMPLE_INTERVAL - 1) > SURFACE_CENTER
+function ersatz_aquifer:get_node(x, y, z, density)
+	local gx1 = arshift(x - origin_x, SURFACE_SAMPLE_SHIFT) + 1
+	local gz1 = arshift(z - origin_z, SURFACE_SAMPLE_SHIFT) + 1
+	local gx2 = band(x - origin_x, SURFACE_SAMPLE_INTERVAL - 1) > SURFACE_CENTER
 		and gx1 + 1 or gx1 - 1
-	local gz2 = band (z - origin_z, SURFACE_SAMPLE_INTERVAL - 1) > SURFACE_CENTER
+	local gz2 = band(z - origin_z, SURFACE_SAMPLE_INTERVAL - 1) > SURFACE_CENTER
 		and gz1 + 1 or gz1 - 1
 	local floodedness, height
-		= aquifer_lerp_values (self, mathmin (gx1, gx2),
-				       mathmin (gz1, gz2),
-				       mathmax (gx1, gx2),
-				       mathmax (gz1, gz2),
+		= aquifer_lerp_values(self, mathmin(gx1, gx2),
+				       mathmin(gz1, gz2),
+				       mathmax(gx1, gx2),
+				       mathmax(gz1, gz2),
 				       x - origin_x,
 				       z - origin_z)
 	if y <= self.sea_level then
-		local surface_distance = mathmax (0.0, (height - y) / 45.0)
+		local surface_distance = mathmax(0.0, (height - y) / 45.0)
 		local value = floodedness - surface_distance
 		if value > 0.6 then
 			return self.cid_default_fluid, 0
@@ -789,23 +789,23 @@ function ersatz_aquifer:get_node (x, y, z, density)
 	return cid_air, 0
 end
 
-function mcl_levelgen.create_ersatz_aquifer (preset, terrain_generator)
-	local aquifer = table.copy (ersatz_aquifer)
-	aquifer:initialize (preset)
+function mcl_levelgen.create_ersatz_aquifer(preset, terrain_generator)
+	local aquifer = table.copy(ersatz_aquifer)
+	aquifer:initialize(preset)
 	aquifer.surface_height_cache = {}
 	aquifer.terrain = terrain_generator
 	return aquifer
 end
 
-local placeholder_aquifer = table.copy (mcl_levelgen.aquifer)
+local placeholder_aquifer = table.copy(mcl_levelgen.aquifer)
 
-function placeholder_aquifer:get_node (x, y, z, density)
+function placeholder_aquifer:get_node(x, y, z, density)
 	return cid_air, 0
 end
 
-function mcl_levelgen.create_placeholder_aquifer (preset, _)
-	local aquifer = table.copy (placeholder_aquifer)
-	aquifer:initialize (preset)
+function mcl_levelgen.create_placeholder_aquifer(preset, _)
+	local aquifer = table.copy(placeholder_aquifer)
+	aquifer:initialize(preset)
 	return aquifer
 end
 
@@ -819,7 +819,7 @@ end
 
 local ersatz_biomes
 
-function ersatz_surface_system:initialize_for_carver (biomes, heightmap,
+function ersatz_surface_system:initialize_for_carver(biomes, heightmap,
 						      bx, bz, chunksize,
 						      terrain)
 	ersatz_biomes = biomes
@@ -829,22 +829,22 @@ local ersatz_biomemap_index
 local cid_mycelium_encoded
 local cid_grass
 
-core.register_on_mods_loaded (function ()
-	local cid_mycelium = core.get_content_id ("mcl_core:mycelium")
-	cid_grass = core.get_content_id ("mcl_core:dirt_with_grass")
-	cid_mycelium_encoded = encode_node (cid_mycelium, 0)
+core.register_on_mods_loaded(function()
+	local cid_mycelium = core.get_content_id("mcl_core:mycelium")
+	cid_grass = core.get_content_id("mcl_core:dirt_with_grass")
+	cid_mycelium_encoded = encode_node(cid_mycelium, 0)
 end)
 
 local registered_biomes = mcl_levelgen.registered_biomes
 
-function ersatz_surface_system:evaluate_for_carver (x, y, z, submerged)
-	local biome = ersatz_biomes[ersatz_biomemap_index (x, z)]
+function ersatz_surface_system:evaluate_for_carver(x, y, z, submerged)
+	local biome = ersatz_biomes[ersatz_biomemap_index(x, z)]
 	if biome == "MushroomIslands" then
 		return cid_mycelium_encoded
 	else
 		local def = registered_biomes[biome]
 		local param2 = def and def.grass_palette_index or 0
-		return encode_node (cid_grass, param2)
+		return encode_node(cid_grass, param2)
 	end
 end
 
@@ -853,7 +853,7 @@ end
 ------------------------------------------------------------------------
 
 if core and core.register_node then
-	dofile (mcl_levelgen.prefix .. "/jigsaw.lua")
+	dofile(mcl_levelgen.prefix .. "/jigsaw.lua")
 end
 
 ------------------------------------------------------------------------
@@ -861,18 +861,18 @@ end
 ------------------------------------------------------------------------
 
 if core and core.register_mapgen_script then
-	core.register_mapgen_script (mcl_levelgen.prefix .. "/init.lua")
+	core.register_mapgen_script(mcl_levelgen.prefix .. "/init.lua")
 	if not mcl_vars.mg_is_classic_superflat then
-		dofile (mcl_levelgen.prefix .. "/ersatz_structures.lua")
-		mcl_levelgen.register_levelgen_script ((mcl_levelgen.prefix
+		dofile(mcl_levelgen.prefix .. "/ersatz_structures.lua")
+		mcl_levelgen.register_levelgen_script((mcl_levelgen.prefix
 							.. "/ersatz_structures.lua"), true)
 	else
-		dofile (mcl_levelgen.prefix .. "/data_register.lua")
-		mcl_levelgen.register_levelgen_script ((mcl_levelgen.prefix
+		dofile(mcl_levelgen.prefix .. "/data_register.lua")
+		mcl_levelgen.register_levelgen_script((mcl_levelgen.prefix
 							.. "/data_register.lua"), true)
 	end
 end
 if core and not core.get_mod_storage then
-	dofile (mcl_levelgen.prefix .. "/mg_ersatz.lua")
+	dofile(mcl_levelgen.prefix .. "/mg_ersatz.lua")
 	ersatz_biomemap_index = mcl_levelgen.ersatz_biomemap_index
 end

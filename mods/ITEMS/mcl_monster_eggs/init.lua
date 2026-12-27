@@ -24,7 +24,7 @@ local function register_infested_block(name, description, overrides)
 		drop = "",
 		_mcl_silk_touch_drop = {name},
 		_mcl_hardness = olddef._mcl_hardness / 2,
-		after_dig_node = function (pos, _, _, digger)
+		after_dig_node = function(pos, _, _, digger)
 			local itemstack = digger:get_wielded_item()
 			local silk_touch = mcl_enchanting.has_enchantment(itemstack, "silk_touch")
 			local is_book = mcl_enchanting.is_book(itemstack:get_name())

@@ -10,11 +10,11 @@ local cid_air, cid_lava_source
 if core and core.get_content_id then
 	cid_air = core.CONTENT_AIR
 	if core.register_on_mods_loaded then
-		core.register_on_mods_loaded (function ()
-			cid_lava_source = core.get_content_id ("mcl_core:lava_source")
+		core.register_on_mods_loaded(function()
+			cid_lava_source = core.get_content_id("mcl_core:lava_source")
 		end)
 	else
-		cid_lava_source = core.get_content_id ("mcl_core:lava_source")
+		cid_lava_source = core.get_content_id("mcl_core:lava_source")
 	end
 else
 	cid_air = 0
@@ -31,11 +31,11 @@ local aquifer = {
 local mathmin = math.min
 local LAVA_FLOODING_THRESHOLD = -54
 
-function aquifer:get_node (x, y, z, density)
+function aquifer:get_node(x, y, z, density)
 	local sea_level = self.sea_level
 	-- This statement is harmless in the Nether, as the nether
 	-- originates at Y=0.
-	if y < mathmin (LAVA_FLOODING_THRESHOLD, sea_level) then
+	if y < mathmin(LAVA_FLOODING_THRESHOLD, sea_level) then
 		return cid_lava_source, 0
 	elseif y < sea_level then
 		return self.cid_default_fluid, 0
@@ -43,23 +43,23 @@ function aquifer:get_node (x, y, z, density)
 	return cid_air, 0
 end
 
-function aquifer:reseat (min_x, min_y, min_z)
+function aquifer:reseat(min_x, min_y, min_z)
 end
 
-function aquifer:initialize (preset)
+function aquifer:initialize(preset)
 	self.sea_level = preset.sea_level
 	if core then
-		self.cid_default_fluid = core.get_content_id (preset.default_fluid)
-		self.cid_default_block = core.get_content_id (preset.default_block)
+		self.cid_default_fluid = core.get_content_id(preset.default_fluid)
+		self.cid_default_block = core.get_content_id(preset.default_block)
 	else
 		self.cid_default_block = 3
 		self.cid_default_fluid = 1
 	end
 end
 
-function mcl_levelgen.create_default_aquifer (preset)
-	local aquifer = table.copy (aquifer)
-	aquifer:initialize (preset)
+function mcl_levelgen.create_default_aquifer(preset)
+	local aquifer = table.copy(aquifer)
+	aquifer:initialize(preset)
 	return aquifer
 end
 
@@ -96,7 +96,7 @@ local floor = math.floor
 local mathmax = math.max
 local abs = math.abs
 
-local localized_aquifer = table.merge (aquifer, {
+local localized_aquifer = table.merge(aquifer, {
 	content_cache = {},
 	location_cache = {},
 	terrain_generator = nil,
@@ -105,12 +105,12 @@ local localized_aquifer = table.merge (aquifer, {
 -- These functions are manually open coded in `get_node' for otherwise
 -- they tend to be blacklisted and produce trace aborts at the most
 -- inopportune moments.
-local function togrid_xz (pos)
-	return floor (pos / GRID_UNIT_XZ)
+local function togrid_xz(pos)
+	return floor(pos / GRID_UNIT_XZ)
 end
 
-local function togrid_y (pos)
-	return floor (pos / GRID_UNIT_Y)
+local function togrid_y(pos)
+	return floor(pos / GRID_UNIT_Y)
 end
 
 local bor = bit.bor
@@ -118,31 +118,31 @@ local band = bit.band
 local lshift = bit.lshift
 local arshift = bit.arshift
 
-local function longhash (x, y, z)
-	return bor (band (x, 0x3ff), lshift (band (y, 0x3ff), 10),
-		    lshift (band (z, 0x3ff), 20))
+local function longhash(x, y, z)
+	return bor(band(x, 0x3ff), lshift(band(y, 0x3ff), 10),
+		    lshift(band(z, 0x3ff), 20))
 end
 
-local function unhash (pos)
-	return arshift (lshift (pos, 22), 22),
-		arshift (lshift (pos, 12), 22),
-		arshift (lshift (pos, 2), 22)
+local function unhash(pos)
+	return arshift(lshift(pos, 22), 22),
+		arshift(lshift(pos, 12), 22),
+		arshift(lshift(pos, 2), 22)
 end
 
 local XZMASK = 0xf
 local YMASK = 0x3f
 
-local function gindex (xgrid, ygrid, zgrid)
-	return bor (bor (lshift (band (xgrid, XZMASK), 10),
-			 lshift (band (ygrid, YMASK), 4)),
-		    band (zgrid, XZMASK)) + 1
+local function gindex(xgrid, ygrid, zgrid)
+	return bor(bor(lshift(band(xgrid, XZMASK), 10),
+			 lshift(band(ygrid, YMASK), 4)),
+		    band(zgrid, XZMASK)) + 1
 end
 
-function mcl_levelgen.create_localized_aquifer (preset, terrain_generator)
-	local aquifer = table.copy (localized_aquifer)
-	aquifer:initialize (preset)
+function mcl_levelgen.create_localized_aquifer(preset, terrain_generator)
+	local aquifer = table.copy(localized_aquifer)
+	aquifer:initialize(preset)
 
-	local grid_size_horiz = togrid_xz (terrain_generator.chunksize) + 2
+	local grid_size_horiz = togrid_xz(terrain_generator.chunksize) + 2
 
 	-- Minecraft derives grid positions from absolute coordinates,
 	-- but the extents of a mapblock that is being emerged and the
@@ -150,16 +150,16 @@ function mcl_levelgen.create_localized_aquifer (preset, terrain_generator)
 	-- divisible by GRID_UNIT_Y.  The chunk size must therefore be
 	-- adjusted accordingly.
 	local base = preset.min_y % GRID_UNIT_Y
-	local grid_size_vert = togrid_y (base + terrain_generator.level_height) + 3
+	local grid_size_vert = togrid_y(base + terrain_generator.level_height) + 3
 	aquifer.y_base = base
 	aquifer.xz_size = grid_size_horiz
 	aquifer.y_size = grid_size_vert
-	local cache_size = gindex (grid_size_horiz - 1, grid_size_vert - 1,
+	local cache_size = gindex(grid_size_horiz - 1, grid_size_vert - 1,
 				   grid_size_horiz - 1)
 	aquifer.cache_size = cache_size
 
 	if grid_size_horiz > XZMASK + 1 or grid_size_vert > YMASK + 1 then
-		error ("Grid coordinates are not representable; reduce level "
+		error("Grid coordinates are not representable; reduce level "
 		       .. "or chunk size")
 	end
 
@@ -175,8 +175,8 @@ function mcl_levelgen.create_localized_aquifer (preset, terrain_generator)
 	aquifer.cid_default_block = terrain_generator.cid_default_block
 	aquifer.cid_default_fluid = terrain_generator.cid_default_fluid
 
-	local factory = preset.factory ("minecraft:aquifer"):fork_positional ()
-	aquifer.rng = factory:create_reseedable ()
+	local factory = preset.factory("minecraft:aquifer"):fork_positional()
+	aquifer.rng = factory:create_reseedable()
 	aquifer.terrain_generator = terrain_generator
 	aquifer.erosion = terrain_generator.erosion
 	aquifer.depth = terrain_generator.depth
@@ -213,22 +213,22 @@ local terrain_generator
 -- local tmiss = 0
 -- local tm = 0
 
-function localized_aquifer:reseat (min_x, min_y, min_z)
-	-- print (thit, tmiss, string.format ("%.2f%%", thit / (thit + tmiss) * 100))
+function localized_aquifer:reseat(min_x, min_y, min_z)
+	-- print(thit, tmiss, string.format("%.2f%%", thit / (thit + tmiss) * 100))
 	-- thit, tmiss = 0, 0
 	x_origin = min_x - GRID_UNIT_XZ
 	z_origin = min_z - GRID_UNIT_XZ
 	-- MIN_Y must be relative to the level origin.
 	y_origin = min_y - min_y % GRID_UNIT_Y - GRID_UNIT_Y
-	assert (x_origin % GRID_UNIT_XZ == 0)
-	assert (z_origin % GRID_UNIT_XZ == 0)
-	assert (y_origin % GRID_UNIT_Y  == 0)
-	-- print (string.format ("%.2f", (tm + 0.5) * 1000))
+	assert(x_origin % GRID_UNIT_XZ == 0)
+	assert(z_origin % GRID_UNIT_XZ == 0)
+	assert(y_origin % GRID_UNIT_Y  == 0)
+	-- print(string.format("%.2f", (tm + 0.5) * 1000))
 	-- tm = 0
 
-	x_grid_origin = togrid_xz (min_x) - 1
-	z_grid_origin = togrid_xz (min_z) - 1
-	y_grid_origin = togrid_y (min_y - min_y % GRID_UNIT_Y) - 1
+	x_grid_origin = togrid_xz(min_x) - 1
+	z_grid_origin = togrid_xz(min_z) - 1
+	y_grid_origin = togrid_y(min_y - min_y % GRID_UNIT_Y) - 1
 
 	location_cache = self.location_cache
 	content_cache = self.content_cache
@@ -252,12 +252,12 @@ end
 local huge = math.huge
 local minuscule_liquid_level = -32768
 
-local function flood_stochastically (x, y, z, min_surface_top)
+local function flood_stochastically(x, y, z, min_surface_top)
 	-- These are (global) aquifer section coordinates rather than
 	-- aquifer grid positions.
-	local x_section = floor (x / 16)
-	local y_section = floor (y / 40)
-	local z_section = floor (z / 16)
+	local x_section = floor(x / 16)
+	local y_section = floor(y / 40)
+	local z_section = floor(z / 16)
 	local section_center = y_section * 40 + 20
 
 	-- Spread noise is sampled once-per-section.
@@ -265,34 +265,34 @@ local function flood_stochastically (x, y, z, min_surface_top)
 	-- This was overlooked when aquifers were initially
 	-- implemented and occasioned hours of fruitless debugging.
 	local noise_value
-		= spread (x_section, y_section, z_section) * 10.0
-	local level = floor (noise_value / 3) * 3
-	-- print (x_section, y_section, z_section, level)
-	return mathmin (min_surface_top - 8, section_center + level)
+		= spread(x_section, y_section, z_section) * 10.0
+	local level = floor(noise_value / 3) * 3
+	-- print(x_section, y_section, z_section, level)
+	return mathmin(min_surface_top - 8, section_center + level)
 end
 
 local parameters_adjoin_deep_dark = mcl_levelgen.parameters_adjoin_deep_dark
 
-local function local_surface_level (x, y, z, sea_level,
+local function local_surface_level(x, y, z, sea_level,
 				    min_surface_top, submerged_p)
-	local erosion, depth = erosion (x, y, z), depth (x, y, z)
-	if parameters_adjoin_deep_dark (erosion, depth) then
+	local erosion, depth = erosion(x, y, z), depth(x, y, z)
+	if parameters_adjoin_deep_dark(erosion, depth) then
 		return minuscule_liquid_level
 	end
 
 	local depth = min_surface_top - y
 	local surface_proximity
 	if submerged_p then
-		local surface_proximity_unscaled = mathmin (mathmax (depth, 0), 64)
+		local surface_proximity_unscaled = mathmin(mathmax(depth, 0), 64)
 		surface_proximity = 1.0 - surface_proximity_unscaled / 64
 	else
 		surface_proximity = 0.0
 	end
-	local floodedness = mathmin (mathmax (floodedness (x, y, z),
+	local floodedness = mathmin(mathmax(floodedness(x, y, z),
 					      -1.0), 1.0)
 	-- if prin then
-	-- 	print ("surfaceProximity: ", surface_proximity)
-	-- 	print ("floodedness: ", floodedness)
+	-- 	print("surfaceProximity: ", surface_proximity)
+	-- 	print("floodedness: ", floodedness)
 	-- end
 	local flood_threshold
 		= -0.3 + (1.0 - surface_proximity) * (0.8 + 0.3)
@@ -304,10 +304,10 @@ local function local_surface_level (x, y, z, sea_level,
 		return sea_level
 	elseif floodedness > stochastic_threshold then
 		-- Stochastic flooding.
-		return flood_stochastically (x, y, z, min_surface_top)
+		return flood_stochastically(x, y, z, min_surface_top)
 	else
 		-- if prin then
-		-- 	print ("no flooding")
+		-- 	print("no flooding")
 		-- end
 		-- Don't flood at all.
 		return minuscule_liquid_level
@@ -318,7 +318,7 @@ local LAVA_GENERATION_THRESHOLD = -10
 
 -- Values are the surface height of this fluid and whether it must be
 -- lava.
-local function compute_fluid_content (x, y, z)
+local function compute_fluid_content(x, y, z)
 	local sea_level = sea_level
 	local y_above = y + GRID_UNIT_Y
 	local y_below = y - GRID_UNIT_Y
@@ -329,13 +329,13 @@ local function compute_fluid_content (x, y, z)
 	-- Sample chunks around this position to measure the lowest
 	-- surface level in the vicinity.  If any surface is submerged
 	-- and beneath sea level
-	for i, offset in ipairs (CHUNK_POS_OFFSETS) do
+	for i, offset in ipairs(CHUNK_POS_OFFSETS) do
 		local sx = x + offset[1] * 16
 		local sz = z + offset[2] * 16
-		local surface = terrain:get_preliminary_surface_level (sx, sz)
+		local surface = terrain:get_preliminary_surface_level(sx, sz)
 		local surface_pos = surface + 8
 
-		-- print (sx, sz, surface, y_below, y_above)
+		-- print(sx, sz, surface, y_below, y_above)
 
 		-- If the surface is completely beneath the current
 		-- position, return the default sea level.
@@ -359,57 +359,57 @@ local function compute_fluid_content (x, y, z)
 			end
 		end
 
-		min_surface_top = mathmin (min_surface_top, surface_pos)
+		min_surface_top = mathmin(min_surface_top, surface_pos)
 	end
 
 	-- if prin then
-	-- 	print (" ===> " .. min_surface_top - 8 .. " " .. tostring (this_pos_submerged_p))
+	-- 	print(" ===> " .. min_surface_top - 8 .. " " .. tostring(this_pos_submerged_p))
 	-- end
 	local new_surface_level
-		= local_surface_level (x, y, z, sea_level,
+		= local_surface_level(x, y, z, sea_level,
 				       min_surface_top,
 				       this_pos_submerged_p)
 
 	-- Decide whether to return lava.
 	if new_surface_level ~= huge
 		and new_surface_level < LAVA_GENERATION_THRESHOLD then
-		local xsection = floor (x / 64)
-		local ysection = floor (y / 40)
-		local zsection = floor (z / 64)
-		local lava_sample = lavanoise (xsection, ysection, zsection)
-		if abs (lava_sample) > 0.3 then
+		local xsection = floor(x / 64)
+		local ysection = floor(y / 40)
+		local zsection = floor(z / 64)
+		local lava_sample = lavanoise(xsection, ysection, zsection)
+		if abs(lava_sample) > 0.3 then
 			return new_surface_level, true
 		end
 	end
 	return new_surface_level, false
 end
 
-local function encode_fluid_content (level, lava)
-	return bor (level + 0x8000, lava and 0x10000 or 0)
+local function encode_fluid_content(level, lava)
+	return bor(level + 0x8000, lava and 0x10000 or 0)
 end
 
-local function decode_fluid_content (data)
-	return band (data, 0xffff) - 0x8000, band (data, 0x10000) ~= 0
+local function decode_fluid_content(data)
+	return band(data, 0xffff) - 0x8000, band(data, 0x10000) ~= 0
 end
 
-local function get_fluid_content (x, y, z, gindex)
+local function get_fluid_content(x, y, z, gindex)
 	local val = content_cache[gindex]
 	if val then
-		return decode_fluid_content (val)
+		return decode_fluid_content(val)
 	end
-	local surface_level, lava = compute_fluid_content (x, y, z)
-	val = encode_fluid_content (surface_level, lava)
+	local surface_level, lava = compute_fluid_content(x, y, z)
+	val = encode_fluid_content(surface_level, lava)
 	content_cache[gindex] = val
 	return surface_level, lava
 end
 
 local SQR_5 = 5 * 5
 
-local function closeness (d1, d2)
-	return 1.0 - abs (d2 - d1) / SQR_5
+local function closeness(d1, d2)
+	return 1.0 - abs(d2 - d1) / SQR_5
 end
 
-local function evaluate (depth, lava, y)
+local function evaluate(depth, lava, y)
 	if y < depth then
 		return (lava or y < LAVA_FLOODING_THRESHOLD)
 			and cid_lava_source or cid_default_fluid, 0
@@ -418,14 +418,14 @@ local function evaluate (depth, lava, y)
 	end
 end
 
-local function get_pressure (x, y, z, level_closest, lava_closest,
+local function get_pressure(x, y, z, level_closest, lava_closest,
 			     level_avg, lava_avg)
 	-- One or more aquifers are inactive.
 	if not (level_closest >= level_avg and level_avg > y)
 	-- or both liquids are of identical types.
 		or y < LAVA_FLOODING_THRESHOLD
 		or lava_closest == lava_avg then
-		local level_diff = abs (level_closest - level_avg)
+		local level_diff = abs(level_closest - level_avg)
 		if level_diff == 0.0 then
 			return 0.0
 		end
@@ -435,7 +435,7 @@ local function get_pressure (x, y, z, level_closest, lava_closest,
 
 		if offset_here > 0.0 then
 			local half_diff = level_diff / 2.0
-			local dist_center = half_diff - abs (offset_here)
+			local dist_center = half_diff - abs(offset_here)
 			if dist_center > 0.0 then
 				raw_pressure = dist_center / 1.5
 			else
@@ -443,7 +443,7 @@ local function get_pressure (x, y, z, level_closest, lava_closest,
 			end
 		else
 			local half_diff = level_diff / 2.0
-			local dist_center = half_diff - abs (offset_here)
+			local dist_center = half_diff - abs(offset_here)
 			local shifted = 3.0 + dist_center
 			if shifted > 0.0 then
 				raw_pressure = shifted / 3.0
@@ -454,7 +454,7 @@ local function get_pressure (x, y, z, level_closest, lava_closest,
 
 		local barrier_val = 0.0
 		if raw_pressure >= -2.0 and raw_pressure <= 2.0 then
-			barrier_val = barrier (x, y, z)
+			barrier_val = barrier(x, y, z)
 		end
 		return 2.0 * (barrier_val + raw_pressure)
 	end
@@ -508,16 +508,16 @@ local aquifer
 local DB_HUGE
 
 if mcl_levelgen.use_ffi then
-	local ffi = require ("ffi")
+	local ffi = require("ffi")
 	aquifer = mcl_levelgen.ffi_ns
-	ffi.cdef ([[
+	ffi.cdef([[
 extern void pick_grid_positions_1 (int *, int, int, int);
 ]])
 	-- "If no initializers are given, the object is filled with
 	-- zero bytes."
-	distbuf = ffi.new ("int[19]")
-	DB_HUGE = ffi.cast ("int", 0x7fffffff)
-	local c_offsets = ffi.new ("int[37]")
+	distbuf = ffi.new("int[19]")
+	DB_HUGE = ffi.cast("int", 0x7fffffff)
+	local c_offsets = ffi.new("int[37]")
 	for i = 1, 36 do
 		c_offsets[i] = offsets[i]
 	end
@@ -538,7 +538,7 @@ local pos_closest = 4
 local pos_average = 5
 local pos_furthest = 6
 
-local function fix_distances (distbuf, pos, dx, dy, dz)
+local function fix_distances(distbuf, pos, dx, dy, dz)
 	local d = dx * dx + dy * dy + dz * dz
 
 	if distbuf[dist_closest] >= d then
@@ -559,31 +559,31 @@ local function fix_distances (distbuf, pos, dx, dy, dz)
 	end
 end
 
-local function pick_grid_positions (distbuf, rx, ry, rz)
+local function pick_grid_positions(distbuf, rx, ry, rz)
 	local offsets = offsets
-	local xstart = arshift (rx - 5, 4)
-	local ystart = floor ((ry + 1) / 12)
-	local zstart = arshift (rz - 5, 4)
+	local xstart = arshift(rx - 5, 4)
+	local ystart = floor((ry + 1) / 12)
+	local zstart = arshift(rz - 5, 4)
 	local j = 7
 	for i = 1, 36, 3 do
 		local xgrid = xstart + offsets[i]
 		local ygrid = ystart + offsets[i + 1]
 		local zgrid = zstart + offsets[i + 2]
-		local index = gindex (xgrid, ygrid, zgrid)
+		local index = gindex(xgrid, ygrid, zgrid)
 		local pos = location_cache[index]
 		if not pos then
 			local xrnd = xgrid + x_grid_origin
 			local yrnd = ygrid + y_grid_origin
 			local zrnd = zgrid + z_grid_origin
-			rng:reseed_positional (xrnd, yrnd, zrnd)
+			rng:reseed_positional(xrnd, yrnd, zrnd)
 
-			local x = rng:next_within (CENTER_VARIABILITY_XZ)
+			local x = rng:next_within(CENTER_VARIABILITY_XZ)
 			local lx = xgrid * GRID_UNIT_XZ + x
-			local y = rng:next_within (CENTER_VARIABILITY_Y)
+			local y = rng:next_within(CENTER_VARIABILITY_Y)
 			local ly = ygrid * GRID_UNIT_Y + y
-			local z = rng:next_within (CENTER_VARIABILITY_XZ)
+			local z = rng:next_within(CENTER_VARIABILITY_XZ)
 			local lz = zgrid * GRID_UNIT_XZ + z
-			pos = longhash (lx, ly, lz)
+			pos = longhash(lx, ly, lz)
 			location_cache[index] = pos
 		end
 		distbuf[j] = pos
@@ -591,7 +591,7 @@ local function pick_grid_positions (distbuf, rx, ry, rz)
 	end
 
 	if aquifer then
-		aquifer.pick_grid_positions_1 (distbuf, rx, ry, rz)
+		aquifer.pick_grid_positions_1(distbuf, rx, ry, rz)
 	else
 		-- Extract the array bounds check from the loop below.
 		-- The loop body is practically never reached, as each
@@ -600,21 +600,21 @@ local function pick_grid_positions (distbuf, rx, ry, rz)
 		-- prologue.
 
 		for j = 7, 18 do
-			local lx, ly, lz = unhash (distbuf[j])
-			fix_distances (distbuf, distbuf[j], lx - rx, ly - ry, lz - rz)
+			local lx, ly, lz = unhash(distbuf[j])
+			fix_distances(distbuf, distbuf[j], lx - rx, ly - ry, lz - rz)
 		end
 	end
 end
 
-local function depth_at_id (posid)
-	local lx, ly, lz = unhash (distbuf[posid])
-	local gx, gy, gz = floor (lx / 16), floor (ly / 12), floor (lz / 16)
-	local index = gindex (gx, gy, gz)
-	return get_fluid_content (lx + x_origin, ly + y_origin,
+local function depth_at_id(posid)
+	local lx, ly, lz = unhash(distbuf[posid])
+	local gx, gy, gz = floor(lx / 16), floor(ly / 12), floor(lz / 16)
+	local index = gindex(gx, gy, gz)
+	return get_fluid_content(lx + x_origin, ly + y_origin,
 				  lz + z_origin, index)
 end
 
-function localized_aquifer.get_node (_, x, y, z, density)
+function localized_aquifer.get_node(_, x, y, z, density)
 	if y < LAVA_FLOODING_THRESHOLD then
 		return cid_lava_source, 0
 	else
@@ -626,13 +626,13 @@ function localized_aquifer.get_node (_, x, y, z, density)
 		-- Select the three closest positions out of 2x3x2
 		-- random positions selected from around the center of
 		-- this grid coordinate.
-		-- local clock = os.clock ()
-		pick_grid_positions (distbuf, x - x_origin, y - y_origin, z - z_origin)
-		-- tm = tm + os.clock () - clock
+		-- local clock = os.clock()
+		pick_grid_positions(distbuf, x - x_origin, y - y_origin, z - z_origin)
+		-- tm = tm + os.clock() - clock
 
 		-- Ascertain the fluid content of the nearest position.
-		local depth, lava = depth_at_id (pos_closest)
-		local d = closeness (distbuf[dist_closest], distbuf[dist_average])
+		local depth, lava = depth_at_id(pos_closest)
+		local d = closeness(distbuf[dist_closest], distbuf[dist_average])
 
 		-- If the nearest aquifer center is too distant from
 		-- the second closest to be significant, return the
@@ -640,16 +640,16 @@ function localized_aquifer.get_node (_, x, y, z, density)
 		if (d <= 0.0)
 			-- Or if water but one block above lava level
 			or (not lava and y == LAVA_FLOODING_THRESHOLD) then
-			return evaluate (depth, lava, y)
+			return evaluate(depth, lava, y)
 		else
 			-- Otherwise, calculate whether the pressure
 			-- differential between the current aquifer
 			-- position and its nearest neighbors is
 			-- sufficiently great to prompt barrier
 			-- formation.
-			local avg_depth, avg_lava = depth_at_id (pos_average)
+			local avg_depth, avg_lava = depth_at_id(pos_average)
 			local pressure
-				= get_pressure (x, y, z, depth, lava,
+				= get_pressure(x, y, z, depth, lava,
 						avg_depth, avg_lava)
 			if density + pressure * d > 0.0 then
 				-- Generate a barrier.
@@ -658,12 +658,12 @@ function localized_aquifer.get_node (_, x, y, z, density)
 
 			-- Repeat the process with the remaining
 			-- neighbors.
-			local d0 = closeness (distbuf[dist_closest], distbuf[dist_furthest])
-			local d1 = closeness (distbuf[dist_average], distbuf[dist_furthest])
+			local d0 = closeness(distbuf[dist_closest], distbuf[dist_furthest])
+			local d1 = closeness(distbuf[dist_average], distbuf[dist_furthest])
 			if d0 > 0.0 or d1 > 0.0 then
-				local far_depth, far_lava = depth_at_id (pos_furthest)
+				local far_depth, far_lava = depth_at_id(pos_furthest)
 				if d0 > 0.0 then
-					local pressure = get_pressure (x, y, z, depth, lava,
+					local pressure = get_pressure(x, y, z, depth, lava,
 								       far_depth, far_lava)
 					if density + d * d0 * pressure > 0.0 then
 						-- Generate a barrier.
@@ -672,7 +672,7 @@ function localized_aquifer.get_node (_, x, y, z, density)
 				end
 
 				if d1 > 0.0 then
-					local pressure = get_pressure (x, y, z, avg_depth, avg_lava,
+					local pressure = get_pressure(x, y, z, avg_depth, avg_lava,
 								       far_depth, far_lava)
 					if density + d * d1 * pressure > 0.0 then
 						-- Generate a barrier.
@@ -680,7 +680,7 @@ function localized_aquifer.get_node (_, x, y, z, density)
 					end
 				end
 			end
-			return evaluate (depth, lava, y)
+			return evaluate(depth, lava, y)
 		end
 	end
 end
@@ -688,8 +688,8 @@ end
 -- if true then
 -- 	mcl_levelgen.make_surface_system = function () end
 -- 	local seed = mcl_levelgen.ull (0, 3228473)
--- 	local level = mcl_levelgen.make_overworld_preset (seed)
--- 	local terrain = mcl_levelgen.make_terrain_generator (level, 80)
+-- 	local level = mcl_levelgen.make_overworld_preset(seed)
+-- 	local terrain = mcl_levelgen.make_terrain_generator(level, 80)
 
 -- 	terrain.aquifer:reseat (-64, -64, -192)
 -- end

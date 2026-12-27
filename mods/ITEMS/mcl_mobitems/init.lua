@@ -124,7 +124,7 @@ core.register_craftitem("mcl_mobitems:milk_bucket", {
 	_doc_items_usagehelp = S("Use the placement key to drink the milk."),
 	inventory_image = "mcl_mobitems_bucket_milk.png",
 	wield_image = "mcl_mobitems_bucket_milk.png",
-	_mcl_eat_effect = function (itemstack, player)
+	_mcl_eat_effect = function(itemstack, player)
 		mcl_potions._reset_effects(player)
 	end,
 	_mcl_eat_replace_with = "mcl_buckets:bucket_empty",

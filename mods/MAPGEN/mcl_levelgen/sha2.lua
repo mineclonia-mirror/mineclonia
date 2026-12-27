@@ -248,7 +248,7 @@ elseif branch == "EMUL" then
       return r * 2^32 + (x - r)
    end
 
-   local AND_of_two_bytes = {[0] = 0}  -- look-up table (256*256 entries)
+   local AND_of_two_bytes = {[0] = 0}  -- look-up table(256*256 entries)
    local idx = 0
    for y = 0, 127 * 256, 256 do
       for x = y, y + 127 do
@@ -315,11 +315,11 @@ end
 HEX = HEX
    or
       pcall(string_format, "%x", 2^31) and
-      function (x)  -- returns string of 8 lowercase hexadecimal digits
+      function(x)  -- returns string of 8 lowercase hexadecimal digits
          return string_format("%08x", x % 4294967296)
       end
    or
-      function (x)  -- for OpenWrt's dialect of Lua
+      function(x)  -- for OpenWrt's dialect of Lua
          return string_format("%08x", (x + 2^31) % 2^32 - 2^31)
       end
 
@@ -4710,7 +4710,7 @@ local hex_to_bin, bin_to_hex, bin_to_base64, base64_to_bin
 do
    function hex_to_bin(hex_string)
       return (gsub(hex_string, "%x%x",
-         function (hh)
+         function(hh)
             return char(tonumber(hh, 16))
          end
       ))
@@ -4718,7 +4718,7 @@ do
 
    function bin_to_hex(binary_string)
       return (gsub(binary_string, ".",
-         function (c)
+         function(c)
             return string_format("%02x", byte(c))
          end
       ))
@@ -5610,19 +5610,19 @@ local sha = {
    md5        = md5,                                                                                                                   -- MD5
    sha1       = sha1,                                                                                                                  -- SHA-1
    -- SHA-2 hash functions:
-   sha224     = function (message)                       return sha256ext(224, message)                                           end, -- SHA-224
-   sha256     = function (message)                       return sha256ext(256, message)                                           end, -- SHA-256
-   sha512_224 = function (message)                       return sha512ext(224, message)                                           end, -- SHA-512/224
-   sha512_256 = function (message)                       return sha512ext(256, message)                                           end, -- SHA-512/256
-   sha384     = function (message)                       return sha512ext(384, message)                                           end, -- SHA-384
-   sha512     = function (message)                       return sha512ext(512, message)                                           end, -- SHA-512
+   sha224     = function(message)                       return sha256ext(224, message)                                           end, -- SHA-224
+   sha256     = function(message)                       return sha256ext(256, message)                                           end, -- SHA-256
+   sha512_224 = function(message)                       return sha512ext(224, message)                                           end, -- SHA-512/224
+   sha512_256 = function(message)                       return sha512ext(256, message)                                           end, -- SHA-512/256
+   sha384     = function(message)                       return sha512ext(384, message)                                           end, -- SHA-384
+   sha512     = function(message)                       return sha512ext(512, message)                                           end, -- SHA-512
    -- SHA-3 hash functions:
-   sha3_224   = function (message)                       return keccak((1600 - 2 * 224) / 8, 224 / 8, false, message)             end, -- SHA3-224
-   sha3_256   = function (message)                       return keccak((1600 - 2 * 256) / 8, 256 / 8, false, message)             end, -- SHA3-256
-   sha3_384   = function (message)                       return keccak((1600 - 2 * 384) / 8, 384 / 8, false, message)             end, -- SHA3-384
-   sha3_512   = function (message)                       return keccak((1600 - 2 * 512) / 8, 512 / 8, false, message)             end, -- SHA3-512
-   shake128   = function (digest_size_in_bytes, message) return keccak((1600 - 2 * 128) / 8, digest_size_in_bytes, true, message) end, -- SHAKE128
-   shake256   = function (digest_size_in_bytes, message) return keccak((1600 - 2 * 256) / 8, digest_size_in_bytes, true, message) end, -- SHAKE256
+   sha3_224   = function(message)                       return keccak((1600 - 2 * 224) / 8, 224 / 8, false, message)             end, -- SHA3-224
+   sha3_256   = function(message)                       return keccak((1600 - 2 * 256) / 8, 256 / 8, false, message)             end, -- SHA3-256
+   sha3_384   = function(message)                       return keccak((1600 - 2 * 384) / 8, 384 / 8, false, message)             end, -- SHA3-384
+   sha3_512   = function(message)                       return keccak((1600 - 2 * 512) / 8, 512 / 8, false, message)             end, -- SHA3-512
+   shake128   = function(digest_size_in_bytes, message) return keccak((1600 - 2 * 128) / 8, digest_size_in_bytes, true, message) end, -- SHAKE128
+   shake256   = function(digest_size_in_bytes, message) return keccak((1600 - 2 * 256) / 8, digest_size_in_bytes, true, message) end, -- SHAKE256
    -- HMAC:
    hmac       = hmac,  -- HMAC(hash_func, key, message) is applicable to any hash function from this module except SHAKE* and BLAKE*
    -- misc utilities:
@@ -5644,13 +5644,13 @@ local sha = {
    blake2xs = blake2xs,  -- BLAKE2Xs(digest_size_in_bytes, message, key, salt)
    -- BLAKE2 aliases:
    blake2      = blake2b,
-   blake2b_160 = function (message, key, salt) return blake2b(message, key, salt, 20) end, -- BLAKE2b-160
-   blake2b_256 = function (message, key, salt) return blake2b(message, key, salt, 32) end, -- BLAKE2b-256
-   blake2b_384 = function (message, key, salt) return blake2b(message, key, salt, 48) end, -- BLAKE2b-384
+   blake2b_160 = function(message, key, salt) return blake2b(message, key, salt, 20) end, -- BLAKE2b-160
+   blake2b_256 = function(message, key, salt) return blake2b(message, key, salt, 32) end, -- BLAKE2b-256
+   blake2b_384 = function(message, key, salt) return blake2b(message, key, salt, 48) end, -- BLAKE2b-384
    blake2b_512 = blake2b,                                                      -- 64       -- BLAKE2b-512
-   blake2s_128 = function (message, key, salt) return blake2s(message, key, salt, 16) end, -- BLAKE2s-128
-   blake2s_160 = function (message, key, salt) return blake2s(message, key, salt, 20) end, -- BLAKE2s-160
-   blake2s_224 = function (message, key, salt) return blake2s(message, key, salt, 28) end, -- BLAKE2s-224
+   blake2s_128 = function(message, key, salt) return blake2s(message, key, salt, 16) end, -- BLAKE2s-128
+   blake2s_160 = function(message, key, salt) return blake2s(message, key, salt, 20) end, -- BLAKE2s-160
+   blake2s_224 = function(message, key, salt) return blake2s(message, key, salt, 28) end, -- BLAKE2s-224
    blake2s_256 = blake2s,                                                      -- 32       -- BLAKE2s-256
    -- BLAKE3 hash function
    blake3            = blake3,             -- BLAKE3    (message, key, digest_size_in_bytes)

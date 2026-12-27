@@ -83,7 +83,7 @@ end
 -- on_rightclick function to take items that are cookable in a campfire, and put them in the campfire inventory
 function mcl_campfires.take_item(pos, _, player, itemstack)
 	if core.get_item_group(itemstack:get_name(), "campfire_cookable") ~= 0 then
-		mcl_hunger.prevent_eating (player)
+		mcl_hunger.prevent_eating(player)
 		local cookable = core.get_craft_result({method = "cooking", width = 1, items = {itemstack}})
 		if cookable then
 			local ph = core.hash_node_position(vector.round(pos))
@@ -122,7 +122,7 @@ function mcl_campfires.register_campfire(name, def)
 		mesh = "mcl_campfires_campfire.obj",
 		tiles = {{name="mcl_campfires_log.png"},},
 		use_texture_alpha = "clip",
-		groups = table.merge (def.groups or {}, {
+		groups = table.merge(def.groups or {}, {
 			handy = 1,
 			axey = 1,
 			material_wood = 1,
@@ -185,7 +185,7 @@ function mcl_campfires.register_campfire(name, def)
 			 }}
 		},
 		use_texture_alpha = "clip",
-		groups = table.merge (def.groups or {}, {
+		groups = table.merge(def.groups or {}, {
 			handy = 1,
 			axey = 1,
 			material_wood = 1,
@@ -204,7 +204,7 @@ function mcl_campfires.register_campfire(name, def)
 				end
 			end
 		end,
-		on_rightclick = function (pos, node, player, itemstack, pointed_thing)
+		on_rightclick = function(pos, node, player, itemstack, pointed_thing)
 			if core.get_item_group(itemstack:get_name(), "shovel") ~= 0 then
 				local protected = mcl_util.check_position_protection(pos, player)
 				if not protected then

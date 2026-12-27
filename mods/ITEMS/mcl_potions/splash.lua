@@ -89,15 +89,15 @@ function mcl_potions.register_splash(name, descr, color, def)
 			local pos = self.object:get_pos()
 			local d = 0.1
 			local redux_map = {7/8,0.5,0.25}
-			local velocity = self.object:get_velocity ()
-			local val = mcl_potions.detect_hit (self.object,
+			local velocity = self.object:get_velocity()
+			local val = mcl_potions.detect_hit(self.object,
 								pos,
 								moveresult,
 								velocity)
 
 			if val then
 				if val.target then
-					mcl_target.hit (val.target)
+					mcl_target.hit(val.target)
 				end
 				core.sound_play("mcl_potions_breaking_glass",
 						{pos = pos, max_hear_distance = 16, gain = 1})
@@ -147,8 +147,8 @@ function mcl_potions.register_splash(name, descr, color, def)
 							local ef_level
 							local dur
 							for name, details in pairs(def._effect_list) do
-								ef_level = mcl_potions.level_from_details (details, potency)
-								dur = mcl_potions.duration_from_details (details, potency, plus)
+								ef_level = mcl_potions.level_from_details(details, potency)
+								dur = mcl_potions.duration_from_details(details, potency, plus)
 								if rad > 0 then
 									mcl_potions.give_effect_by_level(name, obj, ef_level, redux_map[rad]*dur)
 								else
@@ -160,13 +160,13 @@ function mcl_potions.register_splash(name, descr, color, def)
 						if def.custom_effect then
 							local power = potency + 1
 							local thrower = self._thrower
-							if type (thrower) == "string" then
-								thrower = core.get_player_by_name (thrower)
+							if type(thrower) == "string" then
+								thrower = core.get_player_by_name(thrower)
 							end
 							if rad > 0 then
-								def.custom_effect (obj, redux_map[rad] * power, plus, thrower)
+								def.custom_effect(obj, redux_map[rad] * power, plus, thrower)
 							else
-								def.custom_effect (obj, power, plus, thrower)
+								def.custom_effect(obj, power, plus, thrower)
 							end
 						end
 					end
@@ -179,22 +179,22 @@ end
 
 -- `thrower' may be an ObjectRef but must be a player name if it is a
 -- player and is to be serialized properly.
-function mcl_potions.throw_splash (potionname, dir, pos, thrower,
+function mcl_potions.throw_splash(potionname, dir, pos, thrower,
 				   potency, plus)
 	if not core.registered_items[potionname] then
-	core.log ("action", "Throwing nonexistent potion " .. potionname)
+	core.log("action", "Throwing nonexistent potion " .. potionname)
 	return
 	end
 	local obj
-	= core.add_entity ({x=pos.x+dir.x,y=pos.y+dir.y,z=pos.z+dir.z},
+	= core.add_entity({x=pos.x+dir.x,y=pos.y+dir.y,z=pos.z+dir.z},
 						   potionname .. "_flying")
 	if not obj then
 	return
 	end
 	local velocity = 12
-	obj:set_velocity ({x=dir.x*velocity,y=dir.y*velocity,z=dir.z*velocity})
-	obj:set_acceleration ({x=dir.x*-3, y=-9.8, z=dir.z*-3})
-	local ent = obj:get_luaentity ()
+	obj:set_velocity({x=dir.x*velocity,y=dir.y*velocity,z=dir.z*velocity})
+	obj:set_acceleration({x=dir.x*-3, y=-9.8, z=dir.z*-3})
+	local ent = obj:get_luaentity()
 	ent._thrower = thrower
 	ent._potency = potency
 	ent._plus = plus

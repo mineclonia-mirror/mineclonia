@@ -11,7 +11,7 @@ local posing_humanoid = mcl_mobs.posing_humanoid
 --################### SKELETON
 --###################
 
-local skeleton = table.merge (posing_humanoid, {
+local skeleton = table.merge(posing_humanoid, {
 	description = S("Skeleton"),
 	type = "monster",
 	_spawn_category = "monster",
@@ -29,9 +29,9 @@ local skeleton = table.merge (posing_humanoid, {
 	mesh = "mobs_mc_skeleton.b3d",
 	wears_armor = "no_pickup",
 	_head_armor_bone = "head",
-	_head_armor_position = vector.new (0, 1.625, 0),
+	_head_armor_position = vector.new(0, 1.625, 0),
 	_head_armor_visual_scale = 1 / 2.5,
-	_head_armor_rotation = vector.new (0, 180, 0),
+	_head_armor_rotation = vector.new(0, 180, 0),
 	armor_drop_probability = {
 		head = 0.085,
 		torso = 0.085,
@@ -99,16 +99,16 @@ local skeleton = table.merge (posing_humanoid, {
 	harmed_by_heal = true,
 	can_wield_items = "no_pickup",
 	wielditem_info = {
-		toollike_position = vector.new (1.1, 2.1, 0),
-		toollike_rotation = vector.new (0, 0, -45),
-		bow_position = vector.new (0, 2.1, -0.2),
-		bow_rotation = vector.new (-7.107, 7.053, -45.439),
-		crossbow_position = vector.new (0.2, 2.1, -0.2),
-		crossbow_rotation = vector.new (-97, 45, -95),
-		blocklike_position = vector.new (0.4, 2.1, 0),
-		blocklike_rotation = vector.new (180, 45, 0),
-		position = vector.new (0.2, 2.1, 0),
-		rotation = vector.new (-90, 0, 0),
+		toollike_position = vector.new(1.1, 2.1, 0),
+		toollike_rotation = vector.new(0, 0, -45),
+		bow_position = vector.new(0, 2.1, -0.2),
+		bow_rotation = vector.new(-7.107, 7.053, -45.439),
+		crossbow_position = vector.new(0.2, 2.1, -0.2),
+		crossbow_rotation = vector.new(-97, 45, -95),
+		blocklike_position = vector.new(0.4, 2.1, 0),
+		blocklike_rotation = vector.new(180, 45, 0),
+		position = vector.new(0.2, 2.1, 0),
+		rotation = vector.new(-90, 0, 0),
 		bone = "wield_item",
 		rotate_bone = true,
 	},
@@ -130,48 +130,48 @@ local skeleton_poses = {
 	shoot = {
 		["arm.right"] = {
 			nil,
-			vector.new (90, 0, 90),
+			vector.new(90, 0, 90),
 		},
 		["arm.left"] = {
 			nil,
-			vector.new (110, 0, 90),
+			vector.new(110, 0, 90),
 		},
 	},
 	attack = {
 		["arm.right"] = {
 			nil,
-			vector.new (90, 0, 90),
+			vector.new(90, 0, 90),
 		},
 		["arm.left"] = {
 			nil,
-			vector.new (90, 0, 90),
+			vector.new(90, 0, 90),
 		},
 	},
 }
 
-mcl_mobs.define_composite_pose (skeleton_poses, "jockey", {
+mcl_mobs.define_composite_pose(skeleton_poses, "jockey", {
 	["leg.right"] = {
 		nil,
-		vector.new (115, 0, 90),
-		vector.new (1, 1, 1),
+		vector.new(115, 0, 90),
+		vector.new(1, 1, 1),
 	},
 	["leg.left"] = {
 		nil,
-		vector.new (115, 0, -90),
+		vector.new(115, 0, -90),
 	},
 })
 
 skeleton._arm_poses = skeleton_poses
 
-function skeleton:wielditem_transform (info, stack)
+function skeleton:wielditem_transform(info, stack)
 	local rot, pos, size
-		= mob_class.wielditem_transform (self, info, stack)
+		= mob_class.wielditem_transform(self, info, stack)
 	size.x = size.x / 3
 	size.y = size.y / 3
 	return rot, pos, size
 end
 
-function skeleton:select_arm_pose ()
+function skeleton:select_arm_pose()
 	local basic_pose = "default"
 
 	if self.attack and self.attack_type == "bowshoot" then
@@ -191,7 +191,7 @@ end
 -- Skeleton -> Stray conversion.
 ------------------------------------------------------------------------
 
-function skeleton:conversion_step (dtime)
+function skeleton:conversion_step(dtime)
 	self.shaking = false
 	if self.standing_in == "mcl_powder_snow:powder_snow"
 		or self.head_in == "mcl_powder_snow:powder_snow" then
@@ -201,7 +201,7 @@ function skeleton:conversion_step (dtime)
 			self.shaking = true
 
 			if self._frozen_time > 22 then
-				mcl_util.replace_mob (self.object, "mobs_mc:stray", true)
+				mcl_util.replace_mob(self.object, "mobs_mc:stray", true)
 				return
 			end
 		end
@@ -214,50 +214,50 @@ end
 -- Skeleton mechanics.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () + 332)
+local pr = PcgRandom(os.time() + 332)
 
-function skeleton:on_spawn ()
-	local self_pos = self.object:get_pos ()
-	local mob_factor = mcl_worlds.get_special_difficulty (self_pos)
+function skeleton:on_spawn()
+	local self_pos = self.object:get_pos()
+	local mob_factor = mcl_worlds.get_special_difficulty(self_pos)
 	-- Enable picking up armor for a random subset of
 	-- skeletons.
-	if math.random () < 0.55 * mob_factor then
+	if math.random() < 0.55 * mob_factor then
 		self.wears_armor = true
 		self.can_wield_items = true
 	end
-	self:skelly_generate_default_equipment (mob_factor)
-	if mcl_util.is_halloween ()
+	self:skelly_generate_default_equipment(mob_factor)
+	if mcl_util.is_halloween()
 		and self.armor_list.head == ""
-		and math.random () < 0.25 then
-		if math.random () < 0.1 then
+		and math.random() < 0.25 then
+		if math.random() < 0.1 then
 			self.armor_list.head = "mcl_farming:pumpkin_face_light"
 		else
 			self.armor_list.head = "mcl_farming:pumpkin_face"
 		end
-		self:set_armor_texture ()
+		self:set_armor_texture()
 	end
 	return true
 end
 
-function skeleton:skelly_generate_default_equipment (mob_factor)
-	self:generate_default_equipment (mob_factor, true, false)
-	self:set_wielditem (ItemStack ("mcl_bows:bow"))
-	self:enchant_default_weapon (mob_factor, pr)
+function skeleton:skelly_generate_default_equipment(mob_factor)
+	self:generate_default_equipment(mob_factor, true, false)
+	self:set_wielditem(ItemStack("mcl_bows:bow"))
+	self:enchant_default_weapon(mob_factor, pr)
 end
 
-function skeleton:on_die (pos, mcl_reason)
+function skeleton:on_die(pos, mcl_reason)
 	if mcl_reason
 		and (mcl_reason.type == "arrow" or mcl_reason.type == "trident")
 		and mcl_reason.source then
 		local source = mcl_reason.source
-		if source:is_player ()
-			and vector.distance (pos, source:get_pos ()) > 20 then
-			awards.unlock(source:get_player_name (), "mcl:snipeSkeleton")
+		if source:is_player()
+			and vector.distance(pos, source:get_pos()) > 20 then
+			awards.unlock(source:get_player_name(), "mcl:snipeSkeleton")
 		end
 	end
 end
 
-function skeleton:step_drowning (_)
+function skeleton:step_drowning(_)
 	return
 end
 
@@ -265,16 +265,16 @@ end
 -- Skeleton AI.
 ------------------------------------------------------------------------
 
-function skeleton:validate_waypoints (waypoints)
-	local self_pos = self.object:get_pos ()
+function skeleton:validate_waypoints(waypoints)
+	local self_pos = self.object:get_pos()
 	if self.armor_list.head == ""
-		and self:endangered_by_sunlight ()
-		and not mcl_weather.is_outdoor (self_pos)
+		and self:endangered_by_sunlight()
+		and not mcl_weather.is_outdoor(self_pos)
 		and #waypoints > 0 then
 		local n_waypoints = #waypoints
 		local first_safe = n_waypoints + 1
 		for r = n_waypoints, 1, -1 do
-			if mcl_weather.is_outdoor (waypoints[r]) then
+			if mcl_weather.is_outdoor(waypoints[r]) then
 				break
 			end
 			first_safe = r
@@ -288,37 +288,37 @@ function skeleton:validate_waypoints (waypoints)
 		return
 	end
 
-	return mob_class.validate_waypoints (self, waypoints)
+	return mob_class.validate_waypoints(self, waypoints)
 end
 
-function skeleton:reconfigure_attack_type (wielditem)
-	local name = wielditem:get_name ()
+function skeleton:reconfigure_attack_type(wielditem)
+	local name = wielditem:get_name()
 
-	if name ~= "" and core.get_item_group (name, "bow") > 0 then
-		self:reset_attack_type ("bowshoot")
+	if name ~= "" and core.get_item_group(name, "bow") > 0 then
+		self:reset_attack_type("bowshoot")
 	else
-		self:reset_attack_type ("melee")
+		self:reset_attack_type("melee")
 	end
 end
 
-function skeleton:mob_activate (staticdata, dtime)
-	if not posing_humanoid.mob_activate (self, staticdata, dtime) then
+function skeleton:mob_activate(staticdata, dtime)
+	if not posing_humanoid.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	self:reconfigure_attack_type (self:get_wielditem ())
+	self:reconfigure_attack_type(self:get_wielditem())
 	return true
 end
 
-function skeleton:set_wielditem (stack, drop_probability)
-	mob_class.set_wielditem (self, stack, drop_probability)
-	self:reconfigure_attack_type (stack)
+function skeleton:set_wielditem(stack, drop_probability)
+	mob_class.set_wielditem(self, stack, drop_probability)
+	self:reconfigure_attack_type(stack)
 end
 
-function skeleton:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function skeleton:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 
 	if self.conversion_step then
-		self:conversion_step (dtime)
+		self:conversion_step(dtime)
 	end
 
 	if mcl_vars.difficulty < 3 then
@@ -328,10 +328,10 @@ function skeleton:ai_step (dtime)
 	end
 end
 
-function skeleton:shoot_arrow (pos, dir)
-	local wielditem = self:get_wielditem ()
-	mcl_bows.shoot_arrow ("mcl_bows:arrow", pos, dir,
-			self:get_yaw (), self.object, 0.5333333, nil,
+function skeleton:shoot_arrow(pos, dir)
+	local wielditem = self:get_wielditem()
+	mcl_bows.shoot_arrow("mcl_bows:arrow", pos, dir,
+			self:get_yaw(), self.object, 0.5333333, nil,
 			false, wielditem)
 end
 
@@ -343,20 +343,20 @@ skeleton.ai_functions = {
 }
 
 skeleton._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, false, nil),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:iron_golem", {"mobs_mc:iron_golem",},
+	mcl_mobs.build_retaliation_target_rule(nil, false, nil),
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, nil),
+	mcl_mobs.build_nearest_target_rule("mobs_mc:iron_golem", {"mobs_mc:iron_golem",},
 					    nil, nil, nil),
 }
 
-mcl_mobs.register_mob ("mobs_mc:skeleton", skeleton)
+mcl_mobs.register_mob("mobs_mc:skeleton", skeleton)
 mobs_mc.skeleton = skeleton
 
 ------------------------------------------------------------------------
 -- Stray.
 ------------------------------------------------------------------------
 
-local stray = table.merge (skeleton, {
+local stray = table.merge(skeleton, {
 	description = S("Stray"),
 	mesh = "mobs_mc_skeleton.b3d",
 	textures = {
@@ -366,7 +366,7 @@ local stray = table.merge (skeleton, {
 			"mobs_mc_stray.png",
 		},
 	},
-	drops = table.insert (table.copy (skeleton.drops), {
+	drops = table.insert(table.copy(skeleton.drops), {
 		name = "mcl_potions:slowness_arrow",
 		chance = 2,
 		min = 1,
@@ -386,21 +386,21 @@ local stray = table.merge (skeleton, {
 	conversion_step = nil,
 })
 
-function stray:shoot_arrow (pos, dir)
-	local wielditem = self:get_wielditem ()
-	mcl_bows.shoot_arrow ("mcl_potions:slowness_arrow", pos, dir,
-			self:get_yaw (), self.object, 0.5333333, nil,
+function stray:shoot_arrow(pos, dir)
+	local wielditem = self:get_wielditem()
+	mcl_bows.shoot_arrow("mcl_potions:slowness_arrow", pos, dir,
+			self:get_yaw(), self.object, 0.5333333, nil,
 			false, wielditem)
 end
 
-mcl_mobs.register_mob ("mobs_mc:stray", stray)
+mcl_mobs.register_mob("mobs_mc:stray", stray)
 
 ------------------------------------------------------------------------
 -- Skeleton & Stray spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_egg ("mobs_mc:skeleton", S("Skeleton"), "#c1c1c1", "#494949", 0)
-mcl_mobs.register_egg ("mobs_mc:stray", S("Stray"), "#5f7476", "#dae8e7", 0)
+mcl_mobs.register_egg("mobs_mc:skeleton", S("Skeleton"), "#c1c1c1", "#494949", 0)
+mcl_mobs.register_egg("mobs_mc:stray", S("Stray"), "#5f7476", "#dae8e7", 0)
 
 ------------------------------------------------------------------------
 -- Modern Skeleton + Stray spawning.
@@ -418,13 +418,13 @@ local cold_biomes = {
 	"SnowySlopes",
 }
 
-for _, biome in pairs (mobs_mc.monster_biomes) do
-	if table.indexof (cold_biomes, biome) == -1 then
-		table.insert (skeleton_biomes, biome)
+for _, biome in pairs(mobs_mc.monster_biomes) do
+	if table.indexof(cold_biomes, biome) == -1 then
+		table.insert(skeleton_biomes, biome)
 	end
 end
 
-local skeleton_spawner = table.merge (mobs_mc.monster_spawner, {
+local skeleton_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:skeleton",
 	weight = 100,
 	pack_max = 4,
@@ -432,7 +432,7 @@ local skeleton_spawner = table.merge (mobs_mc.monster_spawner, {
 	biomes = skeleton_biomes,
 })
 
-local skeleton_spawner_soul_sand_valley = table.merge (mobs_mc.monster_spawner, {
+local skeleton_spawner_soul_sand_valley = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:skeleton",
 	weight = 20,
 	pack_max = 5,
@@ -444,7 +444,7 @@ local skeleton_spawner_soul_sand_valley = table.merge (mobs_mc.monster_spawner, 
 	max_artificial_light = 7,
 })
 
-local skeleton_spawner_cold = table.merge (mobs_mc.monster_spawner, {
+local skeleton_spawner_cold = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:skeleton",
 	weight = 20,
 	pack_max = 4,
@@ -452,7 +452,7 @@ local skeleton_spawner_cold = table.merge (mobs_mc.monster_spawner, {
 	biomes = cold_biomes,
 })
 
-local skeleton_spawner_nether_fortress = table.merge (mobs_mc.monster_spawner, {
+local skeleton_spawner_nether_fortress = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:skeleton",
 	weight = 2,
 	pack_max = 5,
@@ -465,7 +465,7 @@ local skeleton_spawner_nether_fortress = table.merge (mobs_mc.monster_spawner, {
 	max_artificial_light = 7,
 })
 
-local stray_spawner = table.merge (mobs_mc.monster_spawner, {
+local stray_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:stray",
 	weight = 80,
 	pack_max = 4,
@@ -475,22 +475,22 @@ local stray_spawner = table.merge (mobs_mc.monster_spawner, {
 
 local monster_spawner = mobs_mc.monster_spawner
 
-function stray_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function stray_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					    spawn_flag)
-	return (mcl_weather.is_outdoor (node_pos) or spawn_flag == "trial_spawner")
-		and monster_spawner.test_spawn_position (self, spawn_pos,
+	return (mcl_weather.is_outdoor(node_pos) or spawn_flag == "trial_spawner")
+		and monster_spawner.test_spawn_position(self, spawn_pos,
 							 node_pos, sdata,
 							 node_cache,
 							 spawn_flag)
 end
 
-function stray_spawner:describe_additional_spawning_criteria ()
-	return monster_spawner.describe_additional_spawning_criteria (self)
-		.. "  " .. S ("Moreover, the block where the mob is to spawn must be exposed to sky.")
+function stray_spawner:describe_additional_spawning_criteria()
+	return monster_spawner.describe_additional_spawning_criteria(self)
+		.. "  " .. S("Moreover, the block where the mob is to spawn must be exposed to sky.")
 end
 
-mcl_mobs.register_spawner (skeleton_spawner)
-mcl_mobs.register_spawner (skeleton_spawner_soul_sand_valley)
-mcl_mobs.register_spawner (skeleton_spawner_cold)
-mcl_mobs.register_spawner (skeleton_spawner_nether_fortress)
-mcl_mobs.register_spawner (stray_spawner)
+mcl_mobs.register_spawner(skeleton_spawner)
+mcl_mobs.register_spawner(skeleton_spawner_soul_sand_valley)
+mcl_mobs.register_spawner(skeleton_spawner_cold)
+mcl_mobs.register_spawner(skeleton_spawner_nether_fortress)
+mcl_mobs.register_spawner(stray_spawner)

@@ -51,15 +51,15 @@ endermite.ai_functions = {
 }
 
 endermite._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, true, { "mobs_mc:endermite", }),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, nil),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_retaliation_target_rule(nil, true, { "mobs_mc:endermite", }),
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, nil),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:endermite", endermite)
+mcl_mobs.register_mob("mobs_mc:endermite", endermite)
 
 ------------------------------------------------------------------------
 -- Endermite spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_egg ("mobs_mc:endermite", S("Endermite"), "#161616", "#6d6d6d", 0)
+mcl_mobs.register_egg("mobs_mc:endermite", S("Endermite"), "#161616", "#6d6d6d", 0)

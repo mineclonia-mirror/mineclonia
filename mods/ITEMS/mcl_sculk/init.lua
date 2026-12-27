@@ -118,7 +118,7 @@ local function has_nonsculk(pos)
 		if core.get_item_group(core.get_node(p).name,"sculk") <= 0 and core.get_item_group(core.get_node(p).name,"solid") > 0 then return p end
 	end
 end
-local function retrieve_close_spreadable_nodes (p)
+local function retrieve_close_spreadable_nodes(p)
 	local nnn = core.find_nodes_in_area(vector.offset(p,-SPREAD_RANGE,-SPREAD_RANGE,-SPREAD_RANGE),vector.offset(p,SPREAD_RANGE,SPREAD_RANGE,SPREAD_RANGE),spread_to)
 	local nn={}
 	for _,v in pairs(nnn) do
@@ -132,10 +132,10 @@ local function retrieve_close_spreadable_nodes (p)
 	return nn
 end
 
-local function spread_sculk (p, xp_amount)
+local function spread_sculk(p, xp_amount)
 	local c = core.find_node_near(p,SPREAD_RANGE,{"mcl_sculk:catalyst"})
 	if c then
-		local nn = retrieve_close_spreadable_nodes (p)
+		local nn = retrieve_close_spreadable_nodes(p)
 		if nn and #nn > 0 then
 			if xp_amount > 0 then
 				--local d = math.random(100)
@@ -174,7 +174,7 @@ end
 
 function mcl_sculk.handle_death(pos, xp_amount)
 	if not pos or not xp_amount then return end
-	return spread_sculk (pos, xp_amount)
+	return spread_sculk(pos, xp_amount)
 end
 
 core.register_on_dieplayer(function(player)

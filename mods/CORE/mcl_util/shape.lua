@@ -4,7 +4,7 @@
 --- expect, in tools/shapelib/shape.c.
 
 if core then
-	if not core.global_exists ("mcl_util") then
+	if not core.global_exists("mcl_util") then
 		mcl_util = {}
 	end
 elseif not mcl_util then
@@ -27,11 +27,11 @@ region_class.__index = region_class
 local MAX_EDGES_PER_AXIS = 1023 -- 2 ^ 10 - 1.
 local WORD_BITS = 32
 
-local function push (list, seen, value)
+local function push(list, seen, value)
 	if not seen[value + 0.001] then -- Force the creation of a
 					-- sparse table.
 		seen[value + 0.001] = true
-		table.insert (list, value)
+		table.insert(list, value)
 	end
 end
 
@@ -39,10 +39,10 @@ local floor = math.floor
 local mathmax = math.max
 local lshift = bit.lshift
 
-local function next_power_of_two (n)
+local function next_power_of_two(n)
 	if n <= MAX_EDGES_PER_AXIS then
 		for i = 1, 31 do
-			if lshift (1, i) >= n then
+			if lshift(1, i) >= n then
 				return i
 			end
 		end
@@ -50,25 +50,25 @@ local function next_power_of_two (n)
 	return -1
 end
 
-local function bitset_size (disp, x, y, z)
-	return floor ((lshift (x, disp + disp)
-		       + lshift (y, disp) + z
+local function bitset_size(disp, x, y, z)
+	return floor((lshift(x, disp + disp)
+		       + lshift(y, disp) + z
 		       + WORD_BITS - 1) / WORD_BITS)
 end
 
-local function region_displacement_xyz (x, y, z)
-	return next_power_of_two (mathmax (x, y, z))
+local function region_displacement_xyz(x, y, z)
+	return next_power_of_two(mathmax(x, y, z))
 end
 
--- local function region_displacement (rgn)
--- 	return region_displacement_xyz (rgn.x_size, rgn.y_size, rgn.z_size)
+-- local function region_displacement(rgn)
+-- 	return region_displacement_xyz(rgn.x_size, rgn.y_size, rgn.z_size)
 -- end
 
-local function bisect (edges, nmemb, value)
+local function bisect(edges, nmemb, value)
 	local low, high, mid = 0, nmemb - 1
 	if nmemb > 0 then
 		while low ~= high do
-			mid = floor ((low + high) / 2)
+			mid = floor((low + high) / 2)
 			if edges[mid + 1] < value then
 				low = mid + 1
 			else
@@ -89,41 +89,41 @@ local band = bit.band
 local lshift = bit.lshift
 local bor = bit.bor
 
-local function mark_occupied (region, disp, x, y, z)
-	local index = lshift (x, disp + disp)
-		+ lshift (y, disp) + z
-	local idx = floor ((index / WORD_BITS)) + 1
-	local off = band (index, WORD_BITS - 1)
-	local mask = lshift (1, off)
-	region.solids[idx] = bor (region.solids[idx], mask)
+local function mark_occupied(region, disp, x, y, z)
+	local index = lshift(x, disp + disp)
+		+ lshift(y, disp) + z
+	local idx = floor((index / WORD_BITS)) + 1
+	local off = band(index, WORD_BITS - 1)
+	local mask = lshift(1, off)
+	region.solids[idx] = bor(region.solids[idx], mask)
 end
 
-local function is_occupied_p (region, disp, x, y, z)
-	local index = lshift (x, disp + disp)
-		+ lshift (y, disp) + z
-	local idx = floor ((index / WORD_BITS)) + 1
-	local off = band (index, WORD_BITS - 1)
-	local mask = lshift (1, off)
-	return band (region.solids[idx], mask) ~= 0
+local function is_occupied_p(region, disp, x, y, z)
+	local index = lshift(x, disp + disp)
+		+ lshift(y, disp) + z
+	local idx = floor((index / WORD_BITS)) + 1
+	local off = band(index, WORD_BITS - 1)
+	local mask = lshift(1, off)
+	return band(region.solids[idx], mask) ~= 0
 end
 
-function mcl_util.decompose_AABBs (aabbs)
+function mcl_util.decompose_AABBs(aabbs)
 	local x_edges, y_edges, z_edges = {}, {}, {}
 	local x_seen, y_seen, z_seen = {}, {}, {}
 
-	for _, aabb in ipairs (aabbs) do
-		local x1, y1, z1, x2, y2, z2 = unpack (aabb)
-		push (x_edges, x_seen, x1)
-		push (x_edges, x_seen, x2)
-		push (y_edges, y_seen, y1)
-		push (y_edges, y_seen, y2)
-		push (z_edges, z_seen, z1)
-		push (z_edges, z_seen, z2)
+	for _, aabb in ipairs(aabbs) do
+		local x1, y1, z1, x2, y2, z2 = unpack(aabb)
+		push(x_edges, x_seen, x1)
+		push(x_edges, x_seen, x2)
+		push(y_edges, y_seen, y1)
+		push(y_edges, y_seen, y2)
+		push(z_edges, z_seen, z1)
+		push(z_edges, z_seen, z2)
 	end
 
-	table.sort (x_edges)
-	table.sort (y_edges)
-	table.sort (z_edges)
+	table.sort(x_edges)
+	table.sort(y_edges)
+	table.sort(z_edges)
 
 	if #x_edges > MAX_EDGES_PER_AXIS
 		or #y_edges > MAX_EDGES_PER_AXIS
@@ -131,8 +131,8 @@ function mcl_util.decompose_AABBs (aabbs)
 		return nil
 	end
 
-	local b_disp = region_displacement_xyz (#x_edges, #y_edges, #z_edges)
-	local b_size = bitset_size (b_disp, #x_edges, #y_edges, #z_edges)
+	local b_disp = region_displacement_xyz(#x_edges, #y_edges, #z_edges)
+	local b_size = bitset_size(b_disp, #x_edges, #y_edges, #z_edges)
 	local region = {
 		x_edges = x_edges,
 		y_edges = y_edges,
@@ -144,7 +144,7 @@ function mcl_util.decompose_AABBs (aabbs)
 		b_disp = b_disp,
 		solids = {},
 	}
-	setmetatable (region, region_class)
+	setmetatable(region, region_class)
 	do
 		local solids = region.solids
 		for i = 1, b_size do
@@ -153,25 +153,25 @@ function mcl_util.decompose_AABBs (aabbs)
 	end
 
 	-- Mark AABBs.
-	for _, aabb in ipairs (aabbs) do
-		local x1 = bisect (x_edges, #x_edges, aabb[1])
-		local y1 = bisect (y_edges, #y_edges, aabb[2])
-		local z1 = bisect (z_edges, #z_edges, aabb[3])
-		local x2 = bisect (x_edges, #x_edges, aabb[4])
-		local y2 = bisect (y_edges, #y_edges, aabb[5])
-		local z2 = bisect (z_edges, #z_edges, aabb[6])
+	for _, aabb in ipairs(aabbs) do
+		local x1 = bisect(x_edges, #x_edges, aabb[1])
+		local y1 = bisect(y_edges, #y_edges, aabb[2])
+		local z1 = bisect(z_edges, #z_edges, aabb[3])
+		local x2 = bisect(x_edges, #x_edges, aabb[4])
+		local y2 = bisect(y_edges, #y_edges, aabb[5])
+		local z2 = bisect(z_edges, #z_edges, aabb[6])
 
-		assert (x_edges[x1] == aabb[1])
-		assert (y_edges[y1] == aabb[2])
-		assert (z_edges[z1] == aabb[3])
-		assert (x_edges[x2] == aabb[4])
-		assert (y_edges[y2] == aabb[5])
-		assert (z_edges[z2] == aabb[6])
+		assert(x_edges[x1] == aabb[1])
+		assert(y_edges[y1] == aabb[2])
+		assert(z_edges[z1] == aabb[3])
+		assert(x_edges[x2] == aabb[4])
+		assert(y_edges[y2] == aabb[5])
+		assert(z_edges[z2] == aabb[6])
 
 		for x = x1, x2 - 1 do
 			for y = y1, y2 - 1 do
 				for z = z1, z2 - 1 do
-					mark_occupied (region, b_disp, x - 1,
+					mark_occupied(region, b_disp, x - 1,
 						       y - 1, z - 1)
 				end
 			end
@@ -187,12 +187,12 @@ end
 
 local min = math.min
 
-local function merge_edge_list (l, r)
+local function merge_edge_list(l, r)
 	local output = {}
 	local i, il, ir = 1, 1, 1
 	local l_max = #l + 1
 	local r_max = #r + 1
-	local next_val = min (l[1], r[1])
+	local next_val = min(l[1], r[1])
 
 	while il ~= l_max or ir ~= r_max do
 		local l_old, r_old = il, ir
@@ -207,7 +207,7 @@ local function merge_edge_list (l, r)
 			ir = ir + 1
 		end
 		if il ~= l_max and ir ~= r_max then
-			next_val = min (l[il], r[ir])
+			next_val = min(l[il], r[ir])
 		elseif il ~= l_max then
 			next_val = l[il]
 		elseif ir ~= r_max then
@@ -218,7 +218,7 @@ local function merge_edge_list (l, r)
 	return output
 end
 
-local function get_dominating_values (il, ir, l, r, l_max, r_max)
+local function get_dominating_values(il, ir, l, r, l_max, r_max)
 	local ldom, rdom
 
 	if il == l_max then
@@ -241,23 +241,23 @@ local function get_dominating_values (il, ir, l, r, l_max, r_max)
 	return ldom, rdom
 end
 
-mcl_util.OP_OR = function (l, r)
+mcl_util.OP_OR = function(l, r)
 	return l or r
 end
 
-mcl_util.OP_AND = function (l, r)
+mcl_util.OP_AND = function(l, r)
 	return l and r
 end
 
-mcl_util.OP_SUB = function (l, r)
+mcl_util.OP_SUB = function(l, r)
 	return l and not r
 end
 
-mcl_util.OP_NEQ = function (l, r)
+mcl_util.OP_NEQ = function(l, r)
 	return l ~= r
 end
 
-mcl_util.OP_BNA = function (l, r)
+mcl_util.OP_BNA = function(l, r)
 	return r and not l
 end
 
@@ -278,10 +278,10 @@ local empty_region = {
 	solids = {},
 }
 
-setmetatable (empty_region, region_class)
+setmetatable(empty_region, region_class)
 mcl_util.empty_region = empty_region
 
-local function region_op (l, r, op)
+local function region_op(l, r, op)
 	-- Punt if empty.
 	if l.x_size == 0 or l.y_size == 0 or l.z_size == 0 then
 		if op == OP_OR or op == OP_NEQ then
@@ -295,9 +295,9 @@ local function region_op (l, r, op)
 		return empty_region
 	end
 
-	local x_edges = merge_edge_list (l.x_edges, r.x_edges)
-	local y_edges = merge_edge_list (l.y_edges, r.y_edges)
-	local z_edges = merge_edge_list (l.z_edges, r.z_edges)
+	local x_edges = merge_edge_list(l.x_edges, r.x_edges)
+	local y_edges = merge_edge_list(l.y_edges, r.y_edges)
+	local z_edges = merge_edge_list(l.z_edges, r.z_edges)
 	local x_size, y_size, z_size = #x_edges, #y_edges, #z_edges
 
 	if x_size > MAX_EDGES_PER_AXIS
@@ -307,8 +307,8 @@ local function region_op (l, r, op)
 	end
 
 	-- Allocate the region.
-	local b_disp = region_displacement_xyz (x_size, y_size, z_size)
-	local b_size = bitset_size (b_disp, x_size, y_size, z_size)
+	local b_disp = region_displacement_xyz(x_size, y_size, z_size)
+	local b_size = bitset_size(b_disp, x_size, y_size, z_size)
 
 	local region = {
 		x_edges = x_edges,
@@ -321,7 +321,7 @@ local function region_op (l, r, op)
 		b_disp = b_disp,
 		solids = {},
 	}
-	setmetatable (region, region_class)
+	setmetatable(region, region_class)
 	do
 		local solids = region.solids
 		for i = 1, region.b_size do
@@ -342,7 +342,7 @@ local function region_op (l, r, op)
 		local ry_max = r.y_size + 1
 		local ly, ry = 1, 1
 		local lx_dom, rx_dom
-			= get_dominating_values (lx, rx, l.x_edges, r.x_edges,
+			= get_dominating_values(lx, rx, l.x_edges, r.x_edges,
 						 lx_max, rx_max)
 		local y = 0
 
@@ -352,24 +352,24 @@ local function region_op (l, r, op)
 			local rz_max = r.z_size + 1
 			local lz, rz = 1, 1
 			local ly_dom, ry_dom
-				= get_dominating_values (ly, ry, l.y_edges, r.y_edges,
+				= get_dominating_values(ly, ry, l.y_edges, r.y_edges,
 							 ly_max, ry_max)
 			local z = 0
 
 			while lz ~= lz_max or rz ~= rz_max do
 				local lz_old, rz_old = lz, rz
 				local lz_dom, rz_dom
-					= get_dominating_values (lz, rz, l.z_edges, r.z_edges,
+					= get_dominating_values(lz, rz, l.z_edges, r.z_edges,
 								 lz_max, rz_max)
 				local l_on = lx_dom and ly_dom and lz_dom
-					and is_occupied_p (l, l_b_disp, lx_dom - 1,
+					and is_occupied_p(l, l_b_disp, lx_dom - 1,
 							   ly_dom - 1, lz_dom - 1)
 				local r_on = rx_dom and ry_dom and rz_dom
-					and is_occupied_p (r, r_b_disp, rx_dom - 1,
+					and is_occupied_p(r, r_b_disp, rx_dom - 1,
 							   ry_dom - 1, rz_dom - 1)
 
-				if op (l_on or false, r_on or false) then
-					mark_occupied (region, b_disp, x, y, z)
+				if op(l_on or false, r_on or false) then
+					mark_occupied(region, b_disp, x, y, z)
 				end
 
 				-- Decide which value to increment and
@@ -416,27 +416,27 @@ local function region_op (l, r, op)
 	return region
 end
 
-local function region_is_AABB (region, x, y, z)
-	local px = bisect (region.x_edges, region.x_size, x)
-	local py = bisect (region.y_edges, region.y_size, y)
-	local pz = bisect (region.z_edges, region.z_size, z)
+local function region_is_AABB(region, x, y, z)
+	local px = bisect(region.x_edges, region.x_size, x)
+	local py = bisect(region.y_edges, region.y_size, y)
+	local pz = bisect(region.z_edges, region.z_size, z)
 
 	return px and py and pz
 		and region.x_edges[px] == x
 		and region.y_edges[py] == y
 		and region.z_edges[pz] == z
-		and is_occupied_p (region, region.b_disp, px - 1,
+		and is_occupied_p(region, region.b_disp, px - 1,
 				   py - 1, pz - 1)
 end
 
 region_class.is_AABB = region_is_AABB
 
-local function region_evaluate (l, r, op)
+local function region_evaluate(l, r, op)
 	-- Punt if empty.
 	if l.x_size == 0 or l.y_size == 0 or l.z_size == 0 then
-		return op (false, not r:is_empty ())
+		return op(false, not r:is_empty())
 	elseif r.x_size == 0 or r.y_size == 0 or r.z_size == 0 then
-		return op (not l:is_empty (), false)
+		return op(not l:is_empty(), false)
 	end
 
 	local lx_max = l.x_size + 1
@@ -452,7 +452,7 @@ local function region_evaluate (l, r, op)
 		local ry_max = r.y_size + 1
 		local ly, ry = 1, 1
 		local lx_dom, rx_dom
-			= get_dominating_values (lx, rx, l.x_edges, r.x_edges,
+			= get_dominating_values(lx, rx, l.x_edges, r.x_edges,
 						 lx_max, rx_max)
 		local y = 0
 
@@ -462,23 +462,23 @@ local function region_evaluate (l, r, op)
 			local rz_max = r.z_size + 1
 			local lz, rz = 1, 1
 			local ly_dom, ry_dom
-				= get_dominating_values (ly, ry, l.y_edges, r.y_edges,
+				= get_dominating_values(ly, ry, l.y_edges, r.y_edges,
 							 ly_max, ry_max)
 			local z = 0
 
 			while lz ~= lz_max or rz ~= rz_max do
 				local lz_old, rz_old = lz, rz
 				local lz_dom, rz_dom
-					= get_dominating_values (lz, rz, l.z_edges, r.z_edges,
+					= get_dominating_values(lz, rz, l.z_edges, r.z_edges,
 								 lz_max, rz_max)
 				local l_on = lx_dom and ly_dom and lz_dom
-					and is_occupied_p (l, l_b_disp, lx_dom - 1,
+					and is_occupied_p(l, l_b_disp, lx_dom - 1,
 							   ly_dom - 1, lz_dom - 1)
 				local r_on = rx_dom and ry_dom and rz_dom
-					and is_occupied_p (r, r_b_disp, rx_dom - 1,
+					and is_occupied_p(r, r_b_disp, rx_dom - 1,
 							   ry_dom - 1, rz_dom - 1)
 
-				if op (l_on or false, r_on or false) then
+				if op(l_on or false, r_on or false) then
 					return true
 				end
 
@@ -526,24 +526,24 @@ local function region_evaluate (l, r, op)
 	return false
 end
 
-function region_class:equal_p (r)
-	return self == r or not region_evaluate (self, r, OP_NEQ)
+function region_class:equal_p(r)
+	return self == r or not region_evaluate(self, r, OP_NEQ)
 end
 
-function region_class:intersect_p (r)
-	return self == r or region_evaluate (self, r, OP_AND)
+function region_class:intersect_p(r)
+	return self == r or region_evaluate(self, r, OP_AND)
 end
 
-function region_class:contains_p (r)
-	return self == r or not region_evaluate (self, r, OP_BNA)
+function region_class:contains_p(r)
+	return self == r or not region_evaluate(self, r, OP_BNA)
 end
 
-local function any_occupied_p (region)
+local function any_occupied_p(region)
 	local disp = region.b_disp
 	for x = 0, region.x_size - 1 do
 		for y = 0, region.y_size - 1 do
 			for z = 0, region.z_size - 1 do
-				if is_occupied_p (region, disp, x, y, z) then
+				if is_occupied_p(region, disp, x, y, z) then
 					return true
 				end
 			end
@@ -552,11 +552,11 @@ local function any_occupied_p (region)
 	return false
 end
 
-function region_class:is_empty ()
+function region_class:is_empty()
 	return self.x_size == 0
 		or self.y_size == 0
 		or self.z_size == 0
-		or not any_occupied_p (self)
+		or not any_occupied_p(self)
 end
 
 region_class.op = region_op
@@ -571,18 +571,18 @@ local queue_class = {
 }
 queue_class.__index = queue_class
 
-local function make_queue ()
+local function make_queue()
 	local queue = {
 		data = {},
 	}
-	setmetatable (queue, queue_class)
+	setmetatable(queue, queue_class)
 	return queue
 end
 
 -- https://www.lua.org/pil/11.4.html implies this is optimized by the
 -- Lua runtime.
 
-function queue_class:read ()
+function queue_class:read()
 	local first = self.first
 	if first > self.last then
 		return nil
@@ -593,25 +593,25 @@ function queue_class:read ()
 	return value
 end
 
-function queue_class:insert (region)
+function queue_class:insert(region)
 	local last = self.last + 1
 	self.last = last
 	self[last] = region
 end
 
-local function unpack6 (aabb)
+local function unpack6(aabb)
 	return aabb[1], aabb[2], aabb[3], aabb[4], aabb[5], aabb[6]
 end
 
-local function find_cuboid (region, part, cuboid, explored)
+local function find_cuboid(region, part, cuboid, explored)
 	local disp = region.b_disp
-	local x1, y1, z1, x2, y2, z2 = unpack6 (part)
+	local x1, y1, z1, x2, y2, z2 = unpack6(part)
 	local identified = false
 	local start_x, start_y, start_z
 	for x = x1, x2 - 1 do
 		for y = y1, y2 - 1 do
 			for z = z1, z2 - 1 do
-				if is_occupied_p (region, disp, x, y, z) then
+				if is_occupied_p(region, disp, x, y, z) then
 					identified = true
 					start_x, start_y, start_z = x, y, z
 					break
@@ -643,7 +643,7 @@ local function find_cuboid (region, part, cuboid, explored)
 
 	local x_end = start_x + 1
 	while x_end < x2 do
-		if not is_occupied_p (region, disp, x_end,
+		if not is_occupied_p(region, disp, x_end,
 				      start_y, start_z) then
 			break
 		end
@@ -657,7 +657,7 @@ local function find_cuboid (region, part, cuboid, explored)
 	while y_end < y2 do
 		local done = false
 		for x_test = start_x, x_end - 1 do
-			if not is_occupied_p (region, disp, x_test,
+			if not is_occupied_p(region, disp, x_test,
 					      y_end, start_z) then
 				done = true
 				break
@@ -677,7 +677,7 @@ local function find_cuboid (region, part, cuboid, explored)
 		local done = false
 		for y_test = start_y, y_end - 1 do
 			for x_test = start_x, x_end - 1 do
-				if not is_occupied_p (region, disp, x_test,
+				if not is_occupied_p(region, disp, x_test,
 						      y_test, z_end) then
 					done = true
 					break
@@ -700,12 +700,12 @@ local function find_cuboid (region, part, cuboid, explored)
 	-- This partly amounts to an assertion of the validity of
 	-- every region in that every cuboid must be terminated by an
 	-- unmarked edge.
-	assert (x_end > cuboid[1] and y_end > cuboid[2] and z_end > cuboid[3])
-	assert (x_end <= x2 and y_end <= y2 and z_end <= z2)
+	assert(x_end > cuboid[1] and y_end > cuboid[2] and z_end > cuboid[3])
+	assert(x_end <= x2 and y_end <= y2 and z_end <= z2)
 	return true
 end
 
-local function region_walk (region, fn, data)
+local function region_walk(region, fn, data)
 	local x_max = region.x_size + 1
 	local y_max = region.y_size + 1
 	local z_max = region.z_size + 1
@@ -714,19 +714,19 @@ local function region_walk (region, fn, data)
 		return 0
 	end
 
-	local queue = make_queue ()
+	local queue = make_queue()
 	local initial = {
 		0, 0, 0,
 		region.x_size - 1,
 		region.y_size - 1,
 		region.z_size - 1,
 	}
-	queue:insert (initial)
+	queue:insert(initial)
 
-	local next_val = queue:read ()
+	local next_val = queue:read()
 	local cuboid, explored = {}, {}
 	while next_val do
-		if find_cuboid (region, next_val, cuboid, explored) then
+		if find_cuboid(region, next_val, cuboid, explored) then
 			local aabb = {
 				region.x_edges[cuboid[1] + 1],
 				region.y_edges[cuboid[2] + 1],
@@ -735,7 +735,7 @@ local function region_walk (region, fn, data)
 				region.y_edges[cuboid[5] + 1],
 				region.z_edges[cuboid[6] + 1],
 			}
-			if fn (aabb, data) == 1 then
+			if fn(aabb, data) == 1 then
 				return 1
 			end
 
@@ -743,7 +743,7 @@ local function region_walk (region, fn, data)
 
 			-- Lengthwise segments.
 			if cuboid[1] > next_val[1] then
-				queue:insert ({
+				queue:insert({
 					next_val[1],
 					next_val[2],
 					next_val[3],
@@ -753,7 +753,7 @@ local function region_walk (region, fn, data)
 				})
 			end
 			if cuboid[4] < next_val[4] then
-				queue:insert ({
+				queue:insert({
 					cuboid[4],
 					next_val[2],
 					next_val[3],
@@ -765,7 +765,7 @@ local function region_walk (region, fn, data)
 
 			-- Vertical segments.
 			if cuboid[2] > next_val[2] then
-				queue:insert ({
+				queue:insert({
 					cuboid[1],
 					next_val[2],
 					next_val[3],
@@ -775,7 +775,7 @@ local function region_walk (region, fn, data)
 				})
 			end
 			if cuboid[5] < next_val[5] then
-				queue:insert ({
+				queue:insert({
 					cuboid[1],
 					cuboid[5],
 					next_val[3],
@@ -787,7 +787,7 @@ local function region_walk (region, fn, data)
 
 			-- Lengthwise segments.
 			if cuboid[3] > next_val[3] then
-				queue:insert ({
+				queue:insert({
 					cuboid[1],
 					cuboid[2],
 					next_val[3],
@@ -798,7 +798,7 @@ local function region_walk (region, fn, data)
 			end
 
 			if cuboid[6] < next_val[6] then
-				queue:insert ({
+				queue:insert({
 					cuboid[1],
 					cuboid[2],
 					cuboid[6],
@@ -809,7 +809,7 @@ local function region_walk (region, fn, data)
 			end
 		end
 
-		next_val = queue:read ()
+		next_val = queue:read()
 	end
 	return 0
 end
@@ -820,7 +820,7 @@ region_class.walk = region_walk
 -- Region simplification.
 ------------------------------------------------------------------------
 
-local function edge_redundant_p (region, edge, other_0_end, other_1_end, is_occupied_p)
+local function edge_redundant_p(region, edge, other_0_end, other_1_end, is_occupied_p)
 	local x_pos = edge
 	local disp = region.b_disp
 
@@ -836,10 +836,10 @@ local function edge_redundant_p (region, edge, other_0_end, other_1_end, is_occu
 			-- axis must be identical to the status of the
 			-- said vertex.
 
-			state = is_occupied_p (region, disp, x_pos - 1,
+			state = is_occupied_p(region, disp, x_pos - 1,
 					       y_pos - 1, z_pos - 1)
 			if x_pos > 1 then
-				prev_state = is_occupied_p (region, disp, x_pos - 2,
+				prev_state = is_occupied_p(region, disp, x_pos - 2,
 							    y_pos - 1, z_pos - 1)
 			end
 
@@ -852,22 +852,22 @@ local function edge_redundant_p (region, edge, other_0_end, other_1_end, is_occu
 	return true
 end
 
-local function is_occupied_p_yxz (region, disp, y, x, z)
-	return is_occupied_p (region, disp, x, y, z)
+local function is_occupied_p_yxz(region, disp, y, x, z)
+	return is_occupied_p(region, disp, x, y, z)
 end
 
-local function is_occupied_p_zxy (region, disp, z, x, y)
-	return is_occupied_p (region, disp, x, y, z)
+local function is_occupied_p_zxy(region, disp, z, x, y)
+	return is_occupied_p(region, disp, x, y, z)
 end
 
-local function region_simplify (region)
+local function region_simplify(region)
 	local new = {
 		x_edges = {},
 		y_edges = {},
 		z_edges = {},
 		solids = {},
 	}
-	setmetatable (new, region_class)
+	setmetatable(new, region_class)
 
 	local x_edges = new.x_edges
 	local y_edges = new.y_edges
@@ -875,25 +875,25 @@ local function region_simplify (region)
 
 	for x = 1, region.x_size do
 		-- Is this X edge redundant wrt Y and Z?
-		if not edge_redundant_p (region, x, region.y_size,
+		if not edge_redundant_p(region, x, region.y_size,
 					 region.z_size, is_occupied_p) then
-			table.insert (x_edges, region.x_edges[x])
+			table.insert(x_edges, region.x_edges[x])
 		end
 	end
 
 	for y = 1, region.y_size do
 		-- Is this Y edge redundant wrt X and Z?
-		if not edge_redundant_p (region, y, region.x_size,
+		if not edge_redundant_p(region, y, region.x_size,
 					 region.z_size, is_occupied_p_yxz) then
-			table.insert (y_edges, region.y_edges[y])
+			table.insert(y_edges, region.y_edges[y])
 		end
 	end
 
 	for z = 1, region.z_size do
 		-- Is this Z edge redundant wrt X and Z?
-		if not edge_redundant_p (region, z, region.x_size,
+		if not edge_redundant_p(region, z, region.x_size,
 					 region.y_size, is_occupied_p_zxy) then
-			table.insert (z_edges, region.z_edges[z])
+			table.insert(z_edges, region.z_edges[z])
 		end
 	end
 
@@ -902,8 +902,8 @@ local function region_simplify (region)
 	new.z_size = #z_edges
 
 	-- Allocate or resize solids array.
-	new.b_disp = region_displacement_xyz (new.x_size, new.y_size, new.z_size)
-	new.b_size = bitset_size (new.b_disp, new.x_size, new.y_size, new.z_size)
+	new.b_disp = region_displacement_xyz(new.x_size, new.y_size, new.z_size)
+	new.b_size = bitset_size(new.b_disp, new.x_size, new.y_size, new.z_size)
 	do
 		local solids = new.solids
 		for i = 1, new.b_size do
@@ -914,20 +914,20 @@ local function region_simplify (region)
 	local region_b_disp = region.b_disp
 	local disp = new.b_disp
 	for x = 1, #x_edges do
-		local src_x = bisect (region.x_edges,
+		local src_x = bisect(region.x_edges,
 				      region.x_size, x_edges[x])
 		for y = 1, #y_edges do
-			local src_y = bisect (region.y_edges,
+			local src_y = bisect(region.y_edges,
 					      region.y_size,
 					      y_edges[y])
 			for z = 1, #z_edges do
-				local src_z = bisect (region.z_edges,
+				local src_z = bisect(region.z_edges,
 						      region.z_size,
 						      z_edges[z])
 
-				if is_occupied_p (region, region_b_disp,
+				if is_occupied_p(region, region_b_disp,
 						  src_x - 1, src_y - 1, src_z - 1) then
-					mark_occupied (new, disp, x - 1,
+					mark_occupied(new, disp, x - 1,
 						       y - 1, z - 1)
 				end
 			end
@@ -947,14 +947,14 @@ local default_solids = {
 	1,
 }
 
-for i = 2, bitset_size (1, 2, 2, 2) do
+for i = 2, bitset_size(1, 2, 2, 2) do
 	default_solids[i] = 0
 end
 
-local function region_init_from_aabb (aabb)
+local function region_init_from_aabb(aabb)
 	local region = {}
 	region.solids = default_solids
-	region.b_size = bitset_size (1, 2, 2, 2)
+	region.b_size = bitset_size(1, 2, 2, 2)
 	region.b_disp = 1
 	region.x_size = 2
 	region.y_size = 2
@@ -971,36 +971,36 @@ local function region_init_from_aabb (aabb)
 		aabb[3],
 		aabb[6],
 	}
-	setmetatable (region, region_class)
+	setmetatable(region, region_class)
 	return region
 end
 mcl_util.region_init_from_aabb = region_init_from_aabb
 
-function region_class:intersect (aabb)
-	return region_op (self, region_init_from_aabb (aabb), OP_AND)
+function region_class:intersect(aabb)
+	return region_op(self, region_init_from_aabb(aabb), OP_AND)
 end
 
-function region_class:subtract (aabb)
-	return region_op (self, region_init_from_aabb (aabb), OP_SUB)
+function region_class:subtract(aabb)
+	return region_op(self, region_init_from_aabb(aabb), OP_SUB)
 end
 
-function region_class:union (aabb)
-	return region_op (self, region_init_from_aabb (aabb), OP_OR)
+function region_class:union(aabb)
+	return region_op(self, region_init_from_aabb(aabb), OP_OR)
 end
 
 ------------------------------------------------------------------------
 -- Region cross-sections (a.k.a. faces).
 ------------------------------------------------------------------------
 
-local function mark_occupied_yxz (region, disp, y, x, z)
-	mark_occupied (region, disp, x, y, z)
+local function mark_occupied_yxz(region, disp, y, x, z)
+	mark_occupied(region, disp, x, y, z)
 end
 
-local function mark_occupied_zxy (region, disp, z, x, y)
-	mark_occupied (region, disp, x, y, z)
+local function mark_occupied_zxy(region, disp, z, x, y)
+	mark_occupied(region, disp, x, y, z)
 end
 
-local function region_select_face (region, normal_axis, pos)
+local function region_select_face(region, normal_axis, pos)
 	local m, m_size, a, a_size, b, b_size, occupancy_test
 	local set_occupied
 
@@ -1034,7 +1034,7 @@ local function region_select_face (region, normal_axis, pos)
 	end
 
 	-- Locate a value along M matching POS.
-	local basis = bisect (m, m_size, pos)
+	local basis = bisect(m, m_size, pos)
 	if not basis then
 		return empty_region
 	end
@@ -1049,20 +1049,20 @@ local function region_select_face (region, normal_axis, pos)
 	local out_b = {}
 	out_a[a_size] = nil
 	out_a[b_size] = nil
-	for _, value in ipairs (a) do
-		table.insert (out_a, value)
+	for _, value in ipairs(a) do
+		table.insert(out_a, value)
 	end
-	for _, value in ipairs (b) do
-		table.insert (out_b, value)
+	for _, value in ipairs(b) do
+		table.insert(out_b, value)
 	end
 
 	local new = {}
-	setmetatable (new, region_class)
+	setmetatable(new, region_class)
 
 	if normal_axis == "x" then
 		new.x_edges = {
-			math.min (pos, -pos),
-			math.max (pos, -pos),
+			math.min(pos, -pos),
+			math.max(pos, -pos),
 		}
 		new.x_size = 2
 		new.y_edges = out_a
@@ -1071,8 +1071,8 @@ local function region_select_face (region, normal_axis, pos)
 		new.z_size = b_size
 	elseif normal_axis == "y" then
 		new.y_edges = {
-			math.min (pos, -pos),
-			math.max (pos, -pos),
+			math.min(pos, -pos),
+			math.max(pos, -pos),
 		}
 		new.y_size = 2
 		new.x_edges = out_a
@@ -1081,8 +1081,8 @@ local function region_select_face (region, normal_axis, pos)
 		new.z_size = b_size
 	elseif normal_axis == "z" then
 		new.z_edges = {
-			math.min (pos, -pos),
-			math.max (pos, -pos),
+			math.min(pos, -pos),
+			math.max(pos, -pos),
 		}
 		new.z_size = 2
 		new.x_edges = out_a
@@ -1093,8 +1093,8 @@ local function region_select_face (region, normal_axis, pos)
 
 	local solids = {}
 	new.solids = solids
-	new.b_disp = region_displacement_xyz (new.x_size, new.y_size, new.z_size)
-	new.b_size = bitset_size (new.b_disp, new.x_size, new.y_size, new.z_size)
+	new.b_disp = region_displacement_xyz(new.x_size, new.y_size, new.z_size)
+	new.b_size = bitset_size(new.b_disp, new.x_size, new.y_size, new.z_size)
 	for i = 1, new.b_size do
 		solids[i] = 0
 	end
@@ -1103,11 +1103,11 @@ local function region_select_face (region, normal_axis, pos)
 	local disp = new.b_disp
 	for b1 = 0, b_size - 1 do
 		for a1 = 0, a_size - 1 do
-			if occupancy_test (region, region_disp,
+			if occupancy_test(region, region_disp,
 					   basis - 1, a1, b1)
-				or occupancy_test (region, region_disp,
+				or occupancy_test(region, region_disp,
 						   basis_other - 1, a1, b1) then
-				set_occupied (new, disp, 0, a1, b1)
+				set_occupied(new, disp, 0, a1, b1)
 			end
 		end
 	end

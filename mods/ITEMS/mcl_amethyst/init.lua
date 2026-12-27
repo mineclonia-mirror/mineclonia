@@ -175,4 +175,4 @@ core.register_craft({
 dofile(modpath .. "/grow.lua")
 
 -- Level generation.
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

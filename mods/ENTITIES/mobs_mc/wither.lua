@@ -74,10 +74,10 @@ local wither_def = {
 		{
 			amount = 40,
 			time = 0,
-			minpos = vector.new (-1.0,1.5,-1.0),
-			maxpos = vector.new (1.0,3.4,1.0),
-			minvel = vector.new (-0.05,0.65,-0.05),
-			maxvel = vector.new (0.05,0.60,0.05),
+			minpos = vector.new(-1.0,1.5,-1.0),
+			maxpos = vector.new(1.0,3.4,1.0),
+			minvel = vector.new(-0.05,0.65,-0.05),
+			maxvel = vector.new(0.05,0.60,0.05),
 			minexptime = 1.9,
 			maxexptime = 2.5,
 			minsize = 0.8,
@@ -97,7 +97,7 @@ local wither_def = {
 local WITHER_INIT_BOOM = 7
 local WITHER_DESCENT_BOOM = 7
 
-local function wither_unstuck (self, xz_exp)
+local function wither_unstuck(self, xz_exp)
 	local pos = self.object:get_pos()
 	if mobs_mc.is_mob_griefing_enabled("wither") then
 		local col = self.collisionbox
@@ -124,7 +124,7 @@ local function wither_unstuck (self, xz_exp)
 	end
 end
 
-local function wither_register_damage (self)
+local function wither_register_damage(self)
 	local ws = self._wither_state
 	local health = self.health
 
@@ -146,23 +146,23 @@ local function wither_register_damage (self)
 	end
 end
 
-function wither_def:receive_damage (mcl_reason, damage)
+function wither_def:receive_damage(mcl_reason, damage)
 	if self._spawning then
 		return false
 	end
 	if mcl_reason.direct then
-		local ent = mcl_reason.direct:get_luaentity ()
+		local ent = mcl_reason.direct:get_luaentity()
 		if ent and self._arrow_resistant and ent._is_arrow then
 			return false
 		end
 	end
-	if mob_class.receive_damage (self, mcl_reason, damage) then
-		wither_register_damage (self)
+	if mob_class.receive_damage(self, mcl_reason, damage) then
+		wither_register_damage(self)
 		return true
 	end
 end
 
-function wither_def:on_spawn ()
+function wither_def:on_spawn()
 	-- Adjust maximum health by one of the following factors,
 	-- contingent on difficulty:
 	--
@@ -170,10 +170,10 @@ function wither_def:on_spawn ()
 	--   - Normal: 0.75
 	--   - Easy: 0.5
 
-	local properties = self.object:get_properties ()
+	local properties = self.object:get_properties()
 	local health_factor = 1.0 - (3 - mcl_vars.difficulty) * 0.25
-	properties.hp_max = math.max (0.5, health_factor) * properties.hp_max
-	self.object:set_properties ({
+	properties.hp_max = math.max(0.5, health_factor) * properties.hp_max
+	self.object:set_properties({
 			hp_max = properties.hp_max,
 	})
 	self.health = properties.hp_max
@@ -187,21 +187,21 @@ function wither_def:on_spawn ()
 	return true
 end
 
-function wither_def:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function wither_def:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 
 	-- Restore the max health calculated at spawn time, which is
 	-- lost when the object is unloaded.
 	if self.hp_max then
-		self.object:set_properties ({
+		self.object:set_properties({
 			hp_max = self.hp_max,
 		})
-		self.health = math.min (self.health, self.hp_max)
+		self.health = math.min(self.health, self.hp_max)
 	end
 
-	local properties = self.object:get_properties ()
+	local properties = self.object:get_properties()
 	if not self._wither_state then
 		-- Upgrade old withers.
 		self._wither_state = {
@@ -290,13 +290,13 @@ function wither_def:mob_activate (staticdata, dtime)
 	return true
 end
 
-function wither_def:do_custom (dtime, moveresult)
+function wither_def:do_custom(dtime, moveresult)
 	if self._spawning then
 		if not self._spw_max then self._spw_max = self._spawning end
 		self._spawning = self._spawning - dtime
 		local bardef = {
 			color = "dark_purple",
-			text = S ("Wither"),
+			text = S("Wither"),
 			percentage = math.floor((self._spw_max - self._spawning) / self._spw_max * 100),
 		}
 
@@ -307,24 +307,24 @@ function wither_def:do_custom (dtime, moveresult)
 				mcl_bossbars.add_bar(player, bardef, true, d)
 			end
 		end
-		self:set_yaw (self._spawning * math.pi * 5)
-		self:rotate_step (dtime)
+		self:set_yaw(self._spawning * math.pi * 5)
+		self:rotate_step(dtime)
 
 		local value = (self._spawning / self._spw_max)
-		self.object:set_texture_mod (table.concat ({
-			"^[colorize:#ffffff:", 128 + math.floor (value * 128),
+		self.object:set_texture_mod(table.concat({
+			"^[colorize:#ffffff:", 128 + math.floor(value * 128),
 		}))
 
-		local v = self.object:get_velocity ()
+		local v = self.object:get_velocity()
 		v.y = v.y * 0.6
-		self.object:set_velocity (v)
+		self.object:set_velocity(v)
 
 		if self._spawning <= 0 then
-			mcl_explosions.explode (pos, WITHER_INIT_BOOM, {
+			mcl_explosions.explode(pos, WITHER_INIT_BOOM, {
 				drop_chance = 1.0,
 				griefing = mobs_mc.is_mob_griefing_enabled("wither"),
 			}, self.object)
-			self.object:set_texture_mod ("")
+			self.object:set_texture_mod("")
 			self._spawning = nil
 			self._spw_max = nil
 		else
@@ -336,16 +336,16 @@ function wither_def:do_custom (dtime, moveresult)
 	if self._custom_timer > 1 then
 		-- Only heal if there are no players in a 100 block
 		-- radius.
-		local self_pos = self.object:get_pos ()
+		local self_pos = self.object:get_pos()
 		local player
-		for obj, player_pos in mcl_player.iterate_connected_players () do
-			if vector.distance (player_pos, self_pos) <= 100.0 then
+		for obj, player_pos in mcl_player.iterate_connected_players() do
+			if vector.distance(player_pos, self_pos) <= 100.0 then
 				player = obj
 				break
 			end
 		end
 		if not player then
-			self:heal_mob (1)
+			self:heal_mob(1)
 		end
 		self._custom_timer = self._custom_timer - 1
 	end
@@ -364,26 +364,26 @@ function wither_def:do_custom (dtime, moveresult)
 		self._arrow_resistant = false
 	end
 
-	self:set_textures (self.base_texture)
+	self:set_textures(self.base_texture)
 	mcl_bossbars.update_boss(self.object, "Wither", "dark_purple")
 end
 
-local function spawn_one_skeleton (object, aa, bb, self_pos)
-	local nodes = core.find_nodes_in_area_under_air (aa, bb, {"group:solid"})
+local function spawn_one_skeleton(object, aa, bb, self_pos)
+	local nodes = core.find_nodes_in_area_under_air(aa, bb, {"group:solid"})
 	if #nodes > 0 then
 		for i = 1, 10 do
-			local nodepos = nodes[math.random (#nodes)]
+			local nodepos = nodes[math.random(#nodes)]
 
 			-- Verify that there is three blocks worth of
 			-- clearance above this node.
-			local copy = vector.offset (nodepos, 0, 1, 0)
-			local node = core.get_node (copy)
+			local copy = vector.offset(nodepos, 0, 1, 0)
+			local node = core.get_node(copy)
 			local def1 = core.registered_nodes[node.name]
 			copy.y = copy.y + 1
-			node = core.get_node (copy)
+			node = core.get_node(copy)
 			local def2 = core.registered_nodes[node.name]
 			copy.y = copy.y + 1
-			node = core.get_node (copy)
+			node = core.get_node(copy)
 			local def3 = core.registered_nodes[node.name]
 
 			if def1 and not def1.walkable
@@ -391,11 +391,11 @@ local function spawn_one_skeleton (object, aa, bb, self_pos)
 				and def3 and not def3.walkable then
 				copy.y = nodepos.y + 1
 				local entity
-					= core.add_entity (copy, "mobs_mc:witherskeleton")
+					= core.add_entity(copy, "mobs_mc:witherskeleton")
 				-- Prevent summoned skeletons from
 				-- attacking their invoker.
 				if entity then
-					local luaentity = entity:get_luaentity ()
+					local luaentity = entity:get_luaentity()
 					luaentity._wither_parent = object
 				end
 				return
@@ -404,22 +404,22 @@ local function spawn_one_skeleton (object, aa, bb, self_pos)
 	end
 end
 
-function wither_def:spawn_skeletons (self_pos)
+function wither_def:spawn_skeletons(self_pos)
 	if mcl_vars.difficulty <= 1 then
 		return
 	end
-	local aa = vector.offset (self_pos, -7, -2, -7)
-	local bb = vector.offset (self_pos, 7, 2, 7)
+	local aa = vector.offset(self_pos, -7, -2, -7)
+	local bb = vector.offset(self_pos, 7, 2, 7)
 	-- Search for valid spawn positions within a 15x4x15 area
 	-- around this mob's position on which to spawn wither
 	-- skeletons.
-	spawn_one_skeleton (self.object, aa, bb, self_pos)
-	spawn_one_skeleton (self.object, aa, bb, self_pos)
-	spawn_one_skeleton (self.object, aa, bb, self_pos)
-	spawn_one_skeleton (self.object, aa, bb, self_pos)
+	spawn_one_skeleton(self.object, aa, bb, self_pos)
+	spawn_one_skeleton(self.object, aa, bb, self_pos)
+	spawn_one_skeleton(self.object, aa, bb, self_pos)
+	spawn_one_skeleton(self.object, aa, bb, self_pos)
 end
 
-function wither_def:ranged_attack (ws, self_pos, target_pos)
+function wither_def:ranged_attack(ws, self_pos, target_pos)
 	ws.time_inactive = 0
 	ws.skulls_fired = ws.skulls_fired + 1
 	local is_blue_skull = (ws.skulls_fired % 4) == 0
@@ -429,7 +429,7 @@ function wither_def:ranged_attack (ws, self_pos, target_pos)
 	else
 		self.arrow = "mobs_mc:wither_skull"
 	end
-	self:discharge_ranged (self_pos, target_pos)
+	self:discharge_ranged(self_pos, target_pos)
 
 	if is_blue_skull then
 		-- Trigger an attack or repath after firing every blue
@@ -447,16 +447,16 @@ function wither_def:ranged_attack (ws, self_pos, target_pos)
 	end
 end
 
-local function may_discharge (self, ws)
+local function may_discharge(self, ws)
 	return ws.attack_cooldown == 0
 		and not ws.wants_to_move
 		and ws.charge_time == 0
 		and ws.charge_buildup == 0
 		and ws.shoot_delay == 0
-		and (self.attack and self.attack:is_valid ())
+		and (self.attack and self.attack:is_valid())
 end
 
-local function wither_strafe_above_target (self, self_pos, dtime)
+local function wither_strafe_above_target(self, self_pos, dtime)
 	-- The gist of Minecraft's logic is to generate a random
 	-- position within a 10x1x10 cube surrounding the target on
 	-- the X axis and around itself on the Y axis.  Instead,
@@ -465,7 +465,7 @@ local function wither_strafe_above_target (self, self_pos, dtime)
 
 	local ws = self._wither_state
 	if self._wither_strafing then
-		if self:navigation_finished () then
+		if self:navigation_finished() then
 			ws.wants_to_move = false
 			ws.shoot_delay = 1.0
 			self._wither_strafing = false
@@ -474,13 +474,13 @@ local function wither_strafe_above_target (self, self_pos, dtime)
 		return true
 	elseif ws.wants_to_move
 		and self.attack
-		and self.attack:is_valid () then
-		local target_pos = mcl_attachments.get_attachment_pos (self.attack)
-		local rx, rz = math.random (0, 20) - 10, math.random (0, 20) - 10
-		local dest = vector.offset (target_pos, rx, 0, rz)
+		and self.attack:is_valid() then
+		local target_pos = mcl_attachments.get_attachment_pos(self.attack)
+		local rx, rz = math.random(0, 20) - 10, math.random(0, 20) - 10
+		local dest = vector.offset(target_pos, rx, 0, rz)
 		dest.y = self_pos.y
 
-		if self:gopath (dest, 12 / self.movement_speed) then
+		if self:gopath(dest, 12 / self.movement_speed) then
 			self._wither_strafing = true
 			return true
 		end
@@ -488,11 +488,11 @@ local function wither_strafe_above_target (self, self_pos, dtime)
 	return false
 end
 
-local function wither_ascend (self, self_pos, target_pos)
+local function wither_ascend(self, self_pos, target_pos)
 	local ws = self._wither_state
-	local v = self.object:get_velocity ()
+	local v = self.object:get_velocity()
 	if ws.charge_buildup > 0 or ws.charge_time > 0 then
-		if math.abs (v.y) < 0.0009 then
+		if math.abs(v.y) < 0.0009 then
 			v.y = 0
 		end
 	elseif ws.pending_explode then
@@ -508,10 +508,10 @@ local function wither_ascend (self, self_pos, target_pos)
 			v.y = (10 - v.y) * 0.6 + v.y
 		end
 	end
-	self.object:set_velocity (v)
+	self.object:set_velocity(v)
 end
 
-function wither_def:attack_null (attach_pos, self_pos, dtime, target_pos,
+function wither_def:attack_null(attach_pos, self_pos, dtime, target_pos,
 				 line_of_sight)
 	-- Initialize attack state.
 	if not self.attacking then
@@ -520,37 +520,37 @@ function wither_def:attack_null (attach_pos, self_pos, dtime, target_pos,
 	end
 end
 
-function wither_def:float_around (self_pos, dtime)
+function wither_def:float_around(self_pos, dtime)
 	self.ai_idle_time = self.ai_idle_time + dtime
-	self:check_pace (self_pos, dtime)
+	self:check_pace(self_pos, dtime)
 end
 
 local WITHER_CHARGE_DAMAGE = 15
 
-function wither_def:ranged_attack_from_head (idx, ws, self_pos, target_pos, blue)
-	local yaw_off = self:get_yaw () + math.pi / 2
+function wither_def:ranged_attack_from_head(idx, ws, self_pos, target_pos, blue)
+	local yaw_off = self:get_yaw() + math.pi / 2
 	local distance = idx == 2 and 0.65 or -0.65
-	local x, z = -math.sin (yaw_off) * distance, math.cos (yaw_off) * distance
-	local pos = vector.offset (self_pos, x, -0.1, z)
+	local x, z = -math.sin(yaw_off) * distance, math.cos(yaw_off) * distance
+	local pos = vector.offset(self_pos, x, -0.1, z)
 
 	if blue then
 		self.arrow = "mobs_mc:wither_skull_strong"
 	else
 		self.arrow = "mobs_mc:wither_skull"
 	end
-	self:discharge_ranged (pos, target_pos)
+	self:discharge_ranged(pos, target_pos)
 end
 
-local FOURTY_DEG = math.rad (40)
-local TEN_DEG = math.rad (10)
+local FOURTY_DEG = math.rad(40)
+local TEN_DEG = math.rad(10)
 local object_targetable_p = mcl_mobs.object_targetable_p
 
-function wither_def:run_ai (dtime, moveresult)
-	local self_pos = self.object:get_pos ()
+function wither_def:run_ai(dtime, moveresult)
+	local self_pos = self.object:get_pos()
 	local ws = self._wither_state
 	local did_charge = false
 
-	if self:check_attack (self_pos, dtime) then
+	if self:check_attack(self_pos, dtime) then
 		self.ai_idle_time = 0
 	end
 	if (not ws.air_attack or not self.attack)
@@ -562,7 +562,7 @@ function wither_def:run_ai (dtime, moveresult)
 			self.pace_interval = 5
 			self.pace_chance = 120
 		end
-		self:float_around (self_pos, dtime)
+		self:float_around(self_pos, dtime)
 	end
 
 	if self.dead then
@@ -570,35 +570,35 @@ function wither_def:run_ai (dtime, moveresult)
 	end
 
 	local target = self.attack
-	local target_pos = target and target:get_pos ()
+	local target_pos = target and target:get_pos()
 
 	if target_pos then
-		wither_ascend (self, self_pos, target_pos)
-		wither_strafe_above_target (self, self_pos, target_pos)
+		wither_ascend(self, self_pos, target_pos)
+		wither_strafe_above_target(self, self_pos, target_pos)
 	end
 
 	if ws.shoot_delay > 0 then
-		ws.shoot_delay = math.max (0, ws.shoot_delay - dtime)
+		ws.shoot_delay = math.max(0, ws.shoot_delay - dtime)
 	end
 	if ws.charge_time > 0 then
-		ws.charge_time = math.max (0, ws.charge_time - dtime)
-		self:cancel_navigation ()
+		ws.charge_time = math.max(0, ws.charge_time - dtime)
+		self:cancel_navigation()
 
 		if ws.dir_to_target then
-			local v = self.object:get_velocity ()
+			local v = self.object:get_velocity()
 			if ws.charge_time == 0 then
 				-- Arrest movement immediately after
 				-- charge completes.
 				v.x = 0
 				v.z = 0
 				ws.dir_to_target = nil
-				self:set_animation ("stand")
+				self:set_animation("stand")
 			else
 				v.x = ws.dir_to_target.x * 40
 				v.z = ws.dir_to_target.z * 40
 				did_charge = true
 			end
-			self.object:set_velocity (v)
+			self.object:set_velocity(v)
 		end
 	end
 	if ws.pending_explode
@@ -608,19 +608,19 @@ function wither_def:run_ai (dtime, moveresult)
 			drop_chance = 1.0,
 			griefing = mobs_mc.is_mob_griefing_enabled("wither"),
 		}
-		mcl_explosions.explode (vector.offset (self_pos, 0, self:get_eye_height (), 0),
+		mcl_explosions.explode(vector.offset(self_pos, 0, self:get_eye_height(), 0),
 					WITHER_DESCENT_BOOM, params, self.object)
-		self:spawn_skeletons (self_pos)
+		self:spawn_skeletons(self_pos)
 		ws.pending_explode = false
 	end
 	if ws.time_to_discharge > 0 then
-		ws.time_to_discharge = math.max (0, ws.time_to_discharge - dtime)
+		ws.time_to_discharge = math.max(0, ws.time_to_discharge - dtime)
 		if ws.time_to_discharge == 0 then
-			if may_discharge (self, ws) then
+			if may_discharge(self, ws) then
 				-- Cancel navigation and halt.
-				self:cancel_navigation ()
-				self:halt_in_tracks ()
-				self:ranged_attack (ws, self_pos, target_pos)
+				self:cancel_navigation()
+				self:halt_in_tracks()
+				self:ranged_attack(ws, self_pos, target_pos)
 			end
 			ws.time_to_discharge = ws.firerate
 		end
@@ -633,7 +633,7 @@ function wither_def:run_ai (dtime, moveresult)
 		head.next_update = head.next_update - dtime
 		local name = "_wither_target_" .. idx
 		local attack = self[name]
-		local attack_pos = attack and attack:get_pos ()
+		local attack_pos = attack and attack:get_pos()
 
 		-- Turn this head towards any creature it is attacking.
 		if attack_pos then
@@ -641,59 +641,59 @@ function wither_def:run_ai (dtime, moveresult)
 			local head_x, head_y, head_z, base_yaw
 			local head_off = idx == 1 and -0.65 or 0.65
 
-			base_yaw = self:get_yaw () + math.pi / 2
-			head_x = self_pos.x + head_off * -math.sin (base_yaw)
+			base_yaw = self:get_yaw() + math.pi / 2
+			head_x = self_pos.x + head_off * -math.sin(base_yaw)
 			head_y = self_pos.y + 0.6
-			head_z = self_pos.z + head_off * math.cos (base_yaw)
+			head_z = self_pos.z + head_off * math.cos(base_yaw)
 
 			local target_x = attack_pos.x
-			local target_y = attack_pos.y + mcl_util.target_eye_height (attack)
+			local target_y = attack_pos.y + mcl_util.target_eye_height(attack)
 			local target_z = attack_pos.z
 			local dx, dy, dz = target_x - head_x,
 				target_y - head_y,
 				target_z - head_z
-			local x_magnitude = math.sqrt (dx * dx + dz * dz)
-			yaw = math.atan2 (dx, dz) + self:get_yaw ()
-			pitch = -math.atan2 (dy, x_magnitude)
+			local x_magnitude = math.sqrt(dx * dx + dz * dz)
+			yaw = math.atan2(dx, dz) + self:get_yaw()
+			pitch = -math.atan2(dy, x_magnitude)
 		else
 			yaw = 0
 			pitch = 0
 		end
 
 		if head.next_update <= 0 then
-			head.next_update = 0.5 + math.random () * 0.5
+			head.next_update = 0.5 + math.random() * 0.5
 			if mcl_vars.difficulty >= 2 and head.idle_update >= 15 then
 				head.idle_update = 0
 				local random = {
-					x = self_pos.x + math.random () * 20 - 10,
-					y = self_pos.y + math.random () * 10 - 5,
-					z = self_pos.z + math.random () * 20 - 10,
+					x = self_pos.x + math.random() * 20 - 10,
+					y = self_pos.y + math.random() * 10 - 5,
+					z = self_pos.z + math.random() * 20 - 10,
 				}
-				self:ranged_attack_from_head (idx, ws, self_pos, random, true)
+				self:ranged_attack_from_head(idx, ws, self_pos, random, true)
 			end
 			head.idle_update = head.idle_update + 1
 
 			if attack then
 				if attack_pos
-					and self:should_continue_to_attack (attack)
-					and vector.distance (self_pos, attack_pos) <= 30
-					and self:target_visible (self_pos, attack) then
-					head.next_update = 2 + math.random ()
+					and self:should_continue_to_attack(attack)
+					and vector.distance(self_pos, attack_pos) <= 30
+					and self:target_visible(self_pos, attack) then
+					head.next_update = 2 + math.random()
 					head.idle_update = 0
-					self:ranged_attack_from_head (idx, ws, self_pos, attack_pos)
+					self:ranged_attack_from_head(idx, ws, self_pos, attack_pos)
 				else
 					self[name] = nil
 				end
 			else
 				local other_head = idx == 1 and 2 or 1
 				local other_name = "_wither_target_" .. other_head
-				for object in core.objects_inside_radius (self_pos, 20) do
-					local pos = mcl_attachments.get_attachment_pos (object)
-					local entity = object:get_luaentity ()
-					if object_targetable_p (object)
+				for object in core.objects_inside_radius(self_pos, 20) do
+					local pos = mcl_attachments.get_attachment_pos(object)
+					local entity = object:get_luaentity()
+					if object_targetable_p(object)
 						and (not entity or not entity.harmed_by_heal)
-						and self:test_object_and_restriction (object, pos)
-						and self:target_visible (self_pos, object)
+						and self:test_object_and_restriction(object, pos)
+						and self:target_visible(self_pos, object)
 						and object ~= self.attack
 						and object ~= self[other_name] then
 						self[name] = object
@@ -706,40 +706,40 @@ function wither_def:run_ai (dtime, moveresult)
 		-- Interpolate head yaw and pitch.
 		if yaw ~= head.yaw or pitch ~= head.pitch then
 			head.yaw
-				= mcl_mobs.clip_rotation (head.yaw or 0, yaw, FOURTY_DEG)
+				= mcl_mobs.clip_rotation(head.yaw or 0, yaw, FOURTY_DEG)
 			head.pitch
-				= mcl_mobs.clip_rotation (head.pitch or 0, pitch, TEN_DEG)
+				= mcl_mobs.clip_rotation(head.pitch or 0, pitch, TEN_DEG)
 		end
-		local vec = vector.new (head.pitch, head.yaw, 0)
+		local vec = vector.new(head.pitch, head.yaw, 0)
 		local info = {
 			rotation = {
 				vec = vec,
 				absolute = true,
 			},
 		}
-		self.object:set_bone_override (head.bone, info)
+		self.object:set_bone_override(head.bone, info)
 	end
 
 	if ws.block_destruction_remaining > 0 then
 		ws.block_destruction_remaining
-			= math.max (0, ws.block_destruction_remaining - dtime)
+			= math.max(0, ws.block_destruction_remaining - dtime)
 		if ws.block_destruction_remaining == 0 then
-			wither_unstuck (self, 1, 1)
+			wither_unstuck(self, 1, 1)
 		end
 	end
 
 	if ws.attack_cooldown > 0 then
-		ws.attack_cooldown = math.max (0, ws.attack_cooldown - dtime)
+		ws.attack_cooldown = math.max(0, ws.attack_cooldown - dtime)
 		if ws.attack_cooldown == 0 then
 			if not ws.air_attack then
 				-- Prepare to charge.
 				ws.charge_buildup = 1.0
 				if target_pos then
-					ws.dir_to_target = vector.direction (self_pos, target_pos)
-					local yaw = math.atan2 (ws.dir_to_target.z,
+					ws.dir_to_target = vector.direction(self_pos, target_pos)
+					local yaw = math.atan2(ws.dir_to_target.z,
 								ws.dir_to_target.x) - math.pi / 2
-					self:set_yaw (yaw)
-					self:set_animation ("charge")
+					self:set_yaw(yaw)
+					self:set_animation("charge")
 				end
 			else
 				-- Switch positions.
@@ -749,29 +749,29 @@ function wither_def:run_ai (dtime, moveresult)
 	end
 
 	if did_charge then
-		wither_unstuck (self, 2, 0)
+		wither_unstuck(self, 2, 0)
 
 		-- Damage players and mobs within a 3x3 radius.
-		for object in core.objects_inside_radius (self_pos, 3) do
-			local entity = object:get_luaentity ()
+		for object in core.objects_inside_radius(self_pos, 3) do
+			local entity = object:get_luaentity()
 			if object ~= self.object
-				and (object:is_player () or (entity and entity.is_mob)) then
-				mcl_util.deal_damage (object, WITHER_CHARGE_DAMAGE, {type = "explosion"})
+				and (object:is_player() or (entity and entity.is_mob)) then
+				mcl_util.deal_damage(object, WITHER_CHARGE_DAMAGE, {type = "explosion"})
 			end
 		end
 	end
 
 	if ws.charge_buildup > 0 then
 		self.pacing = false
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
-		ws.charge_buildup = math.max (0, ws.charge_buildup - dtime)
+		self:cancel_navigation()
+		self:halt_in_tracks()
+		ws.charge_buildup = math.max(0, ws.charge_buildup - dtime)
 		if ws.charge_buildup == 0 then
 			ws.charge_time = 0.5
 		end
 	end
 
-	if may_discharge (self, ws) then
+	if may_discharge(self, ws) then
 		ws.time_inactive = ws.time_inactive + dtime
 		if ws.time_inactive >= 5 then
 			ws.time_inactive = 0
@@ -782,21 +782,21 @@ function wither_def:run_ai (dtime, moveresult)
 	end
 end
 
-function wither_def:step_drowning (_)
+function wither_def:step_drowning(_)
 	return
 end
 
-local function is_not_undead (self, self_pos, obj, entity)
+local function is_not_undead(self, self_pos, obj, entity)
 	return not entity or not entity.harmed_by_heal
 end
 
 wither_def._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("entity", is_not_undead,
+	mcl_mobs.build_retaliation_target_rule(nil, nil, nil),
+	mcl_mobs.build_nearest_target_rule("entity", is_not_undead,
 					    nil, nil, nil),
 }
 
-mcl_mobs.register_mob ("mobs_mc:wither", wither_def)
+mcl_mobs.register_mob("mobs_mc:wither", wither_def)
 
 ------------------------------------------------------------------------
 -- Wither Skull.
@@ -812,7 +812,7 @@ local wither_rose_soil = {
 	"mcl_lush_caves:moss",
 }
 
-local function spawn_wither_rose (obj)
+local function spawn_wither_rose(obj)
 	local n = core.find_node_near(obj:get_pos(),2,wither_rose_soil)
 	if n then
 		local p = vector.offset(n,0,1,0)
@@ -849,67 +849,67 @@ local skull_def = {
 		local pos = vector.new(self.object:get_pos())
 		if mcl_vars.difficulty >= 2 then
 			local duration = mcl_vars.difficulty == 2 and 10 or 40
-			mcl_potions.give_effect_by_level ("withering", player, 2,
+			mcl_potions.give_effect_by_level("withering", player, 2,
 							  duration)
 		end
-		mcl_util.deal_damage (player, 8.0, {
+		mcl_util.deal_damage(player, 8.0, {
 			source = self._shooter,
 			direct = self.object,
 			type = "wither_skull",
 		})
 		-- This must come before mcl_explosions.explode, which
 		-- is liable to remove this object.
-		local v = self.object:get_velocity ()
+		local v = self.object:get_velocity()
 		v.y = 0
-		local dir = vector.normalize (v)
-		mcl_explosions.explode (pos, 1, self._get_explosioninfo(), self.object, self._shooter)
+		local dir = vector.normalize(v)
+		mcl_explosions.explode(pos, 1, self._get_explosioninfo(), self.object, self._shooter)
 		if player:get_hp() <= 0 then
 			local shooter = self._shooter:get_luaentity()
 			if shooter then
-				shooter:heal_mob (5)
+				shooter:heal_mob(5)
 			end
 			spawn_wither_rose(player)
 		else
-			mcl_player.player_knockback (player, self.object, dir, nil, 8.0)
+			mcl_player.player_knockback(player, self.object, dir, nil, 8.0)
 		end
 	end,
 
 	hit_mob = function(self, mob)
-		local pos = vector.new (self.object:get_pos())
+		local pos = vector.new(self.object:get_pos())
 		if mcl_vars.difficulty >= 2 then
 			local duration = mcl_vars.difficulty == 2 and 10 or 40
-			mcl_potions.give_effect_by_level ("withering", mob, 2,
+			mcl_potions.give_effect_by_level("withering", mob, 2,
 							  duration)
 		end
-		mcl_util.deal_damage (mob, 8.0, {
+		mcl_util.deal_damage(mob, 8.0, {
 			source = self._shooter,
 			direct = self.object,
 			type = "wither_skull",
 		})
-		local v = self.object:get_velocity ()
+		local v = self.object:get_velocity()
 		v.y = 0
-		local dir = vector.normalize (v)
-		mcl_explosions.explode (pos, 1, self._get_explosioninfo(), self.object, self._shooter)
+		local dir = vector.normalize(v)
+		mcl_explosions.explode(pos, 1, self._get_explosioninfo(), self.object, self._shooter)
 		local l = mob:get_luaentity()
 		if l and l.health - 8 <= 0 then
 			local shooter = self._shooter:get_luaentity()
 			if shooter then
-				shooter:heal_mob (5)
+				shooter:heal_mob(5)
 			end
 			spawn_wither_rose(mob)
 		end
 		if l then
-			l:projectile_knockback (1, dir)
+			l:projectile_knockback(1, dir)
 		end
 	end,
 	hit_node = function(self, pos)
-		mcl_explosions.explode (pos, 1, self._get_explosioninfo(), self.object, self._shooter)
+		mcl_explosions.explode(pos, 1, self._get_explosioninfo(), self.object, self._shooter)
 	end
 }
 
 mcl_mobs.register_arrow("mobs_mc:wither_skull", skull_def)
 
-local strong_skull_def = table.copy (skull_def)
+local strong_skull_def = table.copy(skull_def)
 strong_skull_def.velocity = 12
 strong_skull_def.redirectable = true
 strong_skull_def._get_explosioninfo = function() return {
@@ -929,4 +929,4 @@ strong_skull_def.textures = {
 mcl_mobs.register_arrow("mobs_mc:wither_skull_strong", strong_skull_def)
 
 --Spawn egg
-mcl_mobs.register_egg ("mobs_mc:wither", S("Wither"), "#4f4f4f", "#4f4f4f", 0, true)
+mcl_mobs.register_egg("mobs_mc:wither", S("Wither"), "#4f4f4f", "#4f4f4f", 0, true)

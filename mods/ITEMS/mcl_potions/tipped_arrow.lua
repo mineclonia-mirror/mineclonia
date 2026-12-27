@@ -16,7 +16,7 @@ function mcl_potions.register_arrow(name, desc, color, def)
 	local tt = def._tt or ""
 	local groups = {ammo=1, ammo_bow=1, ammo_crossbow=1, brewitem=1, tipped_arrow = 1, _mcl_potion=1}
 	if def.nocreative then groups.not_in_creative_inventory = 1 end
-	core.register_craftitem(":" .. id.."_arrow", table.merge (arrow_def, {
+	core.register_craftitem(":" .. id.."_arrow", table.merge(arrow_def, {
 		description = desc,
 		_tt_help = arrow_tt .. "\n" .. tt,
 		_dynamic_tt = def._dynamic_tt,
@@ -36,24 +36,24 @@ function mcl_potions.register_arrow(name, desc, color, def)
 	}))
 
 	local ARROW_ENTITY = table.copy(core.registered_entities["mcl_bows:arrow_entity"])
-	ARROW_ENTITY.initial_properties.textures = arrow_image (color, 100)
+	ARROW_ENTITY.initial_properties.textures = arrow_image(color, 100)
 	ARROW_ENTITY._itemstring = id.."_arrow"
 
-	function ARROW_ENTITY:_extra_hit_func (obj)
+	function ARROW_ENTITY:_extra_hit_func(obj)
 		local potency, plus = 0, 0
 		if def._effect_list then
 		local ef_level
 		local dur
 
 		for name, details in pairs(def._effect_list) do
-			ef_level = mcl_potions.level_from_details (details, potency)
-			dur = mcl_potions.duration_from_details (details, potency,
+			ef_level = mcl_potions.level_from_details(details, potency)
+			dur = mcl_potions.duration_from_details(details, potency,
 								 plus,
 								 mcl_potions.TIPPED_FACTOR)
 			mcl_potions.give_effect_by_level(name, obj, ef_level, dur)
 		end
 		end
-		if def.custom_effect then def.custom_effect (obj, potency+1, nil, self._shooter) end
+		if def.custom_effect then def.custom_effect(obj, potency+1, nil, self._shooter) end
 	end
 
 	core.register_entity(":"..id.."_arrow_entity", ARROW_ENTITY)

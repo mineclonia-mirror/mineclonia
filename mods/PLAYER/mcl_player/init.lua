@@ -20,7 +20,7 @@ local tpl_playerinfo = {
 	is_swimming = false,
 	nodes = {},
 	inventory_formspecs = {},
-	joinplayer_done = false, --will be set to true in _mcl_autogroup (last mod) on_joinplayer
+	joinplayer_done = false, --will be set to true in _mcl_autogroup(last mod) on_joinplayer
 }
 
 local nodeinfo_pos = { --offset positions of the "nodeinfo" nodes.
@@ -96,7 +96,7 @@ local connected_player_cache = {}
 local iterator_idx
 local iterator_coordtype
 
-local function connected_players_iterator ()
+local function connected_players_iterator()
 	local player
 	repeat
 		player = connected_player_cache[iterator_idx]
@@ -104,11 +104,11 @@ local function connected_players_iterator ()
 			return nil
 		end
 		iterator_idx = iterator_idx + 1
-	until player[1]:is_valid ()
+	until player[1]:is_valid()
 	return player[1], player[iterator_coordtype]
 end
 
-function mcl_player.iterate_connected_players (attached)
+function mcl_player.iterate_connected_players(attached)
 	iterator_idx = 1
 	iterator_coordtype = attached and 3 or 2
 	return connected_players_iterator
@@ -123,10 +123,10 @@ core.register_globalstep(function(dtime)
 				func(player, dtime)
 			end
 		end
-		table.insert (connected_player_cache, {
+		table.insert(connected_player_cache, {
 			player,
-			player:get_pos (),
-			mcl_attachments.get_attachment_pos (player),
+			player:get_pos(),
+			mcl_attachments.get_attachment_pos(player),
 		})
 	end
 
@@ -159,7 +159,7 @@ mcl_player.register_globalstep_slow(function(player)
 	-- if swimming, check the feet node instead, because the head node will be above the player when swimming
 	local ndef = core.registered_nodes[mcl_player.players[player].nodes.head]
 	if mcl_player.players[player].is_swimming
-		or mcl_serverplayer.in_singleheight_pose (player) then
+		or mcl_serverplayer.in_singleheight_pose(player) then
 		ndef = core.registered_nodes[mcl_player.players[player].nodes.feet]
 	end
 	if ndef
@@ -179,7 +179,7 @@ end)
 
 -- Change the fall damage dealt depending on the block the player landed on or leaping status effect
 mcl_damage.register_modifier(function(obj, damage, reason)
-	if obj:is_player () and mcl_serverplayer.is_csm_capable (obj) then
+	if obj:is_player() and mcl_serverplayer.is_csm_capable(obj) then
 		return
 	end
 	if reason.type == "fall" then
@@ -216,16 +216,16 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 	end
 end, -200)
 
-function mcl_player.player_knockback (player, hitter, dir, tool_capabilities, damage)
+function mcl_player.player_knockback(player, hitter, dir, tool_capabilities, damage)
 	local knockback = 1
 
 	if hitter and hitter:is_valid() then
-		local wielditem = mcl_util.get_wielditem (hitter)
+		local wielditem = mcl_util.get_wielditem(hitter)
 		knockback = knockback
-			+ mcl_enchanting.get_enchantment (wielditem,
+			+ mcl_enchanting.get_enchantment(wielditem,
 							  "knockback")
 		knockback = knockback
-			+ mcl_util.get_additional_knockback (hitter)
+			+ mcl_util.get_additional_knockback(hitter)
 	end
 
 	-- Throwables should always deal knockback.
@@ -256,11 +256,11 @@ function mcl_player.player_knockback (player, hitter, dir, tool_capabilities, da
 			end
 		end
 
-		local velocity = player:get_velocity ()
+		local velocity = player:get_velocity()
 		local standing
 			= velocity.y < 0.2 and velocity.y > -0.2 -- Very dubious test.
 		local knockback
-			= mcl_util.calculate_knockback (
+			= mcl_util.calculate_knockback(
 				velocity,
 				knockback * 0.5 * (1 - (amount_of_netherite_pieces * 0.1)),
 				0,
@@ -268,11 +268,11 @@ function mcl_player.player_knockback (player, hitter, dir, tool_capabilities, da
 				dir.x,
 				dir.z
 			)
-		if not mcl_serverplayer.is_csm_capable (player) then
-			local delta = vector.subtract (knockback, velocity)
-			player:add_velocity (delta)
+		if not mcl_serverplayer.is_csm_capable(player) then
+			local delta = vector.subtract(knockback, velocity)
+			player:add_velocity(delta)
 		else
-			mcl_serverplayer.send_knockback (player, knockback)
+			mcl_serverplayer.send_knockback(player, knockback)
 		end
 	end
 end
@@ -294,7 +294,7 @@ core.register_on_punchplayer(function(player, hitter, time_from_last_punch, tool
 		dir = vector.divide(dir, d)
 	end
 
-	mcl_player.player_knockback (player, hitter, dir, tool_capabilities, damage)
+	mcl_player.player_knockback(player, hitter, dir, tool_capabilities, damage)
 end)
 
 -- Each player's influence on this metric is cumulative with those of
@@ -304,7 +304,7 @@ end)
 local old_gametime = nil
 local gametime_timeout = 1
 
-core.register_globalstep (function (dtime)
+core.register_globalstep(function(dtime)
 		local increment_by
 		gametime_timeout = gametime_timeout + dtime
 		if gametime_timeout < 1 then
@@ -312,7 +312,7 @@ core.register_globalstep (function (dtime)
 		end
 		gametime_timeout = 0
 		-- Respect time_speed.
-		local gametime = math.floor (core.get_timeofday () * 24000)
+		local gametime = math.floor(core.get_timeofday() * 24000)
 		if not old_gametime then
 			old_gametime = gametime
 			return
@@ -324,13 +324,13 @@ core.register_globalstep (function (dtime)
 			increment_by = gametime - old_gametime
 		end
 		old_gametime = gametime
-		for player in mcl_util.connected_players () do
-			local pos = player:get_pos ()
-			mcl_worlds.tick_chunk_inhabited_time (pos, player, increment_by)
+		for player in mcl_util.connected_players() do
+			local pos = player:get_pos()
+			mcl_worlds.tick_chunk_inhabited_time(pos, player, increment_by)
 		end
 end)
 
-function mcl_player.set_inventory_formspec (player, formspec, priority)
+function mcl_player.set_inventory_formspec(player, formspec, priority)
 	local playerdata = mcl_player.players[player]
 	if not playerdata then -- The player has already left.
 		return
@@ -339,14 +339,14 @@ function mcl_player.set_inventory_formspec (player, formspec, priority)
 	formspecs[priority] = formspec
 	local best, priority
 
-	for k, formspec in pairs (formspecs) do
+	for k, formspec in pairs(formspecs) do
 		if not best or k > priority then
 			best = formspec
 			priority = k
 		end
 	end
 	if best then
-		player:set_inventory_formspec (best)
+		player:set_inventory_formspec(best)
 	end
 end
 
@@ -361,20 +361,20 @@ end
 -- gets reinterpreted as a "place" interaction.
 local default_node_punch = core.node_punch
 function core.node_punch(pos, node, player, pointed_thing)
-	local pname = player:get_player_name ()
-	local pinfo = core.get_player_window_information (pname)
+	local pname = player:get_player_name()
+	local pinfo = core.get_player_window_information(pname)
 	if pinfo and pinfo.touch_controls then
-		local itemstack = player:get_wielded_item ()
-		local itemdef = itemstack:get_definition ()
+		local itemstack = player:get_wielded_item()
+		local itemdef = itemstack:get_definition()
 		if itemdef and itemdef._mcl_emulate_rightclick then
 			if pointed_thing and pointed_thing.type == "node" then
-				local meta = core.get_meta (pos)
-				local fs = meta:get_string ("formspec")
+				local meta = core.get_meta(pos)
+				local fs = meta:get_string("formspec")
 				if fs ~= "" then
 					core.show_formspec(pname, node.name, fs)
 				end
 			end
-			local rc = mcl_util.call_on_rightclick (itemstack, player, pointed_thing)
+			local rc = mcl_util.call_on_rightclick(itemstack, player, pointed_thing)
 			if rc then
 				player:set_wielded_item(rc)
 			end

@@ -33,12 +33,12 @@ local elytra_entity = {
 	_safe_fall_distance = 3.0,
 }
 
-local function horiz_collision (moveresult)
-	for _, item in ipairs (moveresult.collisions) do
+local function horiz_collision(moveresult)
+	for _, item in ipairs(moveresult.collisions) do
 		if item.axis == "x" or item.axis == "z" then
 			-- Exclude ignore nodes from collision detection.
 			if item.type ~= "node"
-				or core.get_node_or_nil (item.node_pos) then
+				or core.get_node_or_nil(item.node_pos) then
 				return true, item.old_velocity, item.new_velocity
 			end
 		end
@@ -51,14 +51,14 @@ function elytra_entity:rotate()
 	local pitch = -player:get_look_vertical()
 	local yaw = player:get_look_horizontal()
 	local rot = vector.new(pitch, yaw, 0)
-	self.object:set_rotation (rot)
+	self.object:set_rotation(rot)
 end
 
 function elytra_entity:attach(player)
 	local player_v = player:get_velocity()
 	mcl_player.players[player].elytra.active = true
 	self.object:set_velocity(player_v)
-	player:set_attach (self.object, "", vector.zero(), vector.zero())
+	player:set_attach(self.object, "", vector.zero(), vector.zero())
 	self.driver = player
 end
 
@@ -70,30 +70,30 @@ function elytra_entity:remove(player)
 end
 
 function elytra_entity:detach(player)
-	local v = self.object:get_velocity ()
+	local v = self.object:get_velocity()
 	if v then
-		player:add_velocity (v)
+		player:add_velocity(v)
 	end
-	self:remove (player)
-	player:set_detach ()
+	self:remove(player)
+	player:set_detach()
 end
 
 function elytra_entity:check_horiz_collision(moveresult)
 	local player = self.driver
 	local elytra = mcl_player.players[player].elytra
-	local damage_immune = math.max (self._damage_immune - 1, 0)
+	local damage_immune = math.max(self._damage_immune - 1, 0)
 	self._damage_immune = damage_immune
 
 	local old, new
-	self._horiz_collision, old, new = horiz_collision (moveresult)
+	self._horiz_collision, old, new = horiz_collision(moveresult)
 
 	-- Apply "kinetic damage" when the player collides
 	-- with a wall while fall flying.
 	if elytra.active and self._horiz_collision then
 		if old and new then
-			local diff = math.abs (vector.length (old) - vector.length (new))
+			local diff = math.abs(vector.length(old) - vector.length(new))
 			if diff >= 6.0 and self._damage_immune == 0 then
-				mcl_damage.damage_player (player, diff * 0.5, {
+				mcl_damage.damage_player(player, diff * 0.5, {
 					type = "fly_into_wall",
 				})
 				self._damage_immune = 10
@@ -120,14 +120,14 @@ function elytra_entity:rocket_boost(dtime)
 			+ (dir.z * ROCKET_BOOST_FORCE - v.z) * 0.5
 			+ v.z
 		elytra.rocketing = elytra.rocketing - dtime
-		local dir = vector.new (dir.x, 0, dir.z)
-		local pos = vector.normalize (dir)
+		local dir = vector.new(dir.x, 0, dir.z)
+		local pos = vector.normalize(dir)
 		local s = pos.x
 		local c = pos.z
 		pos.x = self_pos.x + (c * 0.5 + s * 0.7)
 		pos.y = self_pos.y + 0.3
 		pos.z = self_pos.z + (c * 0.7 - s * 0.5)
-		core.add_particle ({
+		core.add_particle({
 			pos = pos,
 			expirationtime = 1.0,
 			texture = "mcl_bows_rocket_particle.png^[colorize:#bc7a57:127",
@@ -144,8 +144,8 @@ function elytra_entity:riptide_boost(dtime)
 	local self_pos = player:get_pos()
 	local v = self.object:get_velocity()
 
-	local item = player:get_wielded_item ()
-	local riptide = mcl_enchanting.get_enchantment (item, "riptide")
+	local item = player:get_wielded_item()
+	local riptide = mcl_enchanting.get_enchantment(item, "riptide")
 
 	if elytra.riptide > 0 then
 		v.x = dir.x * BASE_ROCKET_BOOST
@@ -158,8 +158,8 @@ function elytra_entity:riptide_boost(dtime)
 			+ (dir.z * ROCKET_BOOST_FORCE * riptide - v.z) * 0.5
 			+ v.z
 		elytra.riptide = elytra.riptide - dtime
-		local dir = vector.new (dir.x, 0, dir.z)
-		local pos = vector.normalize (dir)
+		local dir = vector.new(dir.x, 0, dir.z)
+		local pos = vector.normalize(dir)
 		local s = pos.x
 		local c = pos.z
 		pos.x = self_pos.x + (c * 0.5 + s * 0.7)
@@ -174,18 +174,18 @@ function elytra_entity:consume_durability(dtime)
 	self._timer = self._timer + dtime
 	if self._timer >= 1.0 then
 		local player = self.driver
-		if core.is_creative_enabled (player:get_player_name ()) then
+		if core.is_creative_enabled(player:get_player_name()) then
 			return
 		end
 		local inv = mcl_util.get_inventory(player)
 		local itemstack = inv:get_stack("armor", 3)
-		local durability = mcl_util.calculate_durability (itemstack)
-		local remaining = math.floor ((65536 - itemstack:get_wear ())
+		local durability = mcl_util.calculate_durability(itemstack)
+		local remaining = math.floor((65536 - itemstack:get_wear())
 			* durability / 65536)
 
 		if remaining == 1 then
 			self:detach(player)
-			mcl_armor.disable_elytra (itemstack)
+			mcl_armor.disable_elytra(itemstack)
 		else
 			mcl_util.use_item_durability(itemstack, 1)
 			inv:set_stack("armor", 3, itemstack)
@@ -195,12 +195,12 @@ function elytra_entity:consume_durability(dtime)
 	end
 end
 
-function elytra_entity:step_fall_flying (dtime)
+function elytra_entity:step_fall_flying(dtime)
 	local player = self.driver
 	local v = self.object:get_velocity()
 	if not v then
 		-- The object was unloaded??
-		self:detach (player)
+		self:detach(player)
 		return
 	end
 
@@ -221,9 +221,9 @@ function elytra_entity:step_fall_flying (dtime)
 
 	local dir = player:get_look_dir()
 	local pitch = player:get_look_vertical()
-	local horiz = math.sqrt (dir.x * dir.x + dir.z * dir.z)
-	local movement = math.sqrt (v.x * v.x + v.z * v.z)
-	local incline = math.cos (pitch)
+	local horiz = math.sqrt(dir.x * dir.x + dir.z * dir.z)
+	local movement = math.sqrt(v.x * v.x + v.z * v.z)
+	local incline = math.cos(pitch)
 	local v_movement = incline * incline
 
 	-- Vy(n) = (Vy(n - 1) + a) + (Vy(n - 1) + a) * (b * c)
@@ -260,7 +260,7 @@ function elytra_entity:step_fall_flying (dtime)
 	end
 	-- Arrest horizontal movement when moving upward.
 	if horiz > 0.0 and pitch < 0.0 then
-		local arrest = movement * -math.sin (pitch)
+		local arrest = movement * -math.sin(pitch)
 			* FALL_FLYING_DRAG_ASCENT
 		v.x = v.x + -dir.x * arrest / horiz * h_factor
 		v.y = v.y + arrest * FALL_FLYING_ACC_DESCENT * a_factor
@@ -285,7 +285,7 @@ function elytra_entity:underwater()
 	local liquid_type = def and (def.liquidtype or def._liquidtype)
 
 	if liquid_type and liquid_type ~= "none" then
-		self:detach (player)
+		self:detach(player)
 		return true
 	end
 	return false
@@ -293,13 +293,13 @@ end
 
 local cid_ignore = core.CONTENT_IGNORE
 
-local function touching_only_ignore (moveresult)
-	for _, item in pairs (moveresult.collisions) do
+local function touching_only_ignore(moveresult)
+	for _, item in pairs(moveresult.collisions) do
 		if item.axis == "y" and item.old_velocity.y < 0 then
 			if item.type ~= "node" then
 				return false
 			else
-				local cid, _, _ = core.get_node_raw (item.node_pos.x,
+				local cid, _, _ = core.get_node_raw(item.node_pos.x,
 								     item.node_pos.y,
 								     item.node_pos.z)
 				if cid ~= cid_ignore then
@@ -311,24 +311,24 @@ local function touching_only_ignore (moveresult)
 	return true
 end
 
-function elytra_entity:check_fall_damage (moveresult)
-	local self_pos = self.object:get_pos ()
+function elytra_entity:check_fall_damage(moveresult)
+	local self_pos = self.object:get_pos()
 	if not self_pos then return end
 	local fall_y = self._last_fall_y or self_pos.y
 	local d = self._fall_distance + (fall_y - self_pos.y)
-	self._fall_distance = math.max (d, 0)
+	self._fall_distance = math.max(d, 0)
 	self._last_fall_y = self_pos.y
 
 	if moveresult.touching_ground
-		and not touching_only_ignore (moveresult) then
+		and not touching_only_ignore(moveresult) then
 		local distance = self._fall_distance
 		if distance > self._safe_fall_distance then
 			local damage = {
 				type = "fall",
 			}
-			if self.driver:is_valid () then
+			if self.driver:is_valid() then
 				local amt = self._fall_distance
-				mcl_damage.damage_player (self.driver, amt, damage)
+				mcl_damage.damage_player(self.driver, amt, damage)
 			end
 		end
 		self._last_fall_y = nil
@@ -349,14 +349,14 @@ function elytra_entity:on_step(dtime, moveresult)
 
 	self:consume_durability(dtime)
 	self:check_horiz_collision(moveresult)
-	if not self:underwater () then
-		self:rotate ()
-		self:check_fall_damage (moveresult)
-		self:step_fall_flying (dtime)
+	if not self:underwater() then
+		self:rotate()
+		self:check_fall_damage(moveresult)
+		self:step_fall_flying(dtime)
 		-- `step_fall_flying' is liable to delete this object.
-		if self.object:is_valid () then
-			self:rocket_boost (dtime)
-			self:riptide_boost (dtime)
+		if self.object:is_valid() then
+			self:rocket_boost(dtime)
+			self:riptide_boost(dtime)
 		end
 	end
 
@@ -373,10 +373,10 @@ end
 
 core.register_entity(":mcl_armor:elytra_entity", elytra_entity)
 
-local function attach_elytra (player, itemstack, self_pos)
+local function attach_elytra(player, itemstack, self_pos)
 	if itemstack then
-		local durability = mcl_util.calculate_durability (itemstack)
-		local remaining = math.floor ((65536 - itemstack:get_wear ())
+		local durability = mcl_util.calculate_durability(itemstack)
+		local remaining = math.floor((65536 - itemstack:get_wear())
 			* durability / 65536)
 		if remaining <= 1 then
 			mcl_title.set(player, "actionbar", { text = S("Elytra is already broken."), color = "white", stay = 30 })
@@ -391,14 +391,14 @@ local function attach_elytra (player, itemstack, self_pos)
 	end
 end
 
-core.register_chatcommand ("attach_elytra", {
+core.register_chatcommand("attach_elytra", {
 	privs = { server = true },
-	func = function (name, _)
-		local player = core.get_player_by_name (name);
+	func = function(name, _)
+		local player = core.get_player_by_name(name);
 		if player then
-			player:set_look_vertical (math.rad (21.0))
-			player:set_look_horizontal (0)
-			attach_elytra (player, nil, player:get_pos ())
+			player:set_look_vertical(math.rad(21.0))
+			player:set_look_horizontal(0)
+			attach_elytra(player, nil, player:get_pos())
 		end
 	end,
 })
@@ -406,8 +406,8 @@ core.register_chatcommand ("attach_elytra", {
 local jump_counters = {}
 local jump_min_interval = 0.1
 
-mcl_player.register_globalstep(function (player)
-	if mcl_serverplayer.is_csm_capable (player) then
+mcl_player.register_globalstep(function(player)
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	local self_pos = player:get_pos()
@@ -446,7 +446,7 @@ mcl_player.register_globalstep(function (player)
 	mcl_player.players[player].is_pressing_jump = player:get_player_control().jump
 
 	if can_fly then
-		attach_elytra (player, itemstack, self_pos)
+		attach_elytra(player, itemstack, self_pos)
 		jump_counters[player] = nil
 	end
 end)

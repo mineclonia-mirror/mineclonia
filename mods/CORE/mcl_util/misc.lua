@@ -67,7 +67,7 @@ else
 	end
 end
 
-local rng = PcgRandom (os.time())
+local rng = PcgRandom(os.time())
 
 function mcl_util.dist_triangular(base, magnitude)
 	local r = 1 / 2147483647
@@ -88,7 +88,7 @@ function mcl_util.get_nodepos(pos)
 	return vector.apply(pos, round_trunc)
 end
 
-function mcl_util.norm_radians (x)
+function mcl_util.norm_radians(x)
 	local x = x % (math.pi * 2)
 	if x >= math.pi then
 		x = x - math.pi * 2
@@ -99,8 +99,8 @@ function mcl_util.norm_radians (x)
 	return x
 end
 
-function mcl_util.calculate_knockback (velocity, factor, resistance, standing, x, z)
-	local factor = factor * (1.0 - math.min (1.0, resistance))
+function mcl_util.calculate_knockback(velocity, factor, resistance, standing, x, z)
+	local factor = factor * (1.0 - math.min(1.0, resistance))
 	if factor <= 1.0e-5 then
 		return vector.zero()
 	end
@@ -111,7 +111,7 @@ function mcl_util.calculate_knockback (velocity, factor, resistance, standing, x
 	v.x = (velocity.x / 2 + (v.x * 20)) * 0.546
 	v.z = (velocity.z / 2 + (v.z * 20)) * 0.546
 	-- Apply vertical force if standing
-	v.y = standing and (math.min (0.4 * 20, velocity.y / 2.0 + factor * 10)) or velocity.y
+	v.y = standing and (math.min(0.4 * 20, velocity.y / 2.0 + factor * 10)) or velocity.y
 	return v
 end
 
@@ -129,13 +129,13 @@ function mcl_util.escape_texture(text)
 end
 
 -- Attribution: https://gist.github.com/jrus/3197011
-local pr = PcgRandom (os.time ())
+local pr = PcgRandom(os.time())
 
-function mcl_util.generate_uuid ()
+function mcl_util.generate_uuid()
     local template ='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'
-    return string.gsub (template, '[xy]', function (c)
-        local v = (c == 'x') and pr:next (0, 0xf) or pr:next (8, 0xb)
-        return string.format ('%x', v)
+    return string.gsub(template, '[xy]', function(c)
+        local v = (c == 'x') and pr:next(0, 0xf) or pr:next(8, 0xb)
+        return string.format('%x', v)
     end)
 end
 
@@ -147,7 +147,7 @@ local sqrt = math.sqrt
 local floor = math.floor
 local mathmax = math.max
 
-local function sieve_of_eratosthenes (x)
+local function sieve_of_eratosthenes(x)
 	if x < 2 then
 		return nil
 	end
@@ -158,7 +158,7 @@ local function sieve_of_eratosthenes (x)
 		sieve[i] = true
 	end
 
-	for i = 2, floor (sqrt (x)) do
+	for i = 2, floor(sqrt(x)) do
 		if sieve[i] then
 			for j = i * i, x, i do
 				sieve[j] = false
@@ -169,17 +169,17 @@ local function sieve_of_eratosthenes (x)
 	return sieve
 end
 
-local function isprime (sieve, value)
+local function isprime(sieve, value)
 	local value = sieve[value]
-	assert (value ~= nil)
+	assert(value ~= nil)
 	return value
 end
 
-local function next_prime (i, sieve)
+local function next_prime(i, sieve)
 	if i % 2 == 0 then
 		i = i + 1
 	end
-	while not isprime (sieve, i) do
+	while not isprime(sieve, i) do
 		i = i + 2
 	end
 	return i
@@ -187,20 +187,20 @@ end
 
 -- https://github.com/pcordes/allspr/blob/f83fe5a866d784de947321a0be140e815249a9e5/lcg.c#L117
 
-local K = 0.5 - sqrt (3) / 6.0
+local K = 0.5 - sqrt(3) / 6.0
 
 -- Return a multiplier (A) and an increment (C) guaranteed to yield a
 -- linear congruential generator with a full period for the provided
 -- modulus M, i.e., one which will yield every number between 0 and (M
 -- - 1) before returning to its original value.
 
-function mcl_util.findlcg (m)
+function mcl_util.findlcg(m)
 	local a, b, c
 	if m <= 6 then
 		b = 0
 		c = 1
 	else
-		local sieve = sieve_of_eratosthenes (m + floor (m / 2))
+		local sieve = sieve_of_eratosthenes(m + floor(m / 2))
 		local divlimit = m
 		-- b must be a multiple of all of m's prime factors
 		-- (so that b+1 may be a valid multiplier as holden by
@@ -209,15 +209,15 @@ function mcl_util.findlcg (m)
 		if m % 2 == 0 then
 			b = 2
 			while divlimit % 2 == 0 do
-				divlimit = floor (divlimit / 2)
+				divlimit = floor(divlimit / 2)
 			end
 		end
 
 		for i = 3, divlimit, 2 do
-			if isprime (sieve, i) and m % i == 0 then
+			if isprime(sieve, i) and m % i == 0 then
 				b = b * i
 				while divlimit % i == 0 do
-					divlimit = floor (divlimit / i)
+					divlimit = floor(divlimit / i)
 				end
 			end
 		end
@@ -230,7 +230,7 @@ function mcl_util.findlcg (m)
 		end
 
 		-- Make sure a isn't too small.
-		while b < sqrt (m) do
+		while b < sqrt(m) do
 			b = b * 7
 		end
 
@@ -239,9 +239,9 @@ function mcl_util.findlcg (m)
 			b = 0
 		end
 
-		c = next_prime (floor (mathmax (5, K * m - 2)), sieve)
+		c = next_prime(floor(mathmax(5, K * m - 2)), sieve)
 		while m % c == 0 do
-			c = next_prime (c + 1, sieve)
+			c = next_prime(c + 1, sieve)
 		end
 	end
 
@@ -249,7 +249,7 @@ function mcl_util.findlcg (m)
 	return a, c, m
 end
 
-function mcl_util.lcg_next (a, c, m, state)
+function mcl_util.lcg_next(a, c, m, state)
 	return (a * state + c) % m
 end
 

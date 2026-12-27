@@ -32,12 +32,12 @@ local function play_eat_anim_sound(user, itemname, hunger_points, item_def, pitc
 end
 
 local function is_player_trying_to_eat(player, keypress)
-	if mcl_serverplayer.is_csm_at_least (player, 1) then
+	if mcl_serverplayer.is_csm_at_least(player, 1) then
 		return false
 	end
 
-	local itemstack = player:get_wielded_item ()
-	local itemname = itemstack:get_name ()
+	local itemstack = player:get_wielded_item()
+	local itemname = itemstack:get_name()
 	if core.get_item_group(itemname, "food") == 0 then
 		return false
 	end
@@ -50,8 +50,8 @@ local function is_player_trying_to_eat(player, keypress)
 		return false
 	end
 
-	local pointed_thing = mcl_util.get_pointed_thing (player, true)
-	local rc = mcl_util.call_on_rightclick (itemstack, player, pointed_thing)
+	local pointed_thing = mcl_util.get_pointed_thing(player, true)
+	local rc = mcl_util.call_on_rightclick(itemstack, player, pointed_thing)
 	if rc then
 		player:set_wielded_item(rc)
 		return false
@@ -71,15 +71,15 @@ local function terminate_eating_state(player)
 	playerphysics.remove_physics_factor(player, "speed", "mcl_hunger:eat_anim")
 end
 
-function mcl_hunger.prevent_eating (player)
+function mcl_hunger.prevent_eating(player)
 	eat_anim_block[player] = true
 	terminate_eating_state(player)
 end
 
 local function check_eat(player)
-	local itemstack = player:get_wielded_item ()
-	local itemname = itemstack:get_name ()
-	local is_full = mcl_hunger.is_player_full (player)
+	local itemstack = player:get_wielded_item()
+	local itemname = itemstack:get_name()
+	local is_full = mcl_hunger.is_player_full(player)
 
 	if is_full and not mcl_hunger.can_eat_when_full(player, itemstack) then
 		return
@@ -105,9 +105,9 @@ local function check_eat(player)
 end
 
 local function check_eat_term(player)
-	local itemstack = player:get_wielded_item ()
-	local itemname = itemstack:get_name ()
-	local pointed_thing = mcl_util.get_pointed_thing (player, true)
+	local itemstack = player:get_wielded_item()
+	local itemname = itemstack:get_name()
+	local pointed_thing = mcl_util.get_pointed_thing(player, true)
 
 	local def = core.registered_items[itemname]
 	local hunger_points = core.get_item_group(itemname, "eatable")
@@ -144,9 +144,9 @@ local function get_sprite_scale(player)
 	}
 end
 
-controls.register_on_hold (function (player, key, _, elapsed_us)
+controls.register_on_hold(function(player, key, _, elapsed_us)
 	if elapsed_us < 200000 then return end
-	if not is_player_trying_to_eat (player, key) then
+	if not is_player_trying_to_eat(player, key) then
 		-- special case. can happen when the player switches the wielded item while eating
 		if key == "RMB" and eat_duration[player] then
 			terminate_eating_state(player)
@@ -158,15 +158,15 @@ controls.register_on_hold (function (player, key, _, elapsed_us)
 	check_eat(player)
 end)
 
-core.register_globalstep (function (dtime)
-	for player, hudid in pairs (eat_anim_hud) do
+core.register_globalstep(function(dtime)
+	for player, hudid in pairs(eat_anim_hud) do
 		if not eat_duration[player] then
 			player:hud_set_flags({wielditem = true})
 			player:hud_remove(hudid)
 			eat_anim_hud[player] = nil
 		end
 	end
-	for player, time in pairs (eat_duration) do
+	for player, time in pairs(eat_duration) do
 		local wielditem = player:get_wielded_item()
 		local itemstackdef = wielditem:get_definition()
 		local wield_image = itemstackdef.wield_image
@@ -194,24 +194,24 @@ core.register_globalstep (function (dtime)
 	end
 end)
 
-controls.register_on_release (function (player, key)
-	if mcl_serverplayer.is_csm_at_least (player, 1) then
+controls.register_on_release(function(player, key)
+	if mcl_serverplayer.is_csm_at_least(player, 1) then
 		return
 	end
 	if key ~= "RMB" then
 		return
 	end
 
-	mcl_hunger.prevent_eating (player)
-	core.after(0, function ()
+	mcl_hunger.prevent_eating(player)
+	core.after(0, function()
 		eat_anim_block[player] = nil
 	end)
 end)
 
-core.register_on_leaveplayer (function (player, _)
+core.register_on_leaveplayer(function(player, _)
 	terminate_eating_state(player)
 end)
 
-core.register_on_dieplayer(function (player)
+core.register_on_dieplayer(function(player)
 	mcl_hunger.prevent_eating(player)
 end)

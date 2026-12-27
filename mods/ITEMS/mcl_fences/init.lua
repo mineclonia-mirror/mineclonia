@@ -131,13 +131,13 @@ local tpl_fence_gates = {
 		meta:set_int("state", 0)
 	end,
 	_mcl_redstone = {
-		connects_to = function (node, dir)
+		connects_to = function(node, dir)
 			return true
 		end,
-		update = function (pos)
-			if mcl_redstone.get_power (pos) ~= 0 then
-				local node = core.get_node (pos)
-				punch_gate (pos, node)
+		update = function(pos)
+			if mcl_redstone.get_power(pos) ~= 0 then
+				local node = core.get_node(pos)
+				punch_gate(pos, node)
 			end
 		end,
 		init = function() end,
@@ -181,13 +181,13 @@ local tpl_fence_gates_open = {
 		punch_gate(pos, node)
 	end,
 	_mcl_redstone = {
-		connects_to = function (node, dir)
+		connects_to = function(node, dir)
 			return true
 		end,
-		update = function (pos)
-			if mcl_redstone.get_power (pos) == 0 then
-				local node = core.get_node (pos)
-				punch_gate (pos, node)
+		update = function(pos)
+			if mcl_redstone.get_power(pos) == 0 then
+				local node = core.get_node(pos)
+				punch_gate(pos, node)
 			end
 		end,
 		init = function() end,
@@ -259,7 +259,7 @@ function mcl_fences.register_fence_gate_def(name, definitions)
 	opendefinitions.inventory_image = nil
 	opendefinitions.wield_image = nil
 	opendefinitions._mcl_burntime = nil
-	opendefinitions.groups = table.copy (definitions.groups)
+	opendefinitions.groups = table.copy(definitions.groups)
 	opendefinitions._pathfinding_class = "OPEN"
 
 	opendefinitions.groups.not_in_creative_inventory = 1

@@ -178,7 +178,7 @@ local function attempt_spawning_trial_mob(pos, meta, is_ominous)
 		if is_in_eyesight_of_spawner(pos, spawn_attempt_pos) then
 			local mob_name = meta:get_string("mob")
 			if not mob_name or mob_name == "" then
-				core.log ("warning", "[mcl_trial_spawners] Mobs name is invalid")
+				core.log("warning", "[mcl_trial_spawners] Mobs name is invalid")
 			end
 			local sdata
 			if mob_name == "mobs_mc:baby_zombie" then
@@ -475,8 +475,8 @@ local tpl = {
 	_mcl_hardness = 50,
 	_mcl_blast_resitance = 50,
 	on_construct = function(pos)
-		local timer = core.get_node_timer (pos)
-		timer:start (1)
+		local timer = core.get_node_timer(pos)
+		timer:start(1)
 
 		local meta = core.get_meta(pos)
 

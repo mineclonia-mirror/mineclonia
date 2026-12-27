@@ -281,7 +281,7 @@ core.register_abm({
 	catch_up = false,
 	action = function(pos)
 		if mcl_vars.enable_fire then return end
-		core.remove_node (pos)
+		core.remove_node(pos)
 	end,
 })
 

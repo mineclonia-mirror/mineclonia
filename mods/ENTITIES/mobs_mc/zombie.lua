@@ -45,8 +45,8 @@ local drops_common = {
 	},
 }
 
-local drops_zombie = table.copy (drops_common)
-table.insert (drops_zombie, {
+local drops_zombie = table.copy(drops_common)
+table.insert(drops_zombie, {
 	name = "mcl_heads:zombie",
 	chance = 1,
 	min = 0,
@@ -58,7 +58,7 @@ table.insert (drops_zombie, {
 -- Zombie.
 ------------------------------------------------------------------------
 
-local zombie = table.merge (posing_humanoid, {
+local zombie = table.merge(posing_humanoid, {
 	description = S("Zombie"),
 	type = "monster",
 	_spawn_category = "monster",
@@ -73,7 +73,7 @@ local zombie = table.merge (posing_humanoid, {
 	head_pitch_multiplier = -1,
 	wears_armor = "no_pickup",
 	_head_armor_bone = "head",
-	_head_armor_position = vector.new (0, 4.25, 0),
+	_head_armor_position = vector.new(0, 4.25, 0),
 	_head_armor_visual_scale = 1.2,
 	armor_drop_probability = {
 		head = 0.085,
@@ -223,31 +223,31 @@ local zombie_poses = {
 	aggressive = {
 		["arm.left.001"] = {
 			nil,
-			vector.new (90, -70, -89),
+			vector.new(90, -70, -89),
 			nil,
 		},
 		["arm.right.001"] = {
 			nil,
-			vector.new (90, -70, -89),
+			vector.new(90, -70, -89),
 			nil,
 		},
 	},
 }
 
-mcl_mobs.define_composite_pose (zombie_poses, "jockey", {
+mcl_mobs.define_composite_pose(zombie_poses, "jockey", {
 	["leg.right"] = {
 		nil,
-		vector.new (-110, 35, 0),
+		vector.new(-110, 35, 0),
 	},
 	["leg.left"] = {
 		nil,
-		vector.new (-110, -35, 0),
+		vector.new(-110, -35, 0),
 	},
 })
 
 zombie._arm_poses = zombie_poses
 
-function zombie:select_arm_pose ()
+function zombie:select_arm_pose()
 	local basic_pose = "default"
 
 	if self.attack
@@ -266,28 +266,28 @@ end
 -- Zombie mechanics.
 ------------------------------------------------------------------------
 
-function zombie:validate_attribute (field, value)
+function zombie:validate_attribute(field, value)
 	if value == nil then
 		value = 0.0
 	end
 
 	if field == "_spawn_reinforcements_chance" then
-		return math.min (1, math.max (0, value))
+		return math.min(1, math.max(0, value))
 	else
-		return mob_class.validate_attribute (self, field, value)
+		return mob_class.validate_attribute(self, field, value)
 	end
 end
 
-function zombie:zombie_post_spawn ()
-	self:set_physics_factor_base ("_spawn_reinforcements_chance", math.random () * 0.1)
+function zombie:zombie_post_spawn()
+	self:set_physics_factor_base("_spawn_reinforcements_chance", math.random() * 0.1)
 end
 
-local CHICKEN_ATTACHMENT_POS = vector.new (0, 1.76, 0)
+local CHICKEN_ATTACHMENT_POS = vector.new(0, 1.76, 0)
 
-function zombie:find_chicken ()
-	local self_pos = self.object:get_pos ()
-	for object in core.objects_inside_radius (self_pos, 8) do
-		local entity = object:get_luaentity ()
+function zombie:find_chicken()
+	local self_pos = self.object:get_pos()
+	for object in core.objects_inside_radius(self_pos, 8) do
+		local entity = object:get_luaentity()
 		if entity and entity.name == "mobs_mc:chicken"
 			and not entity.dead
 			and not entity._jockey_rider then
@@ -297,50 +297,50 @@ function zombie:find_chicken ()
 	return nil
 end
 
-function zombie:on_spawn ()
-	local self_pos = self.object:get_pos ()
-	local mob_factor = mcl_worlds.get_special_difficulty (self_pos)
+function zombie:on_spawn()
+	local self_pos = self.object:get_pos()
+	local mob_factor = mcl_worlds.get_special_difficulty(self_pos)
 	-- Enable picking up armor for a random subset of
 	-- skeletons.
-	if math.random () < 0.55 * mob_factor then
+	if math.random() < 0.55 * mob_factor then
 		self.wears_armor = true
 		self.can_wield_items = true
 	end
-	self:generate_default_equipment (mob_factor, true, true)
-	if mcl_util.is_halloween ()
+	self:generate_default_equipment(mob_factor, true, true)
+	if mcl_util.is_halloween()
 		and self.armor_list.head == ""
-		and math.random () < 0.25 then
-		if math.random () < 0.1 then
+		and math.random() < 0.25 then
+		if math.random() < 0.1 then
 			self.armor_list.head = "mcl_farming:pumpkin_face_light"
 		else
 			self.armor_list.head = "mcl_farming:pumpkin_face"
 		end
-		self:set_armor_texture ()
+		self:set_armor_texture()
 	end
 
 	-- Randomize initial attributes.
-	self:add_physics_factor ("knockback_resistance",
+	self:add_physics_factor("knockback_resistance",
 				 "mobs_mc:zombie_knockback_resistance",
-				 math.random () * 0.05, "add")
-	local d = mob_factor * 1.5 * math.random ()
+				 math.random() * 0.05, "add")
+	local d = mob_factor * 1.5 * math.random()
 	if d > 1.0 then
-		self:add_physics_factor ("view_range", "mobs_mc:zombie_view_range_bonus",
+		self:add_physics_factor("view_range", "mobs_mc:zombie_view_range_bonus",
 					 d, "add_multiplied_total")
-		self:add_physics_factor ("tracking_distance", "mobs_mc:zombie_tracking_distance_bonus",
+		self:add_physics_factor("tracking_distance", "mobs_mc:zombie_tracking_distance_bonus",
 					 d, "add_multiplied_total")
 	end
-	if math.random () < mob_factor * 0.05 then
-		local chance = math.random () * 0.25 + 0.5
-		self:add_physics_factor ("_spawn_reinforcements_chance",
+	if math.random() < mob_factor * 0.05 then
+		local chance = math.random() * 0.25 + 0.5
+		self:add_physics_factor("_spawn_reinforcements_chance",
 					 "mobs_mc:zombie_spawn_reinforcements_chance",
 					 chance, "add")
 		-- https://bugs.mojang.com/browse/MC-219981:
 		-- reinforcement-spawning zombies are supposed to
 		-- receive a health bonus but it does not affect their
 		-- current health.
-		local health = math.random () * 3.0 + 1.0
+		local health = math.random() * 3.0 + 1.0
 		self._zombie_health_bonus = health
-		self.object:set_properties ({
+		self.object:set_properties({
 			hp_max = 20 + 20 * self._zombie_health_bonus,
 		})
 
@@ -348,42 +348,42 @@ function zombie:on_spawn ()
 		self._can_break_doors = true
 	end
 	if not self._no_chicken_jockeys then
-		if self.child and math.random (100) <= 5 then
-			local chicken = self:find_chicken ()
+		if self.child and math.random(100) <= 5 then
+			local chicken = self:find_chicken()
 			if chicken then
-				self:jock_to_existing (chicken, "", CHICKEN_ATTACHMENT_POS)
-				local entity = chicken:get_luaentity ()
+				self:jock_to_existing(chicken, "", CHICKEN_ATTACHMENT_POS)
+				local entity = chicken:get_luaentity()
 				entity._is_chicken_jockey = true
 			end
-		elseif self.child and math.random (100) <= 5 then
-			local chicken = self:jock_to ("mobs_mc:chicken", CHICKEN_ATTACHMENT_POS)
+		elseif self.child and math.random(100) <= 5 then
+			local chicken = self:jock_to("mobs_mc:chicken", CHICKEN_ATTACHMENT_POS)
 			if chicken then
-				local entity = chicken:get_luaentity ()
+				local entity = chicken:get_luaentity()
 				entity._is_chicken_jockey = true
 			end
 		end
 	end
-	self:zombie_post_spawn ()
+	self:zombie_post_spawn()
 end
 
-function zombie:mob_activate (staticdata, dtime)
-	if not posing_humanoid.mob_activate (self, staticdata, dtime) then
+function zombie:mob_activate(staticdata, dtime)
+	if not posing_humanoid.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self._visited_pois = {}
 	if self._zombie_health_bonus then
-		self.object:set_properties ({
+		self.object:set_properties({
 			hp_max = 20 + 20 * self._zombie_health_bonus,
 		})
 	end
 	if self.child then
-		self:add_physics_factor ("movement_speed", "mobs_mc:baby_zombie_speed",
+		self:add_physics_factor("movement_speed", "mobs_mc:baby_zombie_speed",
 						0.5, "add_multiplied_base")
 	end
 	return true
 end
 
-function zombie:step_drowning (_)
+function zombie:step_drowning(_)
 	return
 end
 
@@ -394,24 +394,24 @@ end
 local DOOR_BREAK_TIME = 12
 
 -- Zombies should not close broken doors.
-function zombie:gwp_memorize_door (door_node)
+function zombie:gwp_memorize_door(door_node)
 end
 
-function zombie:gwp_close_memorized_doors ()
+function zombie:gwp_close_memorized_doors()
 end
 
-function zombie:check_jump (self_pos, moveresult)
-	if mob_class.check_jump (self, self_pos, moveresult) then
+function zombie:check_jump(self_pos, moveresult)
+	if mob_class.check_jump(self, self_pos, moveresult) then
 		-- Verify that no door is being broken...
 		local door = self._breaking_door
 		if door then
-			local above = vector.offset (door, 0, 1, 0)
-			local below = vector.offset (door, 0, -1, 0)
-			for _, item in pairs (moveresult.collisions) do
+			local above = vector.offset(door, 0, 1, 0)
+			local below = vector.offset(door, 0, -1, 0)
+			for _, item in pairs(moveresult.collisions) do
 				if item.type == "node"
-					and (vector.equals (above, item.node_pos)
-						or vector.equals (door, item.node_pos)
-						or vector.equals (below, item.node_pos)) then
+					and (vector.equals(above, item.node_pos)
+						or vector.equals(door, item.node_pos)
+						or vector.equals(below, item.node_pos)) then
 					return false
 				end
 			end
@@ -422,24 +422,24 @@ function zombie:check_jump (self_pos, moveresult)
 	return false
 end
 
-function zombie:do_custom (dtime)
-	posing_humanoid.do_custom (self, dtime)
+function zombie:do_custom(dtime)
+	posing_humanoid.do_custom(self, dtime)
 	local t = self._zombie_punch_animation_timeout - dtime
-	self._zombie_punch_animation_timeout = math.max (0.0, t)
+	self._zombie_punch_animation_timeout = math.max(0.0, t)
 
 	if self._convert_to then
-		self:step_conversion (dtime)
+		self:step_conversion(dtime)
 	end
 end
 
-function zombie:set_animation (anim, custom_frame)
+function zombie:set_animation(anim, custom_frame)
 	if self._zombie_punch_animation_timeout > 0.0 then
 		anim = "punch"
 	end
-	mob_class.set_animation (self, anim, custom_frame)
+	mob_class.set_animation(self, anim, custom_frame)
 end
 
-function zombie:gwp_open_door (door_node, nodedef, dtime)
+function zombie:gwp_open_door(door_node, nodedef, dtime)
 	if self._breaking_door == nil then
 		self._breaking_door = door_node
 		self._door_break_time = 0
@@ -447,88 +447,88 @@ function zombie:gwp_open_door (door_node, nodedef, dtime)
 	end
 end
 
-function zombie:reset_door_animation (velocity)
-	if vector.length (velocity) > 0.1 then
-		self:set_animation ("walk")
+function zombie:reset_door_animation(velocity)
+	if vector.length(velocity) > 0.1 then
+		self:set_animation("walk")
 	else
-		self:set_animation ("stand")
+		self:set_animation("stand")
 	end
 end
 
-function zombie:break_door_step (door_node, dtime, velocity)
+function zombie:break_door_step(door_node, dtime, velocity)
 	local t = self._door_break_time + dtime
 	self._door_break_time = t
 	self.ai_idle_time = 0
 
-	if t >= DOOR_BREAK_TIME and not core.is_protected (door_node, "") then
-		core.dig_node (door_node)
-		core.sound_play ("default_dig_choppy", {
+	if t >= DOOR_BREAK_TIME and not core.is_protected(door_node, "") then
+		core.dig_node(door_node)
+		core.sound_play("default_dig_choppy", {
 			pos = door_node,
 			gain = 0.5,
 		})
 		self._breaking_door = nil
 		self._door_break_time = nil
 		self._door_break_progress = nil
-		self:set_animation ("walk")
+		self:set_animation("walk")
 	else
-		local progress = math.floor (t / 12 * 10)
+		local progress = math.floor(t / 12 * 10)
 		if progress ~= self._door_break_progress then
 			self._door_break_progress = progress
-			core.sound_play ("mobs_mc_zombie_door_break", {
+			core.sound_play("mobs_mc_zombie_door_break", {
 				     pos = door_node,
 				     gain = 0.5,
 			})
 		end
-		self:reset_door_animation (velocity)
-		if math.random (1, 20) == 1
+		self:reset_door_animation(velocity)
+		if math.random(1, 20) == 1
 			and self._current_animation ~= "punch" then
-			self:set_animation ("punch")
+			self:set_animation("punch")
 			self._zombie_punch_animation_timeout = 0.45
 		end
 	end
 end
 
-local function is_closed_wooden_door (pos)
-	local node = core.get_node (pos)
-	return core.get_item_group (node.name, "door") > 0
-		and core.get_item_group (node.name, "door_iron") == 0
-		and not mcl_doors.is_open (pos)
+local function is_closed_wooden_door(pos)
+	local node = core.get_node(pos)
+	return core.get_item_group(node.name, "door") > 0
+		and core.get_item_group(node.name, "door_iron") == 0
+		and not mcl_doors.is_open(pos)
 end
 
-local COS_100_DEG = math.cos (100)
+local COS_100_DEG = math.cos(100)
 
-local function is_moving_away_from_door (self, self_pos, door, velocity)
+local function is_moving_away_from_door(self, self_pos, door, velocity)
 	-- First test that the mob is further away than .5 blocks from
 	-- the center.
-	local dir = vector.subtract (door, self_pos)
+	local dir = vector.subtract(door, self_pos)
 	dir.y = 0
-	if vector.length (dir) < 0.05 then
+	if vector.length(dir) < 0.05 then
 		return false
 	end
 
 	-- Next test that the mob is not moving away from the center
 	-- of the door.
-	dir = vector.normalize (dir)
-	return vector.length (velocity) > 1.0
-		and vector.dot (dir, vector.normalize (velocity)) < -COS_100_DEG
+	dir = vector.normalize(dir)
+	return vector.length(velocity) > 1.0
+		and vector.dot(dir, vector.normalize(velocity)) < -COS_100_DEG
 end
 
-local function horiz_distance (a, b)
+local function horiz_distance(a, b)
 	local dx = a.x - b.x
 	local dz = a.z - b.z
-	return math.sqrt (dx * dx + dz * dz)
+	return math.sqrt(dx * dx + dz * dz)
 end
 
-local function vertical_distance (a, b)
-	return math.abs (a.y - b.y)
+local function vertical_distance(a, b)
+	return math.abs(a.y - b.y)
 end
 
-local door_penalties = table.merge (mob_class.gwp_penalties, {
+local door_penalties = table.merge(mob_class.gwp_penalties, {
 	DOOR_WOOD_CLOSED = 0.0,
 })
 
-function zombie:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function zombie:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	self.can_open_doors
 		= self._can_break_doors and mcl_vars.difficulty == 3
 	if self.can_open_doors then
@@ -541,26 +541,26 @@ function zombie:ai_step (dtime)
 	-- door breaking does not affect line of sight or targeting in
 	-- general, it does suppress pacing until the door is broken.
 	if self._breaking_door then
-		local self_pos = self.object:get_pos ()
-		local floor = vector.offset (self._breaking_door, 0, -0.5, 0)
+		local self_pos = self.object:get_pos()
+		local floor = vector.offset(self._breaking_door, 0, -0.5, 0)
 		local velocity = self._old_velocity
-		if horiz_distance (self_pos, floor) >= 1.25
-			or vertical_distance (self_pos, floor) >= 1.5
-			or not is_closed_wooden_door (self._breaking_door)
-			or is_moving_away_from_door (self, self_pos,
+		if horiz_distance(self_pos, floor) >= 1.25
+			or vertical_distance(self_pos, floor) >= 1.5
+			or not is_closed_wooden_door(self._breaking_door)
+			or is_moving_away_from_door(self, self_pos,
 						self._breaking_door, velocity) then
 			self._breaking_door = nil
 			self._door_break_time = nil
 			self._door_break_progress = nil
 		else
 			local door_node = self._breaking_door
-			self:break_door_step (door_node, dtime, velocity)
+			self:break_door_step(door_node, dtime, velocity)
 		end
 	end
 end
 
-function zombie:get_staticdata_table ()
-	local supertable = mob_class.get_staticdata_table (self)
+function zombie:get_staticdata_table()
+	local supertable = mob_class.get_staticdata_table(self)
 	if supertable then
 		supertable._breaking_door = nil
 		supertable._door_break_progress = nil
@@ -575,16 +575,16 @@ end
 -- Zombie AI.
 ------------------------------------------------------------------------
 
-function zombie:step_conversion (dtime)
+function zombie:step_conversion(dtime)
 	if self._time_submerged > 30 -- After 600 ticks it should no
 				     -- longer be possible for
 				     -- conversion to be forestalled.
-		or self._immersion_depth > self:get_eye_height () then
+		or self._immersion_depth > self:get_eye_height() then
 		self._time_submerged = self._time_submerged + dtime
 		if self._time_submerged > 30 then
 			self.shaking = true
 			if self._time_submerged > 45 then
-				self:replace_with (self._convert_to, true)
+				self:replace_with(self._convert_to, true)
 				return false
 			end
 		end
@@ -594,72 +594,72 @@ function zombie:step_conversion (dtime)
 	end
 end
 
-function zombie:gwp_initialize (targets, range, tolerance, penalties)
+function zombie:gwp_initialize(targets, range, tolerance, penalties)
 	-- Limit the pathfinding distance of zombies to 24, as greater
 	-- values are not sustainable by this Lua pathfinder.
 	if not range or range > 24.0 then
 		range = 24.0
 	end
-	return mob_class.gwp_initialize (self, targets, range, tolerance, penalties)
+	return mob_class.gwp_initialize(self, targets, range, tolerance, penalties)
 end
 
-function zombie:can_spawn_reinforcements (mcl_reason)
+function zombie:can_spawn_reinforcements(mcl_reason)
 	local source = self.attack or mcl_reason.source
-	local entity = source and source:get_luaentity ()
-	return (source and source:is_player ()) or entity and entity.is_mob
+	local entity = source and source:get_luaentity()
+	return (source and source:is_player()) or entity and entity.is_mob
 end
 
-local function is_free_of_living_players (pos, radius)
-	for player in mcl_util.connected_players (pos, radius) do
-		if player:get_hp () > 0 then
+local function is_free_of_living_players(pos, radius)
+	for player in mcl_util.connected_players(pos, radius) do
+		if player:get_hp() > 0 then
 			return false
 		end
 	end
 	return true
 end
 
-local function is_living_entity (object)
+local function is_living_entity(object)
 	if not object then
 		return nil
 	end
 
-	local entity = object:get_luaentity ()
-	return object:is_player () or (entity and entity.is_mob)
+	local entity = object:get_luaentity()
+	return object:is_player() or (entity and entity.is_mob)
 end
 
-function zombie:receive_damage (mcl_reason, damage)
-	if not mob_class.receive_damage (self, mcl_reason, damage) then
+function zombie:receive_damage(mcl_reason, damage)
+	if not mob_class.receive_damage(self, mcl_reason, damage) then
 		return false
 	end
 
 	if mcl_vars.difficulty >= 3 -- Hard
-		and is_living_entity (self.attack or mcl_reason.source)
-		and math.random () < self._spawn_reinforcements_chance
-		and self:can_spawn_reinforcements (mcl_reason) then
+		and is_living_entity(self.attack or mcl_reason.source)
+		and math.random() < self._spawn_reinforcements_chance
+		and self:can_spawn_reinforcements(mcl_reason) then
 		-- Perform 50 attempts to spawn reinforcements on
 		-- positions between 7 to 40 blocks removed on some
 		-- axes.
-		local self_pos = self.object:get_pos ()
-		local node_pos = mcl_util.get_nodepos (self_pos)
+		local self_pos = self.object:get_pos()
+		local node_pos = mcl_util.get_nodepos(self_pos)
 
 		for i = 1, 50 do
-			local dx = math.random (7, 40) * math.random (-1, 1)
-			local dy = math.random (7, 40) * math.random (-1, 1)
-			local dz = math.random (7, 40) * math.random (-1, 1)
-			local pos = vector.offset (node_pos, dx, dy, dz)
+			local dx = math.random(7, 40) * math.random(-1, 1)
+			local dy = math.random(7, 40) * math.random(-1, 1)
+			local dz = math.random(7, 40) * math.random(-1, 1)
+			local pos = vector.offset(node_pos, dx, dy, dz)
 
-			if is_free_of_living_players (pos, 7.0) then
-				local object = mcl_mobs.spawn_abnormally (pos, self._reinforcement_type,
+			if is_free_of_living_players(pos, 7.0) then
+				local object = mcl_mobs.spawn_abnormally(pos, self._reinforcement_type,
 									  nil, "reinforcement")
 				if object then
-					local entity = object:get_luaentity ()
-					self:add_physics_factor ("_spawn_reinforcements_chance",
+					local entity = object:get_luaentity()
+					self:add_physics_factor("_spawn_reinforcements_chance",
 								 "mobs_mc:zombie_reinforcement_caller_attenuation",
 								 -0.05, "add", true)
-					entity:add_physics_factor ("_spawn_reinforcements_chance",
+					entity:add_physics_factor("_spawn_reinforcements_chance",
 								   "mobs_mc:zombie_reinforcement_callee_attenuation",
 								   -0.05, "add", true)
-					entity:receive_attack (self.attack)
+					entity:receive_attack(self.attack)
 				end
 			end
 		end
@@ -667,67 +667,67 @@ function zombie:receive_damage (mcl_reason, damage)
 	return true
 end
 
-local function has_not_visited (poi, self)
-	for _, visited in pairs (self._visited_pois) do
-		if vector.equals (poi.min, visited) then
+local function has_not_visited(poi, self)
+	for _, visited in pairs(self._visited_pois) do
+		if vector.equals(poi.min, visited) then
 			return false
 		end
 	end
 	return true
 end
 
-local function test_proximity_to_poi (a, b)
+local function test_proximity_to_poi(a, b)
 	return (a[3] or math.huge) < (b[3] or math.huge)
 end
 
-function zombie:poi_pacing_target (pos, width, height)
+function zombie:poi_pacing_target(pos, width, height)
 	local candidates = {}
 
 	for i = 1, 10 do
-		local dx = math.random (-width, width)
-		local dy = math.random (-height, height)
-		local dz = math.random (-width, width)
-		local random_node = vector.offset (pos, dx, dy, dz)
-		if mcl_villages.get_poi_heat (random_node) >= 1.0 then
+		local dx = math.random(-width, width)
+		local dy = math.random(-height, height)
+		local dz = math.random(-width, width)
+		local random_node = vector.offset(pos, dx, dy, dz)
+		if mcl_villages.get_poi_heat(random_node) >= 1.0 then
 			local poi, distance
-				= mcl_villages.nearest_poi_in_radius (pos, 10.0,
+				= mcl_villages.nearest_poi_in_radius(pos, 10.0,
 								has_not_visited, self)
-			table.insert (candidates, {
+			table.insert(candidates, {
 				random_node,
 				poi and poi.min,
 				distance,
 			})
 		end
 	end
-	table.sort (candidates, test_proximity_to_poi)
+	table.sort(candidates, test_proximity_to_poi)
 	return #candidates > 0 and candidates[1] or nil
 end
 
-local function zombie_navigate_village (self, self_pos, dtime)
+local function zombie_navigate_village(self, self_pos, dtime)
 	if self._navigating_village then
-		local state = self:poll_navigation_state (self_pos, dtime)
+		local state = self:poll_navigation_state(self_pos, dtime)
 		if state ~= "wait" then
 			local poi = self._navigating_village
-			table.insert (self._visited_pois, poi)
+			table.insert(self._visited_pois, poi)
 			self._navigating_village = nil
 			return false
 		end
 		return true
-	elseif self:check_timer ("check_navigate_village", 1.0)
-		and (not mcl_util.is_daytime ()
-			or mcl_worlds.pos_to_dimension (self_pos)
+	elseif self:check_timer("check_navigate_village", 1.0)
+		and (not mcl_util.is_daytime()
+			or mcl_worlds.pos_to_dimension(self_pos)
 				~= "overworld") then
-		local node_pos = mcl_util.get_nodepos (self_pos)
-		local heat = mcl_villages.get_poi_heat (node_pos)
+		local node_pos = mcl_util.get_nodepos(self_pos)
+		local heat = mcl_villages.get_poi_heat(node_pos)
 
 		if heat >= 3 then
-			local target = self:poi_pacing_target (node_pos, 15, 7)
+			local target = self:poi_pacing_target(node_pos, 15, 7)
 			if not target then
 				return false
 			end
-			local _, poi, _ = unpack (target)
+			local _, poi, _ = unpack(target)
 			if poi then
-				self:session_navigate (poi, 1.0, 1.0, nil, nil, 1, 1)
+				self:session_navigate(poi, 1.0, 1.0, nil, nil, 1, 1)
 				self._navigating_village = poi
 				return "_navigating_village"
 			end
@@ -735,15 +735,15 @@ local function zombie_navigate_village (self, self_pos, dtime)
 	end
 end
 
-function zombie:custom_attack ()
-	mob_class.custom_attack (self)
-	if self.child and math.random (2) == 1 then
+function zombie:custom_attack()
+	mob_class.custom_attack(self)
+	if self.child and math.random(2) == 1 then
 		-- Baby zombies should potentially attempt to pace
 		-- immediately after an attack.
 		self._timers.seek_target = 0.5
 		self._pace_asap = true
 		self.attack = nil
-		self:attack_end ()
+		self:attack_end()
 	end
 end
 
@@ -754,7 +754,7 @@ zombie.ai_functions = {
 }
 
 zombie._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, true, {
+	mcl_mobs.build_retaliation_target_rule(nil, true, {
 		"mobs_mc:zombie",
 		"mobs_mc:baby_zombie",
 		"mobs_mc:husk",
@@ -764,25 +764,25 @@ zombie._targeting_rules = {
 		"mobs_mc:drowned",
 		"mobs_mc:baby_drowned",
 	}),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, false),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:villager", {
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, false),
+	mcl_mobs.build_nearest_target_rule("mobs_mc:villager", {
 		"mobs_mc:villager",
 		"mobs_mc:wandering_trader",
 	}, nil, nil, false),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:iron_golem", {
+	mcl_mobs.build_nearest_target_rule("mobs_mc:iron_golem", {
 		"mobs_mc:iron_golem",
 	}, nil, nil, false),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:zombie", zombie)
+mcl_mobs.register_mob("mobs_mc:zombie", zombie)
 
 ------------------------------------------------------------------------
 -- Baby zombie.
 -- A smaller and more dangerous variant of the zombie
 ------------------------------------------------------------------------
 
-local baby_zombie = table.merge (zombie, {
+local baby_zombie = table.merge(zombie, {
 	description = S("Baby Zombie"),
 	visual_size = { x = 0.5, y = 0.5, z = 0.5 },
 	collisionbox = {-0.25, 0.0, -0.25, 0.25, 0.99, 0.25},
@@ -801,15 +801,15 @@ local baby_zombie = table.merge (zombie, {
 	_convert_to = "mobs_mc:baby_drowned",
 })
 
-mcl_mobs.register_mob ("mobs_mc:baby_zombie", baby_zombie)
+mcl_mobs.register_mob("mobs_mc:baby_zombie", baby_zombie)
 
 ------------------------------------------------------------------------
 -- Husk.
 -- Desert variant of the zombie
 ------------------------------------------------------------------------
 
-local husk = table.merge (zombie, {
-	description = S ("Husk"),
+local husk = table.merge(zombie, {
+	description = S("Husk"),
 	textures = {
 		"mobs_mc_empty.png", -- armor
 		"mobs_mc_husk.png", -- texture
@@ -830,14 +830,14 @@ local husk = table.merge (zombie, {
 -- Husk conversion.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_mob ("mobs_mc:husk", husk)
+mcl_mobs.register_mob("mobs_mc:husk", husk)
 
 ------------------------------------------------------------------------
 -- Baby husk.
 -- A smaller and more dangerous variant of the husk.
 ------------------------------------------------------------------------
 
-local baby_husk = table.merge (baby_zombie, {
+local baby_husk = table.merge(baby_zombie, {
 	description = S("Baby Husk"),
 	textures = {{
 		"mobs_mc_empty.png", -- wielded_item
@@ -855,15 +855,15 @@ local baby_husk = table.merge (baby_zombie, {
 	_convert_to = "mobs_mc:baby_zombie",
 })
 
-mcl_mobs.register_mob ("mobs_mc:baby_husk", baby_husk)
+mcl_mobs.register_mob("mobs_mc:baby_husk", baby_husk)
 
 ------------------------------------------------------------------------
 -- Zombie and variant spawning.
 ------------------------------------------------------------------------
 
 -- Spawn eggs
-mcl_mobs.register_egg ("mobs_mc:husk", S("Husk"), "#777361", "#ded88f", 0)
-mcl_mobs.register_egg ("mobs_mc:zombie", S("Zombie"), "#00afaf", "#799c66", 0)
+mcl_mobs.register_egg("mobs_mc:husk", S("Husk"), "#777361", "#ded88f", 0)
+mcl_mobs.register_egg("mobs_mc:zombie", S("Zombie"), "#00afaf", "#799c66", 0)
 
 ------------------------------------------------------------------------
 -- Modern Zombie & Husk spawning.
@@ -871,14 +871,14 @@ mcl_mobs.register_egg ("mobs_mc:zombie", S("Zombie"), "#00afaf", "#799c66", 0)
 
 local non_desert_biomes = {}
 
-for _, biome in pairs (mobs_mc.monster_biomes) do
+for _, biome in pairs(mobs_mc.monster_biomes) do
 	if biome ~= "Desert" then
-		table.insert (non_desert_biomes, biome)
+		table.insert(non_desert_biomes, biome)
 	end
 end
 
 local monster_spawner = mobs_mc.monster_spawner
-local zombie_spawner = table.merge (monster_spawner, {
+local zombie_spawner = table.merge(monster_spawner, {
 	name = "mobs_mc:zombie",
 	weight = 95,
 	pack_max = 4,
@@ -886,28 +886,28 @@ local zombie_spawner = table.merge (monster_spawner, {
 	biomes = non_desert_biomes,
 })
 
-function zombie_spawner:spawn (spawn_pos, idx, sdata, pack_size)
+function zombie_spawner:spawn(spawn_pos, idx, sdata, pack_size)
 	local is_baby = sdata and sdata._is_baby_zombie
-	if is_baby or math.random () < 0.05 then
-		return core.add_entity (spawn_pos, "mobs_mc:baby_zombie")
+	if is_baby or math.random() < 0.05 then
+		return core.add_entity(spawn_pos, "mobs_mc:baby_zombie")
 	else
-		return core.add_entity (spawn_pos, "mobs_mc:zombie")
+		return core.add_entity(spawn_pos, "mobs_mc:zombie")
 	end
 end
 
-function zombie_spawner:describe_criteria (tbl, omit_group_details)
-	monster_spawner.describe_criteria (self, tbl, omit_group_details)
-	table.insert (tbl, S ("5% of Zombies will spawn as their baby variants."))
+function zombie_spawner:describe_criteria(tbl, omit_group_details)
+	monster_spawner.describe_criteria(self, tbl, omit_group_details)
+	table.insert(tbl, S("5% of Zombies will spawn as their baby variants."))
 end
 
-local zombie_spawner_desert = table.merge (zombie_spawner, {
+local zombie_spawner_desert = table.merge(zombie_spawner, {
 	weight = 19,
 	biomes = {
 		"Desert",
 	},
 })
 
-local husk_spawner = table.merge (monster_spawner, {
+local husk_spawner = table.merge(monster_spawner, {
 	name = "mobs_mc:husk",
 	weight = 80,
 	pack_max = 4,
@@ -917,29 +917,29 @@ local husk_spawner = table.merge (monster_spawner, {
 	},
 })
 
-function husk_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function husk_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					   spawn_flag)
-	return (mcl_weather.is_outdoor (spawn_pos) or spawn_flag == "trial_spawner")
-		and monster_spawner.test_spawn_position (self, spawn_pos,
+	return (mcl_weather.is_outdoor(spawn_pos) or spawn_flag == "trial_spawner")
+		and monster_spawner.test_spawn_position(self, spawn_pos,
 							 node_pos, sdata,
 							 node_cache,
 							 spawn_flag)
 end
 
-function husk_spawner:spawn (spawn_pos, idx, sdata, pack_size)
-	if math.random () < 0.05 then
-		return core.add_entity (spawn_pos, "mobs_mc:baby_husk")
+function husk_spawner:spawn(spawn_pos, idx, sdata, pack_size)
+	if math.random() < 0.05 then
+		return core.add_entity(spawn_pos, "mobs_mc:baby_husk")
 	else
-		return core.add_entity (spawn_pos, "mobs_mc:husk")
+		return core.add_entity(spawn_pos, "mobs_mc:husk")
 	end
 end
 
-function husk_spawner:describe_criteria (tbl, omit_group_details)
-	monster_spawner.describe_criteria (self, tbl, omit_group_details)
-	table.insert (tbl, S ("5% of Husks will spawn as their baby variants."))
-	table.insert (tbl, S ("Husks will only spawn on nodes that are exposed to sky."))
+function husk_spawner:describe_criteria(tbl, omit_group_details)
+	monster_spawner.describe_criteria(self, tbl, omit_group_details)
+	table.insert(tbl, S("5% of Husks will spawn as their baby variants."))
+	table.insert(tbl, S("Husks will only spawn on nodes that are exposed to sky."))
 end
 
-mcl_mobs.register_spawner (zombie_spawner)
-mcl_mobs.register_spawner (zombie_spawner_desert)
-mcl_mobs.register_spawner (husk_spawner)
+mcl_mobs.register_spawner(zombie_spawner)
+mcl_mobs.register_spawner(zombie_spawner_desert)
+mcl_mobs.register_spawner(husk_spawner)

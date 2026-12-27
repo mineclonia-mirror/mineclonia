@@ -78,7 +78,7 @@ function image:encode_colormap(properties)
 		return
 	end
 	local color_format = properties.color_format
-	assert (
+	assert(
 		"A1R5G5B5" == color_format or
 		"B8G8R8" == color_format or
 		"B8G8R8A8" == color_format

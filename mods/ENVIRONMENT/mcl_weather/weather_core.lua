@@ -159,12 +159,12 @@ function mcl_weather.is_underwater(player)
 	local ppos = player:get_pos()
 	local offset = player:get_eye_offset()
 	local player_eye_pos = {
-		x = floor (ppos.x + offset.x + 0.5),
-		y = floor (ppos.y + offset.y + 2.0),
-		z = floor (ppos.z + offset.z + 0.5),
+		x = floor(ppos.x + offset.x + 0.5),
+		y = floor(ppos.y + offset.y + 2.0),
+		z = floor(ppos.z + offset.z + 0.5),
 	}
 	local node_level
-		= mcl_liquids.get_node_level (player_eye_pos)
+		= mcl_liquids.get_node_level(player_eye_pos)
 	if node_level == 8 or node_level == 7 then
 		return true
 	end

@@ -3,10 +3,10 @@ local merge = table.merge
 local mathabs = math.abs
 local jigsaw_create_start = mcl_levelgen.jigsaw_create_start
 
-local function uniform_height (min_inclusive, max_inclusive)
+local function uniform_height(min_inclusive, max_inclusive)
 	local diff = max_inclusive - min_inclusive + 1
-	return function (rng)
-		return rng:next_within (diff) + min_inclusive
+	return function(rng)
+		return rng:next_within(diff) + min_inclusive
 	end
 end
 
@@ -16,27 +16,27 @@ local cid_bulb_weathered_on_preserved
 local cid_bulb_exposed_on_preserved
 local cid_bulb_on_preserved
 
-local function initialize_cids ()
-	cid_pottery_sherds = core.get_content_id ("mcl_pottery_sherds:pot")
-	cid_bulb_oxidized_on_preserved = core.get_content_id ("mcl_copper:bulb_oxidized_on_preserved")
-	cid_bulb_weathered_on_preserved = core.get_content_id ("mcl_copper:bulb_weathered_on_preserved")
-	cid_bulb_exposed_on_preserved = core.get_content_id ("mcl_copper:bulb_exposed_on_preserved")
-	cid_bulb_on_preserved = core.get_content_id ("mcl_copper:bulb_on_preserved")
+local function initialize_cids()
+	cid_pottery_sherds = core.get_content_id("mcl_pottery_sherds:pot")
+	cid_bulb_oxidized_on_preserved = core.get_content_id("mcl_copper:bulb_oxidized_on_preserved")
+	cid_bulb_weathered_on_preserved = core.get_content_id("mcl_copper:bulb_weathered_on_preserved")
+	cid_bulb_exposed_on_preserved = core.get_content_id("mcl_copper:bulb_exposed_on_preserved")
+	cid_bulb_on_preserved = core.get_content_id("mcl_copper:bulb_on_preserved")
 end
 
 if core.register_on_mods_loaded then
-	core.register_on_mods_loaded (initialize_cids)
+	core.register_on_mods_loaded(initialize_cids)
 else
-	initialize_cids ()
+	initialize_cids()
 end
 
-local function apply_copper_bulb_degradation (x, y, z, rng, cid_existing, param2_existing,
+local function apply_copper_bulb_degradation(x, y, z, rng, cid_existing, param2_existing,
 					cid, param2)
-	if cid == cid_bulb_on_preserved and rng:next_float () < 0.1 then
+	if cid == cid_bulb_on_preserved and rng:next_float() < 0.1 then
 		return cid_bulb_oxidized_on_preserved, param2
-	elseif cid == cid_bulb_on_preserved and rng:next_float () < 0.33333334 then
+	elseif cid == cid_bulb_on_preserved and rng:next_float() < 0.33333334 then
 		return cid_bulb_weathered_on_preserved, param2
-	elseif cid == cid_bulb_on_preserved and rng:next_float () < 0.5 then
+	elseif cid == cid_bulb_on_preserved and rng:next_float() < 0.5 then
 		return cid_bulb_exposed_on_preserved, param2
 	else
 		return cid, param2
@@ -47,8 +47,8 @@ local copper_bulb_processor = {
 	apply_copper_bulb_degradation
 }
 
-local function L (template, weight, processors)
-	processors = merge (copper_bulb_processor, processors or {})
+local function L(template, weight, processors)
+	processors = merge(copper_bulb_processor, processors or {})
 	return {
 		projection = "rigid",
 		template = mcl_levelgen.prefix .. "/templates/" .. template .. ".dat",
@@ -62,7 +62,7 @@ end
 -- Trial Chambers.
 ------------------------------------------------------------------------
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_entrance_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_chest_entrance_loot", {
 	{
 		stacks_min = 2,
 		stacks_max = 3,
@@ -76,7 +76,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_entrance_lo
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_intersection_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_chest_intersection_loot", {
 	{
 		stacks_min = 1,
 		stacks_max = 3,
@@ -93,7 +93,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_intersectio
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_supply_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_chest_supply_loot", {
 	{
 		stacks_min = 3,
 		stacks_max = 5,
@@ -116,7 +116,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_chest_supply_loot
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_barrel_intersection_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_barrel_intersection_loot", {
 	{
 		stacks_min = 1,
 		stacks_max = 3,
@@ -131,15 +131,15 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_barrel_intersecti
 			{ itemstring = "mcl_tools:pick_diamond", weight = 1 },
 			{
 				itemstring = "mcl_tools:axe_diamond", weight = 1,
-				func = function (stack, pr)
-					mcl_enchanting.enchant_uniform_randomly (stack, {"soul_speed"}, pr)
+				func = function(stack, pr)
+					mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed"}, pr)
 				end,
 			},
 		}
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_barrel_corridor_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_barrel_corridor_loot", {
 	{
 		stacks_min = 1,
 		stacks_max = 3,
@@ -155,15 +155,15 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_barrel_corridor_l
 			{ itemstring = "mcl_honey:honeycomb", weight = 1, amount_min = 2, amount_max = 8 },
 			{
 				itemstring = "mcl_tools:axe_iron", weight = 1,
-				func = function (stack, pr)
-					mcl_enchanting.enchant_uniform_randomly (stack, {"soul_speed"}, pr)
+				func = function(stack, pr)
+					mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed"}, pr)
 				end,
 			},
 		}
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_dispenser_chamber_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_dispenser_chamber_loot", {
 	{
 		stacks_min = 1,
 		stacks_max = 1,
@@ -184,7 +184,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_dispenser_chamber
 	}
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_dispenser_corridor_loot", {
+mcl_levelgen.register_loot_table("mcl_levelgen:trial_chambers_dispenser_corridor_loot", {
 	{
 		stacks_min = 1,
 		stacks_max = 1,
@@ -198,118 +198,118 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:trial_chambers_dispenser_corrido
 -- Template pools
 ------------------------------------------------------------------------
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_ends", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_ends", {
 	elements = {
-		L ("trial_chambers_corridor_end_1", 1),
+		L("trial_chambers_corridor_end_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_chambers", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_chambers", {
 	elements = {
-		L ("trial_chambers_corridor_chamber_1", 1),
-		L ("trial_chambers_corridor_chamber_2", 1),
+		L("trial_chambers_corridor_chamber_1", 1),
+		L("trial_chambers_corridor_chamber_2", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_big_chambers", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_big_chambers", {
 	elements = {
-		L ("trial_chambers_corridor_chamber_1", 1),
+		L("trial_chambers_corridor_chamber_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_hallway_1_entrances", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_hallway_1_entrances", {
 	elements = {
-		L ("trial_chambers_hallway_1_entrance_1", 1),
+		L("trial_chambers_hallway_1_entrance_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_hallway_1_slices", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_hallway_1_slices", {
 	elements = {
-		L ("trial_chambers_hallway_1_slice_1", 2),
-		L ("trial_chambers_hallway_1_slice_2", 2),
-		L ("trial_chambers_hallway_1_slice_3", 2),
-		L ("trial_chambers_hallway_1_slice_4", 2),
-		L ("trial_chambers_hallway_1_exit_1",  3),
+		L("trial_chambers_hallway_1_slice_1", 2),
+		L("trial_chambers_hallway_1_slice_2", 2),
+		L("trial_chambers_hallway_1_slice_3", 2),
+		L("trial_chambers_hallway_1_slice_4", 2),
+		L("trial_chambers_hallway_1_exit_1",  3),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_intersections", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_intersections", {
 	elements = {
-		L ("trial_chambers_corridor_intersection_1", 1),
+		L("trial_chambers_corridor_intersection_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_branches", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_branches", {
 	elements = {
-		L ("trial_chambers_branch_1", 1),
+		L("trial_chambers_branch_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_branch_lefts", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_branch_lefts", {
 	elements = {
-		L ("trial_chambers_branch_left_1", 1), -- chamber
-		L ("trial_chambers_branch_left_2", 1), -- empty
-		L ("trial_chambers_branch_left_3", 1), -- chest
-		L ("trial_chambers_branch_left_4", 1), -- upstair
+		L("trial_chambers_branch_left_1", 1), -- chamber
+		L("trial_chambers_branch_left_2", 1), -- empty
+		L("trial_chambers_branch_left_3", 1), -- chest
+		L("trial_chambers_branch_left_4", 1), -- upstair
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_branch_rights", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_branch_rights", {
 	elements = {
-		L ("trial_chambers_branch_right_1", 1), -- chamber
-		L ("trial_chambers_branch_right_2", 1), -- empty
-		L ("trial_chambers_branch_right_3", 1), -- chest
-		L ("trial_chambers_branch_right_4", 1), -- upstair
+		L("trial_chambers_branch_right_1", 1), -- chamber
+		L("trial_chambers_branch_right_2", 1), -- empty
+		L("trial_chambers_branch_right_3", 1), -- chest
+		L("trial_chambers_branch_right_4", 1), -- upstair
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_branch_upstair_addons", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_branch_upstair_addons", {
 	elements = {
-		L ("trial_chambers_branch_upstair_addon_1", 1), -- treasure
-		L ("trial_chambers_branch_upstair_addon_2", 1), -- empty
-		L ("trial_chambers_branch_upstair_addon_2", 1), -- chamber
+		L("trial_chambers_branch_upstair_addon_1", 1), -- treasure
+		L("trial_chambers_branch_upstair_addon_2", 1), -- empty
+		L("trial_chambers_branch_upstair_addon_2", 1), -- chamber
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_hallway_2_entrances", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_hallway_2_entrances", {
 	elements = {
-		L ("trial_chambers_hallway_2_entrance_1", 1),
+		L("trial_chambers_hallway_2_entrance_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_hallway_2_slices", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_hallway_2_slices", {
 	elements = {
-		L ("trial_chambers_hallway_2_slice_1", 2),
-		L ("trial_chambers_hallway_2_slice_2", 2),
-		L ("trial_chambers_hallway_2_slice_3", 2),
-		L ("trial_chambers_hallway_2_slice_4", 2),
-		L ("trial_chambers_hallway_2_exit_1",  3),
+		L("trial_chambers_hallway_2_slice_1", 2),
+		L("trial_chambers_hallway_2_slice_2", 2),
+		L("trial_chambers_hallway_2_slice_3", 2),
+		L("trial_chambers_hallway_2_slice_4", 2),
+		L("trial_chambers_hallway_2_exit_1",  3),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_atriums", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_atriums", {
 	elements = {
-		L ("trial_chambers_corridor_atrium_1", 1),
+		L("trial_chambers_corridor_atrium_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_entrances", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_entrances", {
 	elements = {
-		L ("trial_chambers_corridor_entrance_1", 1),
+		L("trial_chambers_corridor_entrance_1", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_decor_bigs", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_decor_bigs", {
 	elements = {
-		L ("trial_chambers_decor_big_oak_tree", 1),
-		L ("trial_chambers_decor_big_fountain", 1),
+		L("trial_chambers_decor_big_oak_tree", 1),
+		L("trial_chambers_decor_big_fountain", 1),
 	},
 })
 
 if not mcl_levelgen.is_levelgen_environment
 	and mcl_levelgen.register_notification_handler then
 
-	local v = vector.zero ()
+	local v = vector.zero()
 	local level_to_minetest_position
 		= mcl_levelgen.level_to_minetest_position
 
@@ -329,33 +329,33 @@ if not mcl_levelgen.is_levelgen_environment
 	}}
 	local faces = {"flow", "guster", "scrape"}
 
-	local function handle_decorated_pot_loot_and_faces (_, data)
-		local pr = PcgRandom (data.loot_seed)
-		v.x, v.y, v.z = level_to_minetest_position (data.x, data.y, data.z)
-		mcl_structures.construct_nodes (v, v, {
+	local function handle_decorated_pot_loot_and_faces(_, data)
+		local pr = PcgRandom(data.loot_seed)
+		v.x, v.y, v.z = level_to_minetest_position(data.x, data.y, data.z)
+		mcl_structures.construct_nodes(v, v, {
 			"mcl_pottery_sherds:pot",
 		})
-		local meta = core.get_meta (v)
-		if core.get_node (v).name == "mcl_pottery_sherds:pot" then
-			local items = mcl_loot.get_multi_loot (decorated_pot_loot_table, pr)
-			local face = faces[pr:next (1, 3)]
-			local random_face = core.serialize ({face, face, face, face})
-			meta:set_string ("loot", items[1]:get_name ())
-			meta:set_string ("pot_faces", random_face)
+		local meta = core.get_meta(v)
+		if core.get_node(v).name == "mcl_pottery_sherds:pot" then
+			local items = mcl_loot.get_multi_loot(decorated_pot_loot_table, pr)
+			local face = faces[pr:next(1, 3)]
+			local random_face = core.serialize({face, face, face, face})
+			meta:set_string("loot", items[1]:get_name())
+			meta:set_string("pot_faces", random_face)
 		end
 	end
 
-	mcl_levelgen.register_notification_handler ("mcl_levelgen:trial_chambers_decorated_pots_loot_faces",
+	mcl_levelgen.register_notification_handler("mcl_levelgen:trial_chambers_decorated_pots_loot_faces",
 						    handle_decorated_pot_loot_and_faces)
 end
 
 local notify_generated = mcl_levelgen.notify_generated
 
-local function add_loot_and_random_faces (x, y, z, rng, cid_existing,
+local function add_loot_and_random_faces(x, y, z, rng, cid_existing,
 			       param2_existing, cid, param2)
 	if cid == cid_pottery_sherds then
-		notify_generated ("mcl_levelgen:trial_chambers_decorated_pots_loot_faces", x, y, z, {
-			loot_seed = mathabs (rng:next_integer ()),
+		notify_generated("mcl_levelgen:trial_chambers_decorated_pots_loot_faces", x, y, z, {
+			loot_seed = mathabs(rng:next_integer()),
 			x = x,
 			y = y,
 			z = z,
@@ -369,49 +369,49 @@ local decorated_pot_processor = {
 }
 
 -- Decorated pots in hallways
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_decor_pots", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_decor_pots", {
 	elements = {
-		L ("trial_chambers_decor_pots_empty",   24),
-		L ("trial_chambers_decor_pots_regular", 2, decorated_pot_processor),
-		L ("trial_chambers_decor_barrel",       1),
+		L("trial_chambers_decor_pots_empty",   24),
+		L("trial_chambers_decor_pots_regular", 2, decorated_pot_processor),
+		L("trial_chambers_decor_barrel",       1),
 	}
 })
 
 -- Decorated pots in corridor
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_decor_pots_2", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_decor_pots_2", {
 	elements = {
-		L ("trial_chambers_decor_pots_regular", 1, decorated_pot_processor),
+		L("trial_chambers_decor_pots_regular", 1, decorated_pot_processor),
 	}
 })
 
 -- FIXME: Implement breeze mobs
--- mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_breeze_spawners", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_breeze_spawners", {
 -- 	elements = {
 -- 		L ("trial_chambers_spawner_breeze", 1),
 -- 	}
 -- })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_melee_spawners", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_melee_spawners", {
 	elements = {
-		L ("trial_chambers_spawner_zombie", 1),
-		L ("trial_chambers_spawner_husk",   1),
-		L ("trial_chambers_spawner_spider", 1),
+		L("trial_chambers_spawner_zombie", 1),
+		L("trial_chambers_spawner_husk",   1),
+		L("trial_chambers_spawner_spider", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_small_melee_spawners", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_small_melee_spawners", {
 	elements = {
-		L ("trial_chambers_spawner_slime",       1),
-		L ("trial_chambers_spawner_silverfish",  1),
-		L ("trial_chambers_spawner_baby_zombie", 1),
-		L ("trial_chambers_spawner_cave_spider", 1),
+		L("trial_chambers_spawner_slime",       1),
+		L("trial_chambers_spawner_silverfish",  1),
+		L("trial_chambers_spawner_baby_zombie", 1),
+		L("trial_chambers_spawner_cave_spider", 1),
 	},
 })
 
-mcl_levelgen.register_template_pool ("mcl_levelgen:trial_chambers_ranged_spawners", {
+mcl_levelgen.register_template_pool("mcl_levelgen:trial_chambers_ranged_spawners", {
 	elements = {
-		L ("trial_chambers_spawner_stray",    1),
-		L ("trial_chambers_spawner_skeleton", 1),
+		L("trial_chambers_spawner_stray",    1),
+		L("trial_chambers_spawner_skeleton", 1),
 		-- FIXME: L ("trial_chambers_spawner_bogged",   1),
 	},
 })
@@ -424,24 +424,24 @@ local trial_chambers_biomes = {
 	"#is_overworld",
 }
 
-mcl_levelgen.modify_biome_groups (trial_chambers_biomes, {
+mcl_levelgen.modify_biome_groups(trial_chambers_biomes, {
 	has_trial_chambers = true,
 })
 
-mcl_levelgen.register_structure ("mcl_levelgen:trial_chambers", {
+mcl_levelgen.register_structure("mcl_levelgen:trial_chambers", {
 	step = mcl_levelgen.UNDERGROUND_STRUCTURES,
 	create_start = jigsaw_create_start,
 	terrain_adaptation = "encapsulate",
-	biomes = mcl_levelgen.build_biome_list ({"#has_trial_chambers",}),
+	biomes = mcl_levelgen.build_biome_list({"#has_trial_chambers",}),
 	max_distance_from_center = 116,
 	size = 20,
-	start_height = uniform_height (-40, -20),
+	start_height = uniform_height(-40, -20),
 	start_pool = "mcl_levelgen:trial_chambers_ends",
 })
 
-mcl_levelgen.register_structure_set ("mcl_levelgen:trial_chambers", {
+mcl_levelgen.register_structure_set("mcl_levelgen:trial_chambers", {
 	structures = {
 		"mcl_levelgen:trial_chambers",
 	},
-	placement = R (1.0, "default", 34, 12, 94251327, "linear", nil, nil),
+	placement = R(1.0, "default", 34, 12, 94251327, "linear", nil, nil),
 })

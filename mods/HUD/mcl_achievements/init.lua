@@ -622,9 +622,9 @@ awards.register_achievement("mcl:voluntary_exile", {
 	secret = true,
 })
 
-awards.register_achievement ("mcl:return_to_sender", {
-	title = S ("Return to Sender"),
-	description = S ("Destroy a Ghast with a Fireball"),
+awards.register_achievement("mcl:return_to_sender", {
+	title = S("Return to Sender"),
+	description = S("Destroy a Ghast with a Fireball"),
 	icon = "mcl_fire_fire_charge.png",
 	type = "Advancement",
 	group = "Nether",
@@ -642,10 +642,10 @@ awards.register_achievement("mcl:zombie_doctor", {
 if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 	-- Level generator-only advancements.
 
-	awards.register_achievement ("mcl:a_terrible_fortress", {
-		title = S ("A Terrible Fortress"),
-		description = S ("Break your way into a Nether Fortress"),
-		icon = core.inventorycube ("mcl_nether_nether_brick.png"),
+	awards.register_achievement("mcl:a_terrible_fortress", {
+		title = S("A Terrible Fortress"),
+		description = S("Break your way into a Nether Fortress"),
+		icon = core.inventorycube("mcl_nether_nether_brick.png"),
 		type = "Advancement",
 		group = "Nether",
 		trigger = {
@@ -654,9 +654,9 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 		},
 	})
 
-	awards.register_achievement ("mcl:eye_spy", {
-		title = S ("Eye Spy"),
-		description = S ("Follow an Eye of Ender"),
+	awards.register_achievement("mcl:eye_spy", {
+		title = S("Eye Spy"),
+		description = S("Follow an Eye of Ender"),
 		icon = "mcl_end_ender_eye.png",
 		type = "Advancement",
 		group = "Overworld",
@@ -666,10 +666,10 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 		},
 	})
 
-	awards.register_achievement ("mcl:the_city_at_the_end_of_the_game", {
-		title = S ("The City at the End of the Game"),
-		description = S ("Go on in, what could happen?"),
-		icon = core.inventorycube ("mcl_end_purpur_block.png"),
+	awards.register_achievement("mcl:the_city_at_the_end_of_the_game", {
+		title = S("The City at the End of the Game"),
+		description = S("Go on in, what could happen?"),
+		icon = core.inventorycube("mcl_end_purpur_block.png"),
 		type = "Advancement",
 		group = "Nether",
 		trigger = {
@@ -678,10 +678,10 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 		},
 	})
 
-	awards.register_achievement ("mcl:those_were_the_days", {
-		title = S ("Those Were The Days"),
-		description = S ("Enter a Bastion Remnant"),
-		icon = core.inventorycube ("mcl_blackstone_top.png"),
+	awards.register_achievement("mcl:those_were_the_days", {
+		title = S("Those Were The Days"),
+		description = S("Enter a Bastion Remnant"),
+		icon = core.inventorycube("mcl_blackstone_top.png"),
 		type = "Advancement",
 		group = "Nether",
 		trigger = {
@@ -690,10 +690,10 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 		},
 	})
 
-	awards.register_achievement ("mcl:mcl_trial_edition", {
-		title = S ("Mineclonia: Trial(s) edition"),
-		description = S ("Step foot in a Trial Chamber"),
-		icon = core.inventorycube ("mcl_vaults_vault_bottom.png"),
+	awards.register_achievement("mcl:mcl_trial_edition", {
+		title = S("Mineclonia: Trial(s) edition"),
+		description = S("Step foot in a Trial Chamber"),
+		icon = core.inventorycube("mcl_vaults_vault_bottom.png"),
 		type = "Advancement",
 		group = "Adventure",
 		trigger = {
@@ -703,18 +703,18 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 	})
 end
 
-awards.register_achievement ("mcl:a_throwaway_joke", {
-	title = S ("A Throwaway Joke"),
-	description = S ([[Throw a Trident at something.
+awards.register_achievement("mcl:a_throwaway_joke", {
+	title = S("A Throwaway Joke"),
+	description = S([[Throw a Trident at something.
 Note: Throwing away your only weapon is not a good idea.]]),
 	icon = "mcl_tridents_trident_item.png",
 	type = "Advancement",
 	group = "Overworld",
 })
 
-awards.register_achievement ("mcl:very_very_frightening", {
-	title = S ("Very Very Frightening"),
-	description = S ([[Strike a Villager with lightning.]]),
+awards.register_achievement("mcl:very_very_frightening", {
+	title = S("Very Very Frightening"),
+	description = S([[Strike a Villager with lightning.]]),
 	icon = "mcl_tridents_trident_item.png",
 	type = "Advancement",
 	group = "Overworld",

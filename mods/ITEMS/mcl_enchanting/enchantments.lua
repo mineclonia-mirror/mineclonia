@@ -81,26 +81,26 @@ mcl_player.register_globalstep_slow(function(player)
 	end
 end)
 
-function mcl_enchanting.mob_physics_enchantment_levels (mob)
+function mcl_enchanting.mob_physics_enchantment_levels(mob)
 	if not mob.armor_list then
 		return 0
 	end
 
-	local stack = ItemStack (mob.armor_list.feet)
-	local helmet = ItemStack (mob.armor_list.head)
+	local stack = ItemStack(mob.armor_list.feet)
+	local helmet = ItemStack(mob.armor_list.head)
 	local depth_strider, soul_speed = 0, 0
 
-	if not stack:is_empty () then
+	if not stack:is_empty() then
 		depth_strider
-			= mcl_enchanting.get_enchantment (stack, "depth_strider")
+			= mcl_enchanting.get_enchantment(stack, "depth_strider")
 		soul_speed
-			= mcl_enchanting.get_enchantment (stack, "soul_speed")
+			= mcl_enchanting.get_enchantment(stack, "soul_speed")
 	end
 
 	local respiration = 0
-	if not helmet:is_empty () then
+	if not helmet:is_empty() then
 		respiration
-			= mcl_enchanting.get_enchantment (helmet, "respiration")
+			= mcl_enchanting.get_enchantment(helmet, "respiration")
 	end
 	return depth_strider, soul_speed, respiration
 end
@@ -137,7 +137,7 @@ mcl_enchanting.register_enchantment("fire_aspect", {
 })
 
 core.register_on_punchplayer(function(player, hitter)
-	local wielditem = hitter and mcl_util.get_wielditem (hitter)
+	local wielditem = hitter and mcl_util.get_wielditem(hitter)
 	if wielditem then
 		local fire_aspect_level = mcl_enchanting.get_enchantment(wielditem, "fire_aspect")
 		if fire_aspect_level > 0 then
@@ -355,9 +355,9 @@ mcl_experience.register_on_add_xp(function(player, xp)
 			xp = 0
 		end
 
-		local tooldef = stack:get_definition ()
+		local tooldef = stack:get_definition()
 		if tooldef and tooldef._on_repair then
-			tooldef._on_repair (stack)
+			tooldef._on_repair(stack)
 		end
 
 		stack:set_wear(math.floor(new_wear))
@@ -405,7 +405,7 @@ mcl_enchanting.register_enchantment("power", {
 	anvil_book_factor = 1,
 })
 
--- implemented via core.calculate_knockback (together with the Knockback enchantment) and mcl_bows
+-- implemented via core.calculate_knockback(together with the Knockback enchantment) and mcl_bows
 mcl_enchanting.register_enchantment("punch", {
 	name = S("Punch"),
 	max_level = 2,
@@ -612,11 +612,11 @@ mcl_enchanting.register_enchantment("wind_burst", {
 })
 
 -- Respiration breath_max adjustment.
-function mcl_enchanting.update_respiration (player, resp_lv)
-	if not player:is_player () then return end
+function mcl_enchanting.update_respiration(player, resp_lv)
+	if not player:is_player() then return end
 
-	resp_lv = math.min (math.ceil (tonumber (resp_lv)), 255)
-	local meta = player:get_meta ()
+	resp_lv = math.min(math.ceil(tonumber(resp_lv)), 255)
+	local meta = player:get_meta()
 	if resp_lv < 0 then return end
 
 	-- Luanti's native breath seems to be not draining by 1 per second.
@@ -624,28 +624,28 @@ function mcl_enchanting.update_respiration (player, resp_lv)
 	-- Default = 10 breath = roughly 19s (MC 15s).
 	-- Respiration III = 40 breath = roughly 78s (MC 60s).
 	local new_max = 10 + (10 * resp_lv)
-	local old_max = player:get_properties ().breath_max
+	local old_max = player:get_properties().breath_max
 	if new_max == old_max then return end
 
-	meta:set_int ("respiration_level", resp_lv)
-	player:set_properties ({breath_max = new_max})
-	local old_breath = player:get_breath ()
+	meta:set_int("respiration_level", resp_lv)
+	player:set_properties({breath_max = new_max})
+	local old_breath = player:get_breath()
 	if new_max > old_max then
 		if old_breath == old_max then
-			player:set_breath (new_max)
+			player:set_breath(new_max)
 		end
 	else -- new_max < old_max
 		if old_breath > new_max then
-			player:set_breath (new_max)
+			player:set_breath(new_max)
 		end
 	end
 end
 
 -- Respiration drown damage reduction.
-mcl_damage.register_modifier (function (obj, damage, reason)
-	if reason.type == "drown" and obj:is_player () then
-		local resp_lv = obj:get_meta ():get_int ("respiration_level") or 0
-		resp_lv = math.min (math.ceil (tonumber (resp_lv)), 255)
+mcl_damage.register_modifier(function(obj, damage, reason)
+	if reason.type == "drown" and obj:is_player() then
+		local resp_lv = obj:get_meta():get_int("respiration_level") or 0
+		resp_lv = math.min(math.ceil(tonumber(resp_lv)), 255)
 		if resp_lv <= 0 then return damage end
 
 		-- chance to resist damage = level / ( level + 1 ), thus

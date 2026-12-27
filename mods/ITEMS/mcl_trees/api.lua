@@ -626,7 +626,7 @@ function mcl_trees.register_wood(name, p)
 			_mcl_burntime = 10
 		}, p.sign or {})
 		def.description = def.description or D(rname .. " Sign")
-		mcl_signs.register_sign (name, p.sign_color, def)
+		mcl_signs.register_sign(name, p.sign_color, def)
 		core.register_craft({
 			output = "mcl_signs:wall_sign_"..name.." 3",
 			recipe = {
@@ -638,13 +638,13 @@ function mcl_trees.register_wood(name, p)
 	end
 
 	if p.hanging_sign then
-		local def_hanging = table.merge ({
+		local def_hanging = table.merge({
 			_mcl_burntime = 10,
-		}, type (p.hanging_sign) == "table" and p.hanging_sign or {})
+		}, type(p.hanging_sign) == "table" and p.hanging_sign or {})
 		def_hanging.description
-			= def_hanging.description or D (rname .. " Hanging Sign")
-		mcl_signs.register_hanging_sign (name, def_hanging)
-		core.register_craft ({
+			= def_hanging.description or D(rname .. " Hanging Sign")
+		mcl_signs.register_hanging_sign(name, def_hanging)
+		core.register_craft({
 			output = "mcl_signs:hanging_sign_" .. name .. " 6",
 			recipe = {
 				{"mcl_lanterns:chain","","mcl_lanterns:chain"},

@@ -174,11 +174,11 @@ local function set_inv_search(filter, player)
 		if (not def.groups.not_in_creative_inventory or def.groups.not_in_creative_inventory == 0)
 				and def.description and def.description ~= "" then
 			local name = string.lower(def.name)
-			if filter_item (name, def.description, lang, filter) then
+			if filter_item(name, def.description, lang, filter) then
 				if def.groups._mcl_potion == 1 then
-					local stack = ItemStack (name)
-					tt.reload_itemstack_description (stack)
-					table.insert(creative_list, stack:to_string ())
+					local stack = ItemStack(name)
+					tt.reload_itemstack_description(stack)
+					table.insert(creative_list, stack:to_string())
 				else
 					table.insert(creative_list, name)
 				end
@@ -190,7 +190,7 @@ local function set_inv_search(filter, player)
 			for category, list in pairs(def._get_all_virtual_items()) do
 				if category ~= "nici" then
 					for _, virtual_item in pairs(list) do
-						if filter_item (virtual_item, core.strip_colors(ItemStack(virtual_item):get_description()), lang, filter) and not already_added[virtual_item] then
+						if filter_item(virtual_item, core.strip_colors(ItemStack(virtual_item):get_description()), lang, filter) and not already_added[virtual_item] then
 							already_added[virtual_item] = true
 							table.insert(creative_list, virtual_item)
 						end
@@ -642,7 +642,7 @@ function mcl_inventory.set_creative_formspec(player)
 	end
 	formspec = formspec .. "container_end[]"
 	if pagenum then formspec = formspec .. "p" .. tostring(pagenum) end
-	mcl_player.set_inventory_formspec (player, formspec, 0)
+	mcl_player.set_inventory_formspec(player, formspec, 0)
 end
 
 core.register_on_player_receive_fields(function(player, formname, fields)

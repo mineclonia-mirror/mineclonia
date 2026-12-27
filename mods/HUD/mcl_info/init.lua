@@ -142,32 +142,32 @@ core.register_chatcommand("whereami", {
 	end
 })
 
-mcl_info.register_debug_field ("Village proximity", {
+mcl_info.register_debug_field("Village proximity", {
        level = 4,
-       func = function (_, pos)
-	       return string.format (mcl_villages.get_poi_heat (pos))
+       func = function(_, pos)
+	       return string.format(mcl_villages.get_poi_heat(pos))
        end,
 })
 
-mcl_info.register_debug_field ("Local Difficulty", {
+mcl_info.register_debug_field("Local Difficulty", {
        level = 4,
-       func = function (_, pos)
-	       return string.format ("%.2f // %.2f (Day %d)",
-					mcl_worlds.get_regional_difficulty (pos),
-					mcl_worlds.get_special_difficulty (pos),
-					core.get_day_count ())
+       func = function(_, pos)
+	       return string.format("%.2f // %.2f (Day %d)",
+					mcl_worlds.get_regional_difficulty(pos),
+					mcl_worlds.get_special_difficulty(pos),
+					core.get_day_count())
        end,
 })
 
-mcl_info.register_debug_field ("Inhabited time", {
+mcl_info.register_debug_field("Inhabited time", {
        level = 4,
-       func = function (_, pos)
-	       local time = mcl_worlds.chunk_inhabited_time (pos)
-	       local days = math.floor (time / 24000)
+       func = function(_, pos)
+	       local time = mcl_worlds.chunk_inhabited_time(pos)
+	       local days = math.floor(time / 24000)
 	       local fractional = time / 24000 - days
-	       local seconds = math.floor (fractional * 1440) % 60
-	       local hours = math.floor (fractional * 24)
-	       return string.format ("%d day(s) + %02d:%02d", days, hours, seconds)
+	       local seconds = math.floor(fractional * 1440) % 60
+	       local hours = math.floor(fractional * 24)
+	       return string.format("%d day(s) + %02d:%02d", days, hours, seconds)
        end,
 })
 
@@ -187,8 +187,8 @@ mcl_info.register_debug_field("Biome",{
 	level = 3,
 	func = function(_, pos)
 		if mcl_levelgen.levelgen_enabled then
-			local biome = mcl_levelgen.get_biome (pos)
-			local biome_sampled = mcl_levelgen.get_biome (pos, true, true)
+			local biome = mcl_levelgen.get_biome(pos)
+			local biome_sampled = mcl_levelgen.get_biome(pos, true, true)
 			if not biome_sampled then
 				return "<No data>"
 			end
@@ -198,10 +198,10 @@ mcl_info.register_debug_field("Biome",{
 				return "No biome / " .. biome_sampled
 			end
 		else
-			local biome_data = core.get_biome_data (pos)
-			local biome = biome_data and core.get_biome_name (biome_data.biome) or "No biome"
+			local biome_data = core.get_biome_data(pos)
+			local biome = biome_data and core.get_biome_name(biome_data.biome) or "No biome"
 			if biome_data then
-				return string.format ("%s (%s), Humidity: %.1f, Temperature: %.1f",
+				return string.format("%s (%s), Humidity: %.1f, Temperature: %.1f",
 						      biome, biome_data.biome, biome_data.humidity,
 						      biome_data.heat)
 			end

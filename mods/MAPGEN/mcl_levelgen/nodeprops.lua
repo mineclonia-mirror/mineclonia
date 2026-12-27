@@ -26,8 +26,8 @@ local function nodename_matcher(node_or_groupname)
 	end
 end
 -- Luanti allows shorthand box = {...} instead of {{...}}
-local function get_boxes (box_or_boxes)
-	return type (box_or_boxes[1]) == "number" and {box_or_boxes} or box_or_boxes
+local function get_boxes(box_or_boxes)
+	return type(box_or_boxes[1]) == "number" and {box_or_boxes} or box_or_boxes
 end
 
 local has_boxes_prop = {collision_box = "walkable", selection_box = "pointable"}
@@ -39,27 +39,27 @@ local connect_sides_order = {
 }
 
 local connect_sides_directions = {
-	top = vector.new (0, 1, 0),
-	bottom = vector.new (0, -1, 0),
-	front = vector.new (0, 0, 1),
-	left = vector.new (-1, 0, 0),
-	back = vector.new (0, 0, -1),
-	right = vector.new (1, 0, 0),
+	top = vector.new(0, 1, 0),
+	bottom = vector.new(0, -1, 0),
+	front = vector.new(0, 0, 1),
+	left = vector.new(-1, 0, 0),
+	back = vector.new(0, 0, -1),
+	right = vector.new(1, 0, 0),
 }
 
 local get_block
 
-local function get_node_compat (pos)
-	local cid, param2 = get_block (pos.x, pos.y, pos.z)
+local function get_node_compat(pos)
+	local cid, param2 = get_block(pos.x, pos.y, pos.z)
 	return {
-		name = cid and core.get_name_from_content_id (cid) or "ignore",
+		name = cid and core.get_name_from_content_id(cid) or "ignore",
 		param2 = param2 or 0,
 	}
 end
 
-local function get_node_boxes (x, y, z)
-	local pos = vector.new (x, y, z)
-	local node = get_node_compat (pos)
+local function get_node_boxes(x, y, z)
+	local pos = vector.new(x, y, z)
+	local node = get_node_compat(pos)
 	local node_def = core.registered_nodes[node.name]
 	if not node_def or node_def[has_boxes_prop[type]] == false then
 		return {}, true
@@ -134,7 +134,7 @@ local function get_node_boxes (x, y, z)
 		for _, side in ipairs(connect_sides_order) do
 			if connect_sides[side] then
 				local direction = connect_sides_directions[side]
-				local neighbor = get_node_compat (vector.add (pos, direction))
+				local neighbor = get_node_compat(vector.add(pos, direction))
 				local connects = connects_to(neighbor.name)
 				connected = connected or connects
 				connected_sides = connected_sides or (side ~= "top" and side ~= "bottom")
@@ -191,8 +191,8 @@ local static_node_shapes = {}
 -- Table of node shapes derived from cid and param2.
 local node_shape_cache = {}
 
-local EMPTY_SHAPE = decompose_AABBs ({})
-local FULL_BLOCK = decompose_AABBs ({{
+local EMPTY_SHAPE = decompose_AABBs({})
+local FULL_BLOCK = decompose_AABBs({{
 	-0.5, -0.5, -0.5,
 	0.5, 0.5, 0.5,
 }})
@@ -255,56 +255,56 @@ local biome_color_type = {}
 local mathmin = math.min
 mcl_levelgen.is_cid_dirt = is_cid_dirt
 
-local function initialize_nodeprops ()
-	cid_ice = core.get_content_id ("mcl_core:ice")
-	cid_packed_ice = core.get_content_id ("mcl_core:packed_ice")
-	cid_mud = core.get_content_id ("mcl_mud:mud")
-	cid_mangrove_propagule = core.get_content_id ("mcl_mangrove:propagule")
-	cid_soul_sand = core.get_content_id ("mcl_nether:soul_sand")
-	cid_honey_block = core.get_content_id ("mcl_honey:honey_block")
-	cid_dead_bush = core.get_content_id ("mcl_core:deadbush")
-	cid_sand = core.get_content_id ("mcl_core:sand")
-	cid_red_sand = core.get_content_id ("mcl_core:redsand")
+local function initialize_nodeprops()
+	cid_ice = core.get_content_id("mcl_core:ice")
+	cid_packed_ice = core.get_content_id("mcl_core:packed_ice")
+	cid_mud = core.get_content_id("mcl_mud:mud")
+	cid_mangrove_propagule = core.get_content_id("mcl_mangrove:propagule")
+	cid_soul_sand = core.get_content_id("mcl_nether:soul_sand")
+	cid_honey_block = core.get_content_id("mcl_honey:honey_block")
+	cid_dead_bush = core.get_content_id("mcl_core:deadbush")
+	cid_sand = core.get_content_id("mcl_core:sand")
+	cid_red_sand = core.get_content_id("mcl_core:redsand")
 	cid_air = core.CONTENT_AIR
-	cid_water_source = core.get_content_id ("mcl_core:water_source")
-	cid_water_flowing = core.get_content_id ("mcl_core:water_flowing")
-	cid_lava_source = core.get_content_id ("mcl_core:lava_source")
-	cid_lava_flowing = core.get_content_id ("mcl_core:lava_flowing")
+	cid_water_source = core.get_content_id("mcl_core:water_source")
+	cid_water_flowing = core.get_content_id("mcl_core:water_flowing")
+	cid_lava_source = core.get_content_id("mcl_core:lava_source")
+	cid_lava_flowing = core.get_content_id("mcl_core:lava_flowing")
 	cid_nether_lava_source
-		= core.get_content_id ("mcl_nether:nether_lava_source")
+		= core.get_content_id("mcl_nether:nether_lava_source")
 	cid_nether_lava_flowing
-		= core.get_content_id ("mcl_nether:nether_lava_flowing")
-	cid_grass_block = core.get_content_id ("mcl_core:dirt_with_grass")
-	cid_sugar_cane = core.get_content_id ("mcl_core:reeds")
-	cid_cactus = core.get_content_id ("mcl_core:cactus")
-	cid_mushroom_red = core.get_content_id ("mcl_mushrooms:mushroom_red")
-	cid_mushroom_brown = core.get_content_id ("mcl_mushrooms:mushroom_brown")
-	cid_mycelium = core.get_content_id ("mcl_core:mycelium")
-	cid_podzol = core.get_content_id ("mcl_core:podzol")
-	cid_crimson_nylium = core.get_content_id ("mcl_crimson:crimson_nylium")
-	cid_warped_nylium = core.get_content_id ("mcl_crimson:warped_nylium")
-	cid_soul_soil = core.get_content_id ("mcl_blackstone:soul_soil")
-	cid_crimson_roots = core.get_content_id ("mcl_crimson:crimson_roots")
-	cid_warped_roots = core.get_content_id ("mcl_crimson:warped_roots")
-	cid_crimson_fungus = core.get_content_id ("mcl_crimson:crimson_fungus")
-	cid_warped_fungus = core.get_content_id ("mcl_crimson:warped_fungus")
-	cid_nether_sprouts = core.get_content_id ("mcl_crimson:nether_sprouts")
+		= core.get_content_id("mcl_nether:nether_lava_flowing")
+	cid_grass_block = core.get_content_id("mcl_core:dirt_with_grass")
+	cid_sugar_cane = core.get_content_id("mcl_core:reeds")
+	cid_cactus = core.get_content_id("mcl_core:cactus")
+	cid_mushroom_red = core.get_content_id("mcl_mushrooms:mushroom_red")
+	cid_mushroom_brown = core.get_content_id("mcl_mushrooms:mushroom_brown")
+	cid_mycelium = core.get_content_id("mcl_core:mycelium")
+	cid_podzol = core.get_content_id("mcl_core:podzol")
+	cid_crimson_nylium = core.get_content_id("mcl_crimson:crimson_nylium")
+	cid_warped_nylium = core.get_content_id("mcl_crimson:warped_nylium")
+	cid_soul_soil = core.get_content_id("mcl_blackstone:soul_soil")
+	cid_crimson_roots = core.get_content_id("mcl_crimson:crimson_roots")
+	cid_warped_roots = core.get_content_id("mcl_crimson:warped_roots")
+	cid_crimson_fungus = core.get_content_id("mcl_crimson:crimson_fungus")
+	cid_warped_fungus = core.get_content_id("mcl_crimson:warped_fungus")
+	cid_nether_sprouts = core.get_content_id("mcl_crimson:nether_sprouts")
 
 	is_cid_floodable[cid_air] = true
 
 	for i = 1, 8 do
 		local cid
 		if i == 1 then
-			cid = core.get_content_id ("mcl_core:snow")
+			cid = core.get_content_id("mcl_core:snow")
 			cid_snow = cid
 		else
-			cid = core.get_content_id ("mcl_core:snow_" .. i)
+			cid = core.get_content_id("mcl_core:snow_" .. i)
 		end
 		is_cid_snow_layer[cid] = true
 	end
 
-	for name, def in pairs (core.registered_nodes) do
-		local cid = core.get_content_id (name)
+	for name, def in pairs(core.registered_nodes) do
+		local cid = core.get_content_id(name)
 		if not def.walkable then
 			is_cid_walkable[cid] = false
 			static_node_shapes[cid] = EMPTY_SHAPE
@@ -318,12 +318,12 @@ local function initialize_nodeprops ()
 				-- ALways read from the default box.
 				local fixed = boxes.fixed
 
-				if type (fixed[1]) == "number" then
+				if type(fixed[1]) == "number" then
 					fixed = {fixed}
 				end
-				local shape = decompose_AABBs (fixed)
+				local shape = decompose_AABBs(fixed)
 				if not shape then
-					error (string.format ("`%s''s collision box is too complex",
+					error(string.format("`%s''s collision box is too complex",
 							      name))
 				end
 				static_node_shapes[cid] = shape
@@ -340,7 +340,7 @@ local function initialize_nodeprops ()
 			is_cid_double_plant[cid] = true
 			if def.groups.double_plant == 1 then
 				local node = name .. "_top"
-				local cid_top = core.get_content_id (node)
+				local cid_top = core.get_content_id(node)
 				double_plant_tops[cid] = cid_top
 			end
 		end
@@ -400,24 +400,24 @@ local function initialize_nodeprops ()
 end
 
 if core.register_on_mods_loaded then
-	core.register_on_mods_loaded (initialize_nodeprops)
+	core.register_on_mods_loaded(initialize_nodeprops)
 else
-	initialize_nodeprops ()
+	initialize_nodeprops()
 end
 
-local function get_node_shape (x, y, z)
-	local cid, param2 = get_block (x, y, z)
+local function get_node_shape(x, y, z)
+	local cid, param2 = get_block(x, y, z)
 	if static_node_shapes[cid] then
 		return static_node_shapes[cid], true
 	elseif cid then
-		local hash = bor (lshift (cid, 8), param2)
+		local hash = bor(lshift(cid, 8), param2)
 		if node_shape_cache[hash] then
 			return node_shape_cache[hash], true
 		end
 
-		local boxes, reusable = get_node_boxes (x, y, z)
-		local value = decompose_AABBs (boxes)
-		assert (value, cid .. "'s collision box is too complex")
+		local boxes, reusable = get_node_boxes(x, y, z)
+		local value = decompose_AABBs(boxes)
+		assert(value, cid .. "'s collision box is too complex")
 		if reusable then
 			node_shape_cache[hash] = value
 		end
@@ -491,7 +491,7 @@ local bor = bit.bor
 local bnot = bit.bnot
 local DWM_COUNT = 8
 
-local function namerot (rot)
+local function namerot(rot)
 	if rot == "0" then
 		return ROTATE_0
 	elseif rot == "90" then
@@ -504,30 +504,30 @@ local function namerot (rot)
 end
 
 -- See MapNode::rotateAlongYAxis in mapnode.cpp.
-function mcl_levelgen.rotate_param2 (cid, param2, rot)
+function mcl_levelgen.rotate_param2(cid, param2, rot)
 	local cpt2 = paramtype2[cid]
-	local rot = namerot (rot)
+	local rot = namerot(rot)
 
 	if cpt2 == "facedir" or cpt2 == "colorfacedir" then
-		local facedir = band (param2, 31) % 24
+		local facedir = band(param2, 31) % 24
 		local index = facedir * 4 + rot + 1
-		param2 = band (param2, bnot (31))
-		param2 = bor (param2, rotate_facedir[index])
+		param2 = band(param2, bnot(31))
+		param2 = bor(param2, rotate_facedir[index])
 	elseif cpt2 == "4dir" or cpt2 == "color4dir" then
-		local facedir = band (param2, 3)
+		local facedir = band(param2, 3)
 		local index = facedir * 4 + rot + 1
-		param2 = band (param2, bnot (3))
-		param2 = bor (param2, rotate_facedir[index])
+		param2 = band(param2, bnot(3))
+		param2 = bor(param2, rotate_facedir[index])
 	elseif cpt2 == "wallmounted" or cpt2 == "colorwallmounted" then
-		local wmountface = mathmin (band (param2, 0x07), DWM_COUNT - 1)
+		local wmountface = mathmin(band(param2, 0x07), DWM_COUNT - 1)
 		if wmountface > 1 then
 			local oldrot = wallmounted_to_rot[wmountface - 2 + 1]
 			if not oldrot then
 				return param2
 			end
-			param2 = band (param2, bnot (7))
-			local newrot = rot_to_wallmounted[band (oldrot - rot, 3)]
-			param2 = bor (param2, newrot)
+			param2 = band(param2, bnot(7))
+			local newrot = rot_to_wallmounted[band(oldrot - rot, 3)]
+			param2 = bor(param2, newrot)
 		end
 	elseif cpt2 == "degrotate" then
 		local angle = param2 -- in 1.5 deg increments
@@ -535,11 +535,11 @@ function mcl_levelgen.rotate_param2 (cid, param2, rot)
 		angle = angle % 240;
 		param2 = angle
 	elseif cpt2 == "colordegrotate" then
-		local angle = band (param2, 0x1f) -- in 15 deg increments
-		local color = band (param2, 0xe0)
+		local angle = band(param2, 0x1f) -- in 15 deg increments
+		local color = band(param2, 0xe0)
 		angle = angle + 6 * rot
 		angle = angle % 24
-		param2 = bor (angle, color)
+		param2 = bor(angle, color)
 	end
 	return param2
 end
@@ -594,58 +594,58 @@ local mirror_z_wallmounted = {
 	[0] = 0, 1, 2, 3, 5, 4,
 }
 
-function mcl_levelgen.mirror_param2_x (cid, param2)
+function mcl_levelgen.mirror_param2_x(cid, param2)
 	local cpt2 = paramtype2[cid]
 
 	if cpt2 == "facedir" then
 		param2 = mirror_x_facedir[param2]
 	elseif cpt2 == "colorfacedir" then
-		local facedir = band (param2, 31) % 24
-		local color = band (param2, bnot (31))
-		param2 = bor (color, mirror_x_facedir[facedir])
+		local facedir = band(param2, 31) % 24
+		local color = band(param2, bnot(31))
+		param2 = bor(color, mirror_x_facedir[facedir])
 	elseif cpt2 == "wallmounted" then
 		param2 = mirror_x_wallmounted[param2]
 	elseif cpt2 == "colorwallmounted" then
-		local color = band (param2, bnot (7))
-		local wallmounted = band (param2, 7)
-		param2 = bor (color, mirror_x_wallmounted[wallmounted])
+		local color = band(param2, bnot(7))
+		local wallmounted = band(param2, 7)
+		param2 = bor(color, mirror_x_wallmounted[wallmounted])
 	elseif cpt2 == "degrotate" then
 		local angle = param2
 		angle = (240 - angle) % 240
 		param2 = angle
 	elseif cpt2 == "colordegrotate" then
-		local angle = band (param2, 0x1f)
-		local color = band (param2, 0xe0)
+		local angle = band(param2, 0x1f)
+		local color = band(param2, 0xe0)
 		angle = (24 - angle) % 24
-		param2 = bor (angle, color)
+		param2 = bor(angle, color)
 	end
 	return param2
 end
 
-function mcl_levelgen.mirror_param2_z (cid, param2)
+function mcl_levelgen.mirror_param2_z(cid, param2)
 	local cpt2 = paramtype2[cid]
 
 	if cpt2 == "facedir" then
 		param2 = mirror_z_facedir[param2]
 	elseif cpt2 == "colorfacedir" then
-		local facedir = band (param2, 31) % 24
-		local color = band (param2, bnot (31))
-		param2 = bor (color, mirror_z_facedir[facedir])
+		local facedir = band(param2, 31) % 24
+		local color = band(param2, bnot(31))
+		param2 = bor(color, mirror_z_facedir[facedir])
 	elseif cpt2 == "wallmounted" then
 		param2 = mirror_z_wallmounted[param2]
 	elseif cpt2 == "colorwallmounted" then
-		local color = band (param2, bnot (7))
-		local wallmounted = band (param2, 7)
-		param2 = bor (color, mirror_z_wallmounted[wallmounted])
+		local color = band(param2, bnot(7))
+		local wallmounted = band(param2, 7)
+		param2 = bor(color, mirror_z_wallmounted[wallmounted])
 	elseif cpt2 == "degrotate" then
 		local angle = param2
 		angle = (120 - angle) % 240
 		param2 = angle
 	elseif cpt2 == "colordegrotate" then
-		local angle = band (param2, 0x1f)
-		local color = band (param2, 0xe0)
+		local angle = band(param2, 0x1f)
+		local color = band(param2, 0xe0)
 		angle = (12 - angle) % 24
-		param2 = bor (angle, color)
+		param2 = bor(angle, color)
 	end
 	return param2
 end
@@ -701,36 +701,36 @@ mcl_levelgen.FACE_ORDINALS = FACE_ORDINALS
 
 local ordinal_sturdy = {}
 
-local function get_sturdy_faces_1 (shape, reusable)
+local function get_sturdy_faces_1(shape, reusable)
 	if reusable and ordinal_sturdy[shape] then
 		return ordinal_sturdy[shape]
 	elseif shape then
 		local faces = 0
-		local north = shape:select_face ("z", 0.5)
-		local west = shape:select_face ("x", -0.5)
-		local south = shape:select_face ("z", -0.5)
-		local east = shape:select_face ("x", 0.5)
-		local up = shape:select_face ("y", 0.5)
-		local down = shape:select_face ("y", -0.5)
-		assert (north and west and south and east and up and down)
+		local north = shape:select_face("z", 0.5)
+		local west = shape:select_face("x", -0.5)
+		local south = shape:select_face("z", -0.5)
+		local east = shape:select_face("x", 0.5)
+		local up = shape:select_face("y", 0.5)
+		local down = shape:select_face("y", -0.5)
+		assert(north and west and south and east and up and down)
 
-		if north:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_NORTH)
+		if north:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_NORTH)
 		end
-		if south:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_SOUTH)
+		if south:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_SOUTH)
 		end
-		if east:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_EAST)
+		if east:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_EAST)
 		end
-		if west:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_WEST)
+		if west:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_WEST)
 		end
-		if up:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_UP)
+		if up:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_UP)
 		end
-		if down:equal_p (FULL_BLOCK) then
-			faces = bor (faces, FACE_DOWN)
+		if down:equal_p(FULL_BLOCK) then
+			faces = bor(faces, FACE_DOWN)
 		end
 		if reusable then
 			ordinal_sturdy[shape] = faces
@@ -741,12 +741,12 @@ local function get_sturdy_faces_1 (shape, reusable)
 	end
 end
 
-function mcl_levelgen.get_sturdy_faces (x, y, z)
-	local shape, reusable = get_node_shape (x, y, z)
-	return get_sturdy_faces_1 (shape, reusable)
+function mcl_levelgen.get_sturdy_faces(x, y, z)
+	local shape, reusable = get_node_shape(x, y, z)
+	return get_sturdy_faces_1(shape, reusable)
 end
 
-function mcl_levelgen.ordinal_to_wallmounted (ordinal)
+function mcl_levelgen.ordinal_to_wallmounted(ordinal)
 	if ordinal == FACE_UP then
 		return 0
 	elseif ordinal == FACE_DOWN then
@@ -760,25 +760,25 @@ function mcl_levelgen.ordinal_to_wallmounted (ordinal)
 	elseif ordinal == FACE_NORTH then
 		return 4
 	else
-		assert (false)
+		assert(false)
 	end
 end
 
 local get_sturdy_faces = mcl_levelgen.get_sturdy_faces
 
-function mcl_levelgen.count_sturdy_neighbors (x, y, z)
-	local north = get_sturdy_faces (x, y, z - 1)
-	local south = get_sturdy_faces (x, y, z + 1)
-	local west = get_sturdy_faces (x - 1, y, z)
-	local east = get_sturdy_faces (x + 1, y, z)
-	local up = get_sturdy_faces (x, y + 1, z)
-	local down = get_sturdy_faces (x, y - 1, z)
-	return band (south, FACE_NORTH)
-		+ rshift (band (east, FACE_WEST), 1)
-		+ rshift (band (north, FACE_SOUTH), 2)
-		+ rshift (band (west, FACE_EAST), 3)
-		+ rshift (band (down, FACE_UP), 4)
-		+ rshift (band (up, FACE_DOWN), 5)
+function mcl_levelgen.count_sturdy_neighbors(x, y, z)
+	local north = get_sturdy_faces(x, y, z - 1)
+	local south = get_sturdy_faces(x, y, z + 1)
+	local west = get_sturdy_faces(x - 1, y, z)
+	local east = get_sturdy_faces(x + 1, y, z)
+	local up = get_sturdy_faces(x, y + 1, z)
+	local down = get_sturdy_faces(x, y - 1, z)
+	return band(south, FACE_NORTH)
+		+ rshift(band(east, FACE_WEST), 1)
+		+ rshift(band(north, FACE_SOUTH), 2)
+		+ rshift(band(west, FACE_EAST), 3)
+		+ rshift(band(down, FACE_UP), 4)
+		+ rshift(band(up, FACE_DOWN), 5)
 end
 
 --------------------------------------------------------------------------
@@ -787,36 +787,36 @@ end
 
 local supports_snow = {}
 
-local function sugar_cane_test_1 (x, y, z)
-	local cid, _ = get_block (x, y, z)
+local function sugar_cane_test_1(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_water_source
 		or cid == cid_water_flowing
 		or is_cid_frosted_ice[cid]
 end
 
-local function sugar_cane_test (x, y, z)
-	return sugar_cane_test_1 (x - 1, y, z)
-		or sugar_cane_test_1 (x + 1, y, z)
-		or sugar_cane_test_1 (x, y, z - 1)
-		or sugar_cane_test_1 (x, y, z + 1)
+local function sugar_cane_test(x, y, z)
+	return sugar_cane_test_1(x - 1, y, z)
+		or sugar_cane_test_1(x + 1, y, z)
+		or sugar_cane_test_1(x, y, z - 1)
+		or sugar_cane_test_1(x, y, z + 1)
 end
 
-local function cactus_test_1 (x, y, z)
-	local cid, _ = get_block (x, y, z)
+local function cactus_test_1(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return not (is_cid_solid[cid]
 		    or cid == cid_cactus
 		    or cid == cid_lava_source
 		    or cid == cid_lava_flowing)
 end
 
-local function cactus_test (x, y, z)
-	return cactus_test_1 (x - 1, y, z)
-		and cactus_test_1 (x + 1, y, z)
-		and cactus_test_1 (x, y, z - 1)
-		and cactus_test_1 (x, y, z + 1)
+local function cactus_test(x, y, z)
+	return cactus_test_1(x - 1, y, z)
+		and cactus_test_1(x + 1, y, z)
+		and cactus_test_1(x, y, z - 1)
+		and cactus_test_1(x, y, z + 1)
 end
 
-function mcl_levelgen.is_position_hospitable (cid, x, y, z)
+function mcl_levelgen.is_position_hospitable(cid, x, y, z)
 	if not cid then
 		return false
 	end
@@ -825,7 +825,7 @@ function mcl_levelgen.is_position_hospitable (cid, x, y, z)
 		-- Test whether the surface of the node below is not
 		-- any manner of ice and is sturdy, or mud, soul sand,
 		-- or a honey block.
-		local cid, param2 = get_block (x, y - 1, z)
+		local cid, param2 = get_block(x, y - 1, z)
 		if cid == cid_ice
 			or cid == cid_packed_ice
 			or cid == cid_air
@@ -836,65 +836,65 @@ function mcl_levelgen.is_position_hospitable (cid, x, y, z)
 			return true
 		end
 
-		local hash = bor (lshift (cid, 8), param2)
+		local hash = bor(lshift(cid, 8), param2)
 		if supports_snow[hash] ~= nil then
 			return supports_snow[hash]
 		end
-		local shape, reusable = get_node_shape (x, y - 1, z)
+		local shape, reusable = get_node_shape(x, y - 1, z)
 		if not shape then
 			return false
 		end
-		local top_face = shape:select_face ("y", 0.5)
-		local sturdy = top_face:equal_p (FULL_BLOCK)
+		local top_face = shape:select_face("y", 0.5)
+		local sturdy = top_face:equal_p(FULL_BLOCK)
 		if reusable then
 			supports_snow[hash] = sturdy
 		end
 		return sturdy
 	elseif cid == cid_dead_bush then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_sand
 			or cid == cid_red_sand
 			or is_cid_terracotta[cid]
 			or is_cid_dirt[cid]
 	elseif cid == cid_sugar_cane then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		if cid == cid_sugar_cane then
 			return true
 		else
 			return (cid == cid_sand or cid == cid_red_sand
 				or is_cid_dirt[cid])
-				and sugar_cane_test (x, y - 1, z)
+				and sugar_cane_test(x, y - 1, z)
 		end
 	elseif cid == cid_cactus then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return (cid == cid_sand or cid == cid_red_sand)
-			and cactus_test (x, y, z)
+			and cactus_test(x, y, z)
 	elseif is_cid_bamboo[cid] then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return is_cid_soil_bamboo[cid]
 	elseif cid == cid_mangrove_propagule then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return is_cid_soil_propagule[cid]
 	elseif cid == cid_mushroom_red or cid == cid_mushroom_brown then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_mycelium
 			or cid == cid_podzol
 			or cid == cid_crimson_nylium
 			or cid == cid_warped_nylium
 	elseif is_cid_water_floating_node[cid] then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_water_source
 	elseif is_cid_sapling[cid] or is_cid_bush[cid] then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return is_cid_dirt[cid]
 	elseif cid == cid_crimson_roots or cid == cid_warped_roots
 		or cid == cid_nether_sprouts then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_crimson_nylium
 			or cid == cid_warped_nylium
 			or cid == cid_soul_soil
 	elseif cid == cid_crimson_fungus or cid == cid_warped_fungus then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_mycelium
 			or cid == cid_crimson_nylium
 			or cid == cid_warped_nylium
@@ -905,52 +905,52 @@ end
 
 local is_position_hospitable = mcl_levelgen.is_position_hospitable
 
-function mcl_levelgen.can_place_snow (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.can_place_snow(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	if cid == cid_air or is_cid_snow_layer[cid] then
-		return is_position_hospitable (cid_snow, x, y, z)
+		return is_position_hospitable(cid_snow, x, y, z)
 	end
 	return false
 end
 
-function mcl_levelgen.is_position_walkable (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_position_walkable(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return is_cid_walkable[cid]
 end
 
-function mcl_levelgen.walkable_p (cid)
+function mcl_levelgen.walkable_p(cid)
 	return is_cid_walkable[cid]
 end
 
-function mcl_levelgen.is_leaf_or_air (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_leaf_or_air(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_air or is_cid_leaf[cid]
 end
 
-function mcl_levelgen.leaf_air_or_non_walkable_p (cid)
+function mcl_levelgen.leaf_air_or_non_walkable_p(cid)
 	return cid == cid_air
 		or is_cid_leaf[cid]
 		or not is_cid_walkable[cid]
 end
 
-function mcl_levelgen.is_leaf (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_leaf(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return is_cid_leaf[cid]
 end
 
-function mcl_levelgen.leaf_p (cid)
+function mcl_levelgen.leaf_p(cid)
 	return is_cid_leaf[cid]
 end
 
-function mcl_levelgen.is_water_or_air (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_water_or_air(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_air
 		or cid == cid_water_source
 		or cid == cid_water_flowing
 end
 
-function mcl_levelgen.is_water_air_or_lava (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_water_air_or_lava(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_air
 		or cid == cid_water_source
 		or cid == cid_water_flowing
@@ -960,17 +960,17 @@ function mcl_levelgen.is_water_air_or_lava (x, y, z)
 		or cid == cid_nether_lava_flowing
 end
 
-function mcl_levelgen.water_or_air_p (cid)
+function mcl_levelgen.water_or_air_p(cid)
 	return cid == cid_air
 		or cid == cid_water_source
 		or cid == cid_water_flowing
 end
 
-function mcl_levelgen.water_source_p (cid)
+function mcl_levelgen.water_source_p(cid)
 	return cid == cid_water_source
 end
 
-function mcl_levelgen.water_or_lava_p (cid)
+function mcl_levelgen.water_or_lava_p(cid)
 	return cid == cid_water_source
 		or cid == cid_water_flowing
 		or cid == cid_lava_source
@@ -979,7 +979,7 @@ function mcl_levelgen.water_or_lava_p (cid)
 		or cid == cid_nether_lava_flowing
 end
 
-function mcl_levelgen.air_water_or_lava_p (cid)
+function mcl_levelgen.air_water_or_lava_p(cid)
 	return cid == cid_air
 		or cid == cid_water_source
 		or cid == cid_water_flowing
@@ -989,54 +989,54 @@ function mcl_levelgen.air_water_or_lava_p (cid)
 		or cid == cid_nether_lava_flowing
 end
 
-function mcl_levelgen.lava_p (cid)
+function mcl_levelgen.lava_p(cid)
 	return cid == cid_lava_source
 		or cid == cid_lava_flowing
 		or cid == cid_nether_lava_source
 		or cid == cid_nether_lava_flowing
 end
 
-function mcl_levelgen.is_air (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_air(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_air
 end
 
-function mcl_levelgen.is_water_source (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_water_source(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_water_source
 end
 
-function mcl_levelgen.is_air_with_dirt_below (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_air_with_dirt_below(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	if cid == cid_air then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return is_cid_dirt[cid]
 	end
 	return false
 end
 
-function mcl_levelgen.is_air_with_grass_below (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_air_with_grass_below(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	if cid == cid_air then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_grass_block
 	end
 	return false
 end
 
-function mcl_levelgen.is_air_with_water_source_below (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_air_with_water_source_below(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	if cid == cid_air then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return cid == cid_water_source
 	end
 	return false
 end
 
-function mcl_levelgen.is_air_with_dirt_sand_or_terracotta_below (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_air_with_dirt_sand_or_terracotta_below(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	if cid == cid_air then
-		local cid, _ = get_block (x, y - 1, z)
+		local cid, _ = get_block(x, y - 1, z)
 		return is_cid_dirt[cid]
 			or cid == cid_sand
 			or cid == cid_red_sand
@@ -1045,52 +1045,52 @@ function mcl_levelgen.is_air_with_dirt_sand_or_terracotta_below (x, y, z)
 	return false
 end
 
-function mcl_levelgen.adjoins_air (x, y, z)
-	local cid, _ = get_block (x - 1, y, z)
+function mcl_levelgen.adjoins_air(x, y, z)
+	local cid, _ = get_block(x - 1, y, z)
 	if cid == cid_air then
 		return true
 	end
-	local cid, _ = get_block (x, y, z - 1)
+	local cid, _ = get_block(x, y, z - 1)
 	if cid == cid_air then
 		return true
 	end
-	local cid, _ = get_block (x + 1, y, z)
+	local cid, _ = get_block(x + 1, y, z)
 	if cid == cid_air then
 		return true
 	end
-	local cid, _ = get_block (x, y, z + 1)
+	local cid, _ = get_block(x, y, z + 1)
 	if cid == cid_air then
 		return true
 	end
-	local cid, _ = get_block (x, y - 1, z)
+	local cid, _ = get_block(x, y - 1, z)
 	if cid == cid_air then
 		return true
 	end
-	local cid, _ = get_block (x, y + 1, z)
+	local cid, _ = get_block(x, y + 1, z)
 	if cid == cid_air then
 		return true
 	end
 	return false
 end
 
-function mcl_levelgen.count_adjoining_solids (x, y, z)
+function mcl_levelgen.count_adjoining_solids(x, y, z)
 	local cnt, cnt_x, cnt_z = 0, 0, 0
-	local cid, _ = get_block (x - 1, y, z)
+	local cid, _ = get_block(x - 1, y, z)
 	if is_cid_solid[cid] then
 		cnt = cnt + 1
 		cnt_x = cnt_x + 1
 	end
-	local cid, _ = get_block (x, y, z - 1)
+	local cid, _ = get_block(x, y, z - 1)
 	if is_cid_solid[cid] then
 		cnt = cnt + 1
 		cnt_z = cnt_z + 1
 	end
-	local cid, _ = get_block (x + 1, y, z)
+	local cid, _ = get_block(x + 1, y, z)
 	if is_cid_solid[cid] then
 		cnt = cnt + 1
 		cnt_x = cnt_x + 1
 	end
-	local cid, _ = get_block (x, y, z + 1)
+	local cid, _ = get_block(x, y, z + 1)
 	if is_cid_solid[cid] then
 		cnt = cnt + 1
 		cnt_z = cnt_z + 1
@@ -1098,86 +1098,86 @@ function mcl_levelgen.count_adjoining_solids (x, y, z)
 	return cnt, cnt_x, cnt_z
 end
 
-function mcl_levelgen.is_solid (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_solid(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return is_cid_solid[cid]
 end
 
-function mcl_levelgen.solid_p (cid)
+function mcl_levelgen.solid_p(cid)
 	return is_cid_solid[cid]
 end
 
-function mcl_levelgen.opaque_p (cid)
+function mcl_levelgen.opaque_p(cid)
 	return is_cid_opaque[cid]
 end
 
-function mcl_levelgen.double_plant_p (cid)
+function mcl_levelgen.double_plant_p(cid)
 	return is_cid_double_plant[cid]
 end
 
-function mcl_levelgen.wall_p (cid)
+function mcl_levelgen.wall_p(cid)
 	return is_cid_wall[cid]
 end
 
-function mcl_levelgen.place_double_plant (cid, x, y, z, param2, set_block)
+function mcl_levelgen.place_double_plant(cid, x, y, z, param2, set_block)
 	local top_cid = double_plant_tops[cid]
-	assert (top_cid, "Double plant (cid = " .. cid .. ") has no matching top node")
-	set_block (x, y, z, cid, param2)
-	set_block (x, y + 1, z, top_cid, param2)
+	assert(top_cid, "Double plant (cid = " .. cid .. ") has no matching top node")
+	set_block(x, y, z, cid, param2)
+	set_block(x, y + 1, z, top_cid, param2)
 end
 
-function mcl_levelgen.face_sturdy_p (x, y, z, axis, dir)
+function mcl_levelgen.face_sturdy_p(x, y, z, axis, dir)
 	if axis == "z" then
 		dir = -dir
 	end
-	local shape, _ = get_node_shape (x, y, z)
+	local shape, _ = get_node_shape(x, y, z)
 	if shape then
-		local face = shape:select_face (axis, dir * 0.5)
-		return face:equal_p (FULL_BLOCK)
+		local face = shape:select_face(axis, dir * 0.5)
+		return face:equal_p(FULL_BLOCK)
 	end
 	return false
 end
 
-function mcl_levelgen.is_full_block (x, y, z)
-	local shape, _ = get_node_shape (x, y, z)
+function mcl_levelgen.is_full_block(x, y, z)
+	local shape, _ = get_node_shape(x, y, z)
 	if shape then
-		return shape:equal_p (FULL_BLOCK)
+		return shape:equal_p(FULL_BLOCK)
 	end
 	return false
 end
 
 local face_sturdy_p = mcl_levelgen.face_sturdy_p
-function mcl_levelgen.is_bottom_face_sturdy (x, y, z)
-	return face_sturdy_p (x, y, z, "y", -1.0)
+function mcl_levelgen.is_bottom_face_sturdy(x, y, z)
+	return face_sturdy_p(x, y, z, "y", -1.0)
 end
 
-function mcl_levelgen.buildable_to_p (cid)
+function mcl_levelgen.buildable_to_p(cid)
 	return cid == cid_air or is_cid_buildable_to[cid]
 end
 
-function mcl_levelgen.is_buildable_to (x, y, z)
-	local cid, _ = get_block (x, y, z)
+function mcl_levelgen.is_buildable_to(x, y, z)
+	local cid, _ = get_block(x, y, z)
 	return cid == cid_air or is_cid_buildable_to[cid]
 end
 
-function mcl_levelgen.count_adjoining_non_air (x, y, z)
+function mcl_levelgen.count_adjoining_non_air(x, y, z)
 	local cnt, cnt_x, cnt_z = 0, 0, 0
-	local cid, _ = get_block (x - 1, y, z)
+	local cid, _ = get_block(x - 1, y, z)
 	if cid ~= cid_air then
 		cnt = cnt + 1
 		cnt_x = cnt_x + 1
 	end
-	local cid, _ = get_block (x, y, z - 1)
+	local cid, _ = get_block(x, y, z - 1)
 	if cid ~= cid_air then
 		cnt = cnt + 1
 		cnt_z = cnt_z + 1
 	end
-	local cid, _ = get_block (x + 1, y, z)
+	local cid, _ = get_block(x + 1, y, z)
 	if cid ~= cid_air then
 		cnt = cnt + 1
 		cnt_x = cnt_x + 1
 	end
-	local cid, _ = get_block (x, y, z + 1)
+	local cid, _ = get_block(x, y, z + 1)
 	if cid ~= cid_air then
 		cnt = cnt + 1
 		cnt_z = cnt_z + 1
@@ -1185,29 +1185,29 @@ function mcl_levelgen.count_adjoining_non_air (x, y, z)
 	return cnt, cnt_x, cnt_z
 end
 
-function mcl_levelgen.floodable_p (cid)
+function mcl_levelgen.floodable_p(cid)
 	return is_cid_floodable[cid]
 end
 
 local registered_biomes = mcl_levelgen.registered_biomes
 
-function mcl_levelgen.apply_biomecolor (x, y, z, index_biome, cid, param2)
+function mcl_levelgen.apply_biomecolor(x, y, z, index_biome, cid, param2)
 	local value = biome_color_type[cid]
 	if not value or value == 0 then
 		return param2
 	else
-		local biome = index_biome (x, y, z)
+		local biome = index_biome(x, y, z)
 		local def = registered_biomes[biome]
 		if value == 1 then
 			return def.grass_palette_index
 		else
-			local decay = band (param2, -32)
+			local decay = band(param2, -32)
 			return decay + def.leaves_palette_index
 		end
 	end
 end
 
-function mcl_levelgen.get_biome_color_type (cid)
+function mcl_levelgen.get_biome_color_type(cid)
 	return biome_color_type[cid]
 end
 
@@ -1215,25 +1215,25 @@ end
 -- Utility functions.
 --------------------------------------------------------------------------
 
-function mcl_levelgen.construct_cid_list (names)
+function mcl_levelgen.construct_cid_list(names)
 	local cids = {}
-	for _, target in ipairs (names) do
-		if target:sub (1, 6) == "group:" then
-			local group = target:sub (7)
-			for name, tbl in pairs (core.registered_nodes) do
+	for _, target in ipairs(names) do
+		if target:sub(1, 6) == "group:" then
+			local group = target:sub(7)
+			for name, tbl in pairs(core.registered_nodes) do
 				if tbl.groups[group] and tbl.groups[group] > 0 then
-					local id = core.get_content_id (name)
-					table.insert (cids, id)
+					local id = core.get_content_id(name)
+					table.insert(cids, id)
 				end
 			end
 		else
-			table.insert (cids, core.get_content_id (target))
+			table.insert(cids, core.get_content_id(target))
 		end
 	end
 	return cids
 end
 
-function mcl_levelgen.facedir_to_wallmounted (axis, dir)
+function mcl_levelgen.facedir_to_wallmounted(axis, dir)
 	if axis == "y" then
 		return dir >= 0 and 0 or 1
 	elseif axis == "x" then
@@ -1241,23 +1241,23 @@ function mcl_levelgen.facedir_to_wallmounted (axis, dir)
 	elseif axis == "z" then
 		return dir >= 0 and 5 or 4
 	else
-		assert (false)
+		assert(false)
 	end
 end
 
-function mcl_levelgen.find_ceiling_and_floor (x, y, z, range, is_air, is_solid)
+function mcl_levelgen.find_ceiling_and_floor(x, y, z, range, is_air, is_solid)
 	local floor, ceiling = nil, nil
 	local yfloor, yceiling = y, y
 
-	if not is_air (x, y, z) then
+	if not is_air(x, y, z) then
 		return nil, nil
 	end
 
 	for y = 1, range do
 		if floor == nil then
-			if is_air (x, yfloor, z) then
+			if is_air(x, yfloor, z) then
 				yfloor = yfloor - 1
-			elseif is_solid (x, yfloor, z) then
+			elseif is_solid(x, yfloor, z) then
 				floor = yfloor
 			else
 				floor = false
@@ -1265,9 +1265,9 @@ function mcl_levelgen.find_ceiling_and_floor (x, y, z, range, is_air, is_solid)
 		end
 
 		if ceiling == nil then
-			if is_air (x, yceiling, z) then
+			if is_air(x, yceiling, z) then
 				yceiling = yceiling + 1
-			elseif is_solid (x, yceiling, z) then
+			elseif is_solid(x, yceiling, z) then
 				ceiling = yceiling
 			else
 				ceiling = false
@@ -1291,13 +1291,13 @@ local dirs = {
 	{ 0, 0, 1, },
 }
 
-function mcl_levelgen.just_one_neighboring_p (x, y, z, predicate)
+function mcl_levelgen.just_one_neighboring_p(x, y, z, predicate)
 	local cnt_neighbors = 0
-	for _, dir in ipairs (dirs) do
+	for _, dir in ipairs(dirs) do
 		local x, y, z = x + dir[1], y + dir[2], z + dir[3]
-		local cid, param2 = get_block (x, y, z)
+		local cid, param2 = get_block(x, y, z)
 
-		if predicate (cid, param2) then
+		if predicate(cid, param2) then
 			cnt_neighbors = cnt_neighbors + 1
 		end
 		if cnt_neighbors > 1 then
@@ -1312,7 +1312,7 @@ end
 -- XXX: derive this from mcl_liquids.registered_liquids.
 --------------------------------------------------------------------------
 
-function mcl_levelgen.id_fluid_cid (cid)
+function mcl_levelgen.id_fluid_cid(cid)
 	if cid == cid_water_source or cid == cid_water_flowing then
 		return cid_water_flowing
 	elseif cid == cid_lava_source or cid == cid_lava_flowing then
@@ -1338,6 +1338,6 @@ mcl_levelgen.all_fluids = {
 -- Late initialization.
 --------------------------------------------------------------------------
 
-function mcl_levelgen.initialize_nodeprops_in_async_env ()
+function mcl_levelgen.initialize_nodeprops_in_async_env()
 	get_block = mcl_levelgen.get_block
 end

@@ -102,7 +102,7 @@ mcl_death_messages = {
 			item = NS("@1 was shot by @2 using @3"),
 		},
 		spit = {
-			killer = NS ("@1 was spitballed by @2"),
+			killer = NS("@1 was spitballed by @2"),
 			item = NS("@1 was spitballed by @2 using @3"),
 		},
 		fireball = {
@@ -132,12 +132,12 @@ mcl_death_messages = {
 			assist = NS("@1 was poked to death by a sweet berry bush whilst trying to escape @2"),
 		},
 		freeze = {
-			plain = NS ("@1 froze to death"),
-			assist = NS ("@1 was frozen to death by @2"),
+			plain = NS("@1 froze to death"),
+			assist = NS("@1 was frozen to death by @2"),
 		},
 		trident = {
-			killer = NS ("@1 was impaled by @2"),
-			item = NS ("@1 was impaled by @2 with @3"),
+			killer = NS("@1 was impaled by @2"),
+			item = NS("@1 was impaled by @2 with @3"),
 		},
 		sting = {
 			plain = NS("@1 was stung to death")
@@ -220,7 +220,7 @@ mcl_damage.register_on_death(function(obj, reason)
 end)
 
 mcl_damage.register_on_damage(function(obj, damage, reason)
-      if mcl_util.get_hp (obj) - damage > 0 then
+      if mcl_util.get_hp(obj) - damage > 0 then
 		if reason.source then
 			mcl_death_messages.assist[obj] = {name = mcl_util.get_object_name(reason.source), timeout = 5}
 		else

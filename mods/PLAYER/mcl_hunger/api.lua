@@ -49,14 +49,14 @@ if mcl_hunger.active then
 		if update_hudbars ~= false then
 			hb.change_hudbar(player, "hunger", hunger)
 		end
-		mcl_serverplayer.update_vitals (player)
+		mcl_serverplayer.update_vitals(player)
 		return true
 	end
 
 	function mcl_hunger.set_saturation(player, saturation)
 		saturation = math.min(mcl_hunger.get_hunger(player), math.max(0, saturation))
 		player:get_meta():set_string("mcl_hunger:saturation", tostring(saturation))
-		mcl_serverplayer.update_vitals (player)
+		mcl_serverplayer.update_vitals(player)
 		return true
 	end
 

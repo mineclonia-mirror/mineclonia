@@ -242,7 +242,7 @@ for c=1, #corals do
 end
 
 if core.ipc_set then
-	core.ipc_set ("mcl_ocean:coral_types", corals)
+	core.ipc_set("mcl_ocean:coral_types", corals)
 end
 
 -- Turn corals and coral fans to dead corals if not inside a water source

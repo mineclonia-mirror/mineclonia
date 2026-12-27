@@ -12,8 +12,8 @@ local formspec_escapes = {
 	[":"] = "\\:",
 }
 
-local function modifier_escape (text)
-	return string.gsub (text, "[\\^:]", formspec_escapes)
+local function modifier_escape(text)
+	return string.gsub(text, "[\\^:]", formspec_escapes)
 end
 
 local piglin_base = {
@@ -44,44 +44,44 @@ local piglin_base = {
 		},
 	},
 	_armor_transforms = {
-		head = function (texture)
-			return table.concat ({
+		head = function(texture)
+			return table.concat({
 				"[combine:64x32:-32,0=",
 				"(",
-				modifier_escape (texture),
+				modifier_escape(texture),
 				")",
 			})
 		end,
 	},
 	_head_armor_bone = "Head",
-	_head_armor_position = vector.new (0, 4, 0),
+	_head_armor_position = vector.new(0, 4, 0),
 	can_wield_items = true,
 	wielditem_drop_probability = 0.085,
 	wielditem_info = {
-		toollike_position = vector.new (0, 4.7, 3.1),
-		toollike_rotation = vector.new (-90, 225, 90),
-		bow_position = vector.new (1, 4, 0),
-		bow_rotation = vector.new (90, 130, 115),
-		crossbow_position = vector.new (0, 5.2, 1.2),
-		crossbow_rotation = vector.new (0, 0, -45),
-		blocklike_position = vector.new (0, 6, 2),
-		blocklike_rotation = vector.new (180, -45, 0),
-		position = vector.new (0, 5.3, 2),
-		rotation = vector.new (90, 0, 0),
+		toollike_position = vector.new(0, 4.7, 3.1),
+		toollike_rotation = vector.new(-90, 225, 90),
+		bow_position = vector.new(1, 4, 0),
+		bow_rotation = vector.new(90, 130, 115),
+		crossbow_position = vector.new(0, 5.2, 1.2),
+		crossbow_rotation = vector.new(0, 0, -45),
+		blocklike_position = vector.new(0, 6, 2),
+		blocklike_rotation = vector.new(180, -45, 0),
+		position = vector.new(0, 5.3, 2),
+		rotation = vector.new(90, 0, 0),
 		bone = "Wield_Item",
 		rotate_bone = true,
 	},
 	_offhand_wielditem_info = {
-		toollike_position = vector.new (0, 4.7, 3.1),
-		toollike_rotation = vector.new (-90, 225, 90),
-		bow_position = vector.new (1, 4, 0),
-		bow_rotation = vector.new (90, 130, 115),
-		crossbow_position = vector.new (0, 5.2, 1.2),
-		crossbow_rotation = vector.new (0, 0, -45),
-		blocklike_position = vector.new (0, 6, 2),
-		blocklike_rotation = vector.new (180, -45, 0),
-		position = vector.new (0, 5.3, 2),
-		rotation = vector.new (90, 0, 0),
+		toollike_position = vector.new(0, 4.7, 3.1),
+		toollike_rotation = vector.new(-90, 225, 90),
+		bow_position = vector.new(1, 4, 0),
+		bow_rotation = vector.new(90, 130, 115),
+		crossbow_position = vector.new(0, 5.2, 1.2),
+		crossbow_rotation = vector.new(0, 0, -45),
+		blocklike_position = vector.new(0, 6, 2),
+		blocklike_rotation = vector.new(180, -45, 0),
+		position = vector.new(0, 5.3, 2),
+		rotation = vector.new(90, 0, 0),
 		rotate_bone = false,
 		bone = "Arm_Left",
 	},
@@ -104,18 +104,18 @@ local piglin_base = {
 -- Abstract Piglin visuals.
 ------------------------------------------------------------------------
 
-function piglin_base:set_animation_speed (custom_speed)
+function piglin_base:set_animation_speed(custom_speed)
 	local anim = self._current_animation
 	if anim then
 		local name = anim .. "_speed"
 		local normal_speed = self.animation[name]
 			or self.animation.speed_normal
 			or 25
-		local v = math.max (self:get_velocity (), 1.0)
+		local v = math.max(self:get_velocity(), 1.0)
 		local speed = custom_speed or normal_speed
-		local scaled_speed = math.sqrt (v)
+		local scaled_speed = math.sqrt(v)
 			* speed * self.frame_speed_multiplier
-		self.object:set_animation_frame_speed (scaled_speed)
+		self.object:set_animation_frame_speed(scaled_speed)
 	end
 end
 
@@ -123,16 +123,16 @@ end
 -- Piglin conversion.
 ------------------------------------------------------------------------
 
-function piglin_base:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function piglin_base:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	if self._convert_to then
-		local self_pos = self.object:get_pos ()
-		self:conversion_step (self_pos, dtime)
+		local self_pos = self.object:get_pos()
+		self:conversion_step(self_pos, dtime)
 	end
 end
 
-function piglin_base:conversion_step (self_pos, dtime)
-	local dimension = mcl_worlds.pos_to_dimension (self_pos)
+function piglin_base:conversion_step(self_pos, dtime)
+	local dimension = mcl_worlds.pos_to_dimension(self_pos)
 	if dimension == "overworld" then
 		if not self._conversion_time then
 			self._conversion_time = 0
@@ -142,9 +142,9 @@ function piglin_base:conversion_step (self_pos, dtime)
 			= self._conversion_time + dtime
 		if self._conversion_time > 15 then
 			local object
-				= self:replace_with (self._convert_to, true)
+				= self:replace_with(self._convert_to, true)
 			if object then
-				mcl_potions.give_effect ("nausea", object, 1, 10, false)
+				mcl_potions.give_effect("nausea", object, 1, 10, false)
 			end
 		end
 	else
@@ -153,7 +153,7 @@ function piglin_base:conversion_step (self_pos, dtime)
 	end
 end
 
-piglin_base.gwp_penalties = table.merge (mob_class.gwp_penalties, {
+piglin_base.gwp_penalties = table.merge(mob_class.gwp_penalties, {
 	DANGER_FIRE = 16.0,
 	DAMAGE_FIRE = -1.0,
 })
@@ -194,7 +194,7 @@ function mobs_mc.player_wears_gold(player)
 	end
 end
 
-local piglin = table.merge (piglin_base, table.merge (posing_humanoid, {
+local piglin = table.merge(piglin_base, table.merge(posing_humanoid, {
 	description = S("Piglin"),
 	hp_min = 16,
 	hp_max = 16,
@@ -253,15 +253,15 @@ local piglin = table.merge (piglin_base, table.merge (posing_humanoid, {
 -- Piglin visuals.
 ------------------------------------------------------------------------
 
-function piglin:who_are_you_looking_at ()
+function piglin:who_are_you_looking_at()
 	if self._interacting_with then
 		self._locked_object = self._interacting_with
 	else
-		mob_class.who_are_you_looking_at (self)
+		mob_class.who_are_you_looking_at(self)
 	end
 end
 
-function piglin:select_arm_pose ()
+function piglin:select_arm_pose()
 	if self.attack and self.attack_type == "crossbow" then
 		if self._crossbow_state == 1 then
 			return "crossbow_1"
@@ -280,19 +280,19 @@ end
 
 local get_attach_pos = mcl_attachments.get_attachment_pos
 
-function piglin:get_pitch_of_target (attach_pos)
+function piglin:get_pitch_of_target(attach_pos)
 	if self.attack then
-		local target_pos = get_attach_pos (self.attack)
+		local target_pos = get_attach_pos(self.attack)
 		if target_pos then
 			local dx = target_pos.x - attach_pos.x
-			local dy = target_pos.y - (attach_pos.y + self:get_eye_height ())
+			local dy = target_pos.y - (attach_pos.y + self:get_eye_height())
 			local dz = target_pos.z - attach_pos.z
-			local xz_mag = math.sqrt (dx * dx + dz * dz)
-			local pitch = math.atan2 (dy, xz_mag)
-			return vector.new (pitch, 0, 0)
+			local xz_mag = math.sqrt(dx * dx + dz * dz)
+			local pitch = math.atan2(dy, xz_mag)
+			return vector.new(pitch, 0, 0)
 		end
 	end
-	return vector.zero ()
+	return vector.zero()
 end
 
 local piglin_poses = {
@@ -304,14 +304,14 @@ local piglin_poses = {
 	},
 	crossbow_1 = {
 		Arm_Left = {
-			vector.new (0, 0, 0),
-			vector.new (-90, 18, 0),
-			vector.new (1, 1, 1),
+			vector.new(0, 0, 0),
+			vector.new(-90, 18, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Right = {
-			vector.new (0, 0, 0),
-			vector.new (-90, -18, 0),
-			vector.new (1, 1, 1),
+			vector.new(0, 0, 0),
+			vector.new(-90, -18, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Left_Pitch_Control = {
 			nil,
@@ -324,14 +324,14 @@ local piglin_poses = {
 	},
 	crossbow_2 = {
 		Arm_Left = {
-			vector.new (0, 0, 0),
-			vector.new (-90, 45, 0),
-			vector.new (1, 1, 1),
+			vector.new(0, 0, 0),
+			vector.new(-90, 45, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Right = {
-			vector.new (0, 0, 0),
-			vector.new (-90, -18, 0),
-			vector.new (1, 1, 1),
+			vector.new(0, 0, 0),
+			vector.new(-90, -18, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Left_Pitch_Control = {
 			nil,
@@ -345,13 +345,13 @@ local piglin_poses = {
 	admire = {
 		Head = {
 			nil,
-			vector.new (-25, 0, 0),
+			vector.new(-25, 0, 0),
 		},
 		Arm_Right = {},
 		Arm_Left = {
-			vector.new (0, 0, 0),
-			vector.new (60, -25, 0),
-			vector.new (1, 1, 1),
+			vector.new(0, 0, 0),
+			vector.new(60, -25, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Left_Pitch_Control = {},
 		Arm_Right_Pitch_Control = {},
@@ -373,20 +373,20 @@ local piglin_pose_continuous = {
 piglin._arm_poses = piglin_poses
 piglin._arm_pose_continuous = piglin_pose_continuous
 
-function piglin:ai_step (dtime)
-	piglin_base.ai_step (self, dtime)
-	if self:check_timer ("piglin_sensing", 0.20) then
-		local self_pos = self.object:get_pos ()
-		self:step_sensors (self_pos)
+function piglin:ai_step(dtime)
+	piglin_base.ai_step(self, dtime)
+	if self:check_timer("piglin_sensing", 0.20) then
+		local self_pos = self.object:get_pos()
+		self:step_sensors(self_pos)
 	end
 	self._admire_cooldown
-		= math.max (0, self._admire_cooldown - dtime)
+		= math.max(0, self._admire_cooldown - dtime)
 	self._feed_cooldown
-		= math.max (0, self._feed_cooldown - dtime)
+		= math.max(0, self._feed_cooldown - dtime)
 	self._hunting_cooldown
-		= math.max (0, self._hunting_cooldown - dtime)
+		= math.max(0, self._hunting_cooldown - dtime)
 	if self._piglin_provoker
-		and (not self._piglin_provoker:is_valid ()
+		and (not self._piglin_provoker:is_valid()
 			or self._piglin_provoker_timeout - dtime < 0) then
 		self._piglin_provoker = nil
 		self._piglin_provoker_timeout = nil
@@ -395,19 +395,19 @@ function piglin:ai_step (dtime)
 			= self._piglin_provoker_timeout - dtime
 	end
 	if self._offhand_item ~= "" and not self._admiring_item then
-		local self_pos = self.object:get_pos ()
-		self:dispose_of_wielditem (self_pos, true)
+		local self_pos = self.object:get_pos()
+		self:dispose_of_wielditem(self_pos, true)
 	end
-	self:register_death_of_target ()
+	self:register_death_of_target()
 	if self.jockey_vehicle and not self._ride_target then
-		self:dismount_jockey ()
+		self:dismount_jockey()
 	end
 	-- If no nearby piglins have recently hunted, and huntable
 	-- hoglins are in the vicinity, initiate a hunt.
 	if self._hunting_cooldown == 0 and self._nearest_prey
-		and self._nearest_prey:is_valid () then
-		for _, object in pairs (self._nearby_adults) do
-			local entity = object:get_luaentity ()
+		and self._nearest_prey:is_valid() then
+		for _, object in pairs(self._nearby_adults) do
+			local entity = object:get_luaentity()
 			if entity
 				and entity.name == "mcl_mobs:piglin"
 				and entity._hunting_cooldown > 0 then
@@ -415,96 +415,96 @@ function piglin:ai_step (dtime)
 			end
 		end
 
-		self:enrage (self._nearest_prey, true)
+		self:enrage(self._nearest_prey, true)
 	end
 end
 
-function piglin:check_head_swivel (attach_pos, dtime, clear)
+function piglin:check_head_swivel(attach_pos, dtime, clear)
 	if self._arm_pose == "admire"
 		or self._arm_pose == "gloat" then
 		return
 	end
-	mob_class.check_head_swivel (self, attach_pos, dtime, clear)
+	mob_class.check_head_swivel(self, attach_pos, dtime, clear)
 end
 
 ------------------------------------------------------------------------
 -- Piglin mechanics.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () + 970)
+local pr = PcgRandom(os.time() + 970)
 
-function piglin:register_death_of_target ()
+function piglin:register_death_of_target()
 	if self.attack then
-		local entity = self.attack:get_luaentity ()
+		local entity = self.attack:get_luaentity()
 		if entity and entity.dead and entity.name == "mobs_mc:hoglin" then
-			self._hunting_cooldown = pr:next (30, 120)
-			if pr:next (1, 10) == 1 then
-				self:gloat (self.attack)
+			self._hunting_cooldown = pr:next(30, 120)
+			if pr:next(1, 10) == 1 then
+				self:gloat(self.attack)
 			end
 		end
 	end
 end
 
-function piglin:post_load_staticdata ()
-	mob_class.post_load_staticdata (self)
+function piglin:post_load_staticdata()
+	mob_class.post_load_staticdata(self)
 	if not self._piglin_initialized
 		and not self._structure_spawn
 		and not self._structure_generation_spawn
-		and pr:next (1, 10) <= 2 then
+		and pr:next(1, 10) <= 2 then
 		self.child = true
 		self.movement_speed = self.movement_speed * 1.2
 	end
 	self._piglin_initialized = true
 end
 
-function piglin:tick_breeding (_)
+function piglin:tick_breeding(_)
 	-- Baby Piglins never mature.
 end
 
-function piglin:on_spawn ()
+function piglin:on_spawn()
 	if not self.child and not self._converted_from_old_piglin then
-		local f = pr:next (1, 10)
+		local f = pr:next(1, 10)
 		if f == 1 then
 			self.armor_list.head = "mcl_armor:helmet_gold"
 		end
-		local f = pr:next (1, 10)
+		local f = pr:next(1, 10)
 		if f == 1 then
 			self.armor_list.torso = "mcl_armor:chestplate_gold"
 		end
-		local f = pr:next (1, 10)
+		local f = pr:next(1, 10)
 		if f == 1 then
 			self.armor_list.legs = "mcl_armor:leggings_gold"
 		end
-		local f = pr:next (1, 10)
+		local f = pr:next(1, 10)
 		if f == 1 then
 			self.armor_list.feet = "mcl_armor:boots_gold"
 		end
 
-		local self_pos = self.object:get_pos ()
-		local mob_factor = mcl_worlds.get_special_difficulty (self_pos)
-		self:enchant_default_armor (mob_factor, pr)
-		self:set_armor_texture ()
+		local self_pos = self.object:get_pos()
+		local mob_factor = mcl_worlds.get_special_difficulty(self_pos)
+		self:enchant_default_armor(mob_factor, pr)
+		self:set_armor_texture()
 
 		if self._structure_spawn_type == "crossbow"
-			or (not self._structure_spawn_type and pr:next (1, 2) == 1) then
-			self:set_wielditem (ItemStack ("mcl_bows:crossbow"))
+			or (not self._structure_spawn_type and pr:next(1, 2) == 1) then
+			self:set_wielditem(ItemStack("mcl_bows:crossbow"))
 		else
-			self:set_wielditem (ItemStack ("mcl_tools:sword_gold"))
+			self:set_wielditem(ItemStack("mcl_tools:sword_gold"))
 		end
-		self:enchant_default_weapon (mob_factor, pr)
+		self:enchant_default_weapon(mob_factor, pr)
 	end
 
-	self._hunting_cooldown = pr:next (30, 120)
+	self._hunting_cooldown = pr:next(30, 120)
 end
 
-function piglin:set_wielditem (stack, drop_probability)
-	mob_class.set_wielditem (self, stack, drop_probability)
-	local name = stack:get_name ()
+function piglin:set_wielditem(stack, drop_probability)
+	mob_class.set_wielditem(self, stack, drop_probability)
+	local name = stack:get_name()
 
-	if core.get_item_group (name, "crossbow") > 0 then
-		self:reset_attack_type ("crossbow")
+	if core.get_item_group(name, "crossbow") > 0 then
+		self:reset_attack_type("crossbow")
 	else
-		self:reset_attack_type ("melee")
+		self:reset_attack_type("melee")
 	end
 end
 
@@ -512,39 +512,39 @@ end
 -- Piglin AI.
 ------------------------------------------------------------------------
 
-function mobs_mc.enrage_piglins (player, need_line_of_sight)
-	local pos = player:get_pos ()
-	local aa = vector.offset (pos, -16, -16, -16)
-	local bb = vector.offset (pos, 16, 16, 16)
+function mobs_mc.enrage_piglins(player, need_line_of_sight)
+	local pos = player:get_pos()
+	local aa = vector.offset(pos, -16, -16, -16)
+	local bb = vector.offset(pos, 16, 16, 16)
 
-	for object in core.objects_in_area (aa, bb) do
-		local entity = object:get_luaentity ()
+	for object in core.objects_in_area(aa, bb) do
+		local entity = object:get_luaentity()
 		if entity and entity.name == "mobs_mc:piglin" then
-			local object_pos = object:get_pos ()
+			local object_pos = object:get_pos()
 			if not need_line_of_sight
-				or entity:target_visible (object_pos, player) then
-				entity:enrage (player)
+				or entity:target_visible(object_pos, player) then
+				entity:enrage(player)
 			end
 		end
 	end
 end
 
-local function player_ok (player)
-	return player and player.is_player and player:is_player ()
+local function player_ok(player)
+	return player and player.is_player and player:is_player()
 		and not player.is_fake_player
 end
 
-core.register_on_dignode (function (pos, node, player)
-	if not player_ok (player) or not pos or not node then
+core.register_on_dignode(function(pos, node, player)
+	if not player_ok(player) or not pos or not node then
 		return
 	end
 
-	if core.get_item_group (node.name, "piglin_protected") > 0 then
-		mobs_mc.enrage_piglins (player, false)
+	if core.get_item_group(node.name, "piglin_protected") > 0 then
+		mobs_mc.enrage_piglins(player, false)
 	end
 end)
 
-local function piglin_loves_item (itemname)
+local function piglin_loves_item(itemname)
 	return itemname == "mcl_core:stone_with_gold"
 		or itemname == "mcl_deepslate:deepslate_with_gold"
 		or itemname == "mcl_blackstone:nether_gold"
@@ -556,11 +556,11 @@ local function piglin_loves_item (itemname)
 		or itemname == "mcl_potions:speckled_melon"
 		or itemname == "mcl_core:apple_gold"
 		or itemname == "mcl_core:apple_gold_enchanted"
-		or core.get_item_group (itemname, "golden") > 0
-		or (core.get_item_group (itemname, "tool") > 0
-			and itemname:find ("gold"))
-		or (core.get_item_group (itemname, "weapon") > 0
-			and itemname:find ("gold"))
+		or core.get_item_group(itemname, "golden") > 0
+		or (core.get_item_group(itemname, "tool") > 0
+			and itemname:find("gold"))
+		or (core.get_item_group(itemname, "weapon") > 0
+			and itemname:find("gold"))
 		or itemname == "mcl_raw_ores:raw_gold"
 		or itemname == "mcl_raw_ores:raw_gold_block"
 		or itemname == "mcl_core:gold_nugget"
@@ -569,64 +569,64 @@ local function piglin_loves_item (itemname)
 		or itemname == "mcl_mobitems:gold_horse_armor"
 end
 
-local function is_piglin_food (itemname)
+local function is_piglin_food(itemname)
 	return itemname == "mcl_mobitems:porkchop"
 		or itemname == "mcl_mobitems:cooked_porkchop"
 end
 
-function piglin:should_pick_up (stack)
-	local name = stack:get_name ()
+function piglin:should_pick_up(stack)
+	local name = stack:get_name()
 	if self.child and name == "mcl_mobitems:leather" then
 		return false
-	elseif core.get_item_group (name, "soul_firelike") > 0 then
+	elseif core.get_item_group(name, "soul_firelike") > 0 then
 		return false
 	elseif self._admire_cooldown > 0 and self.attack then
 		return false
 	elseif name == "mcl_core:gold_ingot" then
-		local offhand = self:get_offhand_item ()
-		return not piglin_loves_item (offhand:get_name ())
+		local offhand = self:get_offhand_item()
+		return not piglin_loves_item(offhand:get_name())
 	else
-		local fits = self:has_inventory_space (stack)
-		if is_piglin_food (name) then
+		local fits = self:has_inventory_space(stack)
+		if is_piglin_food(name) then
 			return fits and self._feed_cooldown == 0
 		elseif name == "mcl_core:gold_nugget" then
 			return fits
-		elseif piglin_loves_item (name) then
-			local offhand = self:get_offhand_item ()
-			return not piglin_loves_item (offhand:get_name ()) and fits
+		elseif piglin_loves_item(name) then
+			local offhand = self:get_offhand_item()
+			return not piglin_loves_item(offhand:get_name()) and fits
 		else
 			-- Piglins don't equip dropped equipment
 			-- unless there is room in their inventory for
 			-- non-equipment items.
-			return self:evaluate_new_item (stack) and fits
+			return self:evaluate_new_item(stack) and fits
 		end
 	end
 end
 
-function piglin:shoot_arrow (pos, dir)
-	local wielditem = self:get_wielditem ()
-	if core.get_item_group (wielditem:get_name (), "crossbow") == 0 then
+function piglin:shoot_arrow(pos, dir)
+	local wielditem = self:get_wielditem()
+	if core.get_item_group(wielditem:get_name(), "crossbow") == 0 then
 		wielditem = nil
 	end
-	mcl_bows.shoot_arrow_crossbow ("mcl_bows:arrow", pos, dir, self:get_yaw (),
+	mcl_bows.shoot_arrow_crossbow("mcl_bows:arrow", pos, dir, self:get_yaw(),
 				       self.object, 32.0, nil, true, wielditem, false)
 end
-local function piglin_attracted_to_player (player)
-	local item = player:get_wielded_item ()
-	return piglin_loves_item (item:get_name ())
+local function piglin_attracted_to_player(player)
+	local item = player:get_wielded_item()
+	return piglin_loves_item(item:get_name())
 end
 
-function piglin:wielditem_better_than (stack, current)
-	if mcl_enchanting.has_enchantment (current, "curse_of_binding") then
+function piglin:wielditem_better_than(stack, current)
+	if mcl_enchanting.has_enchantment(current, "curse_of_binding") then
 		return false
 	end
 
-	local itemname = stack:get_name ()
-	local currentname = current:get_name ()
-	local want_first = piglin_loves_item (itemname)
-		or core.get_item_group (itemname, "crossbow") > 0
-	local want_second = piglin_loves_item (currentname)
-		or core.get_item_group (currentname, "crossbow") > 0
+	local itemname = stack:get_name()
+	local currentname = current:get_name()
+	local want_first = piglin_loves_item(itemname)
+		or core.get_item_group(itemname, "crossbow") > 0
+	local want_second = piglin_loves_item(currentname)
+		or core.get_item_group(currentname, "crossbow") > 0
 
 	if want_first and not want_second then
 		return true
@@ -636,33 +636,33 @@ function piglin:wielditem_better_than (stack, current)
 
 	if not self.child
 	-- Nothing should be able to replace crossbows.
-		and core.get_item_group (itemname, "crossbow") == 0
-		and core.get_item_group (currentname, "crossbow") > 0 then
+		and core.get_item_group(itemname, "crossbow") == 0
+		and core.get_item_group(currentname, "crossbow") > 0 then
 		return false
 	end
 
 	return not self.child
-		and mob_class.wielditem_better_than (self, stack, current)
+		and mob_class.wielditem_better_than(self, stack, current)
 end
 
 local piglin_repellents = {
 	"group:soul_firelike",
 }
 
-function piglin:step_sensors (self_pos)
-	local aa = vector.offset (self_pos, -16, -16, -16)
-	local bb = vector.offset (self_pos, 16, 16, 16)
-	local all = core.get_objects_in_area (aa, bb)
-	table.sort (all, function (a, b)
-		local vis_a = self:target_visible (self_pos, a) and 1 or 0
-		local vis_b = self:target_visible (self_pos, b) and 1 or 0
+function piglin:step_sensors(self_pos)
+	local aa = vector.offset(self_pos, -16, -16, -16)
+	local bb = vector.offset(self_pos, 16, 16, 16)
+	local all = core.get_objects_in_area(aa, bb)
+	table.sort(all, function(a, b)
+		local vis_a = self:target_visible(self_pos, a) and 1 or 0
+		local vis_b = self:target_visible(self_pos, b) and 1 or 0
 		if vis_a > vis_b then
 			return true
 		elseif vis_a < vis_b then
 			return false
 		else
-			return vector.distance (a:get_pos (), self_pos)
-				> vector.distance (b:get_pos (), self_pos)
+			return vector.distance(a:get_pos(), self_pos)
+				> vector.distance(b:get_pos(), self_pos)
 		end
 	end)
 
@@ -680,13 +680,13 @@ function piglin:step_sensors (self_pos)
 	local visible_end = #all + 1
 	for i = 1, #all do
 		local obj = all[i]
-		local entity = obj:get_luaentity ()
-		if not self:target_visible (self_pos, obj) then
+		local entity = obj:get_luaentity()
+		if not self:target_visible(self_pos, obj) then
 			visible_end = i
 			break
 		end
 
-		local is_player = obj:is_player ()
+		local is_player = obj:is_player()
 
 		if entity then
 			if entity.name == "mobs_mc:wither"
@@ -699,27 +699,27 @@ function piglin:step_sensors (self_pos)
 			elseif entity.name == "mobs_mc:hoglin" then
 				nearest_baby_hoglin = obj
 			elseif entity.name == "mobs_mc:piglin_brute" then
-				table.insert (nearby_adults, obj)
-				table.insert (furthest_visible_adults, obj)
+				table.insert(nearby_adults, obj)
+				table.insert(furthest_visible_adults, obj)
 			elseif entity.name == "mobs_mc:piglin" then
 				if entity.child then
 					nearest_baby = obj
 				else
-					table.insert (nearby_adults, obj)
-					table.insert (furthest_visible_adults, obj)
+					table.insert(nearby_adults, obj)
+					table.insert(furthest_visible_adults, obj)
 				end
 			elseif entity.name == "mobs_mc:zoglin"
 				or entity.name == "mobs_mc:baby_zoglin"
 				or entity.name == "mobs_mc:zombified_piglin" then
 				nearest_zombified = obj
 			elseif entity.name == "__builtin:item" then
-				local stack = ItemStack (entity.itemstring)
-				if self:should_pick_up (stack) then
+				local stack = ItemStack(entity.itemstring)
+				if self:should_pick_up(stack) then
 					nearest_target_item = obj
 				end
 			end
 		elseif is_player then
-			if piglin_attracted_to_player (obj) then
+			if piglin_attracted_to_player(obj) then
 				nearest_attractive_player = obj
 			end
 			nearest_visible_player = obj
@@ -729,11 +729,11 @@ function piglin:step_sensors (self_pos)
 	-- Insert remaining invisible piglins into `nearby_adults'.
 	for i = visible_end, #all do
 		local obj = all[i]
-		local entity = obj:get_luaentity ()
+		local entity = obj:get_luaentity()
 		if entity
 			and entity.name == "mobs_mc:piglin"
 			and not entity.child then
-			table.insert (nearby_adults, obj)
+			table.insert(nearby_adults, obj)
 		end
 	end
 
@@ -749,13 +749,13 @@ function piglin:step_sensors (self_pos)
 	self._nearest_visible_player = nearest_visible_player
 	self._nearest_target_item = nearest_target_item
 
-	local aa = vector.offset (self_pos, -8, -4, -8)
-	local bb = vector.offset (self_pos, 8, 4, 8)
-	local blocks = core.find_nodes_in_area (aa, bb, piglin_repellents)
+	local aa = vector.offset(self_pos, -8, -4, -8)
+	local bb = vector.offset(self_pos, 8, 4, 8)
+	local blocks = core.find_nodes_in_area(aa, bb, piglin_repellents)
 	if #blocks > 0 then
-		table.sort (blocks, function (a, b)
-				    return vector.distance (self_pos, a)
-					    < vector.distance (self_pos, b)
+		table.sort(blocks, function(a, b)
+				    return vector.distance(self_pos, a)
+					    < vector.distance(self_pos, b)
 		end)
 		self._closest_repellent = blocks[1]
 	else
@@ -763,8 +763,8 @@ function piglin:step_sensors (self_pos)
 	end
 end
 
-function piglin:get_staticdata_table ()
-	local staticdata = mob_class.get_staticdata_table (self)
+function piglin:get_staticdata_table()
+	local staticdata = mob_class.get_staticdata_table(self)
 	if staticdata then
 		staticdata._nearest_witherlike = nil
 		staticdata._nearest_prey = nil
@@ -783,35 +783,35 @@ function piglin:get_staticdata_table ()
 	return staticdata
 end
 
-function piglin:can_accept_offer (itemname)
+function piglin:can_accept_offer(itemname)
 	return itemname == "mcl_core:gold_ingot"
 		and not self._admiring_item
 		and not self.child
 		and self._admire_cooldown == 0
 end
 
-function piglin:on_rightclick (clicker)
-	local stack = clicker:get_wielded_item ()
-	local name = stack:get_name ()
+function piglin:on_rightclick(clicker)
+	local stack = clicker:get_wielded_item()
+	local name = stack:get_name()
 
-	if not stack:is_empty () and self:can_accept_offer (name) then
-		local playername = clicker:get_player_name ()
-		local item = stack:take_item ()
-		if not core.is_creative_enabled (playername) then
-			clicker:set_wielded_item (stack)
+	if not stack:is_empty() and self:can_accept_offer(name) then
+		local playername = clicker:get_player_name()
+		local item = stack:take_item()
+		if not core.is_creative_enabled(playername) then
+			clicker:set_wielded_item(stack)
 		end
 
-		self:set_offhand_item (item)
+		self:set_offhand_item(item)
 		self._admiring_item = 6.0
-		self:replace_activity ("_admiring_item", false)
+		self:replace_activity("_admiring_item", false)
 	end
 end
 
-function piglin:set_offhand_item (stack)
-	mob_class.set_offhand_item (self, stack)
+function piglin:set_offhand_item(stack)
+	mob_class.set_offhand_item(self, stack)
 
-	if not stack:is_empty () then
-		local name = stack:get_name ()
+	if not stack:is_empty() then
+		local name = stack:get_name()
 		if name == "mcl_core:gold_ingot" then
 			self.persistent = true
 		end
@@ -819,141 +819,141 @@ function piglin:set_offhand_item (stack)
 	end
 end
 
-function piglin:chuck_at_player (self_pos, object)
+function piglin:chuck_at_player(self_pos, object)
 	local player = self._nearest_visible_player
-	if player and player:is_valid () then
-		local dir = vector.direction (object:get_pos (), player:get_pos ())
-		local v = vector.multiply (dir, 5.0)
+	if player and player:is_valid() then
+		local dir = vector.direction(object:get_pos(), player:get_pos())
+		local v = vector.multiply(dir, 5.0)
 		v.y = v.y + 1.0
-		object:set_velocity (v)
+		object:set_velocity(v)
 	else
-		self:chuck_randomly (self_pos, object)
+		self:chuck_randomly(self_pos, object)
 	end
 end
 
-function piglin:chuck_randomly (self_pos, object)
-	local target = self:pacing_target (self_pos, 2, 4)
+function piglin:chuck_randomly(self_pos, object)
+	local target = self:pacing_target(self_pos, 2, 4)
 	if target then
-		local dir = vector.direction (object:get_pos (), target)
-		local v = vector.multiply (dir, 5.0)
+		local dir = vector.direction(object:get_pos(), target)
+		local v = vector.multiply(dir, 5.0)
 		v.y = v.y + 1.0
-		object:set_velocity (v)
+		object:set_velocity(v)
 	end
 end
 
-function piglin:drop_custom (looting)
-	local self_pos = self.object:get_pos ()
-	self:drop_inventory (self_pos)
+function piglin:drop_custom(looting)
+	local self_pos = self.object:get_pos()
+	self:drop_inventory(self_pos)
 end
 
-function piglin:dispose_of_wielditem (self_pos, no_bartering)
-	local wielditem = self:get_offhand_item ()
+function piglin:dispose_of_wielditem(self_pos, no_bartering)
+	local wielditem = self:get_offhand_item()
 	if not self.child then
-		local pos = vector.offset (self_pos, 0, 1.16, 0)
-		local name = wielditem:get_name ()
+		local pos = vector.offset(self_pos, 0, 1.16, 0)
+		local name = wielditem:get_name()
 		if name == "mcl_core:gold_ingot" then
 			if no_bartering then
 				return
 			end
-			local loot = mcl_loot.get_loot ({
+			local loot = mcl_loot.get_loot({
 				stacks_min = 1,
 				stacks_max = 1,
 				items = trading_items,
 			}, pr)
 
 			if loot and #loot >= 1 then
-				local obj = core.add_item (pos, loot[1])
+				local obj = core.add_item(pos, loot[1])
 				if obj then
-					self:chuck_at_player (self_pos, obj)
+					self:chuck_at_player(self_pos, obj)
 				end
 			end
-		elseif not wielditem:is_empty () then
-			local def = wielditem:get_definition ()
-			local equipped = self:try_equip_item (wielditem, def, name)
+		elseif not wielditem:is_empty() then
+			local def = wielditem:get_definition()
+			local equipped = self:try_equip_item(wielditem, def, name)
 			if not equipped then
-				local remainder = self:add_to_inventory (wielditem)
-				if not remainder:is_empty () then
-					local obj = core.add_item (pos, remainder)
+				local remainder = self:add_to_inventory(wielditem)
+				if not remainder:is_empty() then
+					local obj = core.add_item(pos, remainder)
 					if obj then
-						self:chuck_randomly (self_pos, obj)
+						self:chuck_randomly(self_pos, obj)
 					end
 				end
 			end
 		end
 	else
-		local def = wielditem:get_definition ()
-		local name = wielditem:get_name ()
-		local equipped = self:try_equip_item (wielditem, def, name)
-		local pos = vector.offset (self_pos, 0, 1.16, 0)
+		local def = wielditem:get_definition()
+		local name = wielditem:get_name()
+		local equipped = self:try_equip_item(wielditem, def, name)
+		local pos = vector.offset(self_pos, 0, 1.16, 0)
 
 		if not equipped then
-			local remainder = self:add_to_inventory (wielditem)
-			if not remainder:is_empty () then
-				local obj = core.add_item (pos, remainder)
+			local remainder = self:add_to_inventory(wielditem)
+			if not remainder:is_empty() then
+				local obj = core.add_item(pos, remainder)
 				if obj then
-					self:chuck_randomly (self_pos, obj)
+					self:chuck_randomly(self_pos, obj)
 				end
 			end
 		end
 	end
-	self:set_offhand_item (ItemStack ())
+	self:set_offhand_item(ItemStack())
 end
 
-function piglin:default_pickup (object, stack, def, itemname)
-	if not self:should_pick_up (stack) then
+function piglin:default_pickup(object, stack, def, itemname)
+	if not self:should_pick_up(stack) then
 		return true
 	end
-	self:cancel_navigation ()
-	self:halt_in_tracks ()
+	self:cancel_navigation()
+	self:halt_in_tracks()
 
 	local taken
 
 	if itemname == "mcl_core:gold_nugget" then
-		taken = stack:take_item (stack:get_count ())
+		taken = stack:take_item(stack:get_count())
 	else
-		taken = stack:take_item ()
+		taken = stack:take_item()
 	end
 
-	local name = taken:get_name ()
-	if piglin_loves_item (name) then
-		self:set_offhand_item (taken)
+	local name = taken:get_name()
+	if piglin_loves_item(name) then
+		self:set_offhand_item(taken)
 		self._admiring_item = 6.0
-		self:replace_activity ("_admiring_item", false)
-	elseif is_piglin_food (name) and self._feed_cooldown == 0 then
+		self:replace_activity("_admiring_item", false)
+	elseif is_piglin_food(name) and self._feed_cooldown == 0 then
 		self._feed_cooldown = 10
 	else
-		local equipped = self:try_equip_item (taken, def, itemname)
+		local equipped = self:try_equip_item(taken, def, itemname)
 		if not equipped then
-			local remainder = self:add_to_inventory (taken)
-			if not remainder:is_empty () then
-				local self_pos = self.object:get_pos ()
-				local pos = vector.offset (self_pos, 0, 1.16, 0)
-				local obj = core.add_item (pos, remainder)
+			local remainder = self:add_to_inventory(taken)
+			if not remainder:is_empty() then
+				local self_pos = self.object:get_pos()
+				local pos = vector.offset(self_pos, 0, 1.16, 0)
+				local obj = core.add_item(pos, remainder)
 				if obj then
-					self:chuck_randomly (self_pos, obj)
+					self:chuck_randomly(self_pos, obj)
 				end
 			end
 		end
 	end
 
-	if stack:is_empty () then
-		object:remove ()
+	if stack:is_empty() then
+		object:remove()
 	else
-		local entity = object:get_luaentity ()
-		entity.itemstring = stack:to_string ()
+		local entity = object:get_luaentity()
+		entity.itemstring = stack:to_string()
 	end
 	return true
 end
 
-local function piglin_admire_item (self, self_pos, dtime)
+local function piglin_admire_item(self, self_pos, dtime)
 	-- This activity is only initialized manually.
 	if self._admiring_item then
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
+		self:cancel_navigation()
+		self:halt_in_tracks()
 		-- Tick admire counter.
 		self._admiring_item = self._admiring_item - dtime
 		if self._admiring_item <= 0 then
-			self:dispose_of_wielditem (self_pos, false)
+			self:dispose_of_wielditem(self_pos, false)
 			self._admiring_item = nil
 		end
 		return true
@@ -961,8 +961,8 @@ local function piglin_admire_item (self, self_pos, dtime)
 	return false
 end
 
-local function piglin_seek_treasure (self, self_pos, dtime)
-	local wielditem_name = self:get_offhand_item ()
+local function piglin_seek_treasure(self, self_pos, dtime)
+	local wielditem_name = self:get_offhand_item()
 
 	if self._seeking_treasure then
 		self._seeking_treasure
@@ -972,91 +972,91 @@ local function piglin_seek_treasure (self, self_pos, dtime)
 		-- question, to guarantee slightly faster repathing if
 		-- the treasure is first detected while still airborne
 		-- after being dropped by a player.
-			or self:navigation_finished ()
-			or not self._treasure:is_valid () then
+			or self:navigation_finished()
+			or not self._treasure:is_valid() then
 			self._seeking_treasure = nil
 			return false
 		end
-		local treasure_pos = self._treasure:get_pos ()
-		if vector.distance (treasure_pos, self_pos) <= 1 then
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+		local treasure_pos = self._treasure:get_pos()
+		if vector.distance(treasure_pos, self_pos) <= 1 then
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			self._seeking_treasure = nil
 			return false
 		end
-		if self:check_timer ("_treasure_repath", 2.0) then
-			self:gopath (treasure_pos)
+		if self:check_timer("_treasure_repath", 2.0) then
+			self:gopath(treasure_pos)
 		end
 		return true
 	elseif self._nearest_target_item
-		and self._nearest_target_item:is_valid ()
-		and not piglin_loves_item (wielditem_name) then
-		local treasure_pos = self._nearest_target_item:get_pos ()
-		if vector.distance (treasure_pos, self_pos) <= 1 then
+		and self._nearest_target_item:is_valid()
+		and not piglin_loves_item(wielditem_name) then
+		local treasure_pos = self._nearest_target_item:get_pos()
+		if vector.distance(treasure_pos, self_pos) <= 1 then
 			return false
 		end
 		self._seeking_treasure = 0
 		self._treasure = self._nearest_target_item
-		self:gopath (treasure_pos)
+		self:gopath(treasure_pos)
 		return "_seeking_treasure"
 	end
 	return false
 end
 
-function piglin:broadcast_anger (source, is_hoglin)
-	for _, object in pairs (self._nearby_adults) do
+function piglin:broadcast_anger(source, is_hoglin)
+	for _, object in pairs(self._nearby_adults) do
 		if object ~= self.object and object ~= source then
-			local entity1 = object:get_luaentity ()
+			local entity1 = object:get_luaentity()
 			if entity1 then
-				entity1:maybe_swap_provoker (source, is_hoglin)
+				entity1:maybe_swap_provoker(source, is_hoglin)
 			end
 		end
 	end
 end
 
-function piglin:enrage (source, broadcast)
-	local self_pos = self.object:get_pos ()
-	if source:is_valid ()
-		and self:test_object_and_restriction (source, get_attach_pos (source))
-		and self:default_rangecheck (self_pos, source) then
+function piglin:enrage(source, broadcast)
+	local self_pos = self.object:get_pos()
+	if source:is_valid()
+		and self:test_object_and_restriction(source, get_attach_pos(source))
+		and self:default_rangecheck(self_pos, source) then
 		self._piglin_provoker = source
 		self._piglin_provoker_timeout = 30
 
-		local entity = source:get_luaentity ()
+		local entity = source:get_luaentity()
 		local is_hoglin = false
 		if entity and entity.name == "mobs_mc:hoglin" then
-			self._hunting_cooldown = pr:next (30, 120)
+			self._hunting_cooldown = pr:next(30, 120)
 			is_hoglin = true
 		end
 
 		if broadcast then
-			self:broadcast_anger (source, is_hoglin)
+			self:broadcast_anger(source, is_hoglin)
 		end
 	end
 end
 
-local function check_provoker_distance (self, candidate_target)
-	local pos = candidate_target:get_pos ()
-	local self_pos = self.object:get_pos ()
-	local attack_pos = get_attach_pos (self.attack)
+local function check_provoker_distance(self, candidate_target)
+	local pos = candidate_target:get_pos()
+	local self_pos = self.object:get_pos()
+	local attack_pos = get_attach_pos(self.attack)
 
-	return vector.distance (self_pos, attack_pos) + 4
-		>= vector.distance (self_pos, pos)
+	return vector.distance(self_pos, attack_pos) + 4
+		>= vector.distance(self_pos, pos)
 end
 
 local RETREAT_ATTEMPTS = 5
 
-function piglin:try_retaliate (source)
+function piglin:try_retaliate(source)
 	-- Confiscate any item being admired.
 	if self._admiring_item then
 		self._admiring_item = nil
 	end
 
-	if source:is_player () then
+	if source:is_player() then
 		self._admire_cooldown = 20
 	end
 
-	local entity = source:get_luaentity ()
+	local entity = source:get_luaentity()
 	if entity and (entity.name == "mobs_mc:piglin"
 			or entity.name == "mobs_mc:piglin_brute") then
 		return
@@ -1065,12 +1065,12 @@ function piglin:try_retaliate (source)
 	-- Cease retreating if interrupted by a different species of
 	-- mob.
 	if self._retreat then
-		local retreat = self._retreat:get_luaentity ()
+		local retreat = self._retreat:get_luaentity()
 		if (entity and retreat and retreat.name ~= entity.name)
 			or (not entity and retreat) then
 			self._retreat = nil
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			self:cancel_navigation()
+			self:halt_in_tracks()
 		end
 	end
 
@@ -1078,30 +1078,30 @@ function piglin:try_retaliate (source)
 		self._retreat_asap = RETREAT_ATTEMPTS
 		self._retreat_from = source
 		self._retreat_time = 5
-		self:broadcast_anger (source)
+		self:broadcast_anger(source)
 	elseif entity and entity.name == "mobs_mc:hoglin"
 		and #self._nearby_adults < self._n_visible_adult_hoglins then
-		self:beat_a_retreat (source)
+		self:beat_a_retreat(source)
 	elseif not self._retreat then
-		if not self.attack or not self.attack:is_valid ()
-			or check_provoker_distance (self, source) then
-			self:enrage (source, true)
+		if not self.attack or not self.attack:is_valid()
+			or check_provoker_distance(self, source) then
+			self:enrage(source, true)
 		end
 	end
 end
 
-function piglin:receive_damage (mcl_reason, damage)
-	if mob_class.receive_damage (self, mcl_reason, damage) then
+function piglin:receive_damage(mcl_reason, damage)
+	if mob_class.receive_damage(self, mcl_reason, damage) then
 		if self.health > 0 and mcl_reason.source
-			and mcl_reason.source:is_valid () then
-			self:try_retaliate (mcl_reason.source)
+			and mcl_reason.source:is_valid() then
+			self:try_retaliate(mcl_reason.source)
 		end
 		return true
 	end
 	return false
 end
 
-function piglin:maybe_swap_provoker (source, is_hoglin)
+function piglin:maybe_swap_provoker(source, is_hoglin)
 	if self.child then
 		return
 	end
@@ -1110,17 +1110,17 @@ function piglin:maybe_swap_provoker (source, is_hoglin)
 		self._piglin_provoker_timeout = 30
 
 		if is_hoglin then
-			self._hunting_cooldown = pr:next (30, 120)
+			self._hunting_cooldown = pr:next(30, 120)
 		end
 	else
-		local self_pos = self.object:get_pos ()
-		local src_pos = source:get_pos ()
-		local current_pos = self._piglin_provoker:get_pos ()
+		local self_pos = self.object:get_pos()
+		local src_pos = source:get_pos()
+		local current_pos = self._piglin_provoker:get_pos()
 		local do_swap = true
 		if current_pos then
 			do_swap = false
-			local d1 = vector.distance (self_pos, src_pos)
-			local d2 = vector.distance (self_pos, current_pos)
+			local d1 = vector.distance(self_pos, src_pos)
+			local d2 = vector.distance(self_pos, current_pos)
 			if d1 <= d2 then
 				do_swap = true
 			end
@@ -1131,34 +1131,34 @@ function piglin:maybe_swap_provoker (source, is_hoglin)
 			self._piglin_provoker_timeout = 30
 
 			if is_hoglin then
-				self._hunting_cooldown = pr:next (30, 120)
+				self._hunting_cooldown = pr:next(30, 120)
 			end
 		end
 	end
 end
 
-function piglin:gloat (victim)
+function piglin:gloat(victim)
 	if not self._gloat_at then
-		self._gloat_at = victim:get_pos ()
+		self._gloat_at = victim:get_pos()
 		self._gloat_time = 15
-		self:gopath (self._gloat_at, 1.0, nil, 2)
-		self:replace_activity ("_gloat_at", false)
+		self:gopath(self._gloat_at, 1.0, nil, 2)
+		self:replace_activity("_gloat_at", false)
 	end
 end
 
-local function piglin_gloat (self, self_pos, dtime)
+local function piglin_gloat(self, self_pos, dtime)
 	if self._gloat_at then
 		self._gloat_time = self._gloat_time - dtime
 		if self._gloat_time < 0 then
 			self._gloat_at = nil
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			return false
 		end
 
-		if self:navigation_finished () then
-			if vector.distance (self_pos, self._gloat_at) <= 3 then
-				self:set_animation ("dance")
+		if self:navigation_finished() then
+			if vector.distance(self_pos, self._gloat_at) <= 3 then
+				self:set_animation("dance")
 			else
 				self._gloat_at = nil
 				return false
@@ -1170,23 +1170,23 @@ local function piglin_gloat (self, self_pos, dtime)
 	return false
 end
 
-local function get_jock_target (object, n)
-	local entity = object:get_luaentity ()
+local function get_jock_target(object, n)
+	local entity = object:get_luaentity()
 	local rider = entity._jockey_rider
-	if rider and rider:get_attach () == object then
+	if rider and rider:get_attach() == object then
 		if n == 0 then
 			return nil
 		end
-		local entity = rider:get_luaentity ()
+		local entity = rider:get_luaentity()
 		if entity and entity.name == "mobs_mc:piglin" then
-			return get_jock_target (rider, n and n - 1 or 2)
+			return get_jock_target(rider, n and n - 1 or 2)
 		end
 	end
 	return object
 end
 
-local function child_attachment_pos (object)
-	local entity = object:get_luaentity ()
+local function child_attachment_pos(object)
+	local entity = object:get_luaentity()
 	if entity.name == "mobs_mc:piglin" then
 		return {
 			x = 0,
@@ -1202,17 +1202,17 @@ local function child_attachment_pos (object)
 	end
 end
 
-function piglin:mob_controlling_movement ()
+function piglin:mob_controlling_movement()
 	return self
 end
 
-local function baby_piglin_mount_baby_hoglin (self, self_pos, dtime)
+local function baby_piglin_mount_baby_hoglin(self, self_pos, dtime)
 	if not self.child then
 		return
 	end
 
 	if self._ride_target then
-		if not self._ride_target:is_valid () then
+		if not self._ride_target:is_valid() then
 			self._ride_target = nil
 			return false
 		end
@@ -1226,9 +1226,9 @@ local function baby_piglin_mount_baby_hoglin (self, self_pos, dtime)
 				self._ride_target = nil
 				return false
 			end
-			local target_pos = self._ride_target:get_pos ()
-			local distance = vector.distance (self_pos, target_pos)
-			local jock_target = get_jock_target (self._ride_target)
+			local target_pos = self._ride_target:get_pos()
+			local distance = vector.distance(self_pos, target_pos)
+			local jock_target = get_jock_target(self._ride_target)
 
 			if not jock_target then
 				self._ride_target = nil
@@ -1236,16 +1236,16 @@ local function baby_piglin_mount_baby_hoglin (self, self_pos, dtime)
 			end
 
 			if distance > 1.0
-				and (self:check_timer ("mount_repath", 1.0)
-				     or self:navigation_finished ()) then
-				self:gopath (target_pos, 0.8)
+				and (self:check_timer("mount_repath", 1.0)
+				     or self:navigation_finished()) then
+				self:gopath(target_pos, 0.8)
 			elseif distance <= 1.0 then
-				self:jock_to_existing (jock_target, "",
-						       child_attachment_pos (jock_target))
+				self:jock_to_existing(jock_target, "",
+						       child_attachment_pos(jock_target))
 				self._ride_target_mounted = true
 			end
 		else
-			local entity = self.jockey_vehicle:get_luaentity ()
+			local entity = self.jockey_vehicle:get_luaentity()
 			if not entity
 			-- Disband piglin pile if the member beneath
 			-- is no longer riding anything.
@@ -1254,7 +1254,7 @@ local function baby_piglin_mount_baby_hoglin (self, self_pos, dtime)
 			-- Or if the mount has grown up.
 				or (entity.name == "mobs_mc:hoglin"
 				    and not entity.child) then
-				self:dismount_jockey ()
+				self:dismount_jockey()
 				self._ride_target = nil
 				return nil
 			end
@@ -1264,15 +1264,15 @@ local function baby_piglin_mount_baby_hoglin (self, self_pos, dtime)
 		local t = self._time_to_ride_start - dtime
 		self._time_to_ride_start = t
 		if t < 0 then
-			self._time_to_ride_start = pr:next (10, 40)
+			self._time_to_ride_start = pr:next(10, 40)
 			if self._nearest_baby_hoglin
-				and self._nearest_baby_hoglin:is_valid ()
-				and get_jock_target (self._nearest_baby_hoglin) then
+				and self._nearest_baby_hoglin:is_valid()
+				and get_jock_target(self._nearest_baby_hoglin) then
 				self._ride_target = self._nearest_baby_hoglin
 				self._ride_target_mounted = false
-				self._ride_duration = pr:next (10, 30)
-				local target_pos = self._ride_target:get_pos ()
-				self:gopath (target_pos, 0.8)
+				self._ride_duration = pr:next(10, 30)
+				local target_pos = self._ride_target:get_pos()
+				self:gopath(target_pos, 0.8)
 				return "_ride_target"
 			end
 		end
@@ -1281,33 +1281,33 @@ end
 
 local scale_chance = mcl_mobs.scale_chance
 
-local function piglin_interact_with (self, self_pos, dtime)
+local function piglin_interact_with(self, self_pos, dtime)
 	if self._interacting_with then
 		local object = self._interacting_with
-		local object_pos = object:get_pos ()
+		local object_pos = object:get_pos()
 		if not object_pos
-			or vector.distance (object_pos, self_pos) < 2 then
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			or vector.distance(object_pos, self_pos) < 2 then
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			self._interacting_with = nil
 			return false
 		end
-		if self:navigation_finished () then
-			self:look_at (object_pos)
+		if self:navigation_finished() then
+			self:look_at(object_pos)
 			self._interacting_with = nil
 			return false
 		end
-		if self:check_timer ("interact_repath", 0.5) then
-			self:gopath (object_pos, 0.6, nil, 2)
+		if self:check_timer("interact_repath", 0.5) then
+			self:gopath(object_pos, 0.6, nil, 2)
 		end
 		return true
 	elseif self.ai_idle_time >= 5
-		and pr:next (1, scale_chance (60, dtime)) == 1 then
-		for _, object in ipairs (self._nearby_adults) do
-			if object ~= self.object and object:is_valid () then
-				local pos = object:get_pos ()
-				if vector.distance (pos, self_pos) <= 8 then
-					if self:gopath (pos, 0.6, nil, 2) then
+		and pr:next(1, scale_chance(60, dtime)) == 1 then
+		for _, object in ipairs(self._nearby_adults) do
+			if object ~= self.object and object:is_valid() then
+				local pos = object:get_pos()
+				if vector.distance(pos, self_pos) <= 8 then
+					if self:gopath(pos, 0.6, nil, 2) then
 						self._interacting_with = object
 						return "_interacting_with"
 					end
@@ -1319,8 +1319,8 @@ local function piglin_interact_with (self, self_pos, dtime)
 	return false
 end
 
-function piglin:should_cancel_retreat (target)
-	local entity = target:get_luaentity ()
+function piglin:should_cancel_retreat(target)
+	local entity = target:get_luaentity()
 	if not entity then
 		return false
 	end
@@ -1336,40 +1336,40 @@ function piglin:should_cancel_retreat (target)
 	return false
 end
 
-local function piglin_check_avoid (self, self_pos, _)
+local function piglin_check_avoid(self, self_pos, _)
 	if self._nearest_zombified then
 		local obj = self._nearest_zombified
-		local pos = obj:get_pos ()
-		if pos and vector.distance (pos, self_pos) < 6.0 then
+		local pos = obj:get_pos()
+		if pos and vector.distance(pos, self_pos) < 6.0 then
 			self._retreat_asap = RETREAT_ATTEMPTS
 			self._retreat_from = obj
-			self._retreat_time = pr:next (5, 7)
+			self._retreat_time = pr:next(5, 7)
 		end
 	elseif self.child and self._nearest_witherlike then
 		self._retreat_asap = RETREAT_ATTEMPTS
 		self._retreat_from = self._nearest_witherlike
-		self._retreat_time = pr:next (5, 7)
+		self._retreat_time = pr:next(5, 7)
 	end
 end
 
-local function piglin_retreat (self, self_pos, dtime)
+local function piglin_retreat(self, self_pos, dtime)
 	if self._retreating then
 		self._retreat_asap = nil
 		self._retreat_time = self._retreat_time - dtime
-		local retreat_pos = self._retreating:get_pos ()
+		local retreat_pos = self._retreating:get_pos()
 		if self._retreat_time <= 0
 			or not retreat_pos
-			or self:should_cancel_retreat (self._retreating)
-			or vector.distance (self_pos, retreat_pos) > 12 then
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			or self:should_cancel_retreat(self._retreating)
+			or vector.distance(self_pos, retreat_pos) > 12 then
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			self._retreating = nil
 			return false
 		end
-		if self:navigation_finished () then
-			local target = self:target_away_from (self_pos, retreat_pos)
+		if self:navigation_finished() then
+			local target = self:target_away_from(self_pos, retreat_pos)
 			if target then
-				self:gopath (target, 1.3)
+				self:gopath(target, 1.3)
 			end
 		end
 		return true
@@ -1379,7 +1379,7 @@ local function piglin_retreat (self, self_pos, dtime)
 			return false
 		end
 		-- Retreat from the current target if one exists.
-		local pos = hoglin:get_pos ()
+		local pos = hoglin:get_pos()
 		if not pos then
 			return false
 		end
@@ -1387,9 +1387,9 @@ local function piglin_retreat (self, self_pos, dtime)
 		if self._retreat_asap <= 0 then
 			self._retreat_asap = nil
 		end
-		local target = self:target_away_from (self_pos, pos)
+		local target = self:target_away_from(self_pos, pos)
 		if target then
-			self:gopath (target, 1.0)
+			self:gopath(target, 1.0)
 			self._retreating = hoglin
 			return "_retreating"
 		end
@@ -1397,42 +1397,42 @@ local function piglin_retreat (self, self_pos, dtime)
 	return false
 end
 
-function piglin:beat_a_retreat (hitter)
+function piglin:beat_a_retreat(hitter)
 	self._retreat_asap = RETREAT_ATTEMPTS
 	self._retreat_from = hitter
-	self._retreat_time = math.random (5, 20)
-	self._hunting_cooldown = pr:next (30, 120)
-	for _, piglin in ipairs (self._furthest_visible_adults) do
+	self._retreat_time = math.random(5, 20)
+	self._hunting_cooldown = pr:next(30, 120)
+	for _, piglin in ipairs(self._furthest_visible_adults) do
 		if piglin ~= self.object then
-			local entity = piglin:get_luaentity ()
+			local entity = piglin:get_luaentity()
 			if entity and entity.name == "mobs_mc:piglin" then
 				entity._retreat_asap = RETREAT_ATTEMPTS
-				entity._retreat_time = math.random (5, 20)
-				if entity.attack and entity.attack:is_valid () then
+				entity._retreat_time = math.random(5, 20)
+				if entity.attack and entity.attack:is_valid() then
 					entity._retreat_from = entity.attack
 				else
-					local self_pos = piglin:get_pos ()
-					piglin_check_avoid (entity, self_pos)
+					local self_pos = piglin:get_pos()
+					piglin_check_avoid(entity, self_pos)
 				end
-				entity._hunting_cooldown = pr:next (30, 120)
+				entity._hunting_cooldown = pr:next(30, 120)
 			end
 		end
 	end
 end
 
-local function piglin_avoid_repellent (self, self_pos, dtime)
+local function piglin_avoid_repellent(self, self_pos, dtime)
 	if self._avoiding_repellent then
-		if self:navigation_finished () then
+		if self:navigation_finished() then
 			self._avoiding_repellent = false
 			return false
 		end
 		return true
 	elseif self._closest_repellent
-		and vector.distance (self_pos, self._closest_repellent) < 8 then
+		and vector.distance(self_pos, self._closest_repellent) < 8 then
 		local target
-			= self:target_away_from (self_pos, self._closest_repellent)
+			= self:target_away_from(self_pos, self._closest_repellent)
 		if target then
-			self:gopath (target)
+			self:gopath(target)
 			self._avoiding_repellent = true
 			return true
 		end
@@ -1440,12 +1440,12 @@ local function piglin_avoid_repellent (self, self_pos, dtime)
 	return false
 end
 
-function piglin:init_ai ()
-	mob_class.init_ai (self)
+function piglin:init_ai()
+	mob_class.init_ai(self)
 	self._retreat_asap = nil
 end
 
-piglin._is_idle_activity = table.merge (mob_class._is_idle_activity, {
+piglin._is_idle_activity = table.merge(mob_class._is_idle_activity, {
 	_interacting_with = true,
 })
 
@@ -1462,77 +1462,77 @@ piglin.ai_functions = {
 	piglin_interact_with,
 }
 
-local function piglin_attack_provoker_rule (self, self_pos, dtime, obj, is_current)
+local function piglin_attack_provoker_rule(self, self_pos, dtime, obj, is_current)
 	if self.child then
 		return nil
 	end
 
 	local zombie = self._nearest_zombified
-	local zombie_pos = zombie and zombie:get_pos () or nil
-	if zombie_pos and vector.distance (zombie_pos, self_pos) < 6 then
+	local zombie_pos = zombie and zombie:get_pos() or nil
+	if zombie_pos and vector.distance(zombie_pos, self_pos) < 6 then
 		return nil
 	end
 
 	if is_current and obj == self._piglin_provoker then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, 15.0)
+		return self:track_current_target(self_pos, dtime, obj, dist, 15.0)
 	end
 
 	local provoker = self._piglin_provoker
-	local pos = provoker and get_attach_pos (provoker)
+	local pos = provoker and get_attach_pos(provoker)
 	if pos
-		and self:test_object_and_restriction (provoker, pos)
-		and self:target_visible (self_pos, provoker)
-		and self:default_rangecheck (self_pos, provoker) then
+		and self:test_object_and_restriction(provoker, pos)
+		and self:target_visible(self_pos, provoker)
+		and self:default_rangecheck(self_pos, provoker) then
 		return provoker
 	end
 	return nil
 end
 
-local function piglin_attack_witherlike_rule (self, self_pos, dtime, obj, is_current)
+local function piglin_attack_witherlike_rule(self, self_pos, dtime, obj, is_current)
 	if self.child then
 		return nil
 	end
 
 	local zombie = self._nearest_zombified
-	local zombie_pos = zombie and zombie:get_pos () or nil
-	if zombie_pos and vector.distance (zombie_pos, self_pos) < 6 then
+	local zombie_pos = zombie and zombie:get_pos() or nil
+	if zombie_pos and vector.distance(zombie_pos, self_pos) < 6 then
 		return nil
 	end
 
 	local nearest_witherlike = self._nearest_witherlike
 	local pos = nearest_witherlike
-		and get_attach_pos (nearest_witherlike)
+		and get_attach_pos(nearest_witherlike)
 
 	-- The sensing callback decides whether to continue targeting
 	-- this object.
 	if pos
-		and self:test_object_and_restriction (nearest_witherlike, pos)
-		and self:target_visible (self_pos, nearest_witherlike)
-		and self:default_rangecheck (self_pos, nearest_witherlike) then
+		and self:test_object_and_restriction(nearest_witherlike, pos)
+		and self:target_visible(self_pos, nearest_witherlike)
+		and self:default_rangecheck(self_pos, nearest_witherlike) then
 		return nearest_witherlike
 	end
 	return nil
 end
 
-local function player_not_wearing_gold_p (self, self_pos, obj, _)
-	return not mobs_mc.player_wears_gold (obj)
+local function player_not_wearing_gold_p(self, self_pos, obj, _)
+	return not mobs_mc.player_wears_gold(obj)
 end
 
-local function piglin_not_child_p (self)
+local function piglin_not_child_p(self)
 	return not self.child
 end
 
 piglin._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = piglin_attack_provoker_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = piglin_attack_witherlike_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_nearest_target_rule ("player", player_not_wearing_gold_p,
+	mcl_mobs.build_nearest_target_rule("player", player_not_wearing_gold_p,
 					    piglin_not_child_p, nil, false),
 }
 
@@ -1540,7 +1540,7 @@ piglin._targeting_rules = {
 -- Piglin spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_mob ("mobs_mc:piglin", piglin)
+mcl_mobs.register_mob("mobs_mc:piglin", piglin)
 
 ------------------------------------------------------------------------
 -- Legacy sword piglin.
@@ -1548,27 +1548,27 @@ mcl_mobs.register_mob ("mobs_mc:piglin", piglin)
 
 local old_sword_piglin = {}
 
-function old_sword_piglin:on_activate (staticdata, dtime)
+function old_sword_piglin:on_activate(staticdata, dtime)
 	local data = staticdata
-		and core.deserialize (staticdata)
+		and core.deserialize(staticdata)
 		or {}
-	local self_pos = self.object:get_pos ()
-	core.add_entity (self_pos, "mobs_mc:piglin", core.serialize ({
+	local self_pos = self.object:get_pos()
+	core.add_entity(self_pos, "mobs_mc:piglin", core.serialize({
 		_wielditem = "mcl_tools:sword_gold",
 		nametag = data.nametag,
 		_piglin_initialized = true,
 		_converted_from_old_piglin = true,
 	}))
-	self.object:remove ()
+	self.object:remove()
 end
 
-core.register_entity ("mobs_mc:sword_piglin", old_sword_piglin)
+core.register_entity("mobs_mc:sword_piglin", old_sword_piglin)
 
 ------------------------------------------------------------------------
 -- Piglin Brute.
 ------------------------------------------------------------------------
 
-local piglin_brute = table.merge (piglin_base, {
+local piglin_brute = table.merge(piglin_base, {
 	description = S("Piglin Brute"),
 	persist_in_peaceful = false,
 	xp_min = 20,
@@ -1593,21 +1593,21 @@ local piglin_brute = table.merge (piglin_base, {
 -- Piglin Brute mechanics.
 ------------------------------------------------------------------------
 
-function piglin_brute:on_spawn ()
-	local self_pos = self.object:get_pos ()
-	self:set_wielditem (ItemStack ("mcl_tools:axe_gold"))
-	self:restrict_to (self_pos, 100)
+function piglin_brute:on_spawn()
+	local self_pos = self.object:get_pos()
+	self:set_wielditem(ItemStack("mcl_tools:axe_gold"))
+	self:restrict_to(self_pos, 100)
 end
 
 ------------------------------------------------------------------------
 -- Piglin Brute AI.
 ------------------------------------------------------------------------
 
-function piglin_brute:ai_step (dtime)
-	piglin_base.ai_step (self, dtime)
+function piglin_brute:ai_step(dtime)
+	piglin_base.ai_step(self, dtime)
 
 	if self._piglin_provoker
-		and (not self._piglin_provoker:is_valid ()
+		and (not self._piglin_provoker:is_valid()
 			or self._piglin_provoker_timeout - dtime < 0) then
 		self._piglin_provoker = nil
 		self._piglin_provoker_timeout = nil
@@ -1617,63 +1617,63 @@ function piglin_brute:ai_step (dtime)
 	end
 end
 
-function piglin_brute:receive_damage (mcl_reason, damage)
-	if mob_class.receive_damage (self, mcl_reason, damage) then
+function piglin_brute:receive_damage(mcl_reason, damage)
+	if mob_class.receive_damage(self, mcl_reason, damage) then
 		if self.health > 0 and mcl_reason.source
-			and mcl_reason.source:is_valid () then
-			self:try_retaliate (mcl_reason.source)
+			and mcl_reason.source:is_valid() then
+			self:try_retaliate(mcl_reason.source)
 		end
 		return true
 	end
 	return false
 end
 
-function piglin_brute:maybe_swap_provoker (source, is_hoglin)
-	piglin.maybe_swap_provoker (self, source, false)
+function piglin_brute:maybe_swap_provoker(source, is_hoglin)
+	piglin.maybe_swap_provoker(self, source, false)
 end
 
-function piglin_brute:broadcast_anger (source, is_hoglin)
-	local self_pos = self.object:get_pos ()
-	local aa = vector.offset (self_pos, -16, -16, -16)
-	local bb = vector.offset (self_pos, 16, 16, 16)
-	for object in core.objects_in_area (aa, bb) do
+function piglin_brute:broadcast_anger(source, is_hoglin)
+	local self_pos = self.object:get_pos()
+	local aa = vector.offset(self_pos, -16, -16, -16)
+	local bb = vector.offset(self_pos, 16, 16, 16)
+	for object in core.objects_in_area(aa, bb) do
 		if object ~= self.object and object ~= source then
-			local entity = object:get_luaentity ()
+			local entity = object:get_luaentity()
 			if entity and (entity.name == "mobs_mc:piglin"
 				       or entity.name == "mobs_mc:piglin_brute") then
-				entity:maybe_swap_provoker (source, is_hoglin)
+				entity:maybe_swap_provoker(source, is_hoglin)
 			end
 		end
 	end
 end
 
-function piglin_brute:enrage (source, broadcast)
-	local self_pos = self.object:get_pos ()
-	if source:is_valid ()
-		and self:test_object_and_restriction (source, get_attach_pos (source))
-		and self:default_rangecheck (self_pos, source) then
+function piglin_brute:enrage(source, broadcast)
+	local self_pos = self.object:get_pos()
+	if source:is_valid()
+		and self:test_object_and_restriction(source, get_attach_pos(source))
+		and self:default_rangecheck(self_pos, source) then
 		self._piglin_provoker = source
 		self._piglin_provoker_timeout = 30
 
 		if broadcast then
-			local entity = source:get_luaentity ()
+			local entity = source:get_luaentity()
 			local is_hoglin
 				= entity and entity.name == "mobs_mc:hoglin"
-			self:broadcast_anger (source, is_hoglin)
+			self:broadcast_anger(source, is_hoglin)
 		end
 	end
 end
 
-function piglin_brute:try_retaliate (source)
-	local entity = source:get_luaentity ()
+function piglin_brute:try_retaliate(source)
+	local entity = source:get_luaentity()
 	if entity and (entity.name == "mobs_mc:piglin"
 			or entity.name == "mobs_mc:piglin_brute") then
 		return
 	end
 
-	if not self.attack or not self.attack:is_valid ()
-		or check_provoker_distance (self, source) then
-		self:enrage (source, true)
+	if not self.attack or not self.attack:is_valid()
+		or check_provoker_distance(self, source) then
+		self:enrage(source, true)
 	end
 end
 
@@ -1683,36 +1683,36 @@ piglin_brute.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function piglin_brute_attack_provoker_rule (self, self_pos, dtime, obj, is_current)
+local function piglin_brute_attack_provoker_rule(self, self_pos, dtime, obj, is_current)
 	if is_current and obj == self._piglin_provoker then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, 15.0)
+		return self:track_current_target(self_pos, dtime, obj, dist, 15.0)
 	end
 
 	local provoker = self._piglin_provoker
-	local pos = provoker and get_attach_pos (provoker)
+	local pos = provoker and get_attach_pos(provoker)
 	if pos
-		and self:test_object_and_restriction (provoker, pos)
-		and self:target_visible (self_pos, provoker)
-		and self:default_rangecheck (self_pos, provoker) then
+		and self:test_object_and_restriction(provoker, pos)
+		and self:target_visible(self_pos, provoker)
+		and self:default_rangecheck(self_pos, provoker) then
 		return provoker
 	end
 	return nil
 end
 
 piglin_brute._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = piglin_brute_attack_provoker_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, false),
-	mcl_mobs.build_nearest_target_rule ("mob", {
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, false),
+	mcl_mobs.build_nearest_target_rule("mob", {
 		"mobs_mc:witherskeleton",
 		"mobs_mc:wither",
 	}, nil, nil, false),
 }
 
-mcl_mobs.register_mob ("mobs_mc:piglin_brute", piglin_brute)
+mcl_mobs.register_mob("mobs_mc:piglin_brute", piglin_brute)
 
 ------------------------------------------------------------------------
 -- Zombified Piglin.
@@ -1720,7 +1720,7 @@ mcl_mobs.register_mob ("mobs_mc:piglin_brute", piglin_brute)
 
 local zombie = mobs_mc.zombie
 
-local zombified_piglin = table.merge (zombie, {
+local zombified_piglin = table.merge(zombie, {
 	description = S("Zombified Piglin"),
 	_spawn_category = "monster",
 	prevents_sleep_when_hostile = true,
@@ -1808,19 +1808,19 @@ local zombified_piglin = table.merge (zombie, {
 -- Zombified Piglin mechanics.
 ------------------------------------------------------------------------
 
-function zombified_piglin:zombie_post_spawn ()
-	self:set_physics_factor_base ("_spawn_reinforcements_chance", 0.0)
+function zombified_piglin:zombie_post_spawn()
+	self:set_physics_factor_base("_spawn_reinforcements_chance", 0.0)
 end
 
-function zombified_piglin:tick_breeding (_)
+function zombified_piglin:tick_breeding(_)
 end
 
-function zombified_piglin:generate_default_equipment (mob_factor, do_armor, do_wielditems)
-	mob_class.generate_default_equipment (self, mob_factor, do_armor, false)
+function zombified_piglin:generate_default_equipment(mob_factor, do_armor, do_wielditems)
+	mob_class.generate_default_equipment(self, mob_factor, do_armor, false)
 
 	if do_wielditems then
-		self:set_wielditem (ItemStack ("mcl_tools:sword_gold"))
-		self:enchant_default_weapon (mob_factor, pr)
+		self:set_wielditem(ItemStack("mcl_tools:sword_gold"))
+		self:enchant_default_weapon(mob_factor, pr)
 	end
 end
 
@@ -1832,51 +1832,51 @@ local zombified_piglin_poses = {
 	default = {
 		Arm_Left_Pitch_Control = {
 			nil,
-			vector.new (-95, 0, 0),
-			vector.new (1, 1, 1),
+			vector.new(-95, 0, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Right_Pitch_Control = {
 			nil,
-			vector.new (-95, 0, 0),
-			vector.new (1, 1, 1),
+			vector.new(-95, 0, 0),
+			vector.new(1, 1, 1),
 		},
 		Arm_Left = {
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 		Arm_Right = {
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 	},
 	aggressive = {
 		Arm_Left_Pitch_Control = {
 			nil,
-			vector.new (-70, 0, 0),
+			vector.new(-70, 0, 0),
 		},
 		Arm_Right_Pitch_Control = {
 			nil,
-			vector.new (-70, 0, 0),
+			vector.new(-70, 0, 0),
 		},
 		Arm_Left = {
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 		Arm_Right = {
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 	},
 }
 
-mcl_mobs.define_composite_pose (zombified_piglin_poses, "jockey", {
+mcl_mobs.define_composite_pose(zombified_piglin_poses, "jockey", {
 	["Leg_Left"] = {
-		vector.new (-1, 0, 0),
-		vector.new (-90, 35, 0),
+		vector.new(-1, 0, 0),
+		vector.new(-90, 35, 0),
 	},
 	["Leg_Right"] = {
-		vector.new (1, 0, 0),
-		vector.new (-90, -35, 0),
+		vector.new(1, 0, 0),
+		vector.new(-90, -35, 0),
 	},
 })
 
@@ -1886,25 +1886,25 @@ zombified_piglin._arm_poses = zombified_piglin_poses
 -- Zombified Piglin AI.
 ------------------------------------------------------------------------
 
-function zombified_piglin:alert_other_piglins ()
-	local self_pos = self.object:get_pos ()
-	local aa = vector.offset (self_pos, -self.view_range, -10, -self.view_range)
-	local bb = vector.offset (self_pos, self.view_range, 10, self.view_range)
-	for object in core.objects_in_area (aa, bb) do
-		local entity = object:get_luaentity ()
+function zombified_piglin:alert_other_piglins()
+	local self_pos = self.object:get_pos()
+	local aa = vector.offset(self_pos, -self.view_range, -10, -self.view_range)
+	local bb = vector.offset(self_pos, self.view_range, 10, self.view_range)
+	for object in core.objects_in_area(aa, bb) do
+		local entity = object:get_luaentity()
 		if entity and entity.name == "mobs_mc:zombified_piglin"
 			and not entity.attack and entity ~= self then
-			entity:receive_attack (self.attack)
+			entity:receive_attack(self.attack)
 		end
 	end
 end
 
-function zombified_piglin:ai_step (dtime)
-	zombie.ai_step (self, dtime)
+function zombified_piglin:ai_step(dtime)
+	zombie.ai_step(self, dtime)
 	if self.attack and not self.dead then
 		if self._alert_interval <= 0 then
-			self:alert_other_piglins ()
-			self._alert_interval = pr:next (4, 6) / 20.0
+			self:alert_other_piglins()
+			self._alert_interval = pr:next(4, 6) / 20.0
 		end
 		self._alert_interval = self._alert_interval - dtime
 	end
@@ -1914,11 +1914,11 @@ function zombified_piglin:ai_step (dtime)
 	end
 
 	if self.attack then
-		self:add_physics_factor ("movement_speed",
+		self:add_physics_factor("movement_speed",
 				"mobs_mc:zombified_piglin_attack_modifier",
 				1.0, "add")
 	else
-		self:remove_physics_factor ("movement_speed",
+		self:remove_physics_factor("movement_speed",
 				"mobs_mc:zombified_piglin_attack_modifier")
 	end
 end
@@ -1929,13 +1929,13 @@ zombified_piglin.ai_functions = {
 }
 
 zombified_piglin._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, true, {
+	mcl_mobs.build_retaliation_target_rule(nil, true, {
 		"mobs_mc:zombified_piglin",
 	}),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:zombified_piglin", zombified_piglin)
+mcl_mobs.register_mob("mobs_mc:zombified_piglin", zombified_piglin)
 
 ------------------------------------------------------------------------
 -- Piglin & Zombie Pigman spawning.
@@ -1951,7 +1951,7 @@ mcl_mobs.register_egg("mobs_mc:zombified_piglin", S("Zombie Piglin"), "#ea9393",
 
 local monster_spawner = mobs_mc.monster_spawner
 
-local piglin_spawner = table.merge (mobs_mc.monster_spawner, {
+local piglin_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:piglin",
 	spawn_category = "monster",
 	pack_min = 4,
@@ -1963,25 +1963,25 @@ local piglin_spawner = table.merge (mobs_mc.monster_spawner, {
 	max_artificial_light = 7,
 })
 
-function piglin_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function piglin_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					     spawn_flag)
-	if monster_spawner.test_spawn_position (self, spawn_pos,
+	if monster_spawner.test_spawn_position(self, spawn_pos,
 						node_pos, sdata,
 						node_cache,
 						spawn_flag) then
-		local node = self:get_node (node_cache, -1, node_pos)
+		local node = self:get_node(node_cache, -1, node_pos)
 		return node.name ~= "mcl_nether:nether_wart_block"
 	end
 	return false
 end
 
-function piglin_spawner:describe_criteria (tbl, omit_group_details)
-	monster_spawner.describe_criteria (self, tbl, omit_group_details)
-	table.insert (tbl, "Piglins will not spawn on Nether Wart blocks.")
-	table.insert (tbl, "10% of Piglins spawn as their baby variants.")
+function piglin_spawner:describe_criteria(tbl, omit_group_details)
+	monster_spawner.describe_criteria(self, tbl, omit_group_details)
+	table.insert(tbl, "Piglins will not spawn on Nether Wart blocks.")
+	table.insert(tbl, "10% of Piglins spawn as their baby variants.")
 end
 
-local piglin_spawner_crimson_forest = table.merge (piglin_spawner, {
+local piglin_spawner_crimson_forest = table.merge(piglin_spawner, {
 	name = "mobs_mc:piglin",
 	spawn_category = "monster",
 	pack_min = 3,
@@ -1993,7 +1993,7 @@ local piglin_spawner_crimson_forest = table.merge (piglin_spawner, {
 	max_artificial_light = 7,
 })
 
-local zombified_piglin_spawner = table.merge (mobs_mc.monster_spawner, {
+local zombified_piglin_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:zombified_piglin",
 	spawn_category = "monster",
 	pack_min = 4,
@@ -2005,7 +2005,7 @@ local zombified_piglin_spawner = table.merge (mobs_mc.monster_spawner, {
 	max_artificial_light = 11,
 })
 
-local zombified_piglin_spawner_crimson_forest = table.merge (mobs_mc.monster_spawner, {
+local zombified_piglin_spawner_crimson_forest = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:zombified_piglin",
 	spawn_category = "monster",
 	pack_min = 2,
@@ -2017,7 +2017,7 @@ local zombified_piglin_spawner_crimson_forest = table.merge (mobs_mc.monster_spa
 	max_artificial_light = 11,
 })
 
-local zombified_piglin_spawner_nether_fortress = table.merge (mobs_mc.monster_spawner, {
+local zombified_piglin_spawner_nether_fortress = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:zombified_piglin",
 	weight = 5,
 	pack_min = 4,
@@ -2030,8 +2030,8 @@ local zombified_piglin_spawner_nether_fortress = table.merge (mobs_mc.monster_sp
 	},
 })
 
-mcl_mobs.register_spawner (piglin_spawner)
-mcl_mobs.register_spawner (piglin_spawner_crimson_forest)
-mcl_mobs.register_spawner (zombified_piglin_spawner)
-mcl_mobs.register_spawner (zombified_piglin_spawner_crimson_forest)
-mcl_mobs.register_spawner (zombified_piglin_spawner_nether_fortress)
+mcl_mobs.register_spawner(piglin_spawner)
+mcl_mobs.register_spawner(piglin_spawner_crimson_forest)
+mcl_mobs.register_spawner(zombified_piglin_spawner)
+mcl_mobs.register_spawner(zombified_piglin_spawner_crimson_forest)
+mcl_mobs.register_spawner(zombified_piglin_spawner_nether_fortress)

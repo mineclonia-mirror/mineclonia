@@ -180,8 +180,8 @@ core.register_entity("mcl_armor_stand:armor_entity", {
 			self.object:remove()
 		end
 	end,
-	on_deactivate = function (self, _)
-		mcl_armor.head_entity_unequip (self.object)
+	on_deactivate = function(self, _)
+		mcl_armor.head_entity_unequip(self.object)
 	end,
 	update_armor = function(self, info)
 		self.object:set_properties({textures = {info.texture}})
@@ -190,7 +190,7 @@ core.register_entity("mcl_armor_stand:armor_entity", {
 		self.object:set_yaw(core.dir_to_yaw(core.facedir_to_dir(node.param2)))
 	end,
 	_head_armor_bone = "",
-	_head_armor_position = vector.new (0, 14, 0),
+	_head_armor_position = vector.new(0, 14, 0),
 })
 
 core.register_lbm({

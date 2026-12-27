@@ -1,4 +1,4 @@
-local S = core.get_translator (core.get_current_modname ())
+local S = core.get_translator(core.get_current_modname())
 local F = core.formspec_escape
 
 local huge = math.huge
@@ -15,7 +15,7 @@ local ipairs = ipairs
 
 local active_outline_entities = {}
 
-core.register_entity ("mcl_levelgen:structure_outline", {
+core.register_entity("mcl_levelgen:structure_outline", {
 	initial_properties = {
 		visual = "cube",
 		-- Attribution: schemedit_border_checkers.png in
@@ -36,27 +36,27 @@ core.register_entity ("mcl_levelgen:structure_outline", {
 		use_texture_alpha = true,
 		backface_culling = false,
 	},
-	on_step = function (self, dtime)
+	on_step = function(self, dtime)
 		local hash = self.initial_pos
 		if not hash or active_outline_entities[hash] ~= self then
 			self.initial_pos = nil
-			self.object:remove ()
+			self.object:remove()
 		end
 
-		local node = core.get_node (core.get_position_from_hash (hash))
+		local node = core.get_node(core.get_position_from_hash(hash))
 		if node.name ~= "mcl_levelgen:structure_block_load"
 			and node.name ~= "mcl_levelgen:structure_block_save" then
 			self.initial_pos = nil
-			self.object:remove ()
+			self.object:remove()
 		end
 	end,
-	on_deactivate = function (self, removal)
+	on_deactivate = function(self, removal)
 		if active_outline_entities[self.initial_pos] == self then
 			active_outline_entities[self.initial_pos] = nil
 		end
 	end,
-	on_activate = function (self)
-		self.object:set_armor_groups ({immortal = 1,})
+	on_activate = function(self)
+		self.object:set_armor_groups({immortal = 1,})
 	end,
 })
 
@@ -66,7 +66,7 @@ local symbolic_to_mirroring = {
 	["< >"] = "left_right",
 }
 
-local function template_bbox (data, x, y, z)
+local function template_bbox(data, x, y, z)
 	if data.sx then
 		local z2 = -data.dz
 		local z1 = -data.dz - data.sz + 1
@@ -74,10 +74,10 @@ local function template_bbox (data, x, y, z)
 			data.dx + x + data.sx - 1,
 			data.dy + y + data.sy - 1, z2 + z
 	else
-		assert (data.loaded_template)
+		assert(data.loaded_template)
 		z = -z - 1
 		local x1, y1, z1, x2, y2, z2
-			= mcl_levelgen.get_template_bounding_box (data.loaded_template,
+			= mcl_levelgen.get_template_bounding_box(data.loaded_template,
 								  x + data.dx, y + data.dy,
 								  z + data.dz, 0, 0,
 								  symbolic_to_mirroring[data.mirroring],
@@ -86,32 +86,32 @@ local function template_bbox (data, x, y, z)
 	end
 end
 
-local function hide_outline_entity (pos)
-	local hash = core.hash_node_position (pos)
+local function hide_outline_entity(pos)
+	local hash = core.hash_node_position(pos)
 	if active_outline_entities[hash] then
-		active_outline_entities[hash].object:remove ()
+		active_outline_entities[hash].object:remove()
 		active_outline_entities[hash] = nil
 	end
 end
 
-local function display_outline_entity (pos, data)
+local function display_outline_entity(pos, data)
 	if data.sx and (data.sx <= 0 or data.sy <= 0 or data.sz <= 0)
 		or (not data.sx and not data.loaded_template) then
-		hide_outline_entity (pos)
+		hide_outline_entity(pos)
 		return false
 	end
 
 	local object
-	local hash = core.hash_node_position (pos)
+	local hash = core.hash_node_position(pos)
 
 	if active_outline_entities[hash] then
 		local entity = active_outline_entities[hash]
 		object = entity.object
 	else
-		object = core.add_entity (vector.zero (),
+		object = core.add_entity(vector.zero(),
 					  "mcl_levelgen:structure_outline")
 		if object then
-			local entity = object:get_luaentity ()
+			local entity = object:get_luaentity()
 			active_outline_entities[hash] = entity
 			entity.initial_pos = hash
 		else
@@ -121,10 +121,10 @@ local function display_outline_entity (pos, data)
 
 
 	local x1, y1, z1, x2, y2, z2
-		= template_bbox (data, pos.x, pos.y, pos.z)
-	local pos = vector.new ((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2)
-	object:set_pos (pos)
-	object:set_properties ({
+		= template_bbox(data, pos.x, pos.y, pos.z)
+	local pos = vector.new((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2)
+	object:set_pos(pos)
+	object:set_properties({
 		visual_size = {
 			x = (x2 - x1 + 1 + 0.01),
 			y = (y2 - y1 + 1 + 0.01),
@@ -133,7 +133,7 @@ local function display_outline_entity (pos, data)
 	})
 end
 
-core.register_lbm ({
+core.register_lbm({
 	label = "Recreate structure block outline entities",
 	name = "mcl_levelgen:recreate_structure_block_outlines",
 	nodenames = {
@@ -141,23 +141,23 @@ core.register_lbm ({
 		"mcl_levelgen:structure_block_save",
 	},
 	run_at_every_load = true,
-	action = function (pos, node)
-		local meta = core.get_meta (pos)
+	action = function(pos, node)
+		local meta = core.get_meta(pos)
 		local data = node.name == "mcl_levelgen:structure_block_save"
-			and mcl_levelgen.save_save_data (meta)
-			or mcl_levelgen.load_save_data (meta)
+			and mcl_levelgen.save_save_data(meta)
+			or mcl_levelgen.load_save_data(meta)
 		if data.toggle_display_bounds then
-			display_outline_entity (pos, data)
+			display_outline_entity(pos, data)
 		end
 	end,
 })
 
 -- Structure Void block.
 
-core.register_node ("mcl_levelgen:structure_void", {
-	description = S ("Structure Void"),
-	_tt_help = S ("Enables structures not to replace existing level contents"),
-	_doc_items_usagehelp = S ([[The presence of a structure void block in a structure template indicates to the level generator that the contents of the level at the position it occupies mustn't be replaced while the template is being generated.
+core.register_node("mcl_levelgen:structure_void", {
+	description = S("Structure Void"),
+	_tt_help = S("Enables structures not to replace existing level contents"),
+	_doc_items_usagehelp = S([[The presence of a structure void block in a structure template indicates to the level generator that the contents of the level at the position it occupies mustn't be replaced while the template is being generated.
 
 Structure Void nodes are normally invisible unless a Structure Void item is wielded, in which event any Structure Void blocks near the wielder will be revealed by particles containing its item image.]]),
 	drawtype = "airlike",
@@ -252,9 +252,9 @@ field_close_on_enter[param2;false]
 ]]
 
 local structure_block = {
-	description = S ("Structure Block"),
-	_tt_help = S ("Saves, generates, or records structure data"),
-	_doc_items_usagehelp = S ([[A structure block is an administrative and programmer block which enables existing constructs in a map to be recorded for subsequent reuse by generated structures, and records thereof to be recreated at other positions in various maps.  Structure blocks alternate between several modes of operation, each with a unique formspec that reflects its purpose, and which can be cycled through by a button on the bottom-left corner of each formspec, to wit:
+	description = S("Structure Block"),
+	_tt_help = S("Saves, generates, or records structure data"),
+	_doc_items_usagehelp = S([[A structure block is an administrative and programmer block which enables existing constructs in a map to be recorded for subsequent reuse by generated structures, and records thereof to be recreated at other positions in various maps.  Structure blocks alternate between several modes of operation, each with a unique formspec that reflects its purpose, and which can be cycled through by a button on the bottom-left corner of each formspec, to wit:
 
 - Load Mode:
 
@@ -292,20 +292,20 @@ All coordinates and/or offsets are expected to be stated in Minecraft's coordina
 
 local player_formspec_data = {}
 
-core.register_on_leaveplayer (function (player)
+core.register_on_leaveplayer(function(player)
 	player_formspec_data[player] = nil
 end)
 
-local function display_formspec (pos, player, kind, processor, no_create)
+local function display_formspec(pos, player, kind, processor, no_create)
 	if not no_create then
 		player_formspec_data[player] = {
 			pos = pos,
 			node_type = kind,
 		}
 	end
-	core.show_formspec (player:get_player_name (),
+	core.show_formspec(player:get_player_name(),
 			    "mcl_levelgen:structure_" .. kind .. "_formspec",
-			    processor (pos, player))
+			    processor(pos, player))
 end
 
 -- Load structure block.
@@ -314,18 +314,18 @@ local ull = mcl_levelgen.ull
 local tostringull = mcl_levelgen.tostringull
 local stringtoull = mcl_levelgen.stringtoull
 
-local function load_save_data (meta)
-	local data = meta:get_string ("mcl_levelgen:structure_load_save_data")
+local function load_save_data(meta)
+	local data = meta:get_string("mcl_levelgen:structure_load_save_data")
 	local meta
 	if data ~= "" then
-		meta = core.deserialize (data)
+		meta = core.deserialize(data)
 	else
 		meta = {
 			structure_name = "",
 			rotation = "0",
 			mirroring = "|", -- "< >" or "^ v"
 			structure_integrity = 1.0,
-			structure_seed = ull (0, 0),
+			structure_seed = ull(0, 0),
 			toggle_display_bounds = false,
 			dx = 0,
 			dy = 1,
@@ -336,9 +336,9 @@ local function load_save_data (meta)
 end
 mcl_levelgen.load_save_data = load_save_data
 
-local function load_formspec_processor (pos, _)
-	local meta = core.get_meta (pos)
-	local meta = load_save_data (meta)
+local function load_formspec_processor(pos, _)
+	local meta = core.get_meta(pos)
+	local meta = load_save_data(meta)
 
 	local rotation_0_depressed
 		= meta.rotation == "0" and "[0]" or "0"
@@ -349,14 +349,14 @@ local function load_formspec_processor (pos, _)
 	local rotation_270_depressed
 		= meta.rotation == "270" and "[270]" or "270"
 
-	return string.format (load_formspec,
+	return string.format(load_formspec,
 			      F(meta.structure_name),
 			      meta.dx,
 			      meta.dy,
 			      meta.dz,
 			      meta.toggle_display_bounds and "ON" or "OFF",
 			      meta.structure_integrity,
-			      tostringull (meta.structure_seed),
+			      tostringull(meta.structure_seed),
 			      rotation_0_depressed,
 			      rotation_90_depressed,
 			      meta.mirroring,
@@ -364,56 +364,56 @@ local function load_formspec_processor (pos, _)
 			      rotation_270_depressed)
 end
 
-local function load_on_rightclick (pos, node, clicker, itemstack, pointed_thing)
-	display_formspec (pos, clicker, "load", load_formspec_processor)
+local function load_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	display_formspec(pos, clicker, "load", load_formspec_processor)
 end
 
-local worldpath = core.get_worldpath ()
+local worldpath = core.get_worldpath()
 local template_dir = worldpath .. "/templates/"
-core.mkdir (template_dir)
+core.mkdir(template_dir)
 
 local vm = nil
 local area = nil
 local place_template_internal = mcl_levelgen.place_template_internal
 local run_template_constructors = mcl_levelgen.run_template_constructors
 local cids, param2s = {}, {}
-local v = vector.new ()
+local v = vector.new()
 
-local function jigsaw_set_block (x, y, z, cid, param2, metadata)
-	local idx = area:index (x, y, -z - 1)
+local function jigsaw_set_block(x, y, z, cid, param2, metadata)
+	local idx = area:index(x, y, -z - 1)
 	cids[idx] = cid
 	param2s[idx] = param2
 
 	if metadata then
 		v.x, v.y, v.z = x, y, -z - 1
-		local meta = core.get_meta (v)
-		meta:from_table (metadata)
+		local meta = core.get_meta(v)
+		meta:from_table(metadata)
 	end
 end
 
-local function jigsaw_get_block (x, y, z, cid, param2, metadata)
-	local idx = area:index (x, y, -z - 1)
+local function jigsaw_get_block(x, y, z, cid, param2, metadata)
+	local idx = area:index(x, y, -z - 1)
 	return cids[idx], param2s[idx]
 end
 
-local function jigsaw_construct_block (x, y, z)
+local function jigsaw_construct_block(x, y, z)
 	v.x, v.y, v.z = x, y, -z - 1
-	mcl_structures.init_node_construct (vector.copy (v))
+	mcl_structures.init_node_construct(vector.copy(v))
 end
 
-local function execute_load (player, pos, data)
+local function execute_load(player, pos, data)
 	if not data.structure_name then
-		core.chat_send_player (player:get_player_name (),
-				       S ("Template name is not specified"))
+		core.chat_send_player(player:get_player_name(),
+				       S("Template name is not specified"))
 		return false
 	end
 
 	if not data.loaded_template then
 		local name = template_dir .. data.structure_name .. ".dat"
-		local template, err = mcl_levelgen.read_structure_template (name)
+		local template, err = mcl_levelgen.read_structure_template(name)
 		if not template then
-			core.chat_send_player (player:get_player_name (),
-					       S ("Template `@1' is not available: @2",
+			core.chat_send_player(player:get_player_name(),
+					       S("Template `@1' is not available: @2",
 						  data.structure_name, err))
 			return false
 		end
@@ -424,22 +424,22 @@ local function execute_load (player, pos, data)
 		local mirroring
 			= symbolic_to_mirroring[data.mirroring]
 		local x1, y1, z1, x2, y2, z2
-			= template_bbox (data, pos.x, pos.y, pos.z)
-		local v1 = vector.new (x1, y1, z1)
-		local v2 = vector.new (x2, y2, z2)
-		vm = VoxelManip (v1, v2)
-		vm:get_data (cids)
-		vm:get_param2_data (param2s)
-		area = VoxelArea (vm:get_emerged_area ())
-		local rng = mcl_levelgen.xoroshiro_from_seed (data.structure_seed)
+			= template_bbox(data, pos.x, pos.y, pos.z)
+		local v1 = vector.new(x1, y1, z1)
+		local v2 = vector.new(x2, y2, z2)
+		vm = VoxelManip(v1, v2)
+		vm:get_data(cids)
+		vm:get_param2_data(param2s)
+		area = VoxelArea(vm:get_emerged_area())
+		local rng = mcl_levelgen.xoroshiro_from_seed(data.structure_seed)
 		local processors = {
-			mcl_levelgen.block_rot_processor (data.structure_integrity, nil),
+			mcl_levelgen.block_rot_processor(data.structure_integrity, nil),
 		}
 		local keep_jigsaws = {
 			keep_jigsaws = true,
 		}
 		local suppressions
-			= place_template_internal (data.loaded_template,
+			= place_template_internal(data.loaded_template,
 						   pos.x + data.dx,
 						   pos.y + data.dy,
 						   -pos.z - 1 - data.dz,
@@ -448,10 +448,10 @@ local function execute_load (player, pos, data)
 						   processors,
 						   rng, jigsaw_set_block,
 						   jigsaw_get_block)
-		vm:set_data (cids)
-		vm:set_param2_data (param2s)
-		vm:write_to_map (true)
-		run_template_constructors (data.loaded_template,
+		vm:set_data(cids)
+		vm:set_param2_data(param2s)
+		vm:write_to_map(true)
+		run_template_constructors(data.loaded_template,
 					   pos.x + data.dx,
 					   pos.y + data.dy,
 					   -pos.z - 1 - data.dz,
@@ -460,7 +460,7 @@ local function execute_load (player, pos, data)
 					   jigsaw_construct_block,
 					   suppressions)
 		if vm.close then
-			vm:close ()
+			vm:close()
 		end
 		vm = nil
 	end
@@ -468,7 +468,7 @@ local function execute_load (player, pos, data)
 	return false
 end
 
-core.register_node ("mcl_levelgen:structure_block_load", table.merge (structure_block, {
+core.register_node("mcl_levelgen:structure_block_load", table.merge(structure_block, {
 	tiles = {
 		"mcl_levelgen_structure_block_load_top.png",
 		"mcl_levelgen_structure_block_load_top.png",
@@ -485,15 +485,15 @@ core.register_node ("mcl_levelgen:structure_block_load", table.merge (structure_
 local cids_with_meta
 local cids_to_construct = {}
 
-core.register_on_mods_loaded (function ()
-	cids_with_meta = mcl_levelgen.construct_cid_list ({
+core.register_on_mods_loaded(function()
+	cids_with_meta = mcl_levelgen.construct_cid_list({
 		"group:structure_block",
 		"group:jigsaw_block",
 		"group:container",
 		"group:sign",
 		"group:jigsaw_preserve_meta",
 	})
-	cids_to_construct = mcl_levelgen.construct_cid_list ({
+	cids_to_construct = mcl_levelgen.construct_cid_list({
 		"group:container",
 		"group:redstone_wire",
 		"group:chest_entity",
@@ -507,18 +507,18 @@ local indexof = table.indexof
 local ipos3 = mcl_levelgen.ipos3
 local lshift = bit.lshift
 
-local function construct_hash (dx, dy, dz)
-	assert (dx <= 1023 and dy <= 1023 and dz <= 1023)
-	return lshift (dx, 20) + lshift (dy, 10) + dz
+local function construct_hash(dx, dy, dz)
+	assert(dx <= 1023 and dy <= 1023 and dz <= 1023)
+	return lshift(dx, 20) + lshift(dy, 10) + dz
 end
 
 local cid_jigsaw_block
 local cid_structure_block_data
 
-local function execute_save (player, pos, tbl)
+local function execute_save(player, pos, tbl)
 	if tbl.sx <= 0 or tbl.sy <= 0 or tbl.sz <= 0 then
-		core.chat_send_player (player:get_player_name (),
-				       S ("Invalid dimensions: @1,@2,@3",
+		core.chat_send_player(player:get_player_name(),
+				       S("Invalid dimensions: @1,@2,@3",
 					  tbl.sx, tbl.sy, tbl.sz))
 		return
 	end
@@ -549,40 +549,40 @@ local function execute_save (player, pos, tbl)
 		data_blocks = data_blocks,
 	}
 	local x1, y1, z1, x2, y2, z2
-		= template_bbox (tbl, pos.x, pos.y, pos.z)
-	local vm = VoxelManip (vector.new (x1, y1, z1),
-			       vector.new (x2, y2, z2))
+		= template_bbox(tbl, pos.x, pos.y, pos.z)
+	local vm = VoxelManip(vector.new(x1, y1, z1),
+			       vector.new(x2, y2, z2))
 	local cids, param2s = {}, {}
-	local area = VoxelArea (vm:get_emerged_area ())
+	local area = VoxelArea(vm:get_emerged_area())
 
-	vm:get_data (cids)
-	vm:get_param2_data (param2s)
+	vm:get_data(cids)
+	vm:get_param2_data(param2s)
 	if vm.close then
-		vm:close ()
+		vm:close()
 	end
 
 	local meta_id = 0
 	local idx = 0
-	for x, y, z in ipos3 (x1, y1, z1, x2, y2, z2) do
+	for x, y, z in ipos3(x1, y1, z1, x2, y2, z2) do
 		idx = idx + 1
 		local znew = z2 - (z - z1)
-		local src = area:index (x, y, znew)
+		local src = area:index(x, y, znew)
 		local cid, param2 = cids[src], param2s[src]
-		local encoded = encode_node (cid, param2)
+		local encoded = encode_node(cid, param2)
 
-		if indexof (cids_with_meta, cid) ~= -1 then
+		if indexof(cids_with_meta, cid) ~= -1 then
 			if meta_id >= 255 then
-				core.chat_send_player (player, S ("Metadata storage limit exceeded"))
+				core.chat_send_player(player, S("Metadata storage limit exceeded"))
 				return
 			end
 
-			local meta = core.get_meta (vector.new (x, y, znew))
+			local meta = core.get_meta(vector.new(x, y, znew))
 			meta_id = meta_id + 1
-			encoded = encoded + lshift (meta_id, 24)
-			local tbl = meta:to_table ()
-			for _, list in pairs (tbl.inventory) do
-				for i, stack in ipairs (list) do
-					list[i] = stack:to_string ()
+			encoded = encoded + lshift(meta_id, 24)
+			local tbl = meta:to_table()
+			for _, list in pairs(tbl.inventory) do
+				for i, stack in ipairs(list) do
+					list[i] = stack:to_string()
 				end
 			end
 			metadata[meta_id] = tbl
@@ -590,38 +590,38 @@ local function execute_save (player, pos, tbl)
 		nodes[idx] = encoded
 
 		if cid == cid_jigsaw_block then
-			table.insert (jigsaws, idx)
+			table.insert(jigsaws, idx)
 		elseif cid == cid_structure_block_data then
-			table.insert (data_blocks, idx)
+			table.insert(data_blocks, idx)
 		end
 
-		if indexof (cids_to_construct, cid) ~= -1 then
-			local encoded = construct_hash (x - x1, y - y1, z - z1)
-			table.insert (nodes_to_construct, encoded)
+		if indexof(cids_to_construct, cid) ~= -1 then
+			local encoded = construct_hash(x - x1, y - y1, z - z1)
+			table.insert(nodes_to_construct, encoded)
 		end
 
 		if not names[cid] then
-			names[cid] = core.get_name_from_content_id (cid)
+			names[cid] = core.get_name_from_content_id(cid)
 		end
 	end
-	local serialized = core.serialize (structure_template)
-	local data = core.compress (serialized, "zstd")
+	local serialized = core.serialize(structure_template)
+	local data = core.compress(serialized, "zstd")
 	local name = tbl.structure_name .. ".dat"
 	local file = template_dir .. name
-	local f, err, _ = io.open (file, "wb")
+	local f, err, _ = io.open(file, "wb")
 	if not f then
-		core.chat_send_player (player, S ("Creating file @1: @2", file, err))
+		core.chat_send_player(player, S("Creating file @1: @2", file, err))
 		return
 	end
-	f:write (data)
-	f:close ()
+	f:write(data)
+	f:close()
 end
 
-local function save_save_data (meta)
-	local data = meta:get_string ("mcl_levelgen:structure_save_save_data")
+local function save_save_data(meta)
+	local data = meta:get_string("mcl_levelgen:structure_save_save_data")
 	local meta
 	if data ~= "" then
-		meta = core.deserialize (data)
+		meta = core.deserialize(data)
 	else
 		meta = {
 			structure_name = "",
@@ -638,10 +638,10 @@ local function save_save_data (meta)
 end
 mcl_levelgen.save_save_data = save_save_data
 
-local function save_formspec_processor (pos, _)
-	local meta = core.get_meta (pos)
-	local meta = save_save_data (meta)
-	return string.format (save_formspec,
+local function save_formspec_processor(pos, _)
+	local meta = core.get_meta(pos)
+	local meta = save_save_data(meta)
+	return string.format(save_formspec,
 			      F(meta.structure_name),
 			      meta.dx,
 			      meta.dy,
@@ -652,28 +652,28 @@ local function save_formspec_processor (pos, _)
 			      meta.sz)
 end
 
-local function save_on_rightclick (pos, node, clicker, itemstack, pointed_thing)
-	display_formspec (pos, clicker, "save", save_formspec_processor)
+local function save_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	display_formspec(pos, clicker, "save", save_formspec_processor)
 end
 
-local function detect_structure_extents (pos, structure_name)
-	local pmin = vector.subtract (pos, 80, 80, 80)
-	local pmax = vector.add (pos, 80, 80, 80)
-	local corners = core.find_nodes_in_area (pmin, pmax,
+local function detect_structure_extents(pos, structure_name)
+	local pmin = vector.subtract(pos, 80, 80, 80)
+	local pmax = vector.add(pos, 80, 80, 80)
+	local corners = core.find_nodes_in_area(pmin, pmax,
 						 "mcl_levelgen:structure_block_corner")
 	local xmin, xmax, zmin, zmax, ymin, ymax
 		= huge, -huge, huge, -huge, huge, -huge
 	local set = false
-	for _, pos in ipairs (corners) do
-		local meta = core.get_meta (pos)
-		local data = mcl_levelgen.corner_save_data (meta)
+	for _, pos in ipairs(corners) do
+		local meta = core.get_meta(pos)
+		local data = mcl_levelgen.corner_save_data(meta)
 		if data.structure_name == structure_name then
-			xmin = mathmin (xmin, pos.x)
-			zmin = mathmin (zmin, pos.z)
-			ymin = mathmin (ymin, pos.y)
-			xmax = mathmax (xmax, pos.x)
-			zmax = mathmax (zmax, pos.z)
-			ymax = mathmax (ymax, pos.y)
+			xmin = mathmin(xmin, pos.x)
+			zmin = mathmin(zmin, pos.z)
+			ymin = mathmin(ymin, pos.y)
+			xmax = mathmax(xmax, pos.x)
+			zmax = mathmax(zmax, pos.z)
+			ymax = mathmax(ymax, pos.y)
 			set = true
 		end
 	end
@@ -683,7 +683,7 @@ local function detect_structure_extents (pos, structure_name)
 	return nil
 end
 
-core.register_node ("mcl_levelgen:structure_block_save", table.merge (structure_block, {
+core.register_node("mcl_levelgen:structure_block_save", table.merge(structure_block, {
 	tiles = {
 		"mcl_levelgen_structure_block_save_top.png",
 		"mcl_levelgen_structure_block_save_top.png",
@@ -692,7 +692,7 @@ core.register_node ("mcl_levelgen:structure_block_save", table.merge (structure_
 		"mcl_levelgen_structure_block_save_side.png",
 		"mcl_levelgen_structure_block_save_side.png",
 	},
-	groups = table.merge (structure_block.groups, {
+	groups = table.merge(structure_block.groups, {
 		not_in_creative_inventory = 1,
 	}),
 	on_rightclick = save_on_rightclick,
@@ -701,10 +701,10 @@ core.register_node ("mcl_levelgen:structure_block_save", table.merge (structure_
 
 -- Data structure block.
 
-local function data_save_data (meta)
-	local data = meta:get_string ("mcl_levelgen:structure_data_save_data")
+local function data_save_data(meta)
+	local data = meta:get_string("mcl_levelgen:structure_data_save_data")
 	if data ~= "" then
-		meta = core.deserialize (data)
+		meta = core.deserialize(data)
 	else
 		meta = {
 			value = "",
@@ -715,20 +715,20 @@ local function data_save_data (meta)
 	return meta
 end
 
-local function data_formspec_processor (pos, _)
-	local meta = core.get_meta (pos)
-	local meta = data_save_data (meta)
-	return string.format (data_formspec,
+local function data_formspec_processor(pos, _)
+	local meta = core.get_meta(pos)
+	local meta = data_save_data(meta)
+	return string.format(data_formspec,
 			      F(meta.value),
 			      F(meta.param1),
 			      F(meta.param2))
 end
 
-local function data_on_rightclick (pos, node, clicker, itemstack, pointed_thing)
-	display_formspec (pos, clicker, "data", data_formspec_processor)
+local function data_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	display_formspec(pos, clicker, "data", data_formspec_processor)
 end
 
-core.register_node ("mcl_levelgen:structure_block_data", table.merge (structure_block, {
+core.register_node("mcl_levelgen:structure_block_data", table.merge(structure_block, {
 	tiles = {
 		"mcl_levelgen_structure_block_data_top.png",
 		"mcl_levelgen_structure_block_data_top.png",
@@ -737,7 +737,7 @@ core.register_node ("mcl_levelgen:structure_block_data", table.merge (structure_
 		"mcl_levelgen_structure_block_data_side.png",
 		"mcl_levelgen_structure_block_data_side.png",
 	},
-	groups = table.merge (structure_block.groups, {
+	groups = table.merge(structure_block.groups, {
 		not_in_creative_inventory = 1,
 	}),
 	on_rightclick = data_on_rightclick,
@@ -745,15 +745,15 @@ core.register_node ("mcl_levelgen:structure_block_data", table.merge (structure_
 }))
 
 cid_structure_block_data
-	= core.get_content_id ("mcl_levelgen:structure_block_data")
+	= core.get_content_id("mcl_levelgen:structure_block_data")
 
 -- Corner structure block.
 
-local function corner_save_data (meta)
-	local data = meta:get_string ("mcl_levelgen:structure_corner_save_data")
+local function corner_save_data(meta)
+	local data = meta:get_string("mcl_levelgen:structure_corner_save_data")
 	local meta
 	if data ~= "" then
-		meta = core.deserialize (data)
+		meta = core.deserialize(data)
 	else
 		meta = {
 			structure_name = "",
@@ -763,17 +763,17 @@ local function corner_save_data (meta)
 end
 mcl_levelgen.corner_save_data = corner_save_data
 
-local function corner_formspec_processor (pos, _)
-	local meta = core.get_meta (pos)
-	local meta = corner_save_data (meta)
-	return string.format (corner_formspec, F(meta.structure_name))
+local function corner_formspec_processor(pos, _)
+	local meta = core.get_meta(pos)
+	local meta = corner_save_data(meta)
+	return string.format(corner_formspec, F(meta.structure_name))
 end
 
-local function corner_on_rightclick (pos, node, clicker, itemstack, pointed_thing)
-	display_formspec (pos, clicker, "corner", corner_formspec_processor)
+local function corner_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	display_formspec(pos, clicker, "corner", corner_formspec_processor)
 end
 
-core.register_node ("mcl_levelgen:structure_block_corner", table.merge (structure_block, {
+core.register_node("mcl_levelgen:structure_block_corner", table.merge(structure_block, {
 	tiles = {
 		"mcl_levelgen_structure_block_corner_top.png",
 		"mcl_levelgen_structure_block_corner_top.png",
@@ -782,7 +782,7 @@ core.register_node ("mcl_levelgen:structure_block_corner", table.merge (structur
 		"mcl_levelgen_structure_block_corner_side.png",
 		"mcl_levelgen_structure_block_corner_side.png",
 	},
-	groups = table.merge (structure_block.groups, {
+	groups = table.merge(structure_block.groups, {
 		not_in_creative_inventory = 1,
 	}),
 	on_rightclick = corner_on_rightclick,
@@ -791,20 +791,20 @@ core.register_node ("mcl_levelgen:structure_block_corner", table.merge (structur
 
 -- Formspec interface.
 
-local function handle_structure_block_formspec (player, formname, fields)
+local function handle_structure_block_formspec(player, formname, fields)
 	local data = player_formspec_data[player]
 
 	if not data then
 		return false
 	elseif formname == "mcl_levelgen:structure_load_formspec" then
-		if not core.check_player_privs (player, "server") then
-			core.chat_send_player (player:get_player_name (),
-					       S ("`server' privileges are required to utilize structure blocks"))
+		if not core.check_player_privs(player, "server") then
+			core.chat_send_player(player:get_player_name(),
+					       S("`server' privileges are required to utilize structure blocks"))
 			return false
 		end
 
-		local meta = core.get_meta (data.pos)
-		local tbl = load_save_data (meta)
+		local meta = core.get_meta(data.pos)
+		local tbl = load_save_data(meta)
 		local toggle_bounds = false
 
 		-- Copy any fields in FIELDS into data.
@@ -830,7 +830,7 @@ local function handle_structure_block_formspec (player, formname, fields)
 			toggle_bounds = true
 		end
 		if fields.structure_integrity then
-			local number = tonumber (fields.structure_integrity) or 1.0
+			local number = tonumber(fields.structure_integrity) or 1.0
 			tbl.structure_integrity = number
 		end
 		if fields.load_mirroring then
@@ -845,19 +845,19 @@ local function handle_structure_block_formspec (player, formname, fields)
 			toggle_bounds = true
 		end
 		if fields.relative_position_x then
-			tbl.dx = tonumber (fields.relative_position_x) or 0
+			tbl.dx = tonumber(fields.relative_position_x) or 0
 			toggle_bounds = true
 		end
 		if fields.relative_position_y then
-			tbl.dy = tonumber (fields.relative_position_y) or 1
+			tbl.dy = tonumber(fields.relative_position_y) or 1
 			toggle_bounds = true
 		end
 		if fields.relative_position_z then
-			tbl.dz = tonumber (fields.relative_position_z) or 0
+			tbl.dz = tonumber(fields.relative_position_z) or 0
 			toggle_bounds = true
 		end
 		if fields.structure_seed then
-			if not stringtoull (tbl.structure_seed, fields.structure_seed) then
+			if not stringtoull(tbl.structure_seed, fields.structure_seed) then
 				tbl.structure_seed[1] = 0
 				tbl.structure_seed[2] = 0
 			end
@@ -867,73 +867,73 @@ local function handle_structure_block_formspec (player, formname, fields)
 			toggle_bounds = true
 		end
 
-		meta:set_string ("mcl_levelgen:structure_load_save_data",
-				 core.serialize (tbl))
+		meta:set_string("mcl_levelgen:structure_load_save_data",
+				 core.serialize(tbl))
 
 		if fields.load_execute then
-			if execute_load (player, data.pos, tbl) then
-				meta:set_string ("mcl_levelgen:structure_load_save_data",
-						 core.serialize (tbl))
+			if execute_load(player, data.pos, tbl) then
+				meta:set_string("mcl_levelgen:structure_load_save_data",
+						 core.serialize(tbl))
 				toggle_bounds = true
 			end
 		end
 		if fields.load_mode_toggle then
-			core.swap_node (data.pos, {
+			core.swap_node(data.pos, {
 				name = "mcl_levelgen:structure_block_save",
 			})
-			local tbl_new = save_save_data (meta)
+			local tbl_new = save_save_data(meta)
 			tbl_new.structure_name = tbl.structure_name
 			tbl_new.toggle_display_bounds = tbl.toggle_display_bounds
 			tbl_new.dx = tbl.dx
 			tbl_new.dy = tbl.dy
 			tbl_new.dz = tbl.dz
-			meta:set_string ("mcl_levelgen:structure_save_save_data",
-					 core.serialize (tbl_new))
+			meta:set_string("mcl_levelgen:structure_save_save_data",
+					 core.serialize(tbl_new))
 			if tbl_new.toggle_display_bounds then
-				display_outline_entity (data.pos, tbl_new)
+				display_outline_entity(data.pos, tbl_new)
 			else
-				hide_outline_entity (data.pos)
+				hide_outline_entity(data.pos)
 			end
-			display_formspec (data.pos, player, "save",
+			display_formspec(data.pos, player, "save",
 					  save_formspec_processor)
 		elseif not fields.quit then
-			display_formspec (data.pos, player, "load",
+			display_formspec(data.pos, player, "load",
 					  load_formspec_processor)
 
 			if toggle_bounds then
 				if tbl.toggle_display_bounds then
-					display_outline_entity (data.pos, tbl)
+					display_outline_entity(data.pos, tbl)
 				else
-					hide_outline_entity (data.pos)
+					hide_outline_entity(data.pos)
 				end
 			end
 		end
 
 		return true
 	elseif formname == "mcl_levelgen:structure_save_formspec" then
-		if not core.check_player_privs (player, "server") then
-			core.chat_send_player (player:get_player_name (),
-					       S ("`server' privileges are required to utilize structure blocks"))
+		if not core.check_player_privs(player, "server") then
+			core.chat_send_player(player:get_player_name(),
+					       S("`server' privileges are required to utilize structure blocks"))
 			return false
 		end
 
-		local meta = core.get_meta (data.pos)
-		local tbl = save_save_data (meta)
+		local meta = core.get_meta(data.pos)
+		local tbl = save_save_data(meta)
 		local toggle_display = false
 
 		if fields.structure_name then
 			tbl.structure_name = fields.structure_name
 		end
 		if fields.relative_position_x then
-			tbl.dx = tonumber (fields.relative_position_x) or 0
+			tbl.dx = tonumber(fields.relative_position_x) or 0
 			toggle_display = true
 		end
 		if fields.relative_position_y then
-			tbl.dy = tonumber (fields.relative_position_y) or 1
+			tbl.dy = tonumber(fields.relative_position_y) or 1
 			toggle_display = true
 		end
 		if fields.relative_position_z then
-			tbl.dz = tonumber (fields.relative_position_z) or 0
+			tbl.dz = tonumber(fields.relative_position_z) or 0
 			toggle_display = true
 		end
 		if fields.toggle_display_bounds then
@@ -941,24 +941,24 @@ local function handle_structure_block_formspec (player, formname, fields)
 			toggle_display = true
 		end
 		if fields.structure_size_x then
-			tbl.sx = tonumber (fields.structure_size_x) or 0
+			tbl.sx = tonumber(fields.structure_size_x) or 0
 			toggle_display = true
 		end
 		if fields.structure_size_y then
-			tbl.sy = tonumber (fields.structure_size_y) or 0
+			tbl.sy = tonumber(fields.structure_size_y) or 0
 			toggle_display = true
 		end
 		if fields.structure_size_z then
-			tbl.sz = tonumber (fields.structure_size_z) or 0
+			tbl.sz = tonumber(fields.structure_size_z) or 0
 			toggle_display = true
 		end
 
 		if fields.detect_structure_size then
 			local x1, y1, z1, x2, y2, z2
-				= detect_structure_extents (data.pos, tbl.structure_name)
+				= detect_structure_extents(data.pos, tbl.structure_name)
 			if not x1 then
-				core.chat_send_player (player:get_player_name (),
-						       S ("Unable to detect structure size.  Add corners with matching structure names."))
+				core.chat_send_player(player:get_player_name(),
+						       S("Unable to detect structure size.  Add corners with matching structure names."))
 			else
 				local pos = data.pos
 				local conv_z = -pos.z - 1
@@ -968,18 +968,18 @@ local function handle_structure_block_formspec (player, formname, fields)
 			end
 		end
 
-		meta:set_string ("mcl_levelgen:structure_save_save_data",
-				 core.serialize (tbl))
+		meta:set_string("mcl_levelgen:structure_save_save_data",
+				 core.serialize(tbl))
 
 		if fields.save_execute then
-			execute_save (player, data.pos, tbl)
+			execute_save(player, data.pos, tbl)
 		elseif fields.save_mode_toggle then
-			core.swap_node (data.pos, {
+			core.swap_node(data.pos, {
 				name = "mcl_levelgen:structure_block_corner",
 			})
 
-			local tbl_new = load_save_data (meta)
-			local tbl_new_1 = corner_save_data (meta)
+			local tbl_new = load_save_data(meta)
+			local tbl_new_1 = corner_save_data(meta)
 			if tbl.structure_name ~= tbl_new.structure_name then
 				tbl_new.structure_name = tbl.structure_name
 				tbl_new.loaded_template = nil
@@ -989,77 +989,77 @@ local function handle_structure_block_formspec (player, formname, fields)
 			tbl_new.dx = tbl.dx
 			tbl_new.dy = tbl.dy
 			tbl_new.dz = tbl.dz
-			meta:set_string ("mcl_levelgen:structure_load_save_data",
-					 core.serialize (tbl_new))
+			meta:set_string("mcl_levelgen:structure_load_save_data",
+					 core.serialize(tbl_new))
 			tbl_new_1.structure_name = tbl.structure_name
 			tbl_new_1.toggle_display_bounds = tbl.toggle_display_bounds
-			meta:set_string ("mcl_levelgen:structure_corner_save_data",
-					 core.serialize (tbl_new_1))
-			display_formspec (data.pos, player, "corner",
+			meta:set_string("mcl_levelgen:structure_corner_save_data",
+					 core.serialize(tbl_new_1))
+			display_formspec(data.pos, player, "corner",
 					  corner_formspec_processor)
-			hide_outline_entity (data.pos)
+			hide_outline_entity(data.pos)
 		elseif not fields.quit then
-			display_formspec (data.pos, player, "save",
+			display_formspec(data.pos, player, "save",
 					  save_formspec_processor)
 
 			if toggle_display and tbl.toggle_display_bounds then
-				display_outline_entity (data.pos, tbl)
+				display_outline_entity(data.pos, tbl)
 			else
-				hide_outline_entity (data.pos)
+				hide_outline_entity(data.pos)
 			end
 		end
 
 		return true
 	elseif formname == "mcl_levelgen:structure_corner_formspec" then
-		if not core.check_player_privs (player, "server") then
-			core.chat_send_player (player:get_player_name (),
-					       S ("`server' privileges are required to utilize structure blocks"))
+		if not core.check_player_privs(player, "server") then
+			core.chat_send_player(player:get_player_name(),
+					       S("`server' privileges are required to utilize structure blocks"))
 			return false
 		end
 
-		local meta = core.get_meta (data.pos)
-		local tbl = corner_save_data (meta)
+		local meta = core.get_meta(data.pos)
+		local tbl = corner_save_data(meta)
 
 		if fields.structure_name then
 			tbl.structure_name = fields.structure_name
 		end
 
-		meta:set_string ("mcl_levelgen:structure_corner_save_data",
-				 core.serialize (tbl))
+		meta:set_string("mcl_levelgen:structure_corner_save_data",
+				 core.serialize(tbl))
 
 		if fields.corner_mode_toggle then
-			core.swap_node (data.pos, {
+			core.swap_node(data.pos, {
 				name = "mcl_levelgen:structure_block_load",
 			})
 
-			local tbl_new = load_save_data (meta)
+			local tbl_new = load_save_data(meta)
 			if tbl.structure_name ~= tbl_new.structure_name then
 				tbl_new.structure_name = tbl.structure_name
 				tbl_new.loaded_template = nil
 			end
-			meta:set_string ("mcl_levelgen:structure_load_save_data",
-					 core.serialize (tbl_new))
+			meta:set_string("mcl_levelgen:structure_load_save_data",
+					 core.serialize(tbl_new))
 
-			display_formspec (data.pos, player, "load",
+			display_formspec(data.pos, player, "load",
 					  load_formspec_processor)
 			if tbl_new.toggle_display_bounds then
-				display_outline_entity (data.pos, tbl_new)
+				display_outline_entity(data.pos, tbl_new)
 			end
 
 		elseif not fields.quit then
-			display_formspec (data.pos, player, "corner",
+			display_formspec(data.pos, player, "corner",
 					  corner_formspec_processor)
 		end
 		return true
 	elseif formname == "mcl_levelgen:structure_data_formspec" then
-		if not core.check_player_privs (player, "server") then
-			core.chat_send_player (player:get_player_name (),
-					       S ("`server' privileges are required to utilize structure blocks"))
+		if not core.check_player_privs(player, "server") then
+			core.chat_send_player(player:get_player_name(),
+					       S("`server' privileges are required to utilize structure blocks"))
 			return false
 		end
 
-		local meta = core.get_meta (data.pos)
-		local tbl = data_save_data (meta)
+		local meta = core.get_meta(data.pos)
+		local tbl = data_save_data(meta)
 
 		if fields.value then
 			tbl.value = fields.value
@@ -1071,11 +1071,11 @@ local function handle_structure_block_formspec (player, formname, fields)
 			tbl.param2 = fields.param2
 		end
 
-		meta:set_string ("mcl_levelgen:structure_data_save_data",
-				 core.serialize (tbl))
+		meta:set_string("mcl_levelgen:structure_data_save_data",
+				 core.serialize(tbl))
 
 		if not fields.quit then
-			display_formspec (data.pos, player, "data",
+			display_formspec(data.pos, player, "data",
 					  data_formspec_processor)
 		end
 
@@ -1084,7 +1084,7 @@ local function handle_structure_block_formspec (player, formname, fields)
 	return false
 end
 
-core.register_on_player_receive_fields (handle_structure_block_formspec)
+core.register_on_player_receive_fields(handle_structure_block_formspec)
 
 ------------------------------------------------------------------------
 -- Jigsaw Block.
@@ -1118,11 +1118,11 @@ label[7.8,4.87;Joint Type:]
 dropdown[7.8,5.0;3.5,0.5;joint_type;Aligned,Rollable;%d;true]
 ]]
 
-local function jigsaw_save_data (meta)
-	local data = meta:get_string ("mcl_levelgen:structure_jigsaw_save_data")
+local function jigsaw_save_data(meta)
+	local data = meta:get_string("mcl_levelgen:structure_jigsaw_save_data")
 	local meta
 	if data ~= "" then
-		meta = core.deserialize (data)
+		meta = core.deserialize(data)
 	else
 		meta = {
 			target_pool = "mcl_levelgen:empty",
@@ -1138,19 +1138,19 @@ local function jigsaw_save_data (meta)
 end
 mcl_levelgen.corner_save_data = corner_save_data
 
-local function jigsaw_formspec_processor (pos, player)
-	local node = core.get_node (pos)
-	local meta = core.get_meta (pos)
-	local data = jigsaw_save_data (meta)
+local function jigsaw_formspec_processor(pos, player)
+	local node = core.get_node(pos)
+	local meta = core.get_meta(pos)
+	local data = jigsaw_save_data(meta)
 	local fspec = player_formspec_data[player]
 
 	local levels = fspec.levels or 0
 	local keep_jigsaws = fspec.replace_jigsaws and "OFF" or "ON"
-	local axis = floor (node.param2 / 4)
+	local axis = floor(node.param2 / 4)
 	local joint_type = (axis == 0 or axis == 5)
-		and string.format (joint_type_formspec, F(data.joint_type)) or ""
+		and string.format(joint_type_formspec, F(data.joint_type)) or ""
 
-	local formspec = string.format (jigsaw_formspec,
+	local formspec = string.format(jigsaw_formspec,
 					F(data.target_pool),
 					F(data.name),
 					F(data.target_name),
@@ -1162,58 +1162,58 @@ local function jigsaw_formspec_processor (pos, player)
 	return formspec
 end
 
-local function jigsaw_on_rightclick (pos, node, clicker, itemstack, pointed_thing)
-	display_formspec (pos, clicker, "jigsaw", jigsaw_formspec_processor)
+local function jigsaw_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	display_formspec(pos, clicker, "jigsaw", jigsaw_formspec_processor)
 end
 
-local NORTH = vector.new (0, 0, 1)
-local SOUTH = vector.new (0, 0, -1)
-local WEST = vector.new (-1, 0, 0)
-local EAST = vector.new (1, 0, 0)
-local DOWN = vector.new (0, -1, 0)
+local NORTH = vector.new(0, 0, 1)
+local SOUTH = vector.new(0, 0, -1)
+local WEST = vector.new(-1, 0, 0)
+local EAST = vector.new(1, 0, 0)
+local DOWN = vector.new(0, -1, 0)
 
-local function jigsaw_placement (dir, placer, above)
-	if vector.equals (dir, NORTH) then
+local function jigsaw_placement(dir, placer, above)
+	if vector.equals(dir, NORTH) then
 		return 4
-	elseif vector.equals (dir, SOUTH) then
+	elseif vector.equals(dir, SOUTH) then
 		return 10
-	elseif vector.equals (dir, EAST) then
+	elseif vector.equals(dir, EAST) then
 		return 13
-	elseif vector.equals (dir, WEST) then
+	elseif vector.equals(dir, WEST) then
 		return 19
-	elseif vector.equals (dir, DOWN) then
-		local dir = vector.subtract (above, placer:get_pos ())
-		return (4 - core.dir_to_facedir (dir)) % 4 + 20
+	elseif vector.equals(dir, DOWN) then
+		local dir = vector.subtract(above, placer:get_pos())
+		return (4 - core.dir_to_facedir(dir)) % 4 + 20
 	else
-		local dir = vector.subtract (above, placer:get_pos ())
-		return core.dir_to_facedir (dir)
+		local dir = vector.subtract(above, placer:get_pos())
+		return core.dir_to_facedir(dir)
 	end
 end
 
-local function jigsaw_on_place (itemstack, placer, pointed_thing)
-	if not placer or not placer:is_player () then
+local function jigsaw_on_place(itemstack, placer, pointed_thing)
+	if not placer or not placer:is_player() then
 		return itemstack
 	end
 
-	local rc = mcl_util.call_on_rightclick (itemstack, placer, pointed_thing)
+	local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
 	if rc then
 		return rc
 	end
 
 	local above = pointed_thing.above
-	if core.is_protected (above, placer:get_player_name ()) then
-		core.record_protection_violation (above, placer:get_player_name ())
+	if core.is_protected(above, placer:get_player_name()) then
+		core.record_protection_violation(above, placer:get_player_name())
 		return
 	end
 	local under = pointed_thing.under
-	local dir = vector.subtract (above, under)
-	return core.item_place_node (itemstack, placer, pointed_thing,
-				     jigsaw_placement (dir, placer, above))
+	local dir = vector.subtract(above, under)
+	return core.item_place_node(itemstack, placer, pointed_thing,
+				     jigsaw_placement(dir, placer, above))
 end
 
-core.register_node ("mcl_levelgen:jigsaw_block", {
-	description = S ("Jigsaw Block"),
-	_tt_help = S ("Facilitates generation of multiple-piece structures"),
+core.register_node("mcl_levelgen:jigsaw_block", {
+	description = S("Jigsaw Block"),
+	_tt_help = S("Facilitates generation of multiple-piece structures"),
 	groups = {
 		creative_breakable = 1,
 		unmovable_by_piston = 1,
@@ -1228,11 +1228,11 @@ core.register_node ("mcl_levelgen:jigsaw_block", {
 		"mcl_levelgen_jigsaw_block_side_north.png",
 		"mcl_levelgen_jigsaw_block_side_south.png",
 	},
-	on_construct = function (pos)
-		local meta = core.get_meta (pos)
-		local data = jigsaw_save_data (meta)
-		meta:set_string ("mcl_levelgen:structure_jigsaw_save_data",
-				 core.serialize (data))
+	on_construct = function(pos)
+		local meta = core.get_meta(pos)
+		local data = jigsaw_save_data(meta)
+		meta:set_string("mcl_levelgen:structure_jigsaw_save_data",
+				 core.serialize(data))
 	end,
 	drop = "",
 	is_ground_content = false,
@@ -1243,11 +1243,11 @@ core.register_node ("mcl_levelgen:jigsaw_block", {
 	on_place = jigsaw_on_place,
 })
 
-cid_jigsaw_block = core.get_content_id ("mcl_levelgen:jigsaw_block")
+cid_jigsaw_block = core.get_content_id("mcl_levelgen:jigsaw_block")
 
 -- Jigsaw placement.
 
-local function local_create_piece (element, rotation, rng, sx, sy, sz, bbox)
+local function local_create_piece(element, rotation, rng, sx, sy, sz, bbox)
 	return {
 		rotation = rotation,
 		element = element,
@@ -1263,23 +1263,23 @@ local xoroshiro_from_seed = mcl_levelgen.xoroshiro_from_seed
 local face_directions = mcl_levelgen.face_directions
 local facedir_to_jigsaw_dir = mcl_levelgen.facedir_to_jigsaw_dir
 
-local function jigsaw_generate (pos, save, data)
-	local ull = extull (floor (os.time () * 1000) % 0x100000000)
-	local rng = xoroshiro_from_seed (ull)
+local function jigsaw_generate(pos, save, data)
+	local ull = extull(floor(os.time() * 1000) % 0x100000000)
+	local rng = xoroshiro_from_seed(ull)
 
-	local param2 = core.get_node (pos).param2
-	local facing, _ = facedir_to_jigsaw_dir (param2)
+	local param2 = core.get_node(pos).param2
+	local facing, _ = facedir_to_jigsaw_dir(param2)
 	if not facing then
 		return
 	end
 
 	local x, y, z = pos.x, pos.y, -pos.z - 1
-	local dx, dy, dz = unpack (face_directions[facing])
+	local dx, dy, dz = unpack(face_directions[facing])
 	local target_name = save.target_name
 	if save.target_name == "mcl_levelgen:empty" then
 		target_name = nil
 	end
-	local pieces = mcl_levelgen.generate_jigsaw (rng, x + dx,
+	local pieces = mcl_levelgen.generate_jigsaw(rng, x + dx,
 						     y + dy, z + dz, nil,
 						     save.target_pool,
 						     target_name,
@@ -1291,16 +1291,16 @@ local function jigsaw_generate (pos, save, data)
 	}
 
 	if #pieces > 0 then
-		local bbox = mcl_levelgen.bbox_from_pieces (pieces)
-		local v1 = vector.new (bbox[1], bbox[2], -bbox[6] - 1)
-		local v2 = vector.new (bbox[4], bbox[5], -bbox[3] - 1)
-		vm = VoxelManip (v1, v2)
-		vm:get_data (cids)
-		vm:get_param2_data (param2s)
-		area = VoxelArea (vm:get_emerged_area ())
+		local bbox = mcl_levelgen.bbox_from_pieces(pieces)
+		local v1 = vector.new(bbox[1], bbox[2], -bbox[6] - 1)
+		local v2 = vector.new(bbox[4], bbox[5], -bbox[3] - 1)
+		vm = VoxelManip(v1, v2)
+		vm:get_data(cids)
+		vm:get_param2_data(param2s)
+		area = VoxelArea(vm:get_emerged_area())
 
-		for _, piece in ipairs (pieces) do
-			place_template_internal (piece.element.template,
+		for _, piece in ipairs(pieces) do
+			place_template_internal(piece.element.template,
 						 piece.x,
 						 piece.y,
 						 piece.z, 0, 0,
@@ -1311,12 +1311,12 @@ local function jigsaw_generate (pos, save, data)
 						 jigsaw_get_block)
 		end
 
-		vm:set_data (cids)
-		vm:set_param2_data (param2s)
-		vm:write_to_map (true)
+		vm:set_data(cids)
+		vm:set_param2_data(param2s)
+		vm:write_to_map(true)
 
-		for _, piece in ipairs (pieces) do
-			run_template_constructors (piece.element.template,
+		for _, piece in ipairs(pieces) do
+			run_template_constructors(piece.element.template,
 						   piece.x,
 						   piece.y,
 						   piece.z, 0, 0, nil,
@@ -1325,7 +1325,7 @@ local function jigsaw_generate (pos, save, data)
 		end
 
 		if vm.close then
-			vm:close ()
+			vm:close()
 		end
 		vm = nil
 	end
@@ -1333,7 +1333,7 @@ end
 
 -- Formspec interface.
 
-local function handle_jigsaw_block_formspec (player, formname, fields)
+local function handle_jigsaw_block_formspec(player, formname, fields)
 	local data = player_formspec_data[player]
 
 	if not data then
@@ -1345,14 +1345,14 @@ local function handle_jigsaw_block_formspec (player, formname, fields)
 		-- owners should leave templates with exploitable Lua
 		-- code or exposed structure blocks available to
 		-- players.
-		if not core.check_player_privs (player, "server") then
-			core.chat_send_player (player:get_player_name (),
-					       S ("`server' privileges are required to interact with jigsaw blocks"))
+		if not core.check_player_privs(player, "server") then
+			core.chat_send_player(player:get_player_name(),
+					       S("`server' privileges are required to interact with jigsaw blocks"))
 			return false
 		end
 
-		local meta = core.get_meta (data.pos)
-		local save = jigsaw_save_data (meta)
+		local meta = core.get_meta(data.pos)
+		local save = jigsaw_save_data(meta)
 
 		if fields.target_pool then
 			save.target_pool = fields.target_pool
@@ -1367,13 +1367,13 @@ local function handle_jigsaw_block_formspec (player, formname, fields)
 		end
 
 		if fields.placement_priority then
-			local priority = tonumber (fields.placement_priority) or 0
-			save.placement_priority = mathmin (mathmax (priority, 0), 120)
+			local priority = tonumber(fields.placement_priority) or 0
+			save.placement_priority = mathmin(mathmax(priority, 0), 120)
 		end
 
 		if fields.selection_priority then
-			local priority = tonumber (fields.selection_priority) or 0
-			save.selection_priority = mathmin (mathmax (priority, 0), 120)
+			local priority = tonumber(fields.selection_priority) or 0
+			save.selection_priority = mathmin(mathmax(priority, 0), 120)
 		end
 
 		if fields.turns_into then
@@ -1381,7 +1381,7 @@ local function handle_jigsaw_block_formspec (player, formname, fields)
 		end
 
 		if fields.joint_type then
-			local idx = tonumber (fields.joint_type) or 1
+			local idx = tonumber(fields.joint_type) or 1
 			save.joint_type = idx
 		end
 
@@ -1390,18 +1390,18 @@ local function handle_jigsaw_block_formspec (player, formname, fields)
 		end
 
 		if fields.levels then
-			local levels = tonumber (fields.levels) or 1
+			local levels = tonumber(fields.levels) or 1
 			data.levels = levels
 		end
 
-		meta:set_string ("mcl_levelgen:structure_jigsaw_save_data",
-				 core.serialize (save))
+		meta:set_string("mcl_levelgen:structure_jigsaw_save_data",
+				 core.serialize(save))
 
 		if fields.generate then
-			core.close_formspec (player:get_player_name (), formname)
-			jigsaw_generate (data.pos, save, data)
+			core.close_formspec(player:get_player_name(), formname)
+			jigsaw_generate(data.pos, save, data)
 		elseif not fields.quit then
-			display_formspec (data.pos, player, "jigsaw",
+			display_formspec(data.pos, player, "jigsaw",
 					  jigsaw_formspec_processor, true)
 		end
 		return true
@@ -1409,50 +1409,50 @@ local function handle_jigsaw_block_formspec (player, formname, fields)
 	return false
 end
 
-core.register_on_player_receive_fields (handle_jigsaw_block_formspec)
+core.register_on_player_receive_fields(handle_jigsaw_block_formspec)
 
 -- ------------------------------------------------------------------------
 -- -- Jigsaw Block testing.
 -- ------------------------------------------------------------------------
 
--- function mcl_levelgen.local_template (template)
+-- function mcl_levelgen.local_template(template)
 -- 	return template_dir .. template .. ".dat"
 -- end
 
 -- local function L (name, weight)
 -- 	return {
 -- 		projection = "rigid",
--- 		template = mcl_levelgen.local_template (name),
+-- 		template = mcl_levelgen.local_template(name),
 -- 		processors = {},
 -- 		weight = weight,
 -- 	}
 -- end
 
--- mcl_levelgen.register_template_pool ("mcl_levelgen:jigsaw_test", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:jigsaw_test", {
 -- 	elements = {
 -- 		L ("demo_piece", 1),
 -- 	},
 -- })
 
--- mcl_levelgen.register_template_pool ("mcl_levelgen:jigsaw_test_1", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:jigsaw_test_1", {
 -- 	elements = {
 -- 		L ("demo_piece_1", 1),
 -- 	},
 -- })
 
--- mcl_levelgen.register_template_pool ("mcl_levelgen:jigsaw_test_2", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:jigsaw_test_2", {
 -- 	elements = {
 -- 		L ("line", 1),
 -- 	},
 -- })
 
--- mcl_levelgen.register_template_pool ("mcl_levelgen:jigsaw_test_4", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:jigsaw_test_4", {
 -- 	elements = {
 -- 		L ("jigsaw_demo_4", 1),
 -- 	},
 -- })
 
--- mcl_levelgen.register_template_pool ("mcl_levelgen:jigsaw_test_interior", {
+-- mcl_levelgen.register_template_pool("mcl_levelgen:jigsaw_test_interior", {
 -- 	elements = {
 -- 		L ("jigsaw_interior_decoration", 1),
 -- 	},

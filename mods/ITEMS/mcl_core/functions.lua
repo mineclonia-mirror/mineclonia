@@ -118,14 +118,14 @@ local function drop_attached_node(p)
 	end
 end
 
-function mcl_core.basic_flood (pos, _, new_node)
-	if core.get_item_group (new_node.name, "water") > 0 then
-		drop_attached_node (pos)
-		core.dig_node (pos)
-	elseif core.get_item_group (new_node.name, "lava") > 0 then
-		core.remove_node (pos)
-		core.sound_play ("builtin_item_lava", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
-		core.check_for_falling (pos)
+function mcl_core.basic_flood(pos, _, new_node)
+	if core.get_item_group(new_node.name, "water") > 0 then
+		drop_attached_node(pos)
+		core.dig_node(pos)
+	elseif core.get_item_group(new_node.name, "lava") > 0 then
+		core.remove_node(pos)
+		core.sound_play("builtin_item_lava", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
+		core.check_for_falling(pos)
 	else
 		return true
 	end
@@ -450,22 +450,22 @@ core.register_abm({
 
 -- Freeze water
 
-local function position_cold_p (pos)
+local function position_cold_p(pos)
 	-- Avoid the redundant natural light tests in mcl_weather.
-	local name = mcl_biome_dispatch.get_biome_name (pos)
-	return mcl_biome_dispatch.is_position_cold (name, pos)
+	local name = mcl_biome_dispatch.get_biome_name(pos)
+	return mcl_biome_dispatch.is_position_cold(name, pos)
 end
 
 local band = bit.band
 
-local function is_sunlit (param1, dnr)
+local function is_sunlit(param1, dnr)
 	-- It is possible to sidestep various expensive computations
 	-- in core.get_natural_light and a redundant Luanti API call
 	-- because the artificial light level that is also required is
 	-- lesser than full daylight.
 
-	local artificial = band (param1, 0xf0)
-	return band (param1, 0xf) == 0xf and param1 < 0xa0
+	local artificial = band(param1, 0xf0)
+	return band(param1, 0xf) == 0xf and param1 < 0xa0
 		and dnr < (artificial - 0xa0) / (artificial - 0xf0)
 end
 
@@ -482,13 +482,13 @@ core.register_abm({
 	interval = 32,
 	chance = 10,
 	action = function(pos, node)
-		local ratio = get_current_day_night_ratio ()
+		local ratio = get_current_day_night_ratio()
 		if ratio < MAX_DNR then
 			local _, param1, _, _
-				= core.get_node_raw (pos.x, pos.y + 1, pos.z)
-			if is_sunlit (param1, ratio) and position_cold_p (pos) then
+				= core.get_node_raw(pos.x, pos.y + 1, pos.z)
+			if is_sunlit(param1, ratio) and position_cold_p(pos) then
 				node.name = "mcl_core:ice"
-				core.set_node (pos, node)
+				core.set_node(pos, node)
 			end
 		end
 	end
@@ -728,23 +728,23 @@ end
 
 local plains_p, flower_forest_p, swamp_p, pale_garden_p
 
-core.register_on_mods_loaded (function ()
-	plains_p = mcl_biome_dispatch.make_biome_test ({
+core.register_on_mods_loaded(function()
+	plains_p = mcl_biome_dispatch.make_biome_test({
 		"SunflowerPlains",
 		"Plains",
 	})
-	flower_forest_p = mcl_biome_dispatch.make_biome_test ({
+	flower_forest_p = mcl_biome_dispatch.make_biome_test({
 		"FlowerForest",
 	})
-	swamp_p = mcl_biome_dispatch.make_biome_test ({
+	swamp_p = mcl_biome_dispatch.make_biome_test({
 		"Swamp",
 	})
 	if not mcl_levelgen.levelgen_enabled then
-		pale_garden_p = mcl_biome_dispatch.make_biome_test ({
+		pale_garden_p = mcl_biome_dispatch.make_biome_test({
 			"PaleGarden",
 		})
 	else
-		pale_garden_p = function (_)
+		pale_garden_p = function(_)
 			return false
 		end
 	end
@@ -809,9 +809,9 @@ function mcl_core.bone_meal_grass(_, _, pointed_thing)
 							core.set_node(pos, {name="mcl_flowers:tallgrass", param2=col})
 						else
 							local flowers_table = flowers.simple
-							local biome = mcl_biome_dispatch.get_biome_name (pos)
+							local biome = mcl_biome_dispatch.get_biome_name(pos)
 							for flowerset, predicate in pairs(flowers_biomes) do
-								if predicate (biome) then
+								if predicate(biome) then
 									flowers_table = flowers[flowerset]
 									break
 								end

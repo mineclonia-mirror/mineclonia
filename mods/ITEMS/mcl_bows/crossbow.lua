@@ -72,19 +72,19 @@ local function shoot_arrow_crossbow_1(arrow_item, pos, dir, yaw, shooter, speed,
 	return obj
 end
 
-local function get_pitch (dir)
-	return math.atan2 (-dir.y, math.sqrt (dir.x * dir.x + dir.z * dir.z))
+local function get_pitch(dir)
+	return math.atan2(-dir.y, math.sqrt(dir.x * dir.x + dir.z * dir.z))
 end
 
-function mcl_bows.shoot_arrow_crossbow (arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
+function mcl_bows.shoot_arrow_crossbow(arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
 	local has_multishot_enchantment
-		= crossbow_stack and mcl_enchanting.has_enchantment (crossbow_stack, "multishot")
+		= crossbow_stack and mcl_enchanting.has_enchantment(crossbow_stack, "multishot")
 	core.sound_play({name="mcl_bows_crossbow_shoot", gain=0.035}, {pos=pos, max_hear_distance=32}, true)
 	local inaccuracy = (shooter and shooter:is_player() and 1) or nil -- No dispenser; that use mcl_bows.shoot_arrow
 	dir = mcl_bows.add_inaccuracy(dir, inaccuracy)
 	if has_multishot_enchantment then
 		-- calculate rotation by 10 degrees 'left' and 'right' of facing direction
-		local pitch = get_pitch (dir)
+		local pitch = get_pitch(dir)
 		local pitch_c = math.cos(pitch)
 		local pitch_s = math.sin(pitch)
 		local yaw_c = math.cos(yaw + math.pi / 2)
@@ -95,11 +95,11 @@ function mcl_bows.shoot_arrow_crossbow (arrow_item, pos, dir, yaw, shooter, spee
 		local dir_left = vector.rotate(dir, rot_left)
 		local dir_right = vector.rotate(dir, rot_right)
 
-		shoot_arrow_crossbow_1 (arrow_item, pos, {x=dir_left.x, y=dir_left.y, z=dir_left.z}, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
-		shoot_arrow_crossbow_1 (arrow_item, pos, {x=dir_right.x, y=dir_right.y, z=dir_right.z}, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
-		shoot_arrow_crossbow_1 (arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
+		shoot_arrow_crossbow_1(arrow_item, pos, {x=dir_left.x, y=dir_left.y, z=dir_left.z}, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
+		shoot_arrow_crossbow_1(arrow_item, pos, {x=dir_right.x, y=dir_right.y, z=dir_right.z}, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
+		shoot_arrow_crossbow_1(arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
 	else
-		shoot_arrow_crossbow_1 (arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
+		shoot_arrow_crossbow_1(arrow_item, pos, dir, yaw, shooter, speed, damage, is_critical, crossbow_stack, collectable)
 	end
 end
 
@@ -117,8 +117,8 @@ local function get_arrow(player)
 	return arrow_stack, arrow_stack_id
 end
 
-function mcl_bows.get_arrow_stack_for_crossbow (player)
-	return get_arrow (player)
+function mcl_bows.get_arrow_stack_for_crossbow(player)
+	return get_arrow(player)
 end
 
 local function player_shoot_arrow(wielditem, player, is_critical)
@@ -128,12 +128,12 @@ local function player_shoot_arrow(wielditem, player, is_critical)
 		return false
 	end
 
-	local playerpos = mcl_util.target_eye_pos (player)
+	local playerpos = mcl_util.target_eye_pos(player)
 	playerpos.y = playerpos.y - 0.1
 	local dir = player:get_look_dir()
 	local yaw = player:get_look_horizontal()
 
-	mcl_bows.shoot_arrow_crossbow (arrow_itemstring, playerpos, dir, yaw, player, BOW_MAX_SPEED, nil, is_critical, player:get_wielded_item(), true)
+	mcl_bows.shoot_arrow_crossbow(arrow_itemstring, playerpos, dir, yaw, player, BOW_MAX_SPEED, nil, is_critical, player:get_wielded_item(), true)
 	return true
 end
 
@@ -262,8 +262,8 @@ for level=0, 2 do
 	})
 end
 
-local function get_crossbow_charge_time (wielditem)
-	local enchantments = mcl_enchanting.get_enchantments (wielditem)
+local function get_crossbow_charge_time(wielditem)
+	local enchantments = mcl_enchanting.get_enchantments(wielditem)
 	if enchantments.quick_charge then
 		return _BOW_CHARGE_TIME_FULL
 			- (enchantments.quick_charge * 0.13 * 1.0e+6)
@@ -271,16 +271,16 @@ local function get_crossbow_charge_time (wielditem)
 	return _BOW_CHARGE_TIME_FULL
 end
 
-function mcl_bows.crossbow_charge_time_multiplier (quick_charge)
+function mcl_bows.crossbow_charge_time_multiplier(quick_charge)
 	local time = _BOW_CHARGE_TIME_FULL - (quick_charge * 0.13 * 1.0e+6)
-	return math.max (0.0, time / _BOW_CHARGE_TIME_FULL)
+	return math.max(0.0, time / _BOW_CHARGE_TIME_FULL)
 end
 
-function mcl_bows.load_crossbow (player, wielditem, usetime)
+function mcl_bows.load_crossbow(player, wielditem, usetime)
 	local arrow_stack, arrow_stack_id = get_arrow(player)
 	local arrow_itemstring
 
-	if not arrow_stack or usetime < get_crossbow_charge_time (wielditem) then
+	if not arrow_stack or usetime < get_crossbow_charge_time(wielditem) then
 		return
 	end
 
@@ -298,7 +298,7 @@ function mcl_bows.load_crossbow (player, wielditem, usetime)
 
 	wielditem:get_meta():set_string("arrow", arrow_itemstring)
 
-	if not mcl_enchanting.is_enchanted (wielditem:get_name ()) then
+	if not mcl_enchanting.is_enchanted(wielditem:get_name()) then
 		wielditem:set_name("mcl_bows:crossbow_loaded")
 	else
 		wielditem:set_name("mcl_bows:crossbow_loaded_enchanted")
@@ -311,7 +311,7 @@ local function fully_drawn(name)
 end
 
 controls.register_on_release(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	if key~="RMB" and key~="zoom" then return end
@@ -357,7 +357,7 @@ controls.register_on_press(function(player, key)
 		local wielditem = player:get_wielded_item()
 		if wielditem:get_name()=="mcl_bows:crossbow_loaded" or wielditem:get_name()=="mcl_bows:crossbow_loaded_enchanted" then
 		local enchanted = mcl_enchanting.is_enchanted(wielditem:get_name())
-		local has_shot = player_shoot_arrow (wielditem, player, true)
+		local has_shot = player_shoot_arrow(wielditem, player, true)
 
 		if enchanted then
 			wielditem:set_name("mcl_bows:crossbow_enchanted")
@@ -383,7 +383,7 @@ controls.register_on_press(function(player, key)
 end)
 
 controls.register_on_hold(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	local name = player:get_player_name()
@@ -451,7 +451,7 @@ controls.register_on_hold(function(player, key)
 end)
 
 mcl_player.register_globalstep(function(player)
-	if not mcl_serverplayer.is_csm_capable (player) then
+	if not mcl_serverplayer.is_csm_capable(player) then
 		local name = player:get_player_name()
 		local wielditem = player:get_wielded_item()
 		local wieldindex = player:get_wield_index()

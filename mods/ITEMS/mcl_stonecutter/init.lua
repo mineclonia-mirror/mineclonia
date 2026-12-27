@@ -97,7 +97,7 @@ local function update_stonecutter_slots(pos,str)
 	local inv = meta:get_inventory()
 	local input = inv:get_stack("input", 1)
 	local name = input:get_name()
-	core.after(0.1, function ()
+	core.after(0.1, function()
 		if core.get_item_group(name,"stonecuttable") > 0 then
 			meta:set_string("formspec", show_stonecutter_formspec(name))
 		else

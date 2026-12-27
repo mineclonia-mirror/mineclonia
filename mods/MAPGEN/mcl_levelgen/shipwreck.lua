@@ -6,7 +6,7 @@ local floor = math.floor
 -- Shipwreck.
 ------------------------------------------------------------------------
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_map", {
+mcl_levelgen.register_loot_table("mcl_levelgen:shipwreck_map", {
 	{
 		stacks_min = 3,
 		stacks_max = 3,
@@ -37,7 +37,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_map", {
 	},
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_treasure", {
+mcl_levelgen.register_loot_table("mcl_levelgen:shipwreck_treasure", {
 	{
 		stacks_min = 2,
 		stacks_max = 6,
@@ -70,7 +70,7 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_treasure", {
 	},
 })
 
-mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_supply", {
+mcl_levelgen.register_loot_table("mcl_levelgen:shipwreck_supply", {
 	{
 		stacks_min = 3,
 		stacks_max = 10,
@@ -115,31 +115,31 @@ mcl_levelgen.register_loot_table ("mcl_levelgen:shipwreck_supply", {
 	},
 })
 
-local function L (name)
+local function L(name)
 	local file = mcl_levelgen.prefix
 		.. "/templates/" .. name .. ".dat"
 	local template, err
-		= mcl_levelgen.read_structure_template (file)
-	assert (template, err)
+		= mcl_levelgen.read_structure_template(file)
+	assert(template, err)
 	return template
 end
 
 local shipwreck_templates = {}
 
-local function init_templates ()
+local function init_templates()
 	shipwreck_templates = {
-		L ("shipwreck_full_back_damaged"),
-		L ("shipwreck_full_damaged"),
-		L ("shipwreck_full_normal"),
-		L ("shipwreck_half_back"),
-		L ("shipwreck_half_front"),
+		L("shipwreck_full_back_damaged"),
+		L("shipwreck_full_damaged"),
+		L("shipwreck_full_normal"),
+		L("shipwreck_half_back"),
+		L("shipwreck_half_front"),
 	}
 end
 
 if not mcl_levelgen.is_levelgen_environment then
-	core.register_on_mods_loaded (init_templates)
+	core.register_on_mods_loaded(init_templates)
 else
-	init_templates ()
+	init_templates()
 end
 
 local random_schematic_rotation = mcl_levelgen.random_schematic_rotation
@@ -147,8 +147,8 @@ local structure_biome_test = mcl_levelgen.structure_biome_test
 local is_not_air = mcl_levelgen.is_not_air
 local make_template_piece_with_pivot = mcl_levelgen.make_template_piece_with_pivot
 
-local function get_offset_beached (y, template, rng)
-	return y - floor (template.height / 4) - rng:next_within (3)
+local function get_offset_beached(y, template, rng)
+	return y - floor(template.height / 4) - rng:next_within(3)
 end
 
 local create_structure_start = mcl_levelgen.create_structure_start
@@ -158,36 +158,36 @@ local lowest_corner_from_point
 local PIVOT_X = 0
 local PIVOT_Z = 5
 
-local function shipwreck_create_start (self, level, terrain, rng, cx, cz)
+local function shipwreck_create_start(self, level, terrain, rng, cx, cz)
 	local x, z = cx * 16 + 8, cz * 16 + 8
 	local is_beached = self.is_beached
-	local y = terrain:get_one_height (x, z, is_beached and is_not_air or nil)
-	if structure_biome_test (level, self, x, y, z) then
-		local rotation = random_schematic_rotation (rng)
-		local idx = rng:next_within (#shipwreck_templates)
+	local y = terrain:get_one_height(x, z, is_beached and is_not_air or nil)
+	if structure_biome_test(level, self, x, y, z) then
+		local rotation = random_schematic_rotation(rng)
+		local idx = rng:next_within(#shipwreck_templates)
 		local template = shipwreck_templates[1 + idx]
-		local piece = make_template_piece_with_pivot (template, x - 8, 90, z - 8,
+		local piece = make_template_piece_with_pivot(template, x - 8, 90, z - 8,
 							      PIVOT_X, PIVOT_Z,
 							      nil, rotation, rng, nil, nil,
 							      nil)
 		local bbox = piece.bbox
 
 		if is_beached then
-			local min_y = lowest_corner_from_point (terrain,
+			local min_y = lowest_corner_from_point(terrain,
 								bbox[1], bbox[3],
 								bbox[4] - bbox[1],
 								bbox[6] - bbox[3],
 								is_not_air)
-			y = get_offset_beached (min_y, template, rng)
+			y = get_offset_beached(min_y, template, rng)
 		else
-			y = terrain:area_average_height (bbox[1], bbox[3],
+			y = terrain:area_average_height(bbox[1], bbox[3],
 							 bbox[4], bbox[6]) - 1
 		end
 
 		piece.y = y
 		bbox[5] = y + (bbox[5] - bbox[2])
 		bbox[2] = y
-		return create_structure_start (self, { piece, })
+		return create_structure_start(self, { piece, })
 	end
 end
 
@@ -203,34 +203,34 @@ local shipwreck_biomes = {
 	"#is_ocean",
 }
 
-mcl_levelgen.modify_biome_groups (shipwreck_beached_biomes, {
+mcl_levelgen.modify_biome_groups(shipwreck_beached_biomes, {
 	has_shipwreck_beached = true,
 })
 
-mcl_levelgen.modify_biome_groups (shipwreck_biomes, {
+mcl_levelgen.modify_biome_groups(shipwreck_biomes, {
 	has_shipwreck = true,
 })
 
-mcl_levelgen.register_structure ("mcl_levelgen:shipwreck", {
-	biomes = mcl_levelgen.build_biome_list ({"#has_shipwreck",}),
+mcl_levelgen.register_structure("mcl_levelgen:shipwreck", {
+	biomes = mcl_levelgen.build_biome_list({"#has_shipwreck",}),
 	create_start = shipwreck_create_start,
 	step = mcl_levelgen.SURFACE_STRUCTURES,
 	terrain_adaptation = "none",
 	is_beached = false,
 })
 
-mcl_levelgen.register_structure ("mcl_levelgen:shipwreck_beached", {
-	biomes = mcl_levelgen.build_biome_list ({"#has_shipwreck_beached",}),
+mcl_levelgen.register_structure("mcl_levelgen:shipwreck_beached", {
+	biomes = mcl_levelgen.build_biome_list({"#has_shipwreck_beached",}),
 	create_start = shipwreck_create_start,
 	step = mcl_levelgen.SURFACE_STRUCTURES,
 	terrain_adaptation = "none",
 	is_beached = true,
 })
 
-mcl_levelgen.register_structure_set ("mcl_levelgen:shipwrecks", {
+mcl_levelgen.register_structure_set("mcl_levelgen:shipwrecks", {
 	structures = {
 		"mcl_levelgen:shipwreck",
 		"mcl_levelgen:shipwreck_beached",
 	},
-	placement = R (1.0, "default", 24, 4, 165745295, "linear", nil, nil),
+	placement = R(1.0, "default", 24, 4, 165745295, "linear", nil, nil),
 })

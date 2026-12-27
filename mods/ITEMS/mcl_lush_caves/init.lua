@@ -230,5 +230,5 @@ mcl_flowerpots.register_potted_flower("mcl_lush_caves:azalea_flowering", {
 	image = "mcl_lush_caves_azalea_flowering_side.png",
 })
 
-dofile (modpath .. "/lg_register.lua")
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+dofile(modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

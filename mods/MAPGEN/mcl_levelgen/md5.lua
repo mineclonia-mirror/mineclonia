@@ -96,7 +96,7 @@ else
     end
 
     -- defined as local above
-    to_bits = function (n)
+    to_bits = function(n)
       if(n < 0) then
         -- negative
         return to_bits(bit_not(math.abs(n)) + 1)
@@ -204,8 +204,8 @@ if ok_ffi then
   local ct_IntType = ffi.typeof("int[1]")
   lei2str = function(i) return ffi.string(ct_IntType(i), 4) end
 else
-  lei2str = function (i)
-    local f=function (s) return char( bit_and( bit_rshift(i, s), 255)) end
+  lei2str = function(i)
+    local f=function(s) return char( bit_and( bit_rshift(i, s), 255)) end
     return f(0)..f(8)..f(16)..f(24)
   end
 end
@@ -287,11 +287,11 @@ local CONSTS = {
   0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476
 }
 
-local f=function (x,y,z) return bit_or(bit_and(x,y),bit_and(-x-1,z)) end
-local g=function (x,y,z) return bit_or(bit_and(x,z),bit_and(y,-z-1)) end
-local h=function (x,y,z) return bit_xor(x,bit_xor(y,z)) end
-local i=function (x,y,z) return bit_xor(y,bit_or(x,-z-1)) end
-local z=function (ff,a,b,c,d,x,s,ac)
+local f=function(x,y,z) return bit_or(bit_and(x,y),bit_and(-x-1,z)) end
+local g=function(x,y,z) return bit_or(bit_and(x,z),bit_and(y,-z-1)) end
+local h=function(x,y,z) return bit_xor(x,bit_xor(y,z)) end
+local i=function(x,y,z) return bit_xor(y,bit_or(x,-z-1)) end
+local z=function(ff,a,b,c,d,x,s,ac)
   a=bit_and(a+ff(b,c,d)+x+ac,0xFFFFFFFF)
   -- be *very* careful that left shift does not cause rounding!
   return bit_or(bit_lshift(bit_and(a,bit_rshift(0xFFFFFFFF,s)),s),bit_rshift(a,32-s))+b

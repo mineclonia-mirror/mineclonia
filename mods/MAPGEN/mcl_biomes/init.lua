@@ -39,26 +39,26 @@ local old_register_biome = core.register_biome
 local old_unregister_biome = core.unregister_biome
 local biome_dust_by_biome_id = {}
 
-function core.register_biome (def)
+function core.register_biome(def)
 	local cid_dust
 	if def.node_dust then
-		cid_dust = core.get_content_id (def.node_dust)
+		cid_dust = core.get_content_id(def.node_dust)
 		def.node_dust = nil
 	end
-	local rc = old_register_biome (def)
-	local id = core.get_biome_id (def.name)
+	local rc = old_register_biome(def)
+	local id = core.get_biome_id(def.name)
 	biome_dust_by_biome_id[id] = cid_dust
 	return rc
 end
 
-function core.unregister_biome (name)
-	local id = core.get_biome_id (name)
+function core.unregister_biome(name)
+	local id = core.get_biome_id(name)
 	biome_dust_by_biome_id[id] = nil
-	old_unregister_biome (name)
+	old_unregister_biome(name)
 end
 
-core.register_on_mods_loaded (function ()
-	core.ipc_set ("mcl_biomes:biome_dust_cids",
+core.register_on_mods_loaded(function()
+	core.ipc_set("mcl_biomes:biome_dust_cids",
 		      biome_dust_by_biome_id)
 end)
 
@@ -848,7 +848,7 @@ local function register_biomes()
 	})
 
 	-- Grove and SnowySlopes.
-	core.register_biome ({
+	core.register_biome({
 		name = "Grove",
 		node_dust = "mcl_core:snow",
 		node_top = "mcl_core:snowblock",
@@ -873,7 +873,7 @@ local function register_biomes()
 		_mcl_palette_index = 2,
 	})
 
-	core.register_biome ({
+	core.register_biome({
 		name = "Grove_ocean",
 		node_top = "mcl_core:gravel",
 		depth_top = 1,
@@ -897,7 +897,7 @@ local function register_biomes()
 		_mcl_palette_index = 2,
 	})
 
-	core.register_biome ({
+	core.register_biome({
 		name = "SnowySlopes",
 		node_dust = "mcl_core:snow",
 		node_top = "mcl_core:snowblock",
@@ -923,7 +923,7 @@ local function register_biomes()
 	})
 
 	-- Jagged/Stony/Frozen Peaks.
-	core.register_biome ({
+	core.register_biome({
 		-- No dust is defined, for biome dust would otherwise
 		-- obscure any packed ice that is generated, the only
 		-- other means of resolving which would be defining
@@ -952,7 +952,7 @@ local function register_biomes()
 		_mcl_palette_index = 2,
 	})
 
-	core.register_biome ({
+	core.register_biome({
 		name = "JaggedPeaks",
 		node_dust = "mcl_core:snow",
 		node_top = "mcl_core:stone",
@@ -977,7 +977,7 @@ local function register_biomes()
 		_mcl_palette_index = 2,
 	})
 
-	core.register_biome ({
+	core.register_biome({
 		name = "StonyPeaks",
 		node_top = "mcl_core:stone",
 		depth_top = 1,
@@ -1001,7 +1001,7 @@ local function register_biomes()
 	})
 
 	-- Packed ice.
-	core.register_ore ({
+	core.register_ore({
 		y_min = 72,
 		y_max = mcl_vars.mg_overworld_max,
 		ore = "mcl_core:packed_ice",
@@ -1017,7 +1017,7 @@ local function register_biomes()
 		noise_params = {
 			offset = 0,
 			scale = 1,
-			spread = vector.new (10, 10, 10),
+			spread = vector.new(10, 10, 10),
 			seed = 4474,
 			octaves = 3,
 			persist = 1.0,
@@ -1028,7 +1028,7 @@ local function register_biomes()
 	})
 
 	-- Powder snow traps.
-	core.register_ore ({
+	core.register_ore({
 		y_min = 1,
 		y_max = mcl_vars.mg_overworld_max,
 		ore = "mcl_powder_snow:powder_snow",
@@ -2589,7 +2589,7 @@ local function register_biomes()
 			_mcl_palette_index = core.registered_biomes[biome]._mcl_palette_index,
 			_mcl_skycolor = ocean_skycolor,
 			_mcl_fogcolor = overworld_fogcolor,
-			_mcl_groups = table.merge (core.registered_biomes[biome]._mcl_groups, {
+			_mcl_groups = table.merge(core.registered_biomes[biome]._mcl_groups, {
 				is_overworld = true,
 				is_ocean = true,
 				is_deep_ocean = true,
@@ -2608,7 +2608,7 @@ local function register_biomes()
 			_mcl_palette_index = core.registered_biomes[biome]._mcl_palette_index,
 			_mcl_skycolor = core.registered_biomes[biome]._mcl_skycolor,
 			_mcl_fogcolor = core.registered_biomes[biome]._mcl_fogcolor,
-			_mcl_groups = table.merge (core.registered_biomes[biome]._mcl_groups, {
+			_mcl_groups = table.merge(core.registered_biomes[biome]._mcl_groups, {
 				is_overworld = true,
 			}),
 		})
@@ -2621,7 +2621,7 @@ local function register_biomes()
 			y_max = mcl_vars.mg_overworld_min_old,
 			_mcl_biome_type = core.registered_biomes[biome]._mcl_biome_type,
 			_mcl_palette_index = core.registered_biomes[biome]._mcl_palette_index,
-			_mcl_groups = table.merge (core.registered_biomes[biome]._mcl_groups, {
+			_mcl_groups = table.merge(core.registered_biomes[biome]._mcl_groups, {
 				is_overworld = true,
 			}),
 		})
@@ -5002,7 +5002,7 @@ local function register_decorations()
 		mod_mcl_core .. "/schematics/mcl_core_spruce_4.mts",
 		mod_mcl_core .. "/schematics/mcl_core_spruce_5.mts",
 	}
-	for _, spruce in ipairs (common_spruce_schematics) do
+	for _, spruce in ipairs(common_spruce_schematics) do
 		core.register_decoration({
 			deco_type = "schematic",
 			place_on = {"mcl_core:snowblock"},
@@ -6286,8 +6286,8 @@ local function register_decorations()
 	register_flower("cornflower", flower_biomes2, 486)
 
 	local flower_biomes3 = {"Meadow",}
-	register_flower ("allium", flower_biomes3, 67229)
-	register_flower ("cornflower", flower_biomes3, 1992)
+	register_flower("allium", flower_biomes3, 67229)
+	register_flower("cornflower", flower_biomes3, 1992)
 	register_flower("azure_bluet", flower_biomes3, 801)
 	register_flower("oxeye_daisy", flower_biomes3, 3497)
 end
@@ -6746,7 +6746,7 @@ local function mangrove_roots_gen(gennotify, pr)
 	end
 end
 
-local function chorus_gen (gennotify, pr)
+local function chorus_gen(gennotify, pr)
 	for _, pos in ipairs(gennotify["decoration#" .. deco_id_chorus_plant] or {}) do
 		local x, y, z = pos.x, pos.y, pos.z
 		if x < -10 or x > 10 or z < -10 or z > 10 then

@@ -106,7 +106,7 @@ local function quick_flow_logic(node, pos_testing, direction)
 	return 0
 end
 
-local function quick_flow_vertical (node)
+local function quick_flow_vertical(node)
 	local name = node.name
 	if not core.registered_nodes[name] then
 		return 0
@@ -122,7 +122,7 @@ local function quick_flow(pos, node)
 		return {x = 0, y = 0, z = 0}
 	end
 	local x = quick_flow_logic(node,{x = pos.x-1, y = pos.y, z = pos.z},-1) + quick_flow_logic(node,{x = pos.x+1, y = pos.y, z = pos.z}, 1)
-	local y = quick_flow_vertical (node)
+	local y = quick_flow_vertical(node)
 	local z = quick_flow_logic(node,{x = pos.x, y = pos.y, z = pos.z-1},-1) + quick_flow_logic(node,{x = pos.x, y = pos.y, z = pos.z+1}, 1)
 	return to_unit_vector({x = x, y = -y, z = z})
 end

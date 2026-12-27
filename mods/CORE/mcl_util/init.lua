@@ -5,8 +5,8 @@ mcl_util = {}
 
 -- `table` extensions
 dofile(modpath .. "/table.lua")
-core.register_mapgen_script (modpath .. "/table.lua")
-core.register_async_dofile (modpath .. "/table.lua")
+core.register_mapgen_script(modpath .. "/table.lua")
+core.register_async_dofile(modpath .. "/table.lua")
 -- UTF-8 library (stripped down 5.3 backport) from modlib
 mcl_util.utf8 = dofile(modpath .. "/utf8.lua")
 -- Backwards compatibility
@@ -27,10 +27,10 @@ mcl_util.ringbuffer = dofile(modpath .. "/ringbuffer.lua")
 dofile(modpath .. "/roman.lua")
 -- Shape library.
 dofile(modpath.."/shape.lua")
-core.register_mapgen_script (modpath .. "/shape.lua")
-core.register_async_dofile (modpath .. "/shape.lua")
+core.register_mapgen_script(modpath .. "/shape.lua")
+core.register_async_dofile(modpath .. "/shape.lua")
 -- Spatial index library.
-dofile (modpath .. "/spatialindex.lua")
-dofile (modpath .. "/control.lua")
+dofile(modpath .. "/spatialindex.lua")
+dofile(modpath .. "/control.lua")
 -- 'Unicode full' implementation of case-folding
 dofile(modpath.."/casefold.lua")

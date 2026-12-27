@@ -9,7 +9,7 @@ local messytextures = {
 	silver = "light_gray",
 }
 
-local llama = table.merge (horse, {
+local llama = table.merge(horse, {
 	description = S("Llama"),
 	type = "animal",
 	_spawn_category = "creature",
@@ -94,10 +94,10 @@ local llama = table.merge (horse, {
 -- Llama spawning.
 ------------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () + 410)
+local pr = PcgRandom(os.time() + 410)
 local r = 1 / 2147483647
 
-function llama:on_breed (parent2)
+function llama:on_breed(parent2)
 	local pos = self.object:get_pos()
 	local child, parent
 	if math.random(1,2) == 1 then
@@ -105,18 +105,18 @@ function llama:on_breed (parent2)
 	else
 		parent = parent2
 	end
-	child = mcl_mobs.spawn_child (pos, parent.name)
+	child = mcl_mobs.spawn_child(pos, parent.name)
 	if child then
 		local ent_c = child:get_luaentity()
 		ent_c.base_texture = table.copy(ent_c.base_texture)
 		ent_c.base_texture[2] = "blank.png"
-		ent_c:set_textures (ent_c.base_texture)
+		ent_c:set_textures(ent_c.base_texture)
 		ent_c.owner = parent.owner
 
 		local s1 = self._llama_strength
 		local s2 = parent2._llama_strength
-		local child_strength = pr:next (1, math.max (s1, s2))
-		if pr:next (0, 2147483647) * r < 0.05
+		local child_strength = pr:next(1, math.max(s1, s2))
+		if pr:next(0, 2147483647) * r < 0.05
 			and child_strength < 5 then
 			child_strength = child_strength + 1
 		end
@@ -125,36 +125,36 @@ function llama:on_breed (parent2)
 	end
 end
 
-function llama:breeding_possible ()
-	return self.tamed and mob_class.breeding_possible (self)
+function llama:breeding_possible()
+	return self.tamed and mob_class.breeding_possible(self)
 end
 
-function llama:initial_movement_properties ()
-	local hp_max = self:generate_hp_max ()
+function llama:initial_movement_properties()
+	local hp_max = self:generate_hp_max()
 
-	self.object:set_properties ({
+	self.object:set_properties({
 		hp_max = hp_max,
 	})
 	self.hp_max = hp_max
 	self.health = hp_max
 
-	local chance = pr:next (0, 2147483647) * r
+	local chance = pr:next(0, 2147483647) * r
 	local max_bonus = chance < 0.04 and 5 or 3
-	self._llama_strength = 1 + pr:next (0, max_bonus - 1)
+	self._llama_strength = 1 + pr:next(0, max_bonus - 1)
 	self._inv_size = self._llama_strength * 5
 end
 
-function llama:on_spawn ()
+function llama:on_spawn()
 	self._naked_texture = self.base_texture[3]
-	horse.on_spawn (self)
+	horse.on_spawn(self)
 end
 
-function llama:mob_activate (staticdata, dtime)
-	if not horse.mob_activate (self, staticdata, dtime) then
+function llama:mob_activate(staticdata, dtime)
+	if not horse.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	-- For obsolete mobs.
-	self:remove_physics_factor ("tracking_distance",
+	self:remove_physics_factor("tracking_distance",
 				    "mobs_mc:llama_wolf_attack")
 	self._has_spit = false
 	return true
@@ -164,8 +164,8 @@ end
 -- Llama appearances.
 ------------------------------------------------------------------------------
 
-function llama:extra_textures (colorstring)
-	local carpet = ItemStack (self._saddle)
+function llama:extra_textures(colorstring)
+	local carpet = ItemStack(self._saddle)
 	local chest = self._chest
 	local textures = {
 		"blank.png",
@@ -175,9 +175,9 @@ function llama:extra_textures (colorstring)
 	if chest then
 		textures[1] = self._naked_texture
 	end
-	local def = carpet:get_definition ()
+	local def = carpet:get_definition()
 	if def and def._color then
-		local carpet_texture = table.concat ({
+		local carpet_texture = table.concat({
 			"mobs_mc_llama_decor_",
 			messytextures[def._color] or def._color,
 			".png",
@@ -187,10 +187,10 @@ function llama:extra_textures (colorstring)
 	return textures
 end
 
-function llama:is_saddle_item (item)
-	local name = item:get_name ()
-	local def = item:get_definition ()
-	return core.get_item_group (name, "carpet") > 0
+function llama:is_saddle_item(item)
+	local name = item:get_name()
+	local def = item:get_definition()
+	return core.get_item_group(name, "carpet") > 0
 		and def and def._color
 end
 
@@ -198,60 +198,60 @@ end
 -- Llama AI.
 ------------------------------------------------------------------------------
 
-function llama:discharge_ranged (self_pos, target_pos)
+function llama:discharge_ranged(self_pos, target_pos)
 	local attack = self.attack
-	local eye_height = mcl_util.target_eye_height (attack)
-	local p = vector.offset (target_pos, 0, eye_height, 0)
-	local s = vector.offset (self_pos, 0, self:get_shoot_offset (), 0)
-	local vec = vector.subtract (p, s)
+	local eye_height = mcl_util.target_eye_height(attack)
+	local p = vector.offset(target_pos, 0, eye_height, 0)
+	local s = vector.offset(self_pos, 0, self:get_shoot_offset(), 0)
+	local vec = vector.subtract(p, s)
 
-	self:mob_sound ("shoot_attack")
+	self:mob_sound("shoot_attack")
 	-- Offset by distance.
-	vec.y = vec.y + 0.04 * vector.length (vec)
-	vec = vector.normalize (vec)
+	vec.y = vec.y + 0.04 * vector.length(vec)
+	vec = vector.normalize(vec)
 
-	local arrow = core.add_entity (s, "mobs_mc:llama_spit")
+	local arrow = core.add_entity(s, "mobs_mc:llama_spit")
 
 	if arrow then
-		local entity = arrow:get_luaentity ()
+		local entity = arrow:get_luaentity()
 		entity._shooter = self.object
-		arrow:set_velocity (vector.multiply (vec, 40))
+		arrow:set_velocity(vector.multiply(vec, 40))
 	end
 
 	-- Call off the attack after firing once.
 	self._has_spit = true
 end
 
-function llama:join_caravan (head)
-	local entity = head:get_luaentity ()
+function llama:join_caravan(head)
+	local entity = head:get_luaentity()
 	self._caravan_head = head
 	entity._caravan_tail = self.object
 	self._caravan_timeout = 0
 	self._caravan_speed_factor = 2.1
 end
 
-function llama:leave_caravan ()
+function llama:leave_caravan()
 	if self._caravan_head then
-		local entity = self._caravan_head:get_luaentity ()
+		local entity = self._caravan_head:get_luaentity()
 		if entity then
 			entity._caravan_tail = nil
 		end
 		self._caravan_head = nil
 	end
-	self:cancel_navigation ()
-	self:halt_in_tracks ()
+	self:cancel_navigation()
+	self:halt_in_tracks()
 end
 
-function llama:check_caravan ()
+function llama:check_caravan()
 	if self._caravan_head
-		and not self._caravan_head:is_valid () then
+		and not self._caravan_head:is_valid() then
 		self._caravan_head = nil
 	end
 	-- Disband caravan if no longer leashed.
 	if not self._caravan_head
-		and not self:is_leashed ()
+		and not self:is_leashed()
 		and self._caravan_tail then
-		local entity = self._caravan_tail:get_luaentity ()
+		local entity = self._caravan_tail:get_luaentity()
 		self._caravan_tail = nil
 
 		if entity then
@@ -259,12 +259,12 @@ function llama:check_caravan ()
 		end
 	end
 	if self._caravan_tail
-		and not self._caravan_tail:is_valid () then
+		and not self._caravan_tail:is_valid() then
 		self._caravan_tail = nil
 	end
 end
 
-function llama:is_leashed ()
+function llama:is_leashed()
 	-- TODO: leashes
 	-- -- For the present any llama with a driver is taken to be
 	-- -- leashed.
@@ -272,22 +272,22 @@ function llama:is_leashed ()
 	return false
 end
 
-function llama:count_ahead ()
+function llama:count_ahead()
 	local n = 0
 	local head = self._caravan_head
 	while head ~= nil do
-		local entity = head:get_luaentity ()
+		local entity = head:get_luaentity()
 		n = n + 1
 		head = entity and entity._caravan_head or nil
 	end
 	return n
 end
 
-function llama:follow_caravan (self_pos, dtime)
-	self:check_caravan ()
+function llama:follow_caravan(self_pos, dtime)
+	self:check_caravan()
 	if self._caravan_head then
-		local head_pos = self._caravan_head:get_pos ()
-		local distance = vector.distance (self_pos, head_pos)
+		local head_pos = self._caravan_head:get_pos()
+		local distance = vector.distance(self_pos, head_pos)
 		local speed_factor = self._caravan_speed_factor
 		if distance > 26 then
 			if speed_factor < 3.0 then
@@ -298,37 +298,37 @@ function llama:follow_caravan (self_pos, dtime)
 			self.gowp_velocity
 				= self.movement_speed * speed_factor
 			if self._caravan_timeout == 0 then
-				self:leave_caravan ()
+				self:leave_caravan()
 				return false
 			end
 		end
 
 		self._caravan_timeout
-			= math.max (0, self._caravan_timeout - dtime)
+			= math.max(0, self._caravan_timeout - dtime)
 		if distance > 3.0 then
-			if self:check_timer ("llama_caravan", 0.3) then
-				self:gopath (head_pos, self._caravan_speed_factor,
+			if self:check_timer("llama_caravan", 0.3) then
+				self:gopath(head_pos, self._caravan_speed_factor,
 					     "run", 3.0)
 			end
 		else
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			self:cancel_navigation()
+			self:halt_in_tracks()
 		end
 		return true
-	elseif not self:is_leashed () then
+	elseif not self:is_leashed() then
 		-- Attempt to locate a llama within a 9 block radius
 		-- that leashed or is fewer than 7 llamas removed from
 		-- its leasher.
-		if not self:check_timer ("llama_join_caravan", 0.3) then
+		if not self:check_timer("llama_join_caravan", 0.3) then
 			return false
 		end
 		local closest_straggler, closest_leashed, d1, d2
 
-		for object in core.objects_inside_radius (self_pos, 9) do
-			local entity = object:get_luaentity ()
+		for object in core.objects_inside_radius(self_pos, 9) do
+			local entity = object:get_luaentity()
 			if entity and (entity.name == "mobs_mc:llama"
 				       or entity.name == "mobs_mc:trader_llama") then
-				local dist = vector.distance (object:get_pos (), self_pos)
+				local dist = vector.distance(object:get_pos(), self_pos)
 				if (not closest_straggler or dist < d1)
 					and entity._caravan_head
 					and not entity._caravan_tail then
@@ -336,7 +336,7 @@ function llama:follow_caravan (self_pos, dtime)
 					d1 = dist
 				end
 				if (not closest_leashed or dist < d2)
-					and entity:is_leashed ()
+					and entity:is_leashed()
 					and not entity._caravan_tail then
 					closest_leashed = entity
 					d2 = dist
@@ -347,15 +347,15 @@ function llama:follow_caravan (self_pos, dtime)
 		-- Minecraft punts very readily if the closest
 		-- straggler is unavailable.
 		if closest_straggler then
-			local num_llamas = closest_straggler:count_ahead ()
+			local num_llamas = closest_straggler:count_ahead()
 			if num_llamas > 7 then
 				return false
 			end
-			self:join_caravan (closest_straggler.object)
+			self:join_caravan(closest_straggler.object)
 			return "_caravan_head"
 		end
 		if closest_leashed then
-			self:join_caravan (closest_leashed.object)
+			self:join_caravan(closest_leashed.object)
 			return "_caravan_head"
 		end
 		return false
@@ -373,13 +373,13 @@ llama.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function untamed_wolf_p (self, self_pos, obj, entity)
+local function untamed_wolf_p(self, self_pos, obj, entity)
 	return entity
 		and entity.name == "mobs_mc:wolf"
 		and not entity.tamed
 end
 
-local function llama_retaliate_rule (self, self_pos, dtime, obj, is_current)
+local function llama_retaliate_rule(self, self_pos, dtime, obj, is_current)
 	if is_current then
 		if self._has_spit then
 			-- Cancel this attack after one shot has been
@@ -387,14 +387,14 @@ local function llama_retaliate_rule (self, self_pos, dtime, obj, is_current)
 			return nil
 		end
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, 15.0)
+		return self:track_current_target(self_pos, dtime, obj, dist, 15.0)
 	end
 
-	local attacker = self:read_last_attacker ()
+	local attacker = self:read_last_attacker()
 	if attacker then
-		local obj_pos = mcl_attachments.get_attachment_pos (attacker)
-		if self:test_object_and_restriction (attacker, obj_pos)
-			and vector.distance (obj_pos, self_pos) < self.tracking_distance then
+		local obj_pos = mcl_attachments.get_attachment_pos(attacker)
+		if self:test_object_and_restriction(attacker, obj_pos)
+			and vector.distance(obj_pos, self_pos) < self.tracking_distance then
 			self._has_spit = false
 			return attacker
 		end
@@ -402,61 +402,61 @@ local function llama_retaliate_rule (self, self_pos, dtime, obj, is_current)
 	return nil
 end
 
-local function llama_reset_retaliate (self)
+local function llama_reset_retaliate(self)
 	self._has_spit = false
 end
 
 llama._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = llama_retaliate_rule,
 		on_complete = llama_reset_retaliate,
 	}),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:wolf", untamed_wolf_p, nil,
-					    function (r) return r * 0.25 end,
+	mcl_mobs.build_nearest_target_rule("mobs_mc:wolf", untamed_wolf_p, nil,
+					    function(r) return r * 0.25 end,
 					    false),
-	mcl_mobs.build_alert_receiver_rule (), -- For Trader Llamas.
+	mcl_mobs.build_alert_receiver_rule(), -- For Trader Llamas.
 }
 
 ------------------------------------------------------------------------------
 -- Llama inventories.
 ------------------------------------------------------------------------------
 
-function llama:generate_inventory_formspec ()
+function llama:generate_inventory_formspec()
 	if not self._armor_inv_name then
 		return "formspec_version[6]"
 	end
-	local objectname = mcl_util.get_object_name (self.object)
+	local objectname = mcl_util.get_object_name(self.object)
 	objectname = F(objectname)
 	local armorname = self._armor_inv_name
 	armorname = F("detached:" .. armorname)
 	local chest_itemslots
 	if self._chest then
-		chest_itemslots = string.format ("list[detached:%s;main;5.375,0.875;%d,3;]",
+		chest_itemslots = string.format("list[detached:%s;main;5.375,0.875;%d,3;]",
 					 self._inv_id, self._llama_strength)
 	else
 		chest_itemslots = "image[5.375,0.825;6.10,3.625;mcl_formspec_itemslot.png;2]"
 	end
-	return table.concat ({
+	return table.concat({
 		"formspec_version[6]",
 		"size[11.75,10.45]",
 		"position[0.5,0.5]",
-		string.format ("label[0.375,0.5;%s]", objectname),
-		mcl_formspec.get_itemslot_bg_v4 (0.375, 2.25, 1, 1),
-		string.format ("list[%s;main;0.375,2.25;1,1;]", armorname),
+		string.format("label[0.375,0.5;%s]", objectname),
+		mcl_formspec.get_itemslot_bg_v4(0.375, 2.25, 1, 1),
+		string.format("list[%s;main;0.375,2.25;1,1;]", armorname),
 		"image[1.55,0.825;3.625,3.625;mcl_inventory_background9.png;2]",
-		string.format ("model[1.55,0.875;3.625,3.5;horse;mobs_mc_llama_preview.b3d;%s;%s]",
-			       table.concat (self.base_texture, ","), "-15,135,0"),
-		self._chest and mcl_formspec.get_itemslot_bg_v4 (5.375, 0.875,
+		string.format("model[1.55,0.875;3.625,3.5;horse;mobs_mc_llama_preview.b3d;%s;%s]",
+			       table.concat(self.base_texture, ","), "-15,135,0"),
+		self._chest and mcl_formspec.get_itemslot_bg_v4(5.375, 0.875,
 								 self._llama_strength, 3) or "",
 		chest_itemslots,
 		-- Main inventory.
-		mcl_formspec.get_itemslot_bg_v4 (0.375, 5, 9, 3),
+		mcl_formspec.get_itemslot_bg_v4(0.375, 5, 9, 3),
 		"list[current_player;main;0.375,5;9,3;9]",
 		-- Hotbar.
-		mcl_formspec.get_itemslot_bg_v4 (0.375, 8.95, 9, 1),
+		mcl_formspec.get_itemslot_bg_v4(0.375, 8.95, 9, 1),
 		"list[current_player;main;0.375,8.95;9,1;]",
-		string.format ("listring[%s;main]", armorname),
-		self._chest and string.format ("listring[detached:%s;main]",
+		string.format("listring[%s;main]", armorname),
+		self._chest and string.format("listring[detached:%s;main]",
 					self._inv_id) or "",
 		"listring[current_player;main]",
 	})
@@ -466,31 +466,31 @@ end
 -- Llama mounting.
 ------------------------------------------------------------------------
 
-function llama:init_attachment_position ()
+function llama:init_attachment_position()
 	local vsize = self.object:get_properties().visual_size
 	self.driver_attach_at = {x = 0, y = 12.7, z = -5}
 	self.driver_scale = {x = 1/vsize.x, y = 1/vsize.y}
 end
 
-function llama:should_drive ()
+function llama:should_drive()
 	return false
 end
 
-mcl_mobs.register_mob ("mobs_mc:llama", llama)
+mcl_mobs.register_mob("mobs_mc:llama", llama)
 mobs_mc.llama = llama
-mcl_entity_invs.register_inv ("mobs_mc:llama", S ("Llama"), nil, true)
+mcl_entity_invs.register_inv("mobs_mc:llama", S("Llama"), nil, true)
 
 ------------------------------------------------------------------------
 -- Llama spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_egg ("mobs_mc:llama", S("Llama"), "#c09e7d", "#995f40", 0)
+mcl_mobs.register_egg("mobs_mc:llama", S("Llama"), "#c09e7d", "#995f40", 0)
 
 ------------------------------------------------------------------------
 -- Modern Llama spawning.
 ------------------------------------------------------------------------
 
-local llama_spawner = table.merge (mobs_mc.animal_spawner, {
+local llama_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:llama",
 	weight = 5,
 	pack_min = 4,
@@ -500,7 +500,7 @@ local llama_spawner = table.merge (mobs_mc.animal_spawner, {
 	},
 })
 
-local llama_spawner_savannah = table.merge (mobs_mc.animal_spawner, {
+local llama_spawner_savannah = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:llama",
 	weight = 8,
 	pack_min = 4,
@@ -510,8 +510,8 @@ local llama_spawner_savannah = table.merge (mobs_mc.animal_spawner, {
 	},
 })
 
-mcl_mobs.register_spawner (llama_spawner)
-mcl_mobs.register_spawner (llama_spawner_savannah)
+mcl_mobs.register_spawner(llama_spawner)
+mcl_mobs.register_spawner(llama_spawner_savannah)
 
 ------------------------------------------------------------------------
 -- Llama spit entity.
@@ -544,7 +544,7 @@ local llama_spit = {
 	},
 }
 
-function llama_spit:hit_object (object)
+function llama_spit:hit_object(object)
 	local damage = 1
 	if object:is_player() then
 
@@ -555,30 +555,30 @@ function llama_spit:hit_object (object)
 			return
 		end
 	end
-	return mcl_mobs.get_arrow_damage_func (damage, "spit", self._shooter) (self, object)
+	return mcl_mobs.get_arrow_damage_func(damage, "spit", self._shooter)(self, object)
 end
 
-function llama_spit:on_activate (_, _)
-	self._prev_pos = self.object:get_pos ()
-	self.object:set_acceleration ({
+function llama_spit:on_activate(_, _)
+	self._prev_pos = self.object:get_pos()
+	self.object:set_acceleration({
 		x = 0,
 		y = -9.81,
 		z = 0,
 	})
-	self._particlespawner = core.add_particlespawner ({
+	self._particlespawner = core.add_particlespawner({
 		time = 0,
 		amount = 72,
 		vel = {
-			min = vector.new (-0.1, 0, -0.1),
-			max = vector.new (0.1, 0, 0.1),
+			min = vector.new(-0.1, 0, -0.1),
+			max = vector.new(0.1, 0, 0.1),
 		},
 		acc = {
-			min = vector.new (0, -9.81 / 3, 0),
-			max = vector.new (0, -9.81 / 3, 0),
+			min = vector.new(0, -9.81 / 3, 0),
+			max = vector.new(0, -9.81 / 3, 0),
 		},
 		pos = {
-			min = vector.new (-0.2, -0.2, -0.2),
-			max = vector.new (0.2, 0.2, 0.2),
+			min = vector.new(-0.2, -0.2, -0.2),
+			max = vector.new(0.2, 0.2, 0.2),
 		},
 		size = {
 			min = 1.3,
@@ -597,32 +597,32 @@ function llama_spit:on_activate (_, _)
 	})
 end
 
-function llama_spit:on_deactivate (_)
-	core.delete_particlespawner (self._particlespawner)
+function llama_spit:on_deactivate(_)
+	core.delete_particlespawner(self._particlespawner)
 end
 
-function llama_spit:on_step (dtime, moveresult)
-	local self_pos = self.object:get_pos ()
+function llama_spit:on_step(dtime, moveresult)
+	local self_pos = self.object:get_pos()
 	local prev_pos = self._prev_pos
 
-	local raycast = mcl_attachments.raycast (prev_pos, self_pos, true, false)
+	local raycast = mcl_attachments.raycast(prev_pos, self_pos, true, false)
 	for hitpoint in raycast do
-		mcl_attachments.raycast_intercept (prev_pos, self_pos, hitpoint)
+		mcl_attachments.raycast_intercept(prev_pos, self_pos, hitpoint)
 		if hitpoint.type == "object" then
 			local object = hitpoint.ref
-			local entity = object:get_luaentity ()
-			if object:is_player () or (entity and entity.is_mob)
+			local entity = object:get_luaentity()
+			if object:is_player() or (entity and entity.is_mob)
 				and object ~= self._shooter then
-				self:hit_object (object)
-				self.object:remove ()
+				self:hit_object(object)
+				self.object:remove()
 				return
 			end
 		end
 	end
 
-	for _, item in pairs (moveresult.collisions) do
+	for _, item in pairs(moveresult.collisions) do
 		if item.type == "node" then
-			self.object:remove ()
+			self.object:remove()
 			return
 		end
 	end
@@ -630,11 +630,11 @@ function llama_spit:on_step (dtime, moveresult)
 	self._prev_pos = self_pos
 end
 
-function llama_spit:on_punch (_, _, _, _, _)
+function llama_spit:on_punch(_, _, _, _, _)
 	return
 end
 
-core.register_entity ("mobs_mc:llama_spit", llama_spit)
+core.register_entity("mobs_mc:llama_spit", llama_spit)
 
 ------------------------------------------------------------------------
 -- Obsolete Llama Spit.
@@ -642,9 +642,9 @@ core.register_entity ("mobs_mc:llama_spit", llama_spit)
 
 local old_llama_spit = {
 	initial_properties = {},
-	on_activate = function (self, _, _)
-		self.object:remove ()
+	on_activate = function(self, _, _)
+		self.object:remove()
 	end,
 }
 
-core.register_entity ("mobs_mc:llamaspit", old_llama_spit)
+core.register_entity("mobs_mc:llamaspit", old_llama_spit)

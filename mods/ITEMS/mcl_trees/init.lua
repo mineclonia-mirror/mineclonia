@@ -7,5 +7,5 @@ dofile(modpath.."/functions.lua")
 dofile(modpath.."/api.lua")
 dofile(modpath.."/abms.lua")
 
-dofile (modpath .. "/lg_register.lua")
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+dofile(modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

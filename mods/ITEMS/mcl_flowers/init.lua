@@ -66,7 +66,7 @@ function mcl_flowers.bone_meal_simple_flower(_, _, _, pos, n)
 end
 
 function mcl_flowers.get_palette_color_from_pos(pos)
-	return mcl_util.get_pos_p2 (pos)
+	return mcl_util.get_pos_p2(pos)
 end
 
 -- on_place function for flowers
@@ -473,4 +473,4 @@ core.register_abm({
 
 dofile(modpath.."/register.lua")
 
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

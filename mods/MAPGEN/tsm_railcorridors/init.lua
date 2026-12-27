@@ -16,7 +16,7 @@ local function P(float)
 	return math.floor(32767 * float)
 end
 
--- Minimal and maximal value of path length (forks don't look up this value)
+-- Minimal and maximal value of path length(forks don't look up this value)
 local way_min = 4;
 local way_max = 7;
 setting = tonumber(core.settings:get("tsm_railcorridors_way_min"))
@@ -1009,7 +1009,7 @@ local function create_corridor_system(main_cave_coords)
 		-- Get wood type by gameconfig function
 		wood, post = tsm_railcorridors.nodes.corridor_woods_function(main_cave_coords, center_node)
 	else
-		-- Select random wood type (found in gameconfig.lua)
+		-- Select random wood type(found in gameconfig.lua)
 		local rnd = pr:next(1,1000)
 		local woodtype = 1
 		local accumulated_chance = 0

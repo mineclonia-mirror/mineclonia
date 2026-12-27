@@ -3,7 +3,7 @@ local utf8 = mcl_util.utf8
 
 -- data parsed from UCD CaseFolding.txt
 -- * index by codepoint
--- * output is either a codepoint (C) or a pre-baked string (F)
+-- * output is either a codepoint (C) or a pre-baked string(F)
 local casefold_data = dofile(modpath .. "/casefold_data.lua")
 
 local function fold_codepoint(code)

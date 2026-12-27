@@ -93,7 +93,7 @@ local pattern_colors = {
 	"#FF00CC",
 }
 
-function tropical_fish:update_textures ()
+function tropical_fish:update_textures()
 	self._type = self._type or (math.random(2) == 1 and "b" or "a")
 	if self._type == "b" then
 		self.object:set_properties({})
@@ -101,7 +101,7 @@ function tropical_fish:update_textures ()
 
 	self._base_color = self._base_color or base_colors[math.random(#base_colors)]
 	self._pattern_color = self._pattern_color or pattern_colors[math.random(#pattern_colors)]
-	self._pattern = self._pattern or table.concat ({
+	self._pattern = self._pattern or table.concat({
 		"extra_mobs_tropical_fish_pattern_",
 		self._type,
 		"_",
@@ -109,12 +109,12 @@ function tropical_fish:update_textures ()
 		".png",
 	})
 
-	self._default_mesh = self._default_mesh or table.concat ({
+	self._default_mesh = self._default_mesh or table.concat({
 		"extra_mobs_tropical_fish_",
 		self._type,
 		".b3d",
 	})
-	self._default_texture = self._default_texture or table.concat ({
+	self._default_texture = self._default_texture or table.concat({
 		"(extra_mobs_tropical_fish_",
 		self._type,
 		".png^[colorize:",
@@ -128,10 +128,10 @@ function tropical_fish:update_textures ()
 	self.base_texture = {
 		self._default_texture,
 	}
-	self.object:set_properties ({
+	self.object:set_properties({
 		mesh = self._default_mesh,
 	})
-	self:set_textures (self.base_texture)
+	self:set_textures(self.base_texture)
 	self.base_mesh = self._default_mesh
 	self.base_size = self.initial_properties.visual_size
 	self.base_colbox = self.initial_properties.collisionbox
@@ -142,14 +142,14 @@ end
 -- Tropical Fish interaction.
 ------------------------------------------------------------------------
 
-function tropical_fish:on_rightclick (clicker)
+function tropical_fish:on_rightclick(clicker)
 	local bn = clicker:get_wielded_item():get_name()
 	if bn == "mcl_buckets:bucket_water" or bn == "mcl_buckets:bucket_river_water" then
 		if clicker:set_wielded_item("mcl_buckets:bucket_tropical_fish") then
 			local it = clicker:get_wielded_item()
 			local m = it:get_meta()
 			m:set_string("properties",core.serialize({
-				nametag = self:get_nametag (),
+				nametag = self:get_nametag(),
 				_default_mesh = self._default_mesh,
 				_default_texture = self._default_texture,
 				_base_color = self._base_color,
@@ -164,11 +164,11 @@ function tropical_fish:on_rightclick (clicker)
 	end
 end
 
-function tropical_fish:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function tropical_fish:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	self:update_tag ()
+	self:update_tag()
 	return true
 end
 
@@ -183,7 +183,7 @@ tropical_fish.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:tropical_fish", tropical_fish)
+mcl_mobs.register_mob("mobs_mc:tropical_fish", tropical_fish)
 
 ------------------------------------------------------------------------
 -- Tropical Fish spawning.
@@ -197,7 +197,7 @@ mcl_mobs.register_egg("mobs_mc:tropical_fish", S("Tropical Fish"), "#ef6915", "#
 ------------------------------------------------------------------------
 
 local aquatic_animal_spawner = mobs_mc.aquatic_animal_spawner
-local tropical_fish_spawner = table.merge (aquatic_animal_spawner, {
+local tropical_fish_spawner = table.merge(aquatic_animal_spawner, {
 	name = "mobs_mc:tropical_fish",
 	biomes = {
 		"WarmOcean",
@@ -210,15 +210,15 @@ local tropical_fish_spawner = table.merge (aquatic_animal_spawner, {
 	pack_max = 8,
 })
 
-function tropical_fish_spawner:init_group (list, sdata)
-	mob_class.school_init_group (list)
+function tropical_fish_spawner:init_group(list, sdata)
+	mob_class.school_init_group(list)
 end
 
-function tropical_fish_spawner:describe_criteria (tbl, omit_group_details)
-	aquatic_animal_spawner.describe_criteria (self, tbl, omit_group_details)
+function tropical_fish_spawner:describe_criteria(tbl, omit_group_details)
+	aquatic_animal_spawner.describe_criteria(self, tbl, omit_group_details)
 	if not omit_group_details then
-		table.insert (tbl, S ("Each mob spawned will form a school with the remainder of the mobs in the group."))
+		table.insert(tbl, S("Each mob spawned will form a school with the remainder of the mobs in the group."))
 	end
 end
 
-mcl_mobs.register_spawner (tropical_fish_spawner)
+mcl_mobs.register_spawner(tropical_fish_spawner)

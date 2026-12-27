@@ -15,7 +15,7 @@ local function handle_kill_command(suspect, victim)
 		end
 	end
 	-- DIE!
-	mcl_damage.damage_player (victimref, mcl_damage.get_hp (victimref),
+	mcl_damage.damage_player(victimref, mcl_damage.get_hp(victimref),
 				  { type = "out_of_world", })
 	-- Log
 	if suspect ~= victim then

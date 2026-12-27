@@ -6,11 +6,11 @@ end
 
 local lingering_effects_at = {}
 
-local function potency_to_level (potency)
+local function potency_to_level(potency)
 	return (potency + 1) * mcl_potions.LINGERING_FACTOR
 end
 
-local function add_lingering_effects (pos, color, effects, is_water, texture,
+local function add_lingering_effects(pos, color, effects, is_water, texture,
 					  duration, custom_effect, potency, plus,
 					  initial_radius)
 	local tbl = lingering_effects_at[pos]
@@ -19,7 +19,7 @@ local function add_lingering_effects (pos, color, effects, is_water, texture,
 	lingering_effects_at[pos] = tbl
 	end
 
-	table.insert (tbl, { color = color, lifespan = duration,
+	table.insert(tbl, { color = color, lifespan = duration,
 			 timer = duration,
 			 is_water = is_water,
 			 effects = effects,
@@ -29,23 +29,23 @@ local function add_lingering_effects (pos, color, effects, is_water, texture,
 			 -- custom_effect is set.
 			 custom_effect = custom_effect,
 			 level = (potency
-				  and potency_to_level (potency)),
+				  and potency_to_level(potency)),
 			 plus = plus, })
 end
 
-local function def_to_effect_list (def, potency, plus)
+local function def_to_effect_list(def, potency, plus)
 	local effects = {}
 
 	-- Calculate factors and lengths for each effect defined.
 	if not def._effect_list then
 	return effects
 	end
-	for name, details in pairs (def._effect_list) do
+	for name, details in pairs(def._effect_list) do
 	effects[name] = {}
-	effects[name].level = mcl_potions.level_from_details (details,
+	effects[name].level = mcl_potions.level_from_details(details,
 								  potency)
 	effects[name].dur
-		= mcl_potions.duration_from_details (details, potency, plus,
+		= mcl_potions.duration_from_details(details, potency, plus,
 						 mcl_potions.LINGERING_FACTOR)
 	end
 	return effects
@@ -71,23 +71,23 @@ local function linger_particles(pos, d, texture, color)
 	})
 end
 
-function mcl_potions.add_lingering_effect (pos, name, duration, level,
+function mcl_potions.add_lingering_effect(pos, name, duration, level,
 					   initial_radius)
 	local def = mcl_potions.registered_effects[name]
 
 	if not def then
 	return
 	end
-	add_lingering_effects (pos, def.particle_color,
+	add_lingering_effects(pos, def.particle_color,
 			   { [name] = { dur = duration,
 					level = level, }, },
 			   false, "mcl_particles_effect.png", duration,
 			   nil, nil, nil, initial_radius)
-	linger_particles (pos, initial_radius, "mcl_particles_effect.png",
+	linger_particles(pos, initial_radius, "mcl_particles_effect.png",
 			  def.particle_color or "#000000")
 end
 
-local function particle_texture (name, def)
+local function particle_texture(name, def)
 	if name == "water" then
 	return "mcl_particles_droplet_bottle.png"
 	else
@@ -105,7 +105,7 @@ core.register_globalstep(function(dtime)
 	if lingering_timer >= 1 then
 		for pos, lists in pairs(lingering_effects_at) do
 		local rem = 0
-		for i, vals in ipairs (lists) do
+		for i, vals in ipairs(lists) do
 			vals.timer = vals.timer - lingering_timer
 			local d = (vals.initial_radius
 				   * (vals.timer / vals.lifespan))
@@ -115,7 +115,7 @@ core.register_globalstep(function(dtime)
 
 			-- Extinguish fire if water bottle
 			if vals.is_water then
-			if mcl_potions._water_effect (pos, d) then
+			if mcl_potions._water_effect(pos, d) then
 				deduct_time = true
 			end
 			end
@@ -126,19 +126,19 @@ core.register_globalstep(function(dtime)
 				if obj:is_player() or entity and entity.is_mob then
 					if vals.is_water then
 						if entity and entity.water_damage then
-							obj:punch (obj, 1.0, { full_punch_interval = 1.0,
+							obj:punch(obj, 1.0, { full_punch_interval = 1.0,
 									   damage_groups = {water_vulnerable=1}, },
 								   nil)
 							deduct_time = true
 						end
 					else
-						for name, effect in pairs (vals.effects) do
-							mcl_potions.give_effect_by_level (name, obj, effect.level,
+						for name, effect in pairs(vals.effects) do
+							mcl_potions.give_effect_by_level(name, obj, effect.level,
 											  effect.dur)
 							deduct_time = true
 						end
 						if vals.custom_effect
-							and vals.custom_effect (obj, vals.level,
+							and vals.custom_effect(obj, vals.level,
 										vals.plus) then
 							deduct_time = true
 						end
@@ -254,27 +254,27 @@ function mcl_potions.register_lingering(name, descr, color, def)
 		},
 		on_step = function(self, dtime, moveresult)
 			local pos = self.object:get_pos()
-			local velocity = self.object:get_velocity ()
-			local d, val = 4, mcl_potions.detect_hit (self.object,
+			local velocity = self.object:get_velocity()
+			local d, val = 4, mcl_potions.detect_hit(self.object,
 								  pos,
 								  moveresult,
 								  velocity)
 			if val then
 				if val.target then
-					mcl_target.hit (val.target)
+					mcl_target.hit(val.target)
 				end
 				core.sound_play("mcl_potions_breaking_glass",
 						{pos = pos, max_hear_distance = 16, gain = 1})
 				local potency = self._potency or 0
 				local plus = self._plus or 0
-				local effects = def_to_effect_list (def, potency, plus)
-				local texture = particle_texture (name, def)
+				local effects = def_to_effect_list(def, potency, plus)
+				local texture = particle_texture(name, def)
 
-				add_lingering_effects (pos, color, effects, name == "water",
+				add_lingering_effects(pos, color, effects, name == "water",
 							   texture, 30, def.custom_effect, potency,
 							   plus, d)
-				linger_particles (pos, d, texture, color)
-				if def.on_splash then def.on_splash (pos, potency+1) end
+				linger_particles(pos, d, texture, color)
+				if def.on_splash then def.on_splash(pos, potency+1) end
 				self.object:remove()
 			end
 		end,

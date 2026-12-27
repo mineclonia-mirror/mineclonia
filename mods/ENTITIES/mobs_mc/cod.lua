@@ -74,7 +74,7 @@ local cod = {
 -- Cod interaction.
 ------------------------------------------------------------------------
 
-function cod:on_rightclick (clicker)
+function cod:on_rightclick(clicker)
 	local bn = clicker:get_wielded_item():get_name()
 	if bn == "mcl_buckets:bucket_water" or bn == "mcl_buckets:bucket_river_water" then
 		self:safe_remove()
@@ -94,7 +94,7 @@ cod.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:cod", cod)
+mcl_mobs.register_mob("mobs_mc:cod", cod)
 
 ------------------------------------------------------------------------
 -- Cod spawning.
@@ -108,7 +108,7 @@ mcl_mobs.register_egg("mobs_mc:cod", S("Cod"), "#c1a76a", "#e5c48b", 0)
 ------------------------------------------------------------------------
 
 local aquatic_animal_spawner = mobs_mc.aquatic_animal_spawner
-local cod_spawner = table.merge (aquatic_animal_spawner, {
+local cod_spawner = table.merge(aquatic_animal_spawner, {
 	name = "mobs_mc:cod",
 	biomes = {
 		"Ocean",
@@ -119,18 +119,18 @@ local cod_spawner = table.merge (aquatic_animal_spawner, {
 	pack_max = 6,
 })
 
-function cod_spawner:init_group (list, sdata)
-	mob_class.school_init_group (list)
+function cod_spawner:init_group(list, sdata)
+	mob_class.school_init_group(list)
 end
 
-function cod_spawner:describe_criteria (tbl, omit_group_details)
-	aquatic_animal_spawner.describe_criteria (self, tbl, omit_group_details)
+function cod_spawner:describe_criteria(tbl, omit_group_details)
+	aquatic_animal_spawner.describe_criteria(self, tbl, omit_group_details)
 	if not omit_group_details then
-		table.insert (tbl, S ("Each mob spawned will form a school with the remainder of the mobs in the group."))
+		table.insert(tbl, S("Each mob spawned will form a school with the remainder of the mobs in the group."))
 	end
 end
 
-local cod_spawner_cold_ocean = table.merge (cod_spawner, {
+local cod_spawner_cold_ocean = table.merge(cod_spawner, {
 	weight = 15,
 	biomes = {
 		"ColdOcean",
@@ -138,21 +138,21 @@ local cod_spawner_cold_ocean = table.merge (cod_spawner, {
 	},
 })
 
-local cod_spawner_lukewarm_ocean = table.merge (cod_spawner, {
+local cod_spawner_lukewarm_ocean = table.merge(cod_spawner, {
 	weight = 8,
 	biomes = {
 		"LukewarmOcean",
 	},
 })
 
-local cod_spawner_deep_lukewarm_ocean = table.merge (cod_spawner, {
+local cod_spawner_deep_lukewarm_ocean = table.merge(cod_spawner, {
 	weight = 15,
 	biomes = {
 		"DeepLukewarmOcean",
 	},
 })
 
-mcl_mobs.register_spawner (cod_spawner)
-mcl_mobs.register_spawner (cod_spawner_cold_ocean)
-mcl_mobs.register_spawner (cod_spawner_lukewarm_ocean)
-mcl_mobs.register_spawner (cod_spawner_deep_lukewarm_ocean)
+mcl_mobs.register_spawner(cod_spawner)
+mcl_mobs.register_spawner(cod_spawner_cold_ocean)
+mcl_mobs.register_spawner(cod_spawner_lukewarm_ocean)
+mcl_mobs.register_spawner(cod_spawner_deep_lukewarm_ocean)

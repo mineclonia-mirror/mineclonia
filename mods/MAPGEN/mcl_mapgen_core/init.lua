@@ -245,11 +245,11 @@ local function set_param2_nodes(vm, data, data2, emin, emax, area, minp, maxp, b
 	local biomemap = core.get_mapgen_object("biomemap")
 	if not biomemap then return end
 	local lvm_used = false
-	local aream = VoxelArea (vector.new (minp.x, 0, minp.z),
-				 vector.new (maxp.x, 0, maxp.z))
-	local search_min = vector.new (minp.x, emin.y, minp.z)
-	local search_max = vector.new (maxp.x, emax.y, maxp.z)
-	local nodes = core.find_nodes_in_area (search_min, search_max,
+	local aream = VoxelArea(vector.new(minp.x, 0, minp.z),
+				 vector.new(maxp.x, 0, maxp.z))
+	local search_min = vector.new(minp.x, emin.y, minp.z)
+	local search_max = vector.new(maxp.x, emax.y, maxp.z)
+	local nodes = core.find_nodes_in_area(search_min, search_max,
 					       biomecolor_nodes)
 	local get_biome_color_type = mcl_levelgen.get_biome_color_type
 	for _, n in ipairs(nodes) do
@@ -258,7 +258,7 @@ local function set_param2_nodes(vm, data, data2, emin, emax, area, minp, maxp, b
 		if p2 then
 			-- These are leaves and their decay distance
 			-- must be preserved.
-			if get_biome_color_type (data[p_pos]) == 2 then
+			if get_biome_color_type(data[p_pos]) == 2 then
 				data2[p_pos] = math.floor(data2[p_pos] / 32) * 32 + p2
 			else
 				data2[p_pos] = p2

@@ -83,7 +83,7 @@ local tpl_candle = {
 		if not mcl_burning.is_burning(arrow_luaentity.object) then return end
 		return ignite_candle(pos)
 	end,
-	_on_set_item_entity = function (stack)
+	_on_set_item_entity = function(stack)
 		return stack, {wield_item = stack:to_string()}
 	end,
 	_mcl_generate_description = function(itemstack)
@@ -209,7 +209,7 @@ for i = 1, #candle_boxes do
 	end
 
 	core.register_node("mcl_candles:candle_" .. i, table.merge(tpl_candle, candle_n, {
-		_get_all_virtual_items = function ()
+		_get_all_virtual_items = function()
 			local output = {deco = {}}
 
 			if i == 1 then
@@ -230,7 +230,7 @@ for i = 1, #candle_boxes do
 		mesh = "mcl_candles_candle_" .. i .. ".obj",
 	}))
 	local lit_candle = table.merge(tpl_candle, tpl_lit_candle, candle_n, {
-		_on_wind_charge_hit = function (pos)
+		_on_wind_charge_hit = function(pos)
 			local node = core.get_node(pos)
 			local group = core.get_item_group(node.name, "lit_candles")
 			node.name = "mcl_candles:candle_" .. group
@@ -392,7 +392,7 @@ core.register_node("mcl_candles:candle_cake", table.merge(tpl_cake, {
 	}
 }))
 core.register_node("mcl_candles:candle_cake_lit", table.merge(tpl_cake, {
-	_on_wind_charge_hit = function (pos)
+	_on_wind_charge_hit = function(pos)
 		local node = core.get_node(pos)
 		node.name = "mcl_candles:candle_cake"
 		core.swap_node(pos, node)

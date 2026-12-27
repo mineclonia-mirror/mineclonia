@@ -25,7 +25,7 @@ local axolotl = {
 	-- https://github.com/luanti-org/luanti/issues/15692 &
 	-- company.
 	_head_axis_scale = {
-		vec = vector.new (-1.0, -1.0, 1.0),
+		vec = vector.new(-1.0, -1.0, 1.0),
 		absolute = true,
 	},
 	armor = 100,
@@ -62,8 +62,8 @@ local axolotl = {
 			if clicker:set_wielded_item("mcl_buckets:bucket_axolotl") then
 				local it = clicker:get_wielded_item()
 				local m = it:get_meta()
-				m:set_string("properties",core.serialize ({
-					nametag = self:get_nametag (),
+				m:set_string("properties",core.serialize({
+					nametag = self:get_nametag(),
 					base_texture = self.base_texture,
 					texture_selected = self.texture_selected,
 				}))
@@ -73,8 +73,8 @@ local axolotl = {
 			awards.unlock(clicker:get_player_name(), "mcl:cutestPredator")
 			return
 		end
-		if self:follow_holding (clicker)
-			and self:feed_tame (clicker, 4, true, false, true) then
+		if self:follow_holding(clicker)
+			and self:feed_tame(clicker, 4, true, false, true) then
 			local item = clicker:get_wielded_item()
 			if not core.is_creative_enabled(clicker:get_player_name()) then
 				item:take_item()
@@ -114,14 +114,14 @@ local axolotl = {
 -- gazing, rather than a random position.
 ------------------------------------------------------------------------
 
-function axolotl:valid_enemy ()
+function axolotl:valid_enemy()
 	return self._regeneration_time == nil
 end
 
-local function axolotl_regenerate (self, self_pos, dtime)
+local function axolotl_regenerate(self, self_pos, dtime)
 	if self._regeneration_time then
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
+		self:cancel_navigation()
+		self:halt_in_tracks()
 		self._regeneration_time
 			= self._regeneration_time - dtime
 		if self._regeneration_time <= 0 then
@@ -135,38 +135,38 @@ local function axolotl_regenerate (self, self_pos, dtime)
 	end
 end
 
-local function manhattan3d (v1, v2)
-	return math.abs (v1.x - v2.x)
-		+ math.abs (v1.y - v2.y)
-		+ math.abs (v1.z - v2.z)
+local function manhattan3d(v1, v2)
+	return math.abs(v1.x - v2.x)
+		+ math.abs(v1.y - v2.y)
+		+ math.abs(v1.z - v2.z)
 end
 
-local function axolotl_find_water_1 (self_pos)
-	local aa = vector.offset (self_pos, -6, -6, -6)
-	local bb = vector.offset (self_pos, 6, 6, 6)
-	local nodes = core.find_nodes_in_area (aa, bb, {
+local function axolotl_find_water_1(self_pos)
+	local aa = vector.offset(self_pos, -6, -6, -6)
+	local bb = vector.offset(self_pos, 6, 6, 6)
+	local nodes = core.find_nodes_in_area(aa, bb, {
 		"group:water",
 	})
-	table.sort (nodes, function (v1, v2)
-		return manhattan3d (self_pos, v1)
-			< manhattan3d (self_pos, v2)
+	table.sort(nodes, function(v1, v2)
+		return manhattan3d(self_pos, v1)
+			< manhattan3d(self_pos, v2)
 	end)
-	for _, node in ipairs (nodes) do
-		local node_above = vector.offset (node, 0, 1, 0)
+	for _, node in ipairs(nodes) do
+		local node_above = vector.offset(node, 0, 1, 0)
 		-- Initially search for water above air, but settle
 		-- for water in general.
-		if core.get_node (node_above).name == "air" then
+		if core.get_node(node_above).name == "air" then
 			return node
 		end
 	end
-	return #nodes > 1 and nodes[math.random (#nodes)] or nil
+	return #nodes > 1 and nodes[math.random(#nodes)] or nil
 end
 
-local function axolotl_find_water (self, self_pos, dtime)
+local function axolotl_find_water(self, self_pos, dtime)
 	if self._moving_to_water then
-		if self:navigation_finished () then
-			self:halt_in_tracks ()
-			self:cancel_navigation ()
+		if self:navigation_finished() then
+			self:halt_in_tracks()
+			self:cancel_navigation()
 			self._moving_to_water = false
 			return false
 		end
@@ -175,61 +175,61 @@ local function axolotl_find_water (self, self_pos, dtime)
 	if self.pacing then
 		return false
 	end
-	if core.get_item_group (self.standing_in, "water") ~= 0 then
+	if core.get_item_group(self.standing_in, "water") ~= 0 then
 		return false
 	end
-	local node = axolotl_find_water_1 (self_pos)
-	if node and self:gopath (node) then
+	local node = axolotl_find_water_1(self_pos)
+	if node and self:gopath(node) then
 		self._moving_to_water = true
 		return "_moving_to_water"
 	end
 	return false
 end
 
-function axolotl:receive_damage (mcl_reason, damage)
+function axolotl:receive_damage(mcl_reason, damage)
 	-- If a 50% chance is realized and either the damage is
 	-- greater than a number between 0 and 2 or this mob is at
 	-- half health or worse, and this mob is waterborne, play dead
 	-- while regenerating.
-	if math.random (2) == 1
-		and (math.random (3) - 1 < damage
+	if math.random(2) == 1
+		and (math.random(3) - 1 < damage
 			or self.health / self.initial_properties.hp_max < 0.5)
 		and damage < self.health
-		and core.get_item_group (self.standing_in, "water")
+		and core.get_item_group(self.standing_in, "water")
 		and mcl_reason and mcl_reason.source
 		and not self._regeneration_time then
 		self._regeneration_time = 10
-		self:replace_activity ("_regeneration_time")
-		mcl_potions.give_effect_by_level ("regeneration", self.object, 1, 10)
+		self:replace_activity("_regeneration_time")
+		mcl_potions.give_effect_by_level("regeneration", self.object, 1, 10)
 	end
 
-	return mob_class.receive_damage (self, mcl_reason, damage)
+	return mob_class.receive_damage(self, mcl_reason, damage)
 end
 
-function axolotl:track_current_target (self_pos, dtime, obj, persistence)
-	local result = mob_class.track_current_target (self, self_pos, dtime,
+function axolotl:track_current_target(self_pos, dtime, obj, persistence)
+	local result = mob_class.track_current_target(self, self_pos, dtime,
 						       obj, persistence)
-	local entity = obj:get_luaentity ()
+	local entity = obj:get_luaentity()
 
 	-- If this entity was just slain by a player, grant
 	-- regeneration and remove mining fatigue.
 	if entity and entity.dead then
 		local attacker = entity._last_attacker
-		if attacker and attacker:is_valid ()
-			and attacker:is_player ()
-			and vector.distance (attacker:get_pos (),
-						self.object:get_pos ()) < 20 then
-			local effect = mcl_potions.get_effect (attacker, "regeneration")
+		if attacker and attacker:is_valid()
+			and attacker:is_player()
+			and vector.distance(attacker:get_pos(),
+						self.object:get_pos()) < 20 then
+			local effect = mcl_potions.get_effect(attacker, "regeneration")
 			if not effect or effect.dur < 120 then
 				local current_dur = 0
 				if effect then
-					current_dur = math.max (0, effect.dur - effect.timer)
+					current_dur = math.max(0, effect.dur - effect.timer)
 				end
-				local dur = math.min (120, current_dur + 5)
-				mcl_potions.give_effect_by_level ("regeneration", attacker,
+				local dur = math.min(120, current_dur + 5)
+				mcl_potions.give_effect_by_level("regeneration", attacker,
 								1, dur)
 			end
-			mcl_potions.clear_effect (attacker, "fatigue")
+			mcl_potions.clear_effect(attacker, "fatigue")
 		end
 		-- Wait for a cooldown period before hunting another mob.
 		self._hunting_cooldown = 120
@@ -237,19 +237,19 @@ function axolotl:track_current_target (self_pos, dtime, obj, persistence)
 	return result
 end
 
-function axolotl:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function axolotl:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	if self._hunting_cooldown then
 		self._hunting_cooldown
-			= math.max (0, self._hunting_cooldown - dtime)
+			= math.max(0, self._hunting_cooldown - dtime)
 	end
 end
 
-function axolotl:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function axolotl:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	self:update_tag ()
+	self:update_tag()
 	return true
 end
 
@@ -278,8 +278,8 @@ local axolotl_enemies = {
 }
 
 axolotl._targeting_rules = {
-	mcl_mobs.build_nearest_target_rule ("mob", axolotl_enemies, nil, nil, true),
-	mcl_mobs.build_nearest_target_rule ("mob", axolotl_prey, function (self)
+	mcl_mobs.build_nearest_target_rule("mob", axolotl_enemies, nil, nil, true),
+	mcl_mobs.build_nearest_target_rule("mob", axolotl_prey, function(self)
 		return not self._hunting_cooldown or self._hunting_cooldown <= 0
 	end, nil, true),
 }
@@ -288,7 +288,7 @@ axolotl._targeting_rules = {
 -- Axolotl spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_mob ("mobs_mc:axolotl", axolotl)
+mcl_mobs.register_mob("mobs_mc:axolotl", axolotl)
 
 ------------------------------------------------------------------------
 -- Modern Axolotl spawning.
@@ -308,11 +308,11 @@ local axolotl_spawner = {
 	},
 }
 
-function axolotl_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function axolotl_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					      spawn_flag)
-	if default_spawner.test_spawn_position (self, spawn_pos, node_pos,
+	if default_spawner.test_spawn_position(self, spawn_pos, node_pos,
 						sdata, node_cache, spawn_flag) then
-		local block = self:get_node (node_cache, -1, node_pos)
+		local block = self:get_node(node_cache, -1, node_pos)
 		if block.name == "mcl_core:clay" then
 			return true
 		end
@@ -320,11 +320,11 @@ function axolotl_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_c
 	return false
 end
 
-function axolotl_spawner:describe_additional_spawning_criteria ()
-	return S ("Spawning will only be successful on clay.")
+function axolotl_spawner:describe_additional_spawning_criteria()
+	return S("Spawning will only be successful on clay.")
 end
 
-mcl_mobs.register_spawner (axolotl_spawner)
+mcl_mobs.register_spawner(axolotl_spawner)
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:axolotl", S("Axolotl"), "#e890bf", "#b83D7e", 0)

@@ -11,11 +11,11 @@ function mob_class:set_properties(prop)
 	mcl_util.set_properties(self.object, prop)
 end
 
-function mob_class:safe_remove ()
+function mob_class:safe_remove()
 	self.removed = true
 end
 
-function mob_class:replace_with (successor_type, propagate_equipment, mob_staticdata)
+function mob_class:replace_with(successor_type, propagate_equipment, mob_staticdata)
 	local default_staticdata = {
 		child = self.child,
 		nametag = self.nametag,
@@ -23,17 +23,17 @@ function mob_class:replace_with (successor_type, propagate_equipment, mob_static
 	}
 	if mob_staticdata then
 		default_staticdata
-			= table.merge (default_staticdata, mob_staticdata)
+			= table.merge(default_staticdata, mob_staticdata)
 	end
-	local self_pos = self.object:get_pos ()
-	local staticdata = core.serialize (default_staticdata)
-	local new = core.add_entity (self_pos, successor_type, staticdata)
+	local self_pos = self.object:get_pos()
+	local staticdata = core.serialize(default_staticdata)
+	local new = core.add_entity(self_pos, successor_type, staticdata)
 	if not new then
 		return nil
 	end
-	local luaentity = new:get_luaentity ()
-	local yaw = self.object:get_yaw ()
-	assert (luaentity.is_mob)
+	local luaentity = new:get_luaentity()
+	local yaw = self.object:get_yaw()
+	assert(luaentity.is_mob)
 
 	-- Only transfer this mob's ability to equip dropped armor or
 	-- items if the new mob is capable of wearing armor.
@@ -46,29 +46,29 @@ function mob_class:replace_with (successor_type, propagate_equipment, mob_static
 		end
 
 		if luaentity.can_wield_items then
-			local item = self:get_wielditem ()
-			local offhand = self:get_offhand_item ()
+			local item = self:get_wielditem()
+			local offhand = self:get_offhand_item()
 
-			self:set_wielditem (ItemStack ())
-			self:set_offhand_item (ItemStack ())
-			luaentity:set_wielditem (item)
-			luaentity:set_offhand_item (offhand)
+			self:set_wielditem(ItemStack())
+			self:set_offhand_item(ItemStack())
+			luaentity:set_wielditem(item)
+			luaentity:set_offhand_item(offhand)
 			luaentity._effective_wielditem_drop_probability
 				= self._effective_wielditem_drop_probability
 			luaentity._effective_offhand_drop_probability
 				= self._effective_offhand_drop_probability
 		end
 		if luaentity.wears_armor and self.armor_list then
-			luaentity.armor_list = table.copy (self.armor_list)
+			luaentity.armor_list = table.copy(self.armor_list)
 			self.armor_list = {
 				head = "",
 				torso = "",
 				feet = "",
 				legs = "",
 			}
-			luaentity:set_armor_texture ()
+			luaentity:set_armor_texture()
 			luaentity.armor_drop_probability
-				= table.copy (self.armor_drop_probability)
+				= table.copy(self.armor_drop_probability)
 		end
 	end
 
@@ -77,11 +77,11 @@ function mob_class:replace_with (successor_type, propagate_equipment, mob_static
 		local bone = vehicle._jockey_bone
 		local pos = vehicle._jockey_pos
 		local rot = vehicle._jockey_rot
-		self:dismount_jockey ()
-		luaentity:jock_to_existing (vehicle, bone, pos, rot)
+		self:dismount_jockey()
+		luaentity:jock_to_existing(vehicle, bone, pos, rot)
 	end
-	luaentity:set_yaw (yaw)
-	self:safe_remove ()
+	luaentity:set_yaw(yaw)
+	self:safe_remove()
 	return new
 end
 
@@ -95,19 +95,19 @@ function mob_class:update_tag() --update nametag and/or the debug box
 	})
 end
 
-function mob_class:update_timers (dtime)
-	for k, v in pairs (self._timers) do
+function mob_class:update_timers(dtime)
+	for k, v in pairs(self._timers) do
 		self._timers[k] = v - dtime
 		self._timers_fired[k] = nil
 	end
 end
 
-function mob_class:check_timer (timer, interval)
+function mob_class:check_timer(timer, interval)
 	local timers = self._timers
 	if not timers[timer] then
 		-- Start with a random time to avoid many timers
 		-- firing simultaneously.
-		timers[timer] = math.random () * interval
+		timers[timer] = math.random() * interval
 	end
 	if timers[timer] <= 0 then
 		timers[timer] = interval
@@ -120,10 +120,10 @@ function mob_class:check_timer (timer, interval)
 	return self._timers_fired[timer] or false
 end
 
-function mob_class:get_staticdata_table ()
-	local pos = self.object:get_pos ()
+function mob_class:get_staticdata_table()
+	local pos = self.object:get_pos()
 	if not pos then
-		self.object:remove ()
+		self.object:remove()
 		return nil
 	end
 
@@ -178,11 +178,11 @@ function mob_class:get_staticdata_table ()
 
 	-- Remove physics factors that are not persistent and revert
 	-- fields that were modified and disapply them.
-	tmp._physics_factors = table.copy (self._physics_factors or {})
-	for field, factors in pairs (tmp._physics_factors) do
+	tmp._physics_factors = table.copy(self._physics_factors or {})
+	for field, factors in pairs(tmp._physics_factors) do
 		tmp[field] = factors.base
 
-		for id, factor in pairs (factors) do
+		for id, factor in pairs(factors) do
 			if id ~= "base"
 				and not self._persistent_physics_factors[id]
 				and not mcl_mobs.persistent_physics_factors[id] then
@@ -209,9 +209,9 @@ function mob_class:get_staticdata_table ()
 	-- If rider(s) have been deactivated first, their staticdata
 	-- will none the less have been preserved by on_deactivate and
 	-- suchlike.
-	if self._jockey_rider and self._jockey_rider:is_valid () then
-		local entity = self._jockey_rider:get_luaentity ()
-		local rider_data = entity:get_staticdata_table ()
+	if self._jockey_rider and self._jockey_rider:is_valid() then
+		local entity = self._jockey_rider:get_luaentity()
+		local rider_data = entity:get_staticdata_table()
 		rider_data.name = entity.name
 		tmp._jockey_staticdata = rider_data
 	end
@@ -228,8 +228,8 @@ DO NOT change the state of the mob in this function!
 Edit the copied state so it's serialized in the state you need to.
 ]]
 function mob_class:get_staticdata()
-	local data = self:get_staticdata_table ()
-	return core.serialize (data)
+	local data = self:get_staticdata_table()
+	return core.serialize(data)
 end
 
 function mob_class:valid_texture(def_textures)
@@ -266,15 +266,15 @@ function mob_class:update_textures()
 		-- Otherwise set_armor_texture will modify the texture
 		-- list in the metatable, which eventually appears in
 		-- mob spawners.
-		self.base_texture = table.copy (def.texture_list[self.texture_selected])
+		self.base_texture = table.copy(def.texture_list[self.texture_selected])
 		self.base_mesh = def.initial_properties.mesh
 		self.base_size = def.initial_properties.visual_size
-		self.base_colbox = table.copy (def.initial_properties.collisionbox)
+		self.base_colbox = table.copy(def.initial_properties.collisionbox)
 		self.base_selbox = def.initial_properties.selectionbox
 	end
 end
 
-function mob_class:get_child_visual_size (scale)
+function mob_class:get_child_visual_size(scale)
 	local initial_size = self.initial_properties.visual_size
 	return self._child_mesh and initial_size or {
 		x = self.base_size.x * scale,
@@ -282,7 +282,7 @@ function mob_class:get_child_visual_size (scale)
 	}
 end
 
-function mob_class:scale_size_of_child (scale)
+function mob_class:scale_size_of_child(scale)
 	local collisionbox = {
 		self.base_colbox[1] * scale,
 		self.base_colbox[2] * scale,
@@ -292,8 +292,8 @@ function mob_class:scale_size_of_child (scale)
 		self.base_colbox[6] * scale,
 	}
 	self.collisionbox = collisionbox
-	self:set_properties ({
-		visual_size = self:get_child_visual_size (scale),
+	self:set_properties({
+		visual_size = self:get_child_visual_size(scale),
 		collisionbox = collisionbox,
 		selectionbox = {
 			self.base_selbox[1] * scale,
@@ -311,14 +311,14 @@ function mob_class:scale_size_of_child (scale)
 	self.head_eye_height = self.head_eye_height * scale
 end
 
-function mob_class:post_load_staticdata ()
+function mob_class:post_load_staticdata()
 	-- Initialize this mob's list of physics factors if none
 	-- already exists.
 	if self._physics_factors == nil then
 		self._physics_factors = {}
-		self:randomize_attributes ()
+		self:randomize_attributes()
 	else
-		self:restore_physics_factors ()
+		self:restore_physics_factors()
 	end
 
 	-- Remove invalid entries in doors_to_close. See
@@ -346,11 +346,11 @@ function mob_class:post_load_staticdata ()
 	-- Enroll this mob in any active raid to which it might
 	-- belong.
 	if self.raidmob then
-		mcl_raids.load_raidmob (self)
+		mcl_raids.load_raidmob(self)
 	end
 end
 
-function mob_class:mob_activate (staticdata, dtime)
+function mob_class:mob_activate(staticdata, dtime)
 	if not self.object:get_pos() or staticdata == "remove" then
 		mcl_burning.extinguish(self.object)
 		self.object:remove()
@@ -366,10 +366,10 @@ function mob_class:mob_activate (staticdata, dtime)
 		end
 	end
 
-	self:post_load_staticdata ()
-	self.acc_dir = vector.zero ()
+	self:post_load_staticdata()
+	self.acc_dir = vector.zero()
 	self.acc_speed = 0
-	self._water_current = vector.zero ()
+	self._water_current = vector.zero()
 	self._initial_step_height = self.initial_properties.stepheight
 	self._previously_floating = nil
 	self._active_texture_list = nil
@@ -385,7 +385,7 @@ function mob_class:mob_activate (staticdata, dtime)
 
 	if self.head_swivel then
 		self._head_swivel_pos
-			= vector.new (0, self.bone_eye_height, self.horizontal_head_height)
+			= vector.new(0, self.bone_eye_height, self.horizontal_head_height)
 	end
 
 	if self.dead then
@@ -412,7 +412,7 @@ function mob_class:mob_activate (staticdata, dtime)
 	local def = mcl_mobs.registered_mobs[self.name]
 	self.collisionbox = self.initial_properties.collisionbox
 	if self.child == true then
-		self:scale_size_of_child (0.5)
+		self:scale_size_of_child(0.5)
 		if def.child_texture then
 			self.base_texture = def.child_texture[1]
 		end
@@ -423,7 +423,7 @@ function mob_class:mob_activate (staticdata, dtime)
 	end
 
 	if self.health == 0 then
-		self.health = math.random (self.hp_min, self.object:get_properties().hp_max)
+		self.health = math.random(self.hp_min, self.object:get_properties().hp_max)
 	end
 	if self.breath == nil then
 		self.breath = self._max_air_supply
@@ -451,10 +451,10 @@ function mob_class:mob_activate (staticdata, dtime)
 	self.base_size = self.base_size or {x = 1, y = 1, z = 1}
 
 	if self.base_texture then
-		self:set_textures (self.base_texture)
+		self:set_textures(self.base_texture)
 	end
 
-	self:set_yaw ((math.random(0, 360) - 180) / 180 * math.pi)
+	self:set_yaw((math.random(0, 360) - 180) / 180 * math.pi)
 	self:update_tag()
 	self._current_animation = nil
 	self:set_animation( "stand")
@@ -463,13 +463,13 @@ function mob_class:mob_activate (staticdata, dtime)
 		self.object:remove()
 		return
 	end
-	self:restore_jockey ()
+	self:restore_jockey()
 
-	self:init_ai ()
-	self:display_wielditem (false)
-	self:display_wielditem (true)
+	self:init_ai()
+	self:display_wielditem(false)
+	self:display_wielditem(true)
 
-	if type (self._armor_texture_slots) == "number" then
+	if type(self._armor_texture_slots) == "number" then
 		self._armor_texture_slots = {
 			[self._armor_texture_slots] = {
 				"head",
@@ -484,11 +484,11 @@ function mob_class:mob_activate (staticdata, dtime)
 		self.armor_list = nil
 	elseif not self._run_armor_init and self.wears_armor then
 		self.armor_list = { head = "", torso = "", feet = "", legs = "" }
-		self:set_armor_texture ()
+		self:set_armor_texture()
 		self._run_armor_init = true
 	else
-		mcl_armor.head_entity_equip (self.object)
-		self:initialize_armor_enchantments ()
+		mcl_armor.head_entity_equip(self.object)
+		self:initialize_armor_enchantments()
 	end
 
 	if self.on_spawn and not self.on_spawn_run then
@@ -508,7 +508,7 @@ function mob_class:mob_activate (staticdata, dtime)
 	if def.after_activate then
 		def.after_activate(self, staticdata, def, dtime)
 	end
-	self:remove_texture_mod ("^[colorize:#d42222:175")
+	self:remove_texture_mod("^[colorize:#d42222:175")
 
 	-- Record this mob's presence for spawning.
 	if not self.persistent or self.tamed then
@@ -519,7 +519,7 @@ function mob_class:mob_activate (staticdata, dtime)
 		-- process in these situations, after which it is
 		-- essential to avoid doubly incrementing them.
 		if not self._activated then
-			if self:announce_for_spawning () then
+			if self:announce_for_spawning() then
 				return false
 			end
 		end
@@ -527,7 +527,7 @@ function mob_class:mob_activate (staticdata, dtime)
 	return true
 end
 
-function mob_class:actionable_on_rightclick (player)
+function mob_class:actionable_on_rightclick(player)
 	return self.tamed
 end
 
@@ -537,38 +537,38 @@ local MAX_PHYSICS_DTIME = 0.075
 local is_limbo_pos = mcl_biome_dispatch.is_limbo_pos
 local floor = math.floor
 local node_name_with_fallback = mcl_mobs.node_name_with_fallback
-local v = vector.zero ()
+local v = vector.zero()
 
-function mob_class:on_step (dtime, moveresult)
+function mob_class:on_step(dtime, moveresult)
 	if self.removed then
-		self.object:remove ()
+		self.object:remove()
 		return
 	end
 
-	local pos = self.object:get_pos ()
+	local pos = self.object:get_pos()
 
 	self._targets_visible = {}
-	local should_drive = self:should_drive ()
+	local should_drive = self:should_drive()
 	if self._csm_driving then
 		if should_drive and not self._driving_sent then
 			self._driving_sent = true
-			mcl_serverplayer.update_vehicle (self.driver, {
+			mcl_serverplayer.update_vehicle(self.driver, {
 				_driving = true,
-			}, pos, vector.zero ())
+			}, pos, vector.zero())
 		elseif not should_drive and self._driving_sent then
 			self._driving_sent = false
 			if self.driver then
-			    mcl_serverplayer.update_vehicle (self.driver, {
+			    mcl_serverplayer.update_vehicle(self.driver, {
 				    _driving = false,
-			    }, pos, self.object:get_velocity ())
+			    }, pos, self.object:get_velocity())
 			end
 		end
 	end
 
-	if self:check_despawn (pos, dtime)
-		or self:update_mob_caps ()
-		or self:check_proto_chunk (pos, dtime)
-		or is_limbo_pos (pos) then
+	if self:check_despawn(pos, dtime)
+		or self:update_mob_caps()
+		or self:check_proto_chunk(pos, dtime)
+		or is_limbo_pos(pos) then
 		return
 	end
 
@@ -586,115 +586,115 @@ function mob_class:on_step (dtime, moveresult)
 
 	-- These represent the results of collision detection.
 	self._moveresult = moveresult
-	self._old_velocity = self.object:get_velocity ()
+	self._old_velocity = self.object:get_velocity()
 
 	-- Clear remaining momentum if stuck in a cobweb or analogous
 	-- node.
 	if self._was_stuck then
-		self.object:set_velocity (vector.zero ())
+		self.object:set_velocity(vector.zero())
 		self._was_stuck = false
 	end
 
 	-- This is the position of the mob as it may appear to players
 	-- if it is attached to a vehicle.
-	local attach_pos = get_attachment_pos (self.object)
+	local attach_pos = get_attachment_pos(self.object)
 
 	-- Get nodes early for use in other functions
 	local cbox = self.collisionbox
 	local feet = v
 	feet.x, feet.y, feet.z = attach_pos.x, attach_pos.y, attach_pos.z
 	local bbase = pos.y + self.collisionbox[2] + 0.5
-	feet.y = floor (bbase + 1.0e-2)
+	feet.y = floor(bbase + 1.0e-2)
 	if bbase - feet.y <= 1.0e-2 then
 		local name, _
-			= node_name_with_fallback (feet, "ignore")
+			= node_name_with_fallback(feet, "ignore")
 		self.standing_in = name
 		feet.y = feet.y - 1
 		local name, param2
-			= node_name_with_fallback (feet, "ignore")
+			= node_name_with_fallback(feet, "ignore")
 		self.standing_on = name
 		self.standing_on_param2 = param2
 	else
 		local name, param2
-			= node_name_with_fallback (feet, "ignore")
+			= node_name_with_fallback(feet, "ignore")
 		self.standing_in = name
 		self.standing_on = self.standing_in
 		self.standing_on_param2 = param2
 	end
 	local head_y = cbox[2] + (cbox[5] - cbox[2]) * 0.75
-	local pos_head = vector.offset (pos, 0, head_y, 0)
-	self.head_in = node_name_with_fallback (pos_head, "ignore")
+	local pos_head = vector.offset(pos, 0, head_y, 0)
+	self.head_in = node_name_with_fallback(pos_head, "ignore")
 
-	if self:check_jockey_status () then
+	if self:check_jockey_status() then
 		return
 	end
-	self:check_fall_damage (dtime, attach_pos, moveresult)
-	self:check_dying (dtime)
+	self:check_fall_damage(dtime, attach_pos, moveresult)
+	self:check_dying(dtime)
 
 	if self.stupefied then
-		-- self.object:set_animation_frame_speed (0)
+		-- self.object:set_animation_frame_speed(0)
 		if self.waypoints then
-			self:navigation_step (dtime, moveresult)
-			self:movement_step (dtime, moveresult)
+			self:navigation_step(dtime, moveresult)
+			self:movement_step(dtime, moveresult)
 		else
-			self:halt_in_tracks ()
+			self:halt_in_tracks()
 		end
-		self:pre_motion_step (dtime)
-		self:motion_step (dtime, moveresult, attach_pos)
-		self:rotate_step (dtime)
+		self:pre_motion_step(dtime)
+		self:motion_step(dtime, moveresult, attach_pos)
+		self:rotate_step(dtime)
 		return
 	end
 
 	-- Compute fluid immersion.
 	local immersion_depth, liquidtype
-		= self:check_standin (dtime, attach_pos)
+		= self:check_standin(dtime, attach_pos)
 	self._immersion_depth = immersion_depth
 	self._liquidtype = liquidtype
 
 	if self.dead then
-		self:pre_motion_step (dtime)
-		self:motion_step (dtime, moveresult, attach_pos)
-		self:rotate_step (dtime)
+		self:pre_motion_step(dtime)
+		self:motion_step(dtime, moveresult, attach_pos)
+		self:rotate_step(dtime)
 		return
 	end
 
 	if not should_drive then
-		local phys_dtime = math.min (dtime, MAX_PHYSICS_DTIME)
-		self:navigation_step (dtime, moveresult)
-		self:movement_step (dtime, moveresult)
-		self:pre_motion_step (dtime)
-		self:motion_step (phys_dtime, moveresult, attach_pos)
+		local phys_dtime = math.min(dtime, MAX_PHYSICS_DTIME)
+		self:navigation_step(dtime, moveresult)
+		self:movement_step(dtime, moveresult)
+		self:pre_motion_step(dtime)
+		self:motion_step(phys_dtime, moveresult, attach_pos)
 	else
 		-- At times damage is applied and kills this mob
 		-- (removing its driver) between `should_drive' and
 		-- the call to `drive' itself.
 		if self.driver then
-			self:drive ("walk", "stand", false, dtime, moveresult)
+			self:drive("walk", "stand", false, dtime, moveresult)
 		end
 	end
 
-	self:post_motion_step (attach_pos, dtime, moveresult)
+	self:post_motion_step(attach_pos, dtime, moveresult)
 
-	self:update_timers (dtime)
-	self:ai_step (dtime)
+	self:update_timers(dtime)
+	self:ai_step(dtime)
 
 	if not self.fire_resistant then
-		mcl_burning.tick (self.object, dtime, self)
+		mcl_burning.tick(self.object, dtime, self)
 	end
 
 	if self.dead then
 		return
 	end
 
-	self:rotate_step (dtime)
-	self:set_animation_speed ()
-	self:check_head_swivel (attach_pos, dtime)
+	self:rotate_step(dtime)
+	self:set_animation_speed()
+	self:check_head_swivel(attach_pos, dtime)
 
 	-- Expel drivers riding submerged mobs.
-	self:expel_underwater_drivers ()
+	self:expel_underwater_drivers()
 
 	if self.do_custom then
-		if self.do_custom (self, dtime, moveresult) == false then
+		if self.do_custom(self, dtime, moveresult) == false then
 			return
 		end
 	end
@@ -714,13 +714,13 @@ function mob_class:on_step (dtime, moveresult)
 	self:check_item_pickup()
 
 	-- Mob plays random sound at times.
-	local chance = scale_chance (70, dtime)
-	if math.random (1, chance) == 1 then
+	local chance = scale_chance(70, dtime)
+	if math.random(1, chance) == 1 then
 		self:mob_sound("random", true)
 	end
 
-	self:run_targeting_rules (dtime, pos)
-	self:run_ai (dtime, moveresult)
+	self:run_targeting_rules(dtime, pos)
+	self:run_ai(dtime, moveresult)
 end
 
 core.register_chatcommand("clearmobs",{

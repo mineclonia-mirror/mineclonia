@@ -206,7 +206,7 @@ function mob_class:check_particlespawners(dtime)
 	self._particle_timer = self._particle_timer + dtime
 end
 
-function mob_class:set_animation (anim, fixed_frame)
+function mob_class:set_animation(anim, fixed_frame)
 	if not self.animation or not anim then
 		return
 	end
@@ -214,7 +214,7 @@ function mob_class:set_animation (anim, fixed_frame)
 	if self.jockey_vehicle
 	-- Don't use `jockey' animations if none are defined.
 		and self.animation.jockey_start
-		and self.object:get_attach () then
+		and self.object:get_attach() then
 		anim = "jockey"
 	end
 
@@ -311,24 +311,24 @@ function mob_class:who_are_you_looking_at()
 	end
 end
 
-local HALF_DEG = math.rad (0.5)
+local HALF_DEG = math.rad(0.5)
 
-local function is_zero_vector (v)
+local function is_zero_vector(v)
 	return v.x == 0 and v.y == 0 and v.z == 0
 end
 
-local ZERO_VECTOR = vector.zero ()
+local ZERO_VECTOR = vector.zero()
 
-function mob_class:check_head_swivel (attach_pos, dtime, clear)
+function mob_class:check_head_swivel(attach_pos, dtime, clear)
 	if not self.head_swivel
-		or type (self.head_swivel) ~= "string" then
+		or type(self.head_swivel) ~= "string" then
 		return
 	end
 
 	if clear then
 		self._locked_object = nil
 	else
-		self:who_are_you_looking_at ()
+		self:who_are_you_looking_at()
 	end
 
 	local oldr = self._old_head_swivel_vector
@@ -337,30 +337,30 @@ function mob_class:check_head_swivel (attach_pos, dtime, clear)
 
 	local locked_object = self._locked_object
 	if locked_object
-		and locked_object:is_valid ()
-		and locked_object:get_hp () > 0 then
+		and locked_object:is_valid()
+		and locked_object:get_hp() > 0 then
 		local locked_object_eye_height
-			= mcl_util.target_eye_height (locked_object)
+			= mcl_util.target_eye_height(locked_object)
 		local self_yaw
 		-- It so transpires that ObjectRef:get_rotation does
 		-- not return the rotation of the parent if there is
 		-- an attachment.
-		local attach = self.object:get_attach ()
+		local attach = self.object:get_attach()
 		if attach then
-			self_yaw = attach:get_yaw () or 0
+			self_yaw = attach:get_yaw() or 0
 		else
-			self_yaw = self.object:get_yaw ()
+			self_yaw = self.object:get_yaw()
 		end
 		local ps = attach_pos
 		local old_y = ps.y
-		ps.y = ps.y + self:get_eye_height ()
-		local pt = get_attachment_pos (locked_object)
+		ps.y = ps.y + self:get_eye_height()
+		local pt = get_attachment_pos(locked_object)
 		pt.y = pt.y + locked_object_eye_height
-		local dir = vector.direction (ps, pt)
+		local dir = vector.direction(ps, pt)
 		ps.y = old_y
 		local mob_yaw_raw = self_yaw
-			+ math.atan2 (dir.x, dir.z)
-		local mob_yaw = mcl_util.norm_radians (mob_yaw_raw)
+			+ math.atan2(dir.x, dir.z)
+		local mob_yaw = mcl_util.norm_radians(mob_yaw_raw)
 		local mob_pitch = math.asin(-dir.y) * self.head_pitch_multiplier
 			+ self._head_pitch_offset
 		local out_of_view
@@ -369,29 +369,29 @@ function mob_class:check_head_swivel (attach_pos, dtime, clear)
 			and not (self.attack and not self.runaway)
 		if self.adjust_head_swivel then
 			mob_yaw, mob_pitch, out_of_view
-				= self:adjust_head_swivel (mob_yaw, mob_pitch, out_of_view)
+				= self:adjust_head_swivel(mob_yaw, mob_pitch, out_of_view)
 		end
 
 		if out_of_view then
 			newr = vector.multiply(oldr, 0.9)
 		elseif self.attack and not self.runaway then
 			if self.head_yaw == "y" then
-				newr = vector.new (mob_pitch, mob_yaw, 0)
+				newr = vector.new(mob_pitch, mob_yaw, 0)
 			else -- if self.head_yaw == "z" then
-				newr = vector.new (mob_pitch, 0, -mob_yaw)
+				newr = vector.new(mob_pitch, 0, -mob_yaw)
 			end
 		else
 			if self.head_yaw == "y" then
-				newr = vector.new ((mob_pitch-oldr.x)*.3+oldr.x, (mob_yaw-oldr.y)*.3+oldr.y, 0)
+				newr = vector.new((mob_pitch-oldr.x)*.3+oldr.x, (mob_yaw-oldr.y)*.3+oldr.y, 0)
 			else -- if self.head_yaw == "z" then
-				newr = vector.new ((mob_pitch-oldr.x)*.3+oldr.x, 0, ((mob_yaw-oldr.y)*.3+oldr.y)*-3)
+				newr = vector.new((mob_pitch-oldr.x)*.3+oldr.x, 0, ((mob_yaw-oldr.y)*.3+oldr.y)*-3)
 			end
 		end
 	elseif not locked_object
-		and (math.abs (oldr.x + oldr.y + oldr.z) > 0) then
-		newr = vector.multiply (oldr, 0.9)
+		and (math.abs(oldr.x + oldr.y + oldr.z) > 0) then
+		newr = vector.multiply(oldr, 0.9)
 		if self.adjust_head_swivel then
-			self:adjust_head_swivel (nil, nil, nil)
+			self:adjust_head_swivel(nil, nil, nil)
 		end
 	else
 		newr = ZERO_VECTOR
@@ -400,15 +400,15 @@ function mob_class:check_head_swivel (attach_pos, dtime, clear)
 
 	local newp = self._head_swivel_pos
 
-	if math.abs (oldr.x - newr.x) < HALF_DEG
-		and math.abs (oldr.y - newr.y) < HALF_DEG
-		and math.abs (oldr.z - newr.z) < HALF_DEG
-		and (is_zero_vector (oldr) or not is_zero_vector (newr))
-		and vector.equals (oldp, newp) then
+	if math.abs(oldr.x - newr.x) < HALF_DEG
+		and math.abs(oldr.y - newr.y) < HALF_DEG
+		and math.abs(oldr.z - newr.z) < HALF_DEG
+		and (is_zero_vector(oldr) or not is_zero_vector(newr))
+		and vector.equals(oldp, newp) then
 		return
 	end
 
-	self.object:set_bone_override (self.head_swivel, {
+	self.object:set_bone_override(self.head_swivel, {
 		position = { vec = newp, absolute = true, interpolation = 0.1 },
 		rotation = { vec = newr, absolute = true, interpolation = 0.1 },
 		scale = axis_scale,
@@ -428,13 +428,13 @@ function mob_class:set_animation_speed(custom_speed)
 		or self.animation.speed_normal
 		or 25
 	if anim ~= "walk" and self.anim ~= "run" then
-		self.object:set_animation_frame_speed (normal_speed)
+		self.object:set_animation_frame_speed(normal_speed)
 		return
 	end
 	local speed = custom_speed or normal_speed
-	local v = self:get_velocity ()
+	local v = self:get_velocity()
 	local scaled_speed = speed * self.frame_speed_multiplier
-	self.object:set_animation_frame_speed (scaled_speed * v)
+	self.object:set_animation_frame_speed(scaled_speed * v)
 end
 
 core.register_on_leaveplayer(function(player)
@@ -455,22 +455,22 @@ end)
 
 local norm_radians = nil
 
-core.register_on_mods_loaded (function ()
+core.register_on_mods_loaded(function()
 		norm_radians = mcl_util.norm_radians
 end)
 
-function mob_class:rotation_info ()
+function mob_class:rotation_info()
 	if not self._rotation_info then
 		local oldyaw
-			= self.object:get_yaw () + self.rotate
+			= self.object:get_yaw() + self.rotate
 		self._rotation_info = {
 			yaw = {
-				current	= norm_radians (oldyaw),
+				current	= norm_radians(oldyaw),
 				remaining_turn = 0,
 				amt_per_second = 0,
 			},
 			pitch = {
-				current = self.object:get_rotation ().x,
+				current = self.object:get_rotation().x,
 				remaining_turn = 0,
 				amt_per_second = 0,
 			},
@@ -481,34 +481,34 @@ end
 
 local ROTATE_TIME = 1/0.15 -- 3 minecraft ticks.
 
-function mob_class:rotate_axis (axis, target)
-	local rotation_info = self:rotation_info ()[axis]
+function mob_class:rotate_axis(axis, target)
+	local rotation_info = self:rotation_info()[axis]
 	local current_rot
 
 	if axis == "yaw" then
-		current_rot = self.object:get_yaw ()
+		current_rot = self.object:get_yaw()
 		if self.rotate ~= 0 then
 			current_rot
-				= norm_radians (current_rot + self.rotate)
+				= norm_radians(current_rot + self.rotate)
 		end
 	elseif axis == "pitch" then
-		current_rot = self.object:get_rotation ().x
+		current_rot = self.object:get_rotation().x
 	else
-		current_rot = self.object:get_rotation ().z
+		current_rot = self.object:get_rotation().z
 	end
 
 	rotation_info.current = current_rot
 	rotation_info.remaining_turn
-		= norm_radians (target - current_rot)
+		= norm_radians(target - current_rot)
 	rotation_info.amt_per_second
 		= rotation_info.remaining_turn * ROTATE_TIME
 end
 
-function mob_class:rotate_gradually (info, axis, dtime)
+function mob_class:rotate_gradually(info, axis, dtime)
 	local info = info[axis]
 	local rem = info.remaining_turn
 
-	if math.abs (info.remaining_turn) > 1.0e-5 then
+	if math.abs(info.remaining_turn) > 1.0e-5 then
 		local increment = info.amt_per_second * dtime
 
 		if (increment < 0 and increment < info.remaining_turn)
@@ -518,7 +518,7 @@ function mob_class:rotate_gradually (info, axis, dtime)
 
 		local target = info.current + increment
 		info.remaining_turn = rem - increment
-		info.current = norm_radians (target)
+		info.current = norm_radians(target)
 		return info.current
 	else
 		if axis == "yaw" and self._target_yaw then
@@ -530,65 +530,65 @@ function mob_class:rotate_gradually (info, axis, dtime)
 	end
 end
 
-local rotate_step_scratch = vector.zero ()
+local rotate_step_scratch = vector.zero()
 
-function mob_class:rotate_step (dtime)
+function mob_class:rotate_step(dtime)
 	-- If this object is attached, conform the rotation to that
 	-- which the engine will actually apply.
-	local attach = self.object:get_attach ()
+	local attach = self.object:get_attach()
 	self._yaw_fixed = false
 	if attach then
 		-- XXX: apply any rotation specified in the attachment
 		-- parameters also, and read the yaw from the topmost
 		-- parent.
-		self._target_yaw = attach:get_yaw ()
+		self._target_yaw = attach:get_yaw()
 		self._target_pitch = 0
 		self._yaw_fixed = true
 	end
 
 	local yaw, pitch
-	local info = self:rotation_info ()
-	yaw = self:rotate_gradually (info, "yaw", dtime)
-	pitch = self:rotate_gradually (info, "pitch", dtime)
+	local info = self:rotation_info()
+	yaw = self:rotate_gradually(info, "yaw", dtime)
+	pitch = self:rotate_gradually(info, "pitch", dtime)
 	if self.shaking then
-		yaw = yaw + (math.random () * 1 - 0.5) * dtime
+		yaw = yaw + (math.random() * 1 - 0.5) * dtime
 	end
 	local v = rotate_step_scratch
 	v.x = pitch
 	v.y = yaw - self.rotate
-	v.z = self:get_roll ()
-	self.object:set_rotation (v)
+	v.z = self:get_roll()
+	self.object:set_rotation(v)
 end
 
-function mob_class:set_yaw (yaw)
+function mob_class:set_yaw(yaw)
 	if not self._yaw_fixed then
-		self:rotate_axis ("yaw", yaw)
+		self:rotate_axis("yaw", yaw)
 		self._target_yaw = yaw
 		return yaw
 	else
 		-- The yaw cannot be adjusted when the mob is
 		-- attached.
 		return self._target_yaw
-			or (self.object:get_yaw () + self.rotate)
+			or (self.object:get_yaw() + self.rotate)
 	end
 end
 
-function mob_class:get_yaw (yaw)
-	return self._target_yaw or (self.object:get_yaw () + self.rotate)
+function mob_class:get_yaw(yaw)
+	return self._target_yaw or (self.object:get_yaw() + self.rotate)
 end
 
-function mob_class:set_pitch (pitch)
-	self:rotate_axis ("pitch", pitch)
+function mob_class:set_pitch(pitch)
+	self:rotate_axis("pitch", pitch)
 	self._target_pitch = pitch
 end
 
-function mob_class:get_pitch ()
-	return self._target_pitch or self.object:get_rotation ().x
+function mob_class:get_pitch()
+	return self._target_pitch or self.object:get_rotation().x
 end
 
-function mob_class:get_roll ()
+function mob_class:get_roll()
 	if self.dead and not self.animation.die_end then
-		return self.object:get_rotation ().z
+		return self.object:get_rotation().z
 	else
 		-- Avoid the needless call to get_rotation and
 		-- subsequent consing.
@@ -601,19 +601,19 @@ end
 -- by altering textures rather than visual size.
 ----------------------------------------------------------------------------------
 
-function mob_class:set_invisible (hide)
+function mob_class:set_invisible(hide)
 	if hide then
 		self._mob_invisible = true
-		self:set_textures (self._active_texture_list)
+		self:set_textures(self._active_texture_list)
 	else
 		self._mob_invisible = false
-		self:set_textures (self._active_texture_list)
+		self:set_textures(self._active_texture_list)
 	end
 end
 
-function mob_class:is_armor_texture_slot (i)
+function mob_class:is_armor_texture_slot(i)
 	if self.wears_armor then
-		for k, _ in pairs (self._armor_texture_slots) do
+		for k, _ in pairs(self._armor_texture_slots) do
 			if k == i then
 				return true
 			end
@@ -623,17 +623,17 @@ function mob_class:is_armor_texture_slot (i)
 	return false
 end
 
-function mob_class:set_textures (textures)
+function mob_class:set_textures(textures)
 	self._active_texture_list = textures
 	if self._mob_invisible then
-		textures = table.copy (textures)
+		textures = table.copy(textures)
 		for i = 1, #textures do
-			if not self:is_armor_texture_slot (i) then
+			if not self:is_armor_texture_slot(i) then
 				textures[i] = "blank.png"
 			end
 		end
 	end
-	self.object:set_properties ({
+	self.object:set_properties({
 		textures = textures,
 	})
 end
@@ -652,34 +652,34 @@ local posing_humanoid = {
 	}
 }
 
-function posing_humanoid:pose_bone_absolute_p (bone)
+function posing_humanoid:pose_bone_absolute_p(bone)
 	return true
 end
 
-function posing_humanoid:apply_arm_pose (pose)
+function posing_humanoid:apply_arm_pose(pose)
 	local pose = self._arm_poses[pose]
 	local attach_pos = nil
 	if pose then
-		for k, v in pairs (pose) do
+		for k, v in pairs(pose) do
 			if v[1] or v[2] or v[3] then
 				-- Don't load attachment-adjusted
 				-- position unless necessary.
-				if (type (v[1]) == "function" or type (v[2]) == "function")
+				if (type(v[1]) == "function" or type(v[2]) == "function")
 					and not attach_pos then
-					attach_pos = get_attachment_pos (self.object)
+					attach_pos = get_attachment_pos(self.object)
 				end
 
-				local pos = v[1] and (type (v[1]) ~= "function"
+				local pos = v[1] and (type(v[1]) ~= "function"
 						      and v[1]
-						      or v[1] (self, attach_pos))
-				local rot = v[2] and (type (v[2]) ~= "function"
-						      and vector.apply (v[2], math.rad)
-						      or v[2] (self, attach_pos))
+						      or v[1](self, attach_pos))
+				local rot = v[2] and (type(v[2]) ~= "function"
+						      and vector.apply(v[2], math.rad)
+						      or v[2](self, attach_pos))
 				local scale = v[3]
 				local pos = pos
 				local rot = rot
-				local absolute = self:pose_bone_absolute_p (k)
-				self.object:set_bone_override (k, {
+				local absolute = self:pose_bone_absolute_p(k)
+				self.object:set_bone_override(k, {
 					position = pos and {
 						vec = pos,
 						absolute = absolute,
@@ -701,67 +701,67 @@ function posing_humanoid:apply_arm_pose (pose)
 				end
 			else
 				if self.object.set_bone_override then
-					self.object:set_bone_override (k)
+					self.object:set_bone_override(k)
 				else
-					self.object:set_bone_position (k, ZERO_VECTOR, ZERO_VECTOR)
+					self.object:set_bone_position(k, ZERO_VECTOR, ZERO_VECTOR)
 				end
 			end
 		end
 	end
 end
 
-function posing_humanoid:do_custom (dtime)
+function posing_humanoid:do_custom(dtime)
 	local class = self._humanoid_superclass
 
 	if class.do_custom then
-		class.do_custom (self, dtime)
+		class.do_custom(self, dtime)
 	end
 
 	local last_arm_pose = self._arm_pose
-	self._arm_pose = self:select_arm_pose ()
+	self._arm_pose = self:select_arm_pose()
 	if last_arm_pose ~= self._arm_pose
 		or self._arm_pose_continuous[self._arm_pose] then
-		self:apply_arm_pose (self._arm_pose)
+		self:apply_arm_pose(self._arm_pose)
 	end
 end
 
-function posing_humanoid:select_arm_pose ()
+function posing_humanoid:select_arm_pose()
 	return "default"
 end
 
-function posing_humanoid:mob_activate (staticdata, dtime)
+function posing_humanoid:mob_activate(staticdata, dtime)
 	local class = self._humanoid_superclass
 
 	if class.mob_activate then
-		if not class.mob_activate (self, staticdata, dtime) then
+		if not class.mob_activate(self, staticdata, dtime) then
 			return false
 		end
 	else
-		if not mob_class.mob_activate (self, staticdata, dtime) then
+		if not mob_class.mob_activate(self, staticdata, dtime) then
 			return false
 		end
 	end
-	self._arm_pose = self:select_arm_pose ()
-	self:apply_arm_pose (self._arm_pose)
+	self._arm_pose = self:select_arm_pose()
+	self:apply_arm_pose(self._arm_pose)
 	return true
 end
 
-function mcl_mobs.define_composite_pose (poses, prefix, overrides)
+function mcl_mobs.define_composite_pose(poses, prefix, overrides)
 	local new_poses = {}
 
-	for k, v in pairs (poses) do
+	for k, v in pairs(poses) do
 		new_poses[prefix .. "_" .. k]
-			= table.merge (v, overrides)
+			= table.merge(v, overrides)
 
 		-- Have the original poses reset modified bones to
 		-- their default values.
-		for bone, _ in pairs (overrides) do
+		for bone, _ in pairs(overrides) do
 			if not v[bone] then
 				v[bone] = {}
 			end
 		end
 	end
-	for k, v in pairs (new_poses) do
+	for k, v in pairs(new_poses) do
 		poses[k] = v
 	end
 end

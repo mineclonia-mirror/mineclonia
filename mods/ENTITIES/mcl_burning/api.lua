@@ -16,8 +16,8 @@ function mcl_burning.is_burning(obj)
 end
 
 function mcl_burning.is_affected_by_rain(obj)
-	local pos = obj:get_pos ()
-	return mcl_weather.is_exposed_to_rain (pos)
+	local pos = obj:get_pos()
+	return mcl_weather.is_exposed_to_rain(pos)
 end
 
 function mcl_burning.get_collisionbox(obj, smaller, storage)
@@ -26,7 +26,7 @@ function mcl_burning.get_collisionbox(obj, smaller, storage)
 		local box = cache[smaller and 2 or 1]
 		return box[1], box[2]
 	else
-		local entity = obj:get_luaentity ()
+		local entity = obj:get_luaentity()
 		local box
 		if entity and entity._fire_collisionbox then
 			box = entity._fire_collisionbox
@@ -44,7 +44,7 @@ end
 
 function mcl_burning.get_touching_nodes(obj, nodenames, storage)
 	local pos = obj:get_pos()
-	if mobs_mc.is_riding_strider (obj) then
+	if mobs_mc.is_riding_strider(obj) then
 		-- Prevent riders of striders from catching fire as a
 		-- result of the minetest server's unawareness of
 		-- attachment positions.
@@ -118,8 +118,8 @@ function mcl_burning.set_on_fire(obj, burn_time)
 
 		if luaentity and luaentity.is_mob and luaentity.armor_list then
 			armor_list = { }
-			for _, itemstring in pairs (luaentity.armor_list) do
-				table.insert (armor_list, ItemStack (itemstring))
+			for _, itemstring in pairs(luaentity.armor_list) do
+				table.insert(armor_list, ItemStack(itemstring))
 			end
 		end
 
@@ -152,9 +152,9 @@ function mcl_burning.set_on_fire(obj, burn_time)
 	size = vector.divide(size, obj:get_properties().visual_size)
 
 	-- SIZE may be Inf if visual_size is zero.
-	if math.abs (size.x) ~= math.huge
-		and math.abs (size.y) ~= math.huge
-		and math.abs (size.z) ~= math.huge then
+	if math.abs(size.x) ~= math.huge
+		and math.abs(size.y) ~= math.huge
+		and math.abs(size.z) ~= math.huge then
 		local fire_entity = core.add_entity(obj:get_pos(), "mcl_burning:fire")
 		if fire_entity and fire_entity:get_pos() then
 			fire_entity:set_properties({visual_size = size})

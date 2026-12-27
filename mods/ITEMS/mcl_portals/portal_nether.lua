@@ -391,16 +391,16 @@ local function finalize_teleport(obj, pos, old_param2, new_param2)
 	end
 
 	-- Teleport
-	mcl_util.teleport_safely (obj, vector.offset (pos,0,-0.5,0))
+	mcl_util.teleport_safely(obj, vector.offset(pos,0,-0.5,0))
 
 	if obj:is_player() then
 		core.sound_play("mcl_portals_teleport", {pos = pos, gain = 0.5, max_hear_distance = 1}, true)
 		mcl_worlds.dimension_change(obj)
 		core.log("action", "[mcl_portal] " .. obj:get_player_name() .. " teleported to " .. tostring(pos))
 
-		local _, dim = mcl_worlds.y_to_layer (pos.y)
+		local _, dim = mcl_worlds.y_to_layer(pos.y)
 		if dim == "nether" then
-			awards.unlock (obj:get_player_name(), "mcl:theNether")
+			awards.unlock(obj:get_player_name(), "mcl:theNether")
 		end
 	else
 		local l = obj:get_luaentity()
@@ -491,7 +491,7 @@ end
 
 -- Scan emerged area and build a portal at a suitable spot. If no suitable spot
 -- is found, then it will build the portal at a random location.
-local function portal_emerge_area (player, param)
+local function portal_emerge_area(player, param)
 	if param.done_flag then
 		return
 	end
@@ -507,19 +507,19 @@ local function portal_emerge_area (player, param)
 	-- Use any portal that has already have been created by a
 	-- previous emerge operation.
 	do
-		local linked_portal = get_linked_portal (dim, target)
+		local linked_portal = get_linked_portal(dim, target)
 		if linked_portal then
-			core.load_area (linked_portal, linked_portal)
-			finalize_teleport (obj, linked_portal, nil, nil)
+			core.load_area(linked_portal, linked_portal)
+			finalize_teleport(obj, linked_portal, nil, nil)
 			return
 		end
 	end
 
 	-- Since there is a significant delay until the callback is run, we do
 	-- another check if the player is still standing in the portal.
-	if not in_portal(obj) and not mcl_biome_dispatch.in_limbo (obj) then
+	if not in_portal(obj) and not mcl_biome_dispatch.in_limbo(obj) then
 		portal_cooloff[obj] = nil
-	elseif mcl_biome_dispatch.in_limbo (obj) then
+	elseif mcl_biome_dispatch.in_limbo(obj) then
 		portal_cooloff[obj] = true
 	end
 
@@ -577,7 +577,7 @@ local function teleport(obj)
 		return
 	end
 	-- Don't attempt to teleport an attached object.
-	if not mcl_portals.object_teleport_allowed (obj) then
+	if not mcl_portals.object_teleport_allowed(obj) then
 		return
 	end
 
@@ -588,20 +588,20 @@ local function teleport(obj)
 	if linked_portal then
 		local linked_node = core.get_node(linked_portal)
 		finalize_teleport(obj, linked_portal, node.param2, linked_node.param2) ---@diagnostic disable-line: need-check-nil
-	elseif not obj:get_attach () then
+	elseif not obj:get_attach() then
 		local param2 = node.param2 ---@diagnostic disable-line: need-check-nil
 		local y_min = search_y_min[dim]
 		local y_max = search_y_max[dim]
 		local minpos = vector.new(target.x - 64, y_min, target.z - 64)
 		local maxpos = vector.new(target.x + 64, y_max, target.z + 64)
-		local msg = dim == "nether" and S ("Entering the Nether")
-			or S ("Leaving the Nether")
-		mcl_biome_dispatch.teleport_with_emerge (obj, minpos, maxpos, msg,
+		local msg = dim == "nether" and S("Entering the Nether")
+			or S("Leaving the Nether")
+		mcl_biome_dispatch.teleport_with_emerge(obj, minpos, maxpos, msg,
 							 portal_emerge_area, {
 			obj = obj,
 			param2 = param2,
-			minpos = vector.offset (minpos, 48, 0, 48),
-			maxpos = vector.offset (maxpos, -48, 0, -48),
+			minpos = vector.offset(minpos, 48, 0, 48),
+			maxpos = vector.offset(maxpos, -48, 0, -48),
 			portal = portal,
 			dim = dim,
 			target = target,

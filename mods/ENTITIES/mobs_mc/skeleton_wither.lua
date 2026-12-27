@@ -11,7 +11,7 @@ local skeleton = mobs_mc.skeleton
 --################### WITHER SKELETON
 --###################
 
-local wither_skeleton = table.merge (skeleton, {
+local wither_skeleton = table.merge(skeleton, {
 	description = S("Wither Skeleton"),
 	damage = 4.0,
 	collisionbox = {-0.35, -0.01, -0.35, 0.35, 2.39, 0.35},
@@ -92,34 +92,34 @@ local wither_skeleton_poses = {
 	shoot = {
 		["arm.right"] = {
 			nil,
-			vector.new (0, 0, -90),
+			vector.new(0, 0, -90),
 		},
 		["arm.left"] = {
 			nil,
-			vector.new (-110, 0, -90),
+			vector.new(-110, 0, -90),
 		},
 	},
 	attack = {
 		["arm.right"] = {
 			nil,
-			vector.new (0, 0, -90),
+			vector.new(0, 0, -90),
 		},
 		["arm.left"] = {
 			nil,
-			vector.new (-90, 0, -90),
+			vector.new(-90, 0, -90),
 		},
 	},
 }
 
-mcl_mobs.define_composite_pose (wither_skeleton_poses, "jockey", {
+mcl_mobs.define_composite_pose(wither_skeleton_poses, "jockey", {
 	["leg.right"] = {
 		nil,
-		vector.new (115, 0, 90),
-		vector.new (1, 1, 1),
+		vector.new(115, 0, 90),
+		vector.new(1, 1, 1),
 	},
 	["leg.left"] = {
 		nil,
-		vector.new (115, 0, -90),
+		vector.new(115, 0, -90),
 	},
 })
 
@@ -129,11 +129,11 @@ wither_skeleton._arm_poses = wither_skeleton_poses
 -- Wither Skeleton mechanics.
 ------------------------------------------------------------------------
 
-function wither_skeleton:skelly_generate_default_equipment (mob_factor)
-	self:set_wielditem (ItemStack ("mcl_tools:sword_stone"))
+function wither_skeleton:skelly_generate_default_equipment(mob_factor)
+	self:set_wielditem(ItemStack("mcl_tools:sword_stone"))
 end
 
-function wither_skeleton:on_die (pos, mcl_reason)
+function wither_skeleton:on_die(pos, mcl_reason)
 	-- `snipeSkeleton' should not be granted for sniping a wither
 	-- skeleton.
 end
@@ -144,29 +144,29 @@ wither_skeleton.conversion_step = nil
 -- Wither Skeleton AI.
 ------------------------------------------------------------------------
 
-function wither_skeleton:test_object_and_restriction (object, pos)
+function wither_skeleton:test_object_and_restriction(object, pos)
 	return object ~= self._wither_parent
-		and mob_class.test_object_and_restriction (self, object, pos)
+		and mob_class.test_object_and_restriction(self, object, pos)
 end
 
 wither_skeleton._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, false, nil),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:iron_golem", {"mobs_mc:iron_golem",},
+	mcl_mobs.build_retaliation_target_rule(nil, false, nil),
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, nil),
+	mcl_mobs.build_nearest_target_rule("mobs_mc:iron_golem", {"mobs_mc:iron_golem",},
 					    nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs", {
+	mcl_mobs.build_nearest_target_rule("mobs", {
 		"mobs_mc:piglin",
 		"mobs_mc:piglin_brute",
 	}, nil, nil, nil),
 }
 
-mcl_mobs.register_mob ("mobs_mc:witherskeleton", wither_skeleton)
+mcl_mobs.register_mob("mobs_mc:witherskeleton", wither_skeleton)
 
 ------------------------------------------------------------------------
 -- Wither Skeleton spawning.
 ------------------------------------------------------------------------
 
-local wither_skeleton_spawner = table.merge (mobs_mc.monster_spawner, {
+local wither_skeleton_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:witherskeleton",
 	weight = 8,
 	pack_min = 5,
@@ -179,6 +179,6 @@ local wither_skeleton_spawner = table.merge (mobs_mc.monster_spawner, {
 	},
 })
 
-mcl_mobs.register_spawner (wither_skeleton_spawner)
+mcl_mobs.register_spawner(wither_skeleton_spawner)
 
-mcl_mobs.register_egg ("mobs_mc:witherskeleton", S("Wither Skeleton"), "#141414", "#474d4d", 0)
+mcl_mobs.register_egg("mobs_mc:witherskeleton", S("Wither Skeleton"), "#141414", "#474d4d", 0)

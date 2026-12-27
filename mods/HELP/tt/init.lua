@@ -69,7 +69,7 @@ function tt.reload_itemstack_description(itemstack)
 		end
 		local orig_desc = def._tt_original_description or def.description
 		if def._mcl_filter_description then
-		    orig_desc = def._mcl_filter_description (itemstack,
+		    orig_desc = def._mcl_filter_description(itemstack,
 							     orig_desc)
 		end
 		local metaname = meta:get_string("name")

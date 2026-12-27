@@ -144,7 +144,7 @@ mcl_player.register_globalstep_slow(function(player)
 	-- Standing on soul sand or soul soil?
 	if core.get_item_group(mcl_player.players[player].nodes.stand, "soul_block") > 0 then
 		-- TODO: Tweak walk speed
-		local inv = player:get_inventory ()
+		local inv = player:get_inventory()
 		local boots = inv:get_stack("armor", 5)
 		local soul_speed = mcl_enchanting.get_enchantment(boots, "soul_speed")
 		-- If player wears Soul Speed boots, increase speed
@@ -155,12 +155,12 @@ mcl_player.register_globalstep_slow(function(player)
 			-- globalstep is supposed to extend over 10
 			-- ticks.
 
-			if not core.is_creative_enabled (player:get_player_name ()) then
+			if not core.is_creative_enabled(player:get_player_name()) then
 				for i = 1, 10 do
-					if math.random () < 0.04 then
-						mcl_armor.use_durability (player, inv, 5, boots, 1)
-						if boots:is_empty () then
-							mcl_armor.update (player)
+					if math.random() < 0.04 then
+						mcl_armor.use_durability(player, inv, 5, boots, 1)
+						if boots:is_empty() then
+							mcl_armor.update(player)
 							break
 						end
 					end

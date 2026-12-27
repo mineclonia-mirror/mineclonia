@@ -1,7 +1,7 @@
 mcl_spawn = {}
 
 local S = core.get_translator(core.get_current_modname())
-local start_pos = mcl_biome_dispatch.get_spawn_point_2d ()
+local start_pos = mcl_biome_dispatch.get_spawn_point_2d()
 
 -- Bed spawning offsets
 local node_search_list =
@@ -66,9 +66,9 @@ local function good_for_respawn(pos, player)
 end
 
 
-function mcl_spawn.get_world_spawn_pos (obj)
-	if mcl_biome_dispatch.use_detailed_spawning_mechanics () then
-		return mcl_biome_dispatch.next_respawn_position (obj), 0
+function mcl_spawn.get_world_spawn_pos(obj)
+	if mcl_biome_dispatch.use_detailed_spawning_mechanics() then
+		return mcl_biome_dispatch.next_respawn_position(obj), 0
 	end
 	return start_pos, false
 end
@@ -87,7 +87,7 @@ function mcl_spawn.get_bed_spawn_pos(player)
 		end
 	end
 	if not spawn or spawn == "" then
-		spawn = mcl_spawn.get_world_spawn_pos (player)
+		spawn = mcl_spawn.get_world_spawn_pos(player)
 		custom_spawn = false
 	end
 	return spawn, custom_spawn
@@ -115,7 +115,7 @@ function mcl_spawn.set_spawn_pos(player, pos, message)
 		-- Set player ownership on bed
 		local bed_meta = core.get_meta(pos)
 
-		local bed_bottom = mcl_beds.get_bed_bottom (pos)
+		local bed_bottom = mcl_beds.get_bed_bottom(pos)
 		local bed_bottom_meta = core.get_meta(bed_bottom)
 
 		if bed_meta then
@@ -203,7 +203,7 @@ function mcl_spawn.get_player_spawn_pos(player)
 		end
 		-- We here if we didn't find suitable place for respawn
 	end
-	return mcl_spawn.get_world_spawn_pos (player)
+	return mcl_spawn.get_world_spawn_pos(player)
 end
 
 function mcl_spawn.spawn(player)

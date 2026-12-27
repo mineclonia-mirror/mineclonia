@@ -76,18 +76,18 @@ local modchannels = {}
 local client_states = {}
 mcl_serverplayer.client_states = client_states
 
-core.register_on_joinplayer (function (player)
-	assert (not modchannels[player])
-	local channel = "mcl_player:" .. player:get_player_name ()
-	modchannels[player] = core.mod_channel_join (channel)
+core.register_on_joinplayer(function(player)
+	assert(not modchannels[player])
+	local channel = "mcl_player:" .. player:get_player_name()
+	modchannels[player] = core.mod_channel_join(channel)
 	client_states[player] = {
 		handshake_status = "want_hello",
 	}
 end)
 
-core.register_on_leaveplayer (function (player)
-	assert (modchannels[player])
-	modchannels[player]:leave ()
+core.register_on_leaveplayer(function(player)
+	assert(modchannels[player])
+	modchannels[player]:leave()
 	modchannels[player] = nil
 	client_states[player] = nil
 end)
@@ -149,162 +149,162 @@ local CLIENTBOUND_MAP_DATA_UPDATE = 'AY'
 
 local MAX_PAYLOAD = 65533
 
-function mcl_serverplayer.send_player_capabilities (player, caps)
-	local caps = core.write_json (caps)
-	assert (#caps <= MAX_PAYLOAD, "oversized ClientboundPlayerCapabilities")
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_player_capabilities(player, caps)
+	local caps = core.write_json(caps)
+	assert(#caps <= MAX_PAYLOAD, "oversized ClientboundPlayerCapabilities")
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_PLAYER_CAPABILITIES,
 		caps,
 	}))
 end
 
-function mcl_serverplayer.send_rocket_use (player, duration)
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_rocket_use(player, duration)
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_ROCKET_USE, duration,
 	}))
 end
 
-function mcl_serverplayer.send_register_attribute_modifier (player, modifier)
-	local modifier = core.write_json (modifier)
-	assert (#modifier <= MAX_PAYLOAD, "oversized ClientboundRegisterAttributeModifier")
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_register_attribute_modifier(player, modifier)
+	local modifier = core.write_json(modifier)
+	assert(#modifier <= MAX_PAYLOAD, "oversized ClientboundRegisterAttributeModifier")
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_REGISTER_ATTRIBUTE_MODIFIER, modifier,
 	}))
 end
 
-function mcl_serverplayer.send_remove_attribute_modifier (player, field, id)
-	local modifier = core.write_json ({
+function mcl_serverplayer.send_remove_attribute_modifier(player, field, id)
+	local modifier = core.write_json({
 		field = field,
 		id = id,
 	})
-	assert (#modifier <= MAX_PAYLOAD, "oversized ClientboundRemoveAttributeModifier")
-	modchannels[player]:send_all (table.concat ({
+	assert(#modifier <= MAX_PAYLOAD, "oversized ClientboundRemoveAttributeModifier")
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_REMOVE_ATTRIBUTE_MODIFIER,
 		modifier,
 	}))
 end
 
-function mcl_serverplayer.send_register_status_effect (player, effect)
-	local effect = core.write_json (effect)
-	assert (#effect <= MAX_PAYLOAD, "oversized ClientboundRegisterStatusEffect")
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_register_status_effect(player, effect)
+	local effect = core.write_json(effect)
+	assert(#effect <= MAX_PAYLOAD, "oversized ClientboundRegisterStatusEffect")
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_REGISTER_STATUS_EFFECT,
 		effect,
 	}))
 end
 
-function mcl_serverplayer.send_remove_status_effect (player, id)
-	assert (#id <= MAX_PAYLOAD, "oversized ClientboundRemoveStatusEffect")
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_remove_status_effect(player, id)
+	assert(#id <= MAX_PAYLOAD, "oversized ClientboundRemoveStatusEffect")
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_REMOVE_STATUS_EFFECT, id,
 	}))
 end
 
-function mcl_serverplayer.send_posectrl (player, override)
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_posectrl(player, override)
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_POSECTRL, override or "",
 	}))
 end
 
-function mcl_serverplayer.send_shieldctrl (player, active_shield)
+function mcl_serverplayer.send_shieldctrl(player, active_shield)
 	-- On protocol version 0, ACTIVE_SHIELD is an integer
 	-- specifying whether a shield is active.
 	--
 	-- On protocol version >= 10, ACTIVE_SHIELD is the number of
 	-- seconds for which shields are to be disabled.
-	modchannels[player]:send_all (table.concat ({
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_SHIELDCTRL, active_shield,
 	}))
 end
 
-function mcl_serverplayer.send_ammoctrl (player, ammo, challenge)
-	modchannels[player]:send_all (table.concat ({
+function mcl_serverplayer.send_ammoctrl(player, ammo, challenge)
+	modchannels[player]:send_all(table.concat({
 		CLIENTBOUND_AMMOCTRL, ammo, ',', challenge,
 	}))
 end
 
-function mcl_serverplayer.send_bow_capabilities (player, capabilities)
-	local payload = core.write_json (capabilities)
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundBowCapabilities")
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_bow_capabilities(player, capabilities)
+	local payload = core.write_json(capabilities)
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundBowCapabilities")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_BOW_CAPABILITIES, payload,
 	})
 end
 
-function mcl_serverplayer.send_vehicle_handoff (player, vehicle_type, objid)
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_vehicle_handoff(player, vehicle_type, objid)
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_VEHICLE_HANDOFF,
 		vehicle_type, ",", objid,
 	})
 end
 
-function mcl_serverplayer.send_vehicle_position (player, objid, pos, v)
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_vehicle_position(player, objid, pos, v)
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_VEHICLE_POSITION,
 		objid, ",", pos.x, ",", pos.y, ",", pos.z,
 		",", v.x, ",", v.y, ",", v.z,
 	})
 end
 
-function mcl_serverplayer.send_rescind_vehicle (player, objid)
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_rescind_vehicle(player, objid)
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_RESCIND_VEHICLE, objid,
 	})
 end
 
-function mcl_serverplayer.send_vehicle_capabilities (player, objid, capabilities)
+function mcl_serverplayer.send_vehicle_capabilities(player, objid, capabilities)
 	capabilities.id = objid
-	local payload = core.write_json (capabilities)
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundVehicleCapabilities")
-	modchannels[player]:send_all (table.concat {
+	local payload = core.write_json(capabilities)
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundVehicleCapabilities")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_VEHICLE_CAPABILITIES, payload,
 	})
 end
 
-function mcl_serverplayer.send_knockback (player, kb)
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_knockback(player, kb)
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_KNOCKBACK, kb.x, ",", kb.y, ",", kb.z,
 	})
 end
 
-function mcl_serverplayer.send_offhand_item (player, offhand_item)
+function mcl_serverplayer.send_offhand_item(player, offhand_item)
 	-- Remove stack's metadata.
-	local stack = ItemStack (offhand_item:get_name ())
-	modchannels[player]:send_all (table.concat {
+	local stack = ItemStack(offhand_item:get_name())
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_OFFHAND_ITEM,
-		stack:to_string (),
+		stack:to_string(),
 	})
 end
 
-function mcl_serverplayer.send_player_vitals (player, hp, hunger, saturation)
-	local payload = core.write_json ({
+function mcl_serverplayer.send_player_vitals(player, hp, hunger, saturation)
+	local payload = core.write_json({
 		hp = hp,
 		hunger = hunger,
 		saturation = saturation,
 	})
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundPlayerVitals")
-	modchannels[player]:send_all (table.concat {
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundPlayerVitals")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_PLAYER_VITALS, payload,
 	})
 end
 
-function mcl_serverplayer.send_effect_ctrl (player, tbl)
-	local payload = core.write_json (tbl)
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundEffectCtrl")
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_effect_ctrl(player, tbl)
+	local payload = core.write_json(tbl)
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundEffectCtrl")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_EFFECT_CTRL, payload,
 	})
 end
 
-function mcl_serverplayer.send_trident_ctrl (player, tbl)
-	local payload = core.write_json (tbl)
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundTridentCtrl")
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_trident_ctrl(player, tbl)
+	local payload = core.write_json(tbl)
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundTridentCtrl")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_TRIDENT_CTRL, payload,
 	})
 end
 
-function mcl_serverplayer.send_biome_data (player, index, meta)
+function mcl_serverplayer.send_biome_data(player, index, meta)
 	local payload = index .. meta
 
 	-- The maximum size of the payload of a biome data message for
@@ -313,17 +313,17 @@ function mcl_serverplayer.send_biome_data (player, index, meta)
 	-- biome metadata strings are 4^3*2 bytes in length, and index
 	-- entries comprise a 5-digit offset into the payload, a
 	-- 12-digit block hash, and two delimiter characters.
-	assert (#payload + 5 <= MAX_PAYLOAD,  "oversized ClientboundBiomeData")
-	modchannels[player]:send_all (table.concat {
+	assert(#payload + 5 <= MAX_PAYLOAD,  "oversized ClientboundBiomeData")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_BIOME_DATA,
-		tostring (#index), ",", index, meta,
+		tostring(#index), ",", index, meta,
 	})
 end
 
-function mcl_serverplayer.send_map_metadata (player, metadata)
-	local payload = core.write_json (metadata)
-	assert (#payload <= MAX_PAYLOAD, "oversized ClientboundMapMetadata")
-	modchannels[player]:send_all (table.concat {
+function mcl_serverplayer.send_map_metadata(player, metadata)
+	local payload = core.write_json(metadata)
+	assert(#payload <= MAX_PAYLOAD, "oversized ClientboundMapMetadata")
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_MAP_METADATA, payload,
 	})
 end
@@ -332,10 +332,10 @@ end
 local MAX_TEXTURE_SIDE_LENGTH = MAX_PAYLOAD - 100
 mcl_serverplayer.MAX_TEXTURE_SIDE_LENGTH = MAX_TEXTURE_SIDE_LENGTH
 
-function mcl_serverplayer.send_map_data_packet (player, map, packet)
-	assert (#packet <= MAX_TEXTURE_SIDE_LENGTH,
+function mcl_serverplayer.send_map_data_packet(player, map, packet)
+	assert(#packet <= MAX_TEXTURE_SIDE_LENGTH,
 		"oversized ClientboundMapDataPacket")
-	modchannels[player]:send_all (table.concat {
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_MAP_DATA_PACKET,
 		map,
 		",",
@@ -343,10 +343,10 @@ function mcl_serverplayer.send_map_data_packet (player, map, packet)
 	})
 end
 
-function mcl_serverplayer.send_map_data_finish (player, map, packet)
-	assert (#packet <= MAX_TEXTURE_SIDE_LENGTH,
+function mcl_serverplayer.send_map_data_finish(player, map, packet)
+	assert(#packet <= MAX_TEXTURE_SIDE_LENGTH,
 		"oversized ClientboundMapDataFinish")
-	modchannels[player]:send_all (table.concat {
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_MAP_DATA_FINISH,
 		map,
 		",",
@@ -358,10 +358,10 @@ end
 local MAX_MAP_UPDATE_LENGTH = 2112 -- 2048 / 32 * 33
 mcl_serverplayer.MAX_MAP_UPDATE_LENGTH = MAX_MAP_UPDATE_LENGTH
 
-function mcl_serverplayer.send_map_data_update (player, map, rows, packet)
-	assert (#packet <= MAX_MAP_UPDATE_LENGTH,
+function mcl_serverplayer.send_map_data_update(player, map, rows, packet)
+	assert(#packet <= MAX_MAP_UPDATE_LENGTH,
 		"oversized ClientboundMapDataUpdate")
-	modchannels[player]:send_all (table.concat {
+	modchannels[player]:send_all(table.concat {
 		CLIENTBOUND_MAP_DATA_UPDATE,
 		map,
 		",",
@@ -389,13 +389,13 @@ end
 -- thus concluding the handshake.
 -----------------------------------------------------------------------
 
-function mcl_serverplayer.is_csm_capable (player)
+function mcl_serverplayer.is_csm_capable(player)
 	return client_states[player]
 		and (client_states[player].handshake_status
 			== "complete")
 end
 
-function mcl_serverplayer.is_csm_at_least (player, proto)
+function mcl_serverplayer.is_csm_at_least(player, proto)
 	return client_states[player]
 		and (client_states[player].proto or -1) >= proto
 end
@@ -414,11 +414,11 @@ local biome_keys_to_copy = {
 	"has_precipitation",
 }
 
-core.register_on_mods_loaded (function ()
+core.register_on_mods_loaded(function()
 	local tbl = {}
-	for name, def in pairs (core.registered_nodes) do
+	for name, def in pairs(core.registered_nodes) do
 		local def1 = {}
-		for _, key in pairs (keys_to_copy) do
+		for _, key in pairs(keys_to_copy) do
 			def1[key] = def[key]
 		end
 		tbl[name] = def1
@@ -431,27 +431,27 @@ mcl_serverplayer.handshake_item_defs = {}
 mcl_serverplayer.handshake_item_defs_v4 = {}
 local item_defs_v4
 
-local function serialize_id_to_name_map (id_to_name_map)
+local function serialize_id_to_name_map(id_to_name_map)
 	local tbl = {}
-	for id, biome in pairs (id_to_name_map) do
-		assert (id < 255)
+	for id, biome in pairs(id_to_name_map) do
+		assert(id < 255)
 		if id == 0 then
 			-- Biome ID 0 cannot be transmitted over
 			-- modchannels.
 			id = 255
 		end
-		tbl[tostring (id)] = biome
+		tbl[tostring(id)] = biome
 	end
 	return tbl
 end
 
-local function process_serverbound_hello (player, state, payload)
+local function process_serverbound_hello(player, state, payload)
 	if state.handshake_status ~= "want_hello" then
-		error ("Duplicate ServerboundHello messages")
+		error("Duplicate ServerboundHello messages")
 	end
-	local proto = tonumber (payload)
+	local proto = tonumber(payload)
 	if proto then
-		local proto = math.min (proto, MAX_PROTO_VERSION)
+		local proto = math.min(proto, MAX_PROTO_VERSION)
 		client_states[player].proto = proto
 
 		-- Generate the response.
@@ -461,7 +461,7 @@ local function process_serverbound_hello (player, state, payload)
 				local defs = mcl_serverplayer.handshake_item_defs
 				local defs_v4 = mcl_serverplayer.handshake_item_defs_v4
 				item_defs_v4
-					= table.merge (defs, defs_v4)
+					= table.merge(defs, defs_v4)
 			end
 			serverbound_handshake.item_defs = item_defs_v4
 			serverbound_handshake.trident_info
@@ -507,11 +507,11 @@ local function process_serverbound_hello (player, state, payload)
 			end
 			if mcl_levelgen.levelgen_enabled then
 				serverbound_handshake.biome_id_to_name_map
-					= serialize_id_to_name_map (mcl_levelgen.biome_id_to_name_map)
+					= serialize_id_to_name_map(mcl_levelgen.biome_id_to_name_map)
 				local biomes = {}
-				for name, def in pairs (mcl_levelgen.registered_biomes) do
+				for name, def in pairs(mcl_levelgen.registered_biomes) do
 					local tbl = {}
-					for _, key in ipairs (biome_keys_to_copy) do
+					for _, key in ipairs(biome_keys_to_copy) do
 						tbl[key] = def[key]
 					end
 					biomes[name] = tbl
@@ -521,11 +521,11 @@ local function process_serverbound_hello (player, state, payload)
 					serverbound_handshake.biome_seed
 						= mcl_levelgen.biome_seed
 					serverbound_handshake.registered_dimensions
-						= mcl_serverplayer.marshal_registered_dimensions ()
+						= mcl_serverplayer.marshal_registered_dimensions()
 				end
 			elseif proto >= 7 then
 				local id_to_name, name_to_def
-					= mcl_serverplayer.marshal_engine_biomes ()
+					= mcl_serverplayer.marshal_engine_biomes()
 				serverbound_handshake.biome_id_to_name_map
 					= id_to_name
 				serverbound_handshake.biome_definitions
@@ -543,7 +543,7 @@ local function process_serverbound_hello (player, state, payload)
 			serverbound_handshake.explorer_map_items = nil
 			serverbound_handshake.cartographic_map_items = nil
 		end
-		local payload = core.write_json (serverbound_handshake)
+		local payload = core.write_json(serverbound_handshake)
 		if (#payload % MAX_PAYLOAD) == 0 then
 			-- Insert trailing whitespace so that partial
 			-- payloads may always be correctly terminated.
@@ -551,29 +551,29 @@ local function process_serverbound_hello (player, state, payload)
 		end
 		local i = 1
 		while i <= #payload do
-			local max = math.min (i + MAX_PAYLOAD - 1, #payload)
-			local substr = payload:sub (i, max)
-			local str = table.concat ({
+			local max = math.min(i + MAX_PAYLOAD - 1, #payload)
+			local substr = payload:sub(i, max)
+			local str = table.concat({
 				CLIENTBOUND_HELLO,
 				substr,
 			})
-			modchannels[player]:send_all (str)
+			modchannels[player]:send_all(str)
 			i = i + MAX_PAYLOAD
 		end
 		state.handshake_status = "want_acknowledgment"
-		mcl_serverplayer.init_player (state, player)
+		mcl_serverplayer.init_player(state, player)
 	else
-		error ("Invalid payload")
+		error("Invalid payload")
 	end
 end
 
-local function process_serverbound_movement_state (player, state, payload)
+local function process_serverbound_movement_state(player, state, payload)
 	if state.handshake_status == "want_hello" then
-		error ("ServerboundMovementState received before completion of handshake")
+		error("ServerboundMovementState received before completion of handshake")
 	end
-	local json = core.parse_json (payload)
-	if not json or type (json) ~= "table" then
-		error ("Invalid ServerboundMovementState payload")
+	local json = core.parse_json(payload)
+	if not json or type(json) ~= "table" then
+		error("Invalid ServerboundMovementState payload")
 	end
 	state.is_fall_flying = json.is_fall_flying
 	state.is_sprinting = json.is_sprinting
@@ -585,67 +585,67 @@ end
 -- Packet delivery.
 -----------------------------------------------------------------------
 
-local function check_table (value)
-	if type (value) ~= "table" then
-		error ("Invalid table: " .. dump (value))
+local function check_table(value)
+	if type(value) ~= "table" then
+		error("Invalid table: " .. dump(value))
 	end
 end
 
-local function check_vector (value)
-	if type (value) ~= "table"
-		or type (value.x) ~= "number"
-		or type (value.y) ~= "number"
-		or type (value.z) ~= "number" then
-		error ("Invalid vector: " .. dump (value))
+local function check_vector(value)
+	if type(value) ~= "table"
+		or type(value.x) ~= "number"
+		or type(value.y) ~= "number"
+		or type(value.z) ~= "number" then
+		error("Invalid vector: " .. dump(value))
 	end
 end
 
-local function check_number (value)
-	if type (value) ~= "number" then
-		error ("Invalid number: " .. dump (value))
+local function check_number(value)
+	if type(value) ~= "number" then
+		error("Invalid number: " .. dump(value))
 	end
 end
 
-local function receive_modchannel_message_1 (player, message)
-	local msgtype = message:sub (1, 2)
-	local payload = message:sub (3, #message)
+local function receive_modchannel_message_1(player, message)
+	local msgtype = message:sub(1, 2)
+	local payload = message:sub(3, #message)
 	local state = client_states[player]
 
 	if msgtype == SERVERBOUND_HELLO then
-		process_serverbound_hello (player, state, payload)
+		process_serverbound_hello(player, state, payload)
 	else
 		if state.handshake_status == "want_acknowledgment" then
 			local blurb = "Established CSM connection with client "
-				.. player:get_player_name ()
-			core.log ("action", blurb)
+				.. player:get_player_name()
+			core.log("action", blurb)
 			state.handshake_status = "complete"
 
 			if state.proto >= 1 then
-				local inv = player:get_inventory ()
-				local stack = inv:get_stack ("offhand", 1)
-				mcl_serverplayer.send_offhand_item (player, stack)
+				local inv = player:get_inventory()
+				local stack = inv:get_stack("offhand", 1)
+				mcl_serverplayer.send_offhand_item(player, stack)
 			end
 		end
 		if msgtype == SERVERBOUND_PLAYERPOSE then
-			local id = tonumber (payload)
+			local id = tonumber(payload)
 			if not id then
-				error ("Invalid player pose")
+				error("Invalid player pose")
 			end
-			mcl_serverplayer.handle_playerpose (player, state, id)
+			mcl_serverplayer.handle_playerpose(player, state, id)
 		elseif msgtype == SERVERBOUND_MOVEMENT_STATE then
-			process_serverbound_movement_state (player, state, payload)
+			process_serverbound_movement_state(player, state, payload)
 		elseif msgtype == SERVERBOUND_MOVEMENT_EVENT then
-			local id = tonumber (payload)
+			local id = tonumber(payload)
 			if not id then
-				error ("Invalid movement event payload")
+				error("Invalid movement event payload")
 			end
-			mcl_serverplayer.handle_movement_event (player, id)
+			mcl_serverplayer.handle_movement_event(player, id)
 		elseif msgtype == SERVERBOUND_PLAYERANIM then
-			mcl_serverplayer.handle_playeranim (player, state, payload)
+			mcl_serverplayer.handle_playeranim(player, state, payload)
 		elseif msgtype == SERVERBOUND_DAMAGE then
-			local json = core.parse_json (payload)
-			if not json or type (json) ~= "table" then
-				error ("Invalid movement damage payload")
+			local json = core.parse_json(payload)
+			if not json or type(json) ~= "table" then
+				error("Invalid movement damage payload")
 			end
 			if json.type == "fall" then
 				-- Verify the collision list,
@@ -653,171 +653,171 @@ local function receive_modchannel_message_1 (player, message)
 				if not json.collisions then
 					json.collisions = {}
 				end
-				check_table (json.collisions)
-				for _, item in pairs (json.collisions) do
-					check_vector (item)
+				check_table(json.collisions)
+				for _, item in pairs(json.collisions) do
+					check_vector(item)
 				end
-				check_vector (json.damage_pos)
-				check_number (json.amount)
+				check_vector(json.damage_pos)
+				check_number(json.amount)
 			elseif json.type == "kinetic" then
-				check_number (json.amount)
+				check_number(json.amount)
 			end
-			mcl_serverplayer.handle_damage (player, state, json)
+			mcl_serverplayer.handle_damage(player, state, json)
 		elseif msgtype == SERVERBOUND_GET_AMMO then
-			local challenge = tonumber (payload)
+			local challenge = tonumber(payload)
 			if not challenge or challenge <= state.ammo_challenge then
-				error ("Invalid or out of order ServerboundGetAmmo message")
+				error("Invalid or out of order ServerboundGetAmmo message")
 			end
 			state.ammo_challenge = challenge
-			mcl_serverplayer.update_ammo (state, player, true)
+			mcl_serverplayer.update_ammo(state, player, true)
 		elseif msgtype == SERVERBOUND_RELEASE_USEITEM then
-			local ctrlwords = string.split (payload, ',')
+			local ctrlwords = string.split(payload, ',')
 			if #ctrlwords ~= 2
-				or not (tonumber (ctrlwords[1]))
-				or not (tonumber (ctrlwords[2]))
-				or tonumber (ctrlwords[2]) <= state.ammo_challenge then
-				error ("Invalid ServerboundReleaseUseitem message")
+				or not (tonumber(ctrlwords[1]))
+				or not (tonumber(ctrlwords[2]))
+				or tonumber(ctrlwords[2]) <= state.ammo_challenge then
+				error("Invalid ServerboundReleaseUseitem message")
 			end
-			local usetime = tonumber (ctrlwords[1])
-			local challenge = tonumber (ctrlwords[2])
-			mcl_serverplayer.release_useitem (state, player, usetime, challenge)
+			local usetime = tonumber(ctrlwords[1])
+			local challenge = tonumber(ctrlwords[2])
+			mcl_serverplayer.release_useitem(state, player, usetime, challenge)
 		elseif msgtype == SERVERBOUND_VISUAL_WIELDITEM then
-			local item = ItemStack (payload)
+			local item = ItemStack(payload)
 
-			if not item:is_empty () then
+			if not item:is_empty() then
 				state.visual_wielditem = item
 			else
 				state.visual_wielditem = nil
 			end
 		elseif msgtype == SERVERBOUND_ACKNOWLEDGE_VEHICLE then
-			local id = tonumber (payload)
+			local id = tonumber(payload)
 			if not id then
-				error ("Invalid ServerboundAcknowledgeVehicle message")
+				error("Invalid ServerboundAcknowledgeVehicle message")
 			end
-			mcl_serverplayer.handle_acknowledge_vehicle (player, state, id)
+			mcl_serverplayer.handle_acknowledge_vehicle(player, state, id)
 		elseif msgtype == SERVERBOUND_REFUSE_VEHICLE then
-			local id = tonumber (payload)
+			local id = tonumber(payload)
 			if not id then
-				error ("Invalid ServerboundRefuseVehicle message")
+				error("Invalid ServerboundRefuseVehicle message")
 			end
-			mcl_serverplayer.handle_refuse_vehicle (player, state, id)
+			mcl_serverplayer.handle_refuse_vehicle(player, state, id)
 		elseif msgtype == SERVERBOUND_MOVE_VEHICLE then
 			local id, tsc, x, y, z, vx, vy, vz
-				= unpack (payload:split (','))
+				= unpack(payload:split(','))
 			if not id or not tsc or not x or not y or not z
 				or not vx or not vy or not vz then
-				error ("Parameters absent from ServerboundMoveVehicle message")
+				error("Parameters absent from ServerboundMoveVehicle message")
 			end
-			tsc = tonumber (tsc)
-			id = tonumber (id)
-			x = tonumber (x)
-			y = tonumber (y)
-			z = tonumber (z)
-			vx = tonumber (vx)
-			vy = tonumber (vy)
-			vz = tonumber (vz)
+			tsc = tonumber(tsc)
+			id = tonumber(id)
+			x = tonumber(x)
+			y = tonumber(y)
+			z = tonumber(z)
+			vx = tonumber(vx)
+			vy = tonumber(vy)
+			vz = tonumber(vz)
 			if not id or not tsc or not x or not y
 				or not z or not vx or not vy or not vz then
-				error ("Invalid ServerboundMoveVehicle message")
+				error("Invalid ServerboundMoveVehicle message")
 			end
-			local pos = vector.new (x, y, z)
-			local vel = vector.new (vx, vy, vz)
-			mcl_serverplayer.handle_move_vehicle (player, state, id, tsc, pos, vel)
+			local pos = vector.new(x, y, z)
+			local vel = vector.new(vx, vy, vz)
+			mcl_serverplayer.handle_move_vehicle(player, state, id, tsc, pos, vel)
 		elseif msgtype == SERVERBOUND_CONFIGURE_VEHICLE then
-			local config = core.parse_json (payload)
+			local config = core.parse_json(payload)
 			if not config then
-				error ("Invalid configuration")
+				error("Invalid configuration")
 			end
-			mcl_serverplayer.handle_configure_vehicle (player, state, config)
+			mcl_serverplayer.handle_configure_vehicle(player, state, config)
 		elseif msgtype == SERVERBOUND_TURN_VEHICLE then
-			local id, tsc, yaw = unpack (payload:split (','))
+			local id, tsc, yaw = unpack(payload:split(','))
 			if not id or not tsc or not yaw then
-				error ("Parameters absent from ServerboundTurnVehicle message")
+				error("Parameters absent from ServerboundTurnVehicle message")
 			end
-			id = tonumber (id)
-			tsc = tonumber (tsc)
-			yaw = tonumber (yaw)
+			id = tonumber(id)
+			tsc = tonumber(tsc)
+			yaw = tonumber(yaw)
 			if not id or not tsc or not yaw then
-				error ("Invalid ServerboundTurnVehicle message")
+				error("Invalid ServerboundTurnVehicle message")
 			end
-			mcl_serverplayer.handle_turn_vehicle (player, state, id, tsc, yaw)
+			mcl_serverplayer.handle_turn_vehicle(player, state, id, tsc, yaw)
 		elseif msgtype == SERVERBOUND_SHIELDCTRL then
 			if state.proto < 1 then
-				error ("ServerboundShieldctrl messages can only be "
+				error("ServerboundShieldctrl messages can only be "
 				       .. "delivered when protocol version >= 1")
 			end
 
-			local blocking = tonumber (payload)
+			local blocking = tonumber(payload)
 			if blocking ~= 0 and blocking ~= 1 and blocking ~= 2 then
-				error ("Invalid parameter in ServerboundShieldctrl message")
+				error("Invalid parameter in ServerboundShieldctrl message")
 			end
-			mcl_shields.set_blocking (player, blocking)
+			mcl_shields.set_blocking(player, blocking)
 		elseif msgtype == SERVERBOUND_EAT_ITEM then
 			if state.proto < 1 then
-				error ("ServerboundEatItem messages can only be "
+				error("ServerboundEatItem messages can only be "
 				       .. "delivered when protocol version >= 1")
 			end
 
-			local payload = core.parse_json (payload)
-			if type (payload) ~= "table"
-				or type (payload.stack) ~= "string"
-				or type (payload.index) ~= "number" then
-				error ("Invalid payload in ServerboundEatItem message")
+			local payload = core.parse_json(payload)
+			if type(payload) ~= "table"
+				or type(payload.stack) ~= "string"
+				or type(payload.index) ~= "number" then
+				error("Invalid payload in ServerboundEatItem message")
 			end
-			local stack = ItemStack (payload.stack)
+			local stack = ItemStack(payload.stack)
 			local index = payload.index
-			local def = stack:get_definition ()
+			local def = stack:get_definition()
 
 			if def and def.on_place
 				and def.groups.food
 				and def.groups.food > 0 then
-				local inv = player:get_inventory ()
+				local inv = player:get_inventory()
 
 				-- Guarantee that the stack's contents
 				-- haven't changed in the interim.
-				if inv:get_stack ("main", index):equals (stack) then
+				if inv:get_stack("main", index):equals(stack) then
 					core.do_item_eat(def.groups.eatable, def._mcl_eat_replace_with, stack, player)
 					player:set_wielded_item(stack)
 				end
 			else
-				error ("Attempting to consume non-edible item")
+				error("Attempting to consume non-edible item")
 			end
 		elseif msgtype == SERVERBOUND_RELEASE_TRIDENT_ITEM then
 			if state.proto < 4 then
-				error ("ServerboundReleaseTridentItem messages can"
+				error("ServerboundReleaseTridentItem messages can"
 				       .. " only be delivered when protocol version >= 4")
 			end
-			mcl_serverplayer.release_trident_item (player, state)
+			mcl_serverplayer.release_trident_item(player, state)
 		elseif msgtype == SERVERBOUND_DISCARD_BIOME_DATA then
 			if state.proto < 6 then
-				error ("ServerboundDiscardBiomeData messages require"
+				error("ServerboundDiscardBiomeData messages require"
 				       .. " protocol version >= 6")
 			end
 
-			local list = string.split (payload, ',')
-			for i, hash in ipairs (list) do
-				list[i] = tonumber (hash)
+			local list = string.split(payload, ',')
+			for i, hash in ipairs(list) do
+				list[i] = tonumber(hash)
 				if not list[i] then
-					error ("Invalid data in ServerboundDiscardBiomeData message")
+					error("Invalid data in ServerboundDiscardBiomeData message")
 				end
 			end
 
-			mcl_serverplayer.discard_biome_data (player, state, list)
+			mcl_serverplayer.discard_biome_data(player, state, list)
 		elseif msgtype == SERVERBOUND_REQUEST_CARTOGRAPHIC_MAP_DATA then
 			if state.proto < 14 then
-				error ("ServerboundRequestCartographicMapData messages require"
+				error("ServerboundRequestCartographicMapData messages require"
 				       .. " protocol version >= 14.")
 			end
-			mcl_serverplayer.request_cartographic_map_data (player, state, payload)
+			mcl_serverplayer.request_cartographic_map_data(player, state, payload)
 		elseif msgtype == SERVERBOUND_REQUEST_EXPLORER_MAP_DATA then
 			if state.proto < 14 then
-				error ("ServerboundRequestExplorerMapData messages require"
+				error("ServerboundRequestExplorerMapData messages require"
 				       .. " protocol version >= 14.")
 			end
-			mcl_serverplayer.request_explorer_map_data (player, state, payload)
+			mcl_serverplayer.request_explorer_map_data(player, state, payload)
 		else
-			core.log ("warning", table.concat ({
-				"Client ", player:get_player_name (), " delivered",
+			core.log("warning", table.concat({
+				"Client ", player:get_player_name(), " delivered",
 				" unknown message of type '", msgtype,
 				"'",
 			}))
@@ -825,27 +825,27 @@ local function receive_modchannel_message_1 (player, message)
 	end
 end
 
-local function receive_modchannel_message (channel_name, sender, message)
+local function receive_modchannel_message(channel_name, sender, message)
 	if channel_name == "mcl_player:" .. sender then
-		local player = core.get_player_by_name (sender)
+		local player = core.get_player_by_name(sender)
 		if player then
 			local _, err
-				= pcall (receive_modchannel_message_1, player, message)
+				= pcall(receive_modchannel_message_1, player, message)
 			if err then
-				local reason = "Malformed serverbound message: " .. dump (err)
-				core.kick_player (sender, reason)
+				local reason = "Malformed serverbound message: " .. dump(err)
+				core.kick_player(sender, reason)
 			end
 		end
 	end
 end
 
-core.register_on_modchannel_message (receive_modchannel_message)
+core.register_on_modchannel_message(receive_modchannel_message)
 
-local modpath = core.get_modpath (core.get_current_modname ())
-dofile (modpath .. "/util.lua")
-dofile (modpath .. "/player.lua")
-dofile (modpath .. "/items.lua")
-dofile (modpath .. "/mount.lua")
-dofile (modpath .. "/effects.lua")
-dofile (modpath .. "/level.lua")
-dofile (modpath .. "/cartography.lua")
+local modpath = core.get_modpath(core.get_current_modname())
+dofile(modpath .. "/util.lua")
+dofile(modpath .. "/player.lua")
+dofile(modpath .. "/items.lua")
+dofile(modpath .. "/mount.lua")
+dofile(modpath .. "/effects.lua")
+dofile(modpath .. "/level.lua")
+dofile(modpath .. "/cartography.lua")

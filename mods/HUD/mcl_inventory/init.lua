@@ -61,8 +61,8 @@ local function set_inventory(player)
 		return
 	end
 
-	local formspec = mcl_inventory.build_survival_formspec (player)
-	mcl_player.set_inventory_formspec (player, formspec, 0)
+	local formspec = mcl_inventory.build_survival_formspec(player)
+	mcl_player.set_inventory_formspec(player, formspec, 0)
 end
 
 function mcl_inventory.get_recipe_groups(player, craft, optional_width, optional_height)
@@ -205,7 +205,7 @@ core.register_on_player_receive_fields(function(player, _, fields)
 	end
 end)
 
-function mcl_inventory.get_required_craft_grid_size (grid_contents, grid_width)
+function mcl_inventory.get_required_craft_grid_size(grid_contents, grid_width)
 	if grid_width == 0 then
 		grid_width = 3
 	end
@@ -287,8 +287,8 @@ function mcl_inventory.update_inventory(player)
 	if player_gamemode == "creative" then
 		mcl_inventory.set_creative_formspec(player)
 	elseif player_gamemode == "survival" then
-		local formspec = mcl_inventory.build_survival_formspec (player)
-		mcl_player.set_inventory_formspec (player, formspec, 0)
+		local formspec = mcl_inventory.build_survival_formspec(player)
+		mcl_player.set_inventory_formspec(player, formspec, 0)
 	end
 	mcl_meshhand.update_player(player)
 end

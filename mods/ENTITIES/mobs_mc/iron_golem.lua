@@ -77,7 +77,7 @@ local golem = {
 -- Iron Golem mechanics.
 ------------------------------------------------------------------------
 
-function golem:step_drowning (_)
+function golem:step_drowning(_)
 	return nil
 end
 
@@ -85,31 +85,31 @@ end
 -- Iron Golem AI.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () + 412)
+local pr = PcgRandom(os.time() + 412)
 local r = 1 / 2147483647
 local NINETY_DEG = math.pi / 2
 
-local function golem_seek_target (self, self_pos, dtime)
+local function golem_seek_target(self, self_pos, dtime)
 	if self._seeking_target then
 		local target = self._nearest_undesirable
-		if not target or not target:is_valid () then
+		if not target or not target:is_valid() then
 			self._seeking_target = false
 			return false
 		end
 
-		if not self:navigation_finished () then
+		if not self:navigation_finished() then
 			return true
 		end
 		self._seeking_target = false
 		return false
 	elseif self._nearest_undesirable then
 		local target = self._nearest_undesirable
-		if target and target:is_valid () then
-			local dir = vector.direction (self_pos, target:get_pos ())
+		if target and target:is_valid() then
+			local dir = vector.direction(self_pos, target:get_pos())
 			local target
-				= self:target_in_direction (self_pos, 16, 7, dir, NINETY_DEG)
+				= self:target_in_direction(self_pos, 16, 7, dir, NINETY_DEG)
 
-			if target and self:gopath (target, 0.9) then
+			if target and self:gopath(target, 0.9) then
 				self._seeking_target = true
 				return "_seeking_target"
 			end
@@ -118,7 +118,7 @@ local function golem_seek_target (self, self_pos, dtime)
 	return false
 end
 
-local function find_nearest_village_section (section)
+local function find_nearest_village_section(section)
 	-- "Mob AI uses these definitions in various cases. For
 	-- example, when a villager is not in a village and needs to
 	-- return to one, it sets out in the direction of increasing
@@ -127,7 +127,7 @@ local function find_nearest_village_section (section)
 	-- of itself to walk to."
 	--
 	-- Ref: https://minecraft.wiki/w/Village_mechanics
-	local v = vector.zero ()
+	local v = vector.zero()
 	local closest, heat
 	for x = -2, 2 do
 		for y = -2, 2 do
@@ -135,10 +135,10 @@ local function find_nearest_village_section (section)
 				v.x = section.x + x
 				v.y = section.y + y
 				v.z = section.z + z
-				local candidate = mcl_villages.get_poi_heat_of_section (v)
+				local candidate = mcl_villages.get_poi_heat_of_section(v)
 				if candidate >= 4 and (not closest or candidate >= heat) then
 					heat = candidate
-					closest = vector.copy (v)
+					closest = vector.copy(v)
 				end
 			end
 		end
@@ -146,29 +146,29 @@ local function find_nearest_village_section (section)
 	return closest
 end
 
-local function golem_seek_village (self, self_pos, dtime)
+local function golem_seek_village(self, self_pos, dtime)
 	if self._seeking_village then
-		if self:navigation_finished () then
+		if self:navigation_finished() then
 			self._seeking_village = false
 			return false
 		end
 		return true
 	else
-		local section = mcl_villages.section_position (self_pos)
-		local heat = mcl_villages.get_poi_heat_of_section (section)
+		local section = mcl_villages.section_position(self_pos)
+		local heat = mcl_villages.get_poi_heat_of_section(section)
 
 		-- Can't seek village if already in one.
 		if heat >= 5 then
 			return false
 		end
-		local section = find_nearest_village_section (section)
+		local section = find_nearest_village_section(section)
 		if section then
-			local center = mcl_villages.center_of_section (section)
-			local dir = vector.direction (self_pos, center)
-			local target = self:target_in_direction (self_pos, 10, 7,
+			local center = mcl_villages.center_of_section(section)
+			local dir = vector.direction(self_pos, center)
+			local target = self:target_in_direction(self_pos, 10, 7,
 								 dir, NINETY_DEG)
 			if target then
-				self:gopath (target, 0.6)
+				self:gopath(target, 0.6)
 				self._seeking_village = true
 				return "_seeking_village"
 			end
@@ -177,43 +177,43 @@ local function golem_seek_village (self, self_pos, dtime)
 	end
 end
 
-function golem:who_are_you_looking_at ()
+function golem:who_are_you_looking_at()
 	if self._flower_recipient then
 		self._locked_object = self._flower_recipient
 	else
-		mob_class.who_are_you_looking_at (self)
+		mob_class.who_are_you_looking_at(self)
 	end
 end
 
-local function golem_extend_flower (self, self_pos, dtime)
+local function golem_extend_flower(self, self_pos, dtime)
 	if self._extending_flower then
 		self._extending_flower = self._extending_flower + dtime
 		if self._extending_flower >= 10 then
 			self._extending_flower = nil
 			self._poppy_texture = "blank.png"
 			self._flower_recipient = nil
-			self:set_animation ("stand")
+			self:set_animation("stand")
 			return false
 		end
 		local target = self._flower_recipient
-		if target:is_valid () then
-			self:look_at (target:get_pos ())
-			self:set_animation ("flower")
+		if target:is_valid() then
+			self:look_at(target:get_pos())
+			self:set_animation("flower")
 			self._poppy_texture = "mcl_flowers_poppy.png"
 		end
 		return true
 	else
-		local chance = math.round (8000 * dtime / 0.05)
-		if pr:next (1, chance) == 1 then
+		local chance = math.round(8000 * dtime / 0.05)
+		if pr:next(1, chance) == 1 then
 			-- Try to locate a villager within a 6-block
 			-- wide area horizontally and within line of
 			-- sight.
-			local aa = vector.offset (self_pos, -3.0 - 2.0, -1.0, -3.0 - 2.0)
-			local bb = vector.offset (self_pos, 3.0+2.0, 1.0, 3.0+2.0)
-			for object in core.objects_in_area (aa, bb) do
-				local entity = object:get_luaentity ()
+			local aa = vector.offset(self_pos, -3.0 - 2.0, -1.0, -3.0 - 2.0)
+			local bb = vector.offset(self_pos, 3.0+2.0, 1.0, 3.0+2.0)
+			for object in core.objects_in_area(aa, bb) do
+				local entity = object:get_luaentity()
 				if entity and entity.name == "mobs_mc:villager"
-					and self:target_visible (self_pos, object) then
+					and self:target_visible(self_pos, object) then
 					self._flower_recipient = object
 					self._extending_flower = 0
 					return "_extending_flower"
@@ -224,85 +224,85 @@ local function golem_extend_flower (self, self_pos, dtime)
 	end
 end
 
-local function get_knockback_resistance (object)
-	local entity = object:get_luaentity ()
+local function get_knockback_resistance(object)
+	local entity = object:get_luaentity()
 	if entity then
 		return entity.knockback_resistance or 0.0
 	end
 	return 0.0
 end
 
-function golem:custom_attack ()
+function golem:custom_attack()
 	if self.animation.punch_start then
 		local frames
 			= self.animation.punch_end - self.animation.punch_start
 		local speed = self.animation.punch_speed
 			or self.animation.speed_normal or 25
 		local min_duration = (frames / speed - 0.09)
-		self:set_animation ("punch")
+		self:set_animation("punch")
 		-- FIXME: this is hideous but necessary to prevent punch
 		-- animations from being overwritten as this mob continues
 		-- pursuing its target, having inflicted knockback.
 		self._punch_animation_timeout = min_duration
 	end
-	self:mob_sound ("attack")
+	self:mob_sound("attack")
 
 	local attack = self.attack
 	local damage = self.damage
 
 	if damage > 0 then
-		damage = damage / 2.0 + pr:next (0, damage - 1)
+		damage = damage / 2.0 + pr:next(0, damage - 1)
 	end
-	local hp = mcl_util.get_hp (attack)
-	attack:punch (self.object, 1.0, {
+	local hp = mcl_util.get_hp(attack)
+	attack:punch(self.object, 1.0, {
 		full_punch_interval = 1.0,
 		damage_groups = { fleshy = damage, },
 	}, nil)
-	if mcl_util.get_hp (attack) < hp then
-		local throw = 1.0 - get_knockback_resistance (attack)
-		attack:add_velocity (vector.new (0, 16 * throw, 0))
+	if mcl_util.get_hp(attack) < hp then
+		local throw = 1.0 - get_knockback_resistance(attack)
+		attack:add_velocity(vector.new(0, 16 * throw, 0))
 	end
 end
 
-function golem:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function golem:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	if self._nearest_undesirable then
 		local obj = self._nearest_undesirable
-		local self_pos = self.object:get_pos ()
-		if not obj:is_valid ()
-			or not self:should_continue_to_attack (obj)
-			or vector.distance (self_pos, obj:get_pos ()) > 64 then
+		local self_pos = self.object:get_pos()
+		if not obj:is_valid()
+			or not self:should_continue_to_attack(obj)
+			or vector.distance(self_pos, obj:get_pos()) > 64 then
 			self._nearest_undesirable = nil
 		end
 	end
 end
 
-function golem:locate_undesirable (self_pos)
+function golem:locate_undesirable(self_pos)
 	if self._creator then
 		return nil
 	end
-	local aa = vector.offset (self_pos, -10, -10, -10)
-	local bb = vector.offset (self_pos, 10, 10, 10)
+	local aa = vector.offset(self_pos, -10, -10, -10)
+	local bb = vector.offset(self_pos, 10, 10, 10)
 	local player_rep = {}
 
-	for object in core.objects_in_area (aa, bb) do
-		local entity = object:get_luaentity ()
+	for object in core.objects_in_area(aa, bb) do
+		local entity = object:get_luaentity()
 		if entity and entity.name == "mobs_mc:villager" then
-			for name, rep in pairs (entity._reputation) do
+			for name, rep in pairs(entity._reputation) do
 				local value = player_rep[name] or 0
-				player_rep[name] = math.min (value, rep)
+				player_rep[name] = math.min(value, rep)
 			end
 		end
 	end
 
 	local undesirable, dist = nil, nil
-	for player, pos1 in mcl_player.iterate_connected_players (true) do
-		if self:test_object_and_restriction (player, pos1) then
-			local name = player:get_player_name ()
+	for player, pos1 in mcl_player.iterate_connected_players(true) do
+		if self:test_object_and_restriction(player, pos1) then
+			local name = player:get_player_name()
 			local rep = player_rep[name] or 0
 			if rep < -100 then
-				local player_pos = player:get_pos ()
-				local new_dist = vector.distance (self_pos, player_pos)
+				local player_pos = player:get_pos()
+				local new_dist = vector.distance(self_pos, player_pos)
 				if not undesirable or new_dist < dist then
 					undesirable = player
 					dist = new_dist
@@ -313,54 +313,54 @@ function golem:locate_undesirable (self_pos)
 	return undesirable
 end
 
-function golem:pacing_target_towards_villager (pos)
+function golem:pacing_target_towards_villager(pos)
 	-- Attempt to reveal this mob to a villager who has not seen a
 	-- golem lately.
 	local villagers = {}
-	local aa = vector.offset (pos, -32, -32, -32)
-	local bb = vector.offset (pos, 32, 32, 32)
-	local gmt = core.get_gametime ()
-	for object in core.objects_in_area (aa, bb) do
-		local entity = object:get_luaentity ()
+	local aa = vector.offset(pos, -32, -32, -32)
+	local bb = vector.offset(pos, 32, 32, 32)
+	local gmt = core.get_gametime()
+	for object in core.objects_in_area(aa, bb) do
+		local entity = object:get_luaentity()
 		if entity and entity.name == "mobs_mc:villager"
-			and not entity:seen_golem_lately (gmt) then
-			table.insert (villagers, object)
+			and not entity:seen_golem_lately(gmt) then
+			table.insert(villagers, object)
 		end
 	end
 
 	if #villagers > 0 then
-		local villager = villagers[pr:next (1, #villagers)]
-		local villager_pos = villager:get_pos ()
-		local dir = vector.direction (pos, villager_pos)
-		local target = self:target_in_direction (pos, 10, 7, dir, NINETY_DEG)
+		local villager = villagers[pr:next(1, #villagers)]
+		local villager_pos = villager:get_pos()
+		local dir = vector.direction(pos, villager_pos)
+		local target = self:target_in_direction(pos, 10, 7, dir, NINETY_DEG)
 		return target
 	end
 	return nil
 end
 
-function golem:pacing_target_towards_poi (pos)
+function golem:pacing_target_towards_poi(pos)
 	-- Select a hot village section in a 5x5 cube around this mob
 	-- horizontally, and subsequently a random POI from that
 	-- section.
-	local section = mcl_villages.section_position (pos)
+	local section = mcl_villages.section_position(pos)
 	local sections = {}
 	for x = -2, 2 do
 		for y = -2, 2 do
 			for z = -2, 2 do
-				local v = vector.offset (section, x, y, z)
-				if mcl_villages.get_poi_heat_of_section (v) == 6 then
-					table.insert (sections, v)
+				local v = vector.offset(section, x, y, z)
+				if mcl_villages.get_poi_heat_of_section(v) == 6 then
+					table.insert(sections, v)
 				end
 			end
 		end
 	end
 	if #sections > 0 then
-		local section = sections[pr:next (1, #sections)]
-		local pois = mcl_villages.get_pois_in_section (section)
+		local section = sections[pr:next(1, #sections)]
+		local pois = mcl_villages.get_pois_in_section(section)
 		if #pois > 0 then
-			local poi = pois[pr:next (1, #pois)].min
-			local dir = vector.direction (pos, poi)
-			local target = self:target_in_direction (pos, 10, 7, dir,
+			local poi = pois[pr:next(1, #pois)].min
+			local dir = vector.direction(pos, poi)
+			local target = self:target_in_direction(pos, 10, 7, dir,
 								 NINETY_DEG)
 			if target then
 				return target
@@ -369,35 +369,35 @@ function golem:pacing_target_towards_poi (pos)
 	end
 end
 
-function golem:pacing_target (pos, width, height, groups)
-	local random = pr:next (0, 2147483647) * r
+function golem:pacing_target(pos, width, height, groups)
+	local random = pr:next(0, 2147483647) * r
 	if random < 0.3 then
-		return mob_class.pacing_target (self, pos, width, height, groups)
+		return mob_class.pacing_target(self, pos, width, height, groups)
 	end
 
 	if random < 0.7 then
-		local target = self:pacing_target_towards_villager (pos)
+		local target = self:pacing_target_towards_villager(pos)
 		if target then
 			return target
 		end
 
-		local target = self:pacing_target_towards_poi (pos)
+		local target = self:pacing_target_towards_poi(pos)
 		if target then
 			return target
 		end
 	else
-		local target = self:pacing_target_towards_poi (pos)
+		local target = self:pacing_target_towards_poi(pos)
 		if target then
 			return target
 		end
 
-		local target = self:pacing_target_towards_villager (pos)
+		local target = self:pacing_target_towards_villager(pos)
 		if target then
 			return target
 		end
 	end
 
-	return mob_class.pacing_target (self, pos, width, height, groups)
+	return mob_class.pacing_target(self, pos, width, height, groups)
 end
 
 golem.ai_functions = {
@@ -408,15 +408,15 @@ golem.ai_functions = {
 	golem_extend_flower,
 }
 
-local function golem_target_undesirables (self, self_pos, dtime, obj, is_current)
+local function golem_target_undesirables(self, self_pos, dtime, obj, is_current)
 	if self._creator then
 		return nil
 	elseif is_current then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, nil)
+		return self:track_current_target(self_pos, dtime, obj, dist, nil)
 	end
 
-	if self:check_timer ("find_undesirables", 0.5) then
+	if self:check_timer("find_undesirables", 0.5) then
 		return nil
 	end
 
@@ -424,20 +424,20 @@ local function golem_target_undesirables (self, self_pos, dtime, obj, is_current
 	-- is below -100 with any villager within 10 nodes, and pursue
 	-- such targets aggressively.
 	local undesirable = self._nearest_undesirable
-	if not undesirable or not undesirable:is_valid () then
-		undesirable = self:locate_undesirable (self_pos)
+	if not undesirable or not undesirable:is_valid() then
+		undesirable = self:locate_undesirable(self_pos)
 		self._nearest_undesirable = undesirable
 	end
 	if undesirable then
-		local pos = undesirable:get_pos ()
-		if vector.distance (self_pos, pos) < self.view_range then
+		local pos = undesirable:get_pos()
+		if vector.distance(self_pos, pos) < self.view_range then
 			return undesirable
 		end
 	end
 	return nil
 end
 
-local function attackable_monster_p (self, self_pos, obj, entity)
+local function attackable_monster_p(self, self_pos, obj, entity)
 	return entity
 		and entity.type == "monster"
 		and entity.name ~= "mobs_mc:creeper"
@@ -445,12 +445,12 @@ local function attackable_monster_p (self, self_pos, obj, entity)
 end
 
 golem._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = golem_target_undesirables,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_retaliation_target_rule (nil, false, nil),
-	mcl_mobs.build_nearest_target_rule ("mob", attackable_monster_p, nil,
+	mcl_mobs.build_retaliation_target_rule(nil, false, nil),
+	mcl_mobs.build_nearest_target_rule("mob", attackable_monster_p, nil,
 					    nil, nil),
 }
 
@@ -458,19 +458,19 @@ golem._targeting_rules = {
 -- Iron Golem visuals.
 ------------------------------------------------------------------------
 
-function golem:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function golem:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self._poppy_texture = "blank.png"
 	return true
 end
 
-function golem:do_custom (dtime)
-	self:crack_overlay ()
+function golem:do_custom(dtime)
+	self:crack_overlay()
 end
 
-function golem:on_rightclick (clicker)
+function golem:on_rightclick(clicker)
 	if not clicker or not clicker:is_player() then
 		return
 	end
@@ -482,12 +482,12 @@ function golem:on_rightclick (clicker)
 			item:take_item()
 			clicker:set_wielded_item(item)
 		end
-		self:heal_mob (25)
+		self:heal_mob(25)
 		return
 	end
 end
 
-function golem:crack_overlay ()
+function golem:crack_overlay()
 	local base = "mobs_mc_iron_golem.png"
 	local o = "^[opacity:180)"
 	local t
@@ -495,19 +495,19 @@ function golem:crack_overlay ()
 	elseif self.health >= 50 then t = base.."^(mobs_mc_iron_golem_crack_low.png"..o
 	elseif self.health >= 25 then t = base.."^(mobs_mc_iron_golem_crack_medium.png"..o
 	else t = base.."^(mobs_mc_iron_golem_crack_high.png"..o end
-	self:set_textures ({ t, self._poppy_texture, })
+	self:set_textures({ t, self._poppy_texture, })
 end
 
-function golem:display_sprinting_particles ()
-	local v = self.object:get_velocity ()
-	return pr:next (1, 5) == 1 and v.x * v.x + v.z * v.z > 0.0025
+function golem:display_sprinting_particles()
+	local v = self.object:get_velocity()
+	return pr:next(1, 5) == 1 and v.x * v.x + v.z * v.z > 0.0025
 end
 
 ------------------------------------------------------------------------
 -- Iron Golem summoning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_mob ("mobs_mc:iron_golem", golem)
+mcl_mobs.register_mob("mobs_mc:iron_golem", golem)
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:iron_golem", S("Iron Golem"), "#b3b3b3", "#4d7e47", 0)

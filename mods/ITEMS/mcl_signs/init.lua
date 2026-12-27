@@ -137,9 +137,9 @@ local function get_signdata(pos)
 		yaw = core.dir_to_yaw(dir)
 	elseif def.paramtype2 == "4dir" then
 		typ = "hanging"
-		local dir = core.fourdir_to_dir (node.param2)
-		spos = vector.add (vector.offset (pos,0,-0.45,0), dir * -0.075)
-		yaw = core.dir_to_yaw (dir)
+		local dir = core.fourdir_to_dir(node.param2)
+		spos = vector.add(vector.offset(pos,0,-0.45,0), dir * -0.075)
+		yaw = core.dir_to_yaw(dir)
 	elseif def.groups.hanging_sign and def.groups.hanging_sign >= 1 then
 		yaw = math.rad(((node.param2 * 1.5 ) + 1 ) % 360)
 		local dir = core.yaw_to_dir(yaw)
@@ -385,13 +385,13 @@ function mcl_signs.close_formspec(pos)
 	end
 end
 
-local function project_placer_dir (axis, placer_dir)
-	local axis_1 = vector.normalize (vector.new (axis.z, 0, axis.x))
-	local dot = vector.dot (axis_1, placer_dir)
-	return vector.multiply (axis_1, dot ~= 0.0 and dot or 1.0)
+local function project_placer_dir(axis, placer_dir)
+	local axis_1 = vector.normalize(vector.new(axis.z, 0, axis.x))
+	local dot = vector.dot(axis_1, placer_dir)
+	return vector.multiply(axis_1, dot ~= 0.0 and dot or 1.0)
 end
 
-local FULL_BLOCK = mcl_util.decompose_AABBs ({
+local FULL_BLOCK = mcl_util.decompose_AABBs({
 	{
 		-0.5, -0.5, -0.5,
 		0.5, 0.5, 0.5,
@@ -429,7 +429,7 @@ function sign_tpl.on_place(itemstack, placer, pointed_thing)
 
 	local pos
 	local placestack = ItemStack(itemstack)
-	if core.get_item_group (itemstring, "hanging_sign") == 0 then
+	if core.get_item_group(itemstring, "hanging_sign") == 0 then
 		if wdir < 1 then
 			-- no placement on ceilings allowed yet
 			return itemstack
@@ -449,29 +449,29 @@ function sign_tpl.on_place(itemstack, placer, pointed_thing)
 				return itemstack
 			end
 
-			local boxes = core.get_node_boxes ("collision_box", under)
-			local shape = mcl_util.decompose_AABBs (boxes)
+			local boxes = core.get_node_boxes("collision_box", under)
+			local shape = mcl_util.decompose_AABBs(boxes)
 			if not shape then
 				return itemstack
 			end
-			local face = shape:select_face ("y", -0.5)
-			if face:equal_p (FULL_BLOCK) then
-				local dir = vector.subtract (above, placer:get_pos ())
-				local fourdir = core.dir_to_fourdir (dir)
-				placestack:set_name ("mcl_signs:hanging_sign_" .. def._mcl_sign_wood)
-				itemstack, pos = core.item_place_node (placestack, placer, pointed_thing,
+			local face = shape:select_face("y", -0.5)
+			if face:equal_p(FULL_BLOCK) then
+				local dir = vector.subtract(above, placer:get_pos())
+				local fourdir = core.dir_to_fourdir(dir)
+				placestack:set_name("mcl_signs:hanging_sign_" .. def._mcl_sign_wood)
+				itemstack, pos = core.item_place_node(placestack, placer, pointed_thing,
 								       fourdir)
 			else
 				local rot = normalize_rotation(placer:get_look_horizontal() * 180 / math.pi / 1.5)
-				placestack:set_name ("mcl_signs:hanging_sign_attached_" .. def._mcl_sign_wood)
-				itemstack, pos = core.item_place_node (placestack, placer, pointed_thing, rot)
+				placestack:set_name("mcl_signs:hanging_sign_attached_" .. def._mcl_sign_wood)
+				itemstack, pos = core.item_place_node(placestack, placer, pointed_thing, rot)
 			end
 		elseif wdir ~= 1 then
-			local placer_dir = vector.subtract (above, placer:get_pos ())
-			local dir = project_placer_dir (dir, vector.normalize (placer_dir))
-			local fourdir = core.dir_to_fourdir (dir)
-			placestack:set_name ("mcl_signs:hanging_sign_wall_" .. def._mcl_sign_wood)
-			itemstack, pos = core.item_place_node (placestack, placer, pointed_thing,
+			local placer_dir = vector.subtract(above, placer:get_pos())
+			local dir = project_placer_dir(dir, vector.normalize(placer_dir))
+			local fourdir = core.dir_to_fourdir(dir)
+			placestack:set_name("mcl_signs:hanging_sign_wall_" .. def._mcl_sign_wood)
+			itemstack, pos = core.item_place_node(placestack, placer, pointed_thing,
 							       fourdir)
 		else
 			return itemstack
@@ -624,7 +624,7 @@ local sign_hanging_wall = table.merge(sign_tpl,{
 	_mcl_sign_type = "hanging",
 })
 
-local sign_hanging_attached = table.merge (sign_tpl, {
+local sign_hanging_attached = table.merge(sign_tpl, {
 	mesh = "mcl_signs_sign_hanging_attached.obj",
 	tiles = { "mcl_signs_sign_hanging_wall.png" },
 	paramtype2 = "degrotate",
@@ -649,7 +649,7 @@ local sign_hanging_attached = table.merge (sign_tpl, {
 })
 
 
-function mcl_signs.register_hanging_sign (name, def)
+function mcl_signs.register_hanging_sign(name, def)
 	local newfields = {
 		inventory_image = "mcl_signs_hanging_sign_" .. name .. "_item.png",
 		wield_image = "mcl_signs_hanging_sign_" .. name .. "_item.png",

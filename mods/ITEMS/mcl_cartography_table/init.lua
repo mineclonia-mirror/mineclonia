@@ -10,7 +10,7 @@ local formspec_name = "mcl_cartography_table:cartography_table"
 -- 3. Filled map + glass pane = locked filled map
 
 local MAX_MAP_SCALE = mcl_maps.MAX_MAP_SCALE
-assert (MAX_MAP_SCALE)
+assert(MAX_MAP_SCALE)
 
 local function update_cartography_table(player)
 	if not player or not player:is_player() then return end
@@ -54,22 +54,22 @@ local function update_cartography_table(player)
 	})
 
 	local inv = player:get_inventory()
-	inv:set_stack ("cartography_table_sorter", 1, ItemStack ())
-	local stack = inv:get_stack ("cartography_table_input", 1)
+	inv:set_stack("cartography_table_sorter", 1, ItemStack())
+	local stack = inv:get_stack("cartography_table_input", 1)
 	local operation_selected = false
 	local texture, id
-	local item_name = stack:get_name ()
+	local item_name = stack:get_name()
 
-	if core.get_item_group (item_name, "filled_map") > 0 then
-		texture, id = mcl_maps.load_map_item (stack)
+	if core.get_item_group(item_name, "filled_map") > 0 then
+		texture, id = mcl_maps.load_map_item(stack)
 		if id then
-			local addon = inv:get_stack ("cartography_table_input", 2)
-			local map = mcl_maps.load_map_data (id)
-			assert (map)
+			local addon = inv:get_stack("cartography_table_input", 2)
+			local map = mcl_maps.load_map_data(id)
+			assert(map)
 
 			if map.scale < MAX_MAP_SCALE
 				and item_name == "mcl_maps:map"
-				and addon:get_name () == "mcl_core:paper" then
+				and addon:get_name() == "mcl_core:paper" then
 				-- Zoom a map
 				formspec = formspec .. "image[5.125,0.5;4,4;mcl_cartography_table_scaled_map.png]"
 				if texture then
@@ -82,35 +82,35 @@ local function update_cartography_table(player)
 						.. "image[6.25,1.625;1.75,1.75;"
 						.. texture .. "]"
 				end
-				local stack = ItemStack ("mcl_maps:map")
-				local def = stack:get_definition ()
-				stack:get_meta ():set_string ("description", table.concat {
+				local stack = ItemStack("mcl_maps:map")
+				local def = stack:get_definition()
+				stack:get_meta():set_string("description", table.concat {
 					def.description, "\n",
 					C(mcl_colors.GRAY,
-						       mcl_maps.describe_map (map.x_start,
+						       mcl_maps.describe_map(map.x_start,
 									      map.z_start,
 									      map.scale + 1)),
 				})
-				inv:set_stack ("cartography_table_output", 1, stack)
+				inv:set_stack("cartography_table_output", 1, stack)
 				operation_selected = true
-			elseif addon:get_name () == "mcl_maps:map_empty" then
+			elseif addon:get_name() == "mcl_maps:map_empty" then
 				--- Copy a map
-				formspec = table.concat ({
+				formspec = table.concat({
 					formspec,
 					"image[6.125,0.5;3,3;mcl_cartography_table_map.png]",
 					"image[6.375,0.75;2.5,2.5;", texture, "]",
 					"image[5.125,1.5;3,3;mcl_cartography_table_map.png]",
 					"image[5.375,1.75;2.5,2.5;", texture, "]"
 				})
-				stack:set_count (2)
-				inv:set_stack ("cartography_table_output", 1, stack)
+				stack:set_count(2)
+				inv:set_stack("cartography_table_output", 1, stack)
 				operation_selected = true
 			elseif item_name == "mcl_maps:map"
-					and addon:get_name () == "mcl_panes:pane_natural_flat" then
-				local stack = ItemStack ("mcl_maps:map_locked")
-				stack:get_meta ():set_string ("mcl_maps:map_id", id)
-				tt.reload_itemstack_description (stack)
-				inv:set_stack ("cartography_table_output", 1, stack)
+					and addon:get_name() == "mcl_panes:pane_natural_flat" then
+				local stack = ItemStack("mcl_maps:map_locked")
+				stack:get_meta():set_string("mcl_maps:map_id", id)
+				tt.reload_itemstack_description(stack)
+				inv:set_stack("cartography_table_output", 1, stack)
 				operation_selected = true
 
 				formspec = table.concat({
@@ -131,10 +131,10 @@ local function update_cartography_table(player)
 				.. texture
 				.. "]"
 		end
-		inv:set_stack ("cartography_table_output", 1, ItemStack())
+		inv:set_stack("cartography_table_output", 1, ItemStack())
 	end
 
-	core.show_formspec (player:get_player_name(), formspec_name, formspec)
+	core.show_formspec(player:get_player_name(), formspec_name, formspec)
 end
 
 core.register_on_joinplayer(function(player)
@@ -142,13 +142,13 @@ core.register_on_joinplayer(function(player)
 
 	inv:set_size("cartography_table_input", 2)
 	inv:set_size("cartography_table_output", 1)
-	inv:set_size ("cartography_table_sorter", 1)
-	inv:set_stack ("cartography_table_sorter", 1, ItemStack ())
+	inv:set_size("cartography_table_sorter", 1)
+	inv:set_stack("cartography_table_sorter", 1, ItemStack())
 
 	-- The player might have items remaining in the slots from the previous join; this is likely
 	-- when the server has been shutdown and the server didn't clean up the player inventories.
 	mcl_util.move_player_list(player, "cartography_table_input")
-	inv:set_stack("cartography_table_output", 1, ItemStack ())
+	inv:set_stack("cartography_table_output", 1, ItemStack())
 end)
 
 core.register_on_leaveplayer(function(player)
@@ -245,12 +245,12 @@ core.register_allow_player_inventory_action(function(player, action, inventory, 
 		if inventory_info.to_list == "cartography_table_output" then
 			return 0
 		elseif inventory_info.to_list == "cartography_table_sorter" then
-			local stack = inventory:get_stack (inventory_info.from_list,
+			local stack = inventory:get_stack(inventory_info.from_list,
 							   inventory_info.from_index)
-			local name = stack:get_name ()
-			if core.get_item_group (name, "filled_map") > 0 then
-				local stack1 = inventory:get_stack ("cartography_table_input", 1)
-				if stack1:is_empty () then
+			local name = stack:get_name()
+			if core.get_item_group(name, "filled_map") > 0 then
+				local stack1 = inventory:get_stack("cartography_table_input", 1)
+				if stack1:is_empty() then
 					return 1
 				end
 				return 0
@@ -258,13 +258,13 @@ core.register_allow_player_inventory_action(function(player, action, inventory, 
 				or name == "mcl_maps:map_empty"
 				or name == "mcl_panes:pane_natural_flat" then
 				local stack2
-					= inventory:get_stack ("cartography_table_input", 2)
-				local dst_type = stack2:peek_item ()
-				if stack2:is_empty ()
-					or dst_type:equals (stack:peek_item ()) then
-					local cnt = stack2:get_stack_max ()
-						- stack2:get_count ()
-					return math.max (cnt, 0)
+					= inventory:get_stack("cartography_table_input", 2)
+				local dst_type = stack2:peek_item()
+				if stack2:is_empty()
+					or dst_type:equals(stack:peek_item()) then
+					local cnt = stack2:get_stack_max()
+						- stack2:get_count()
+					return math.max(cnt, 0)
 				end
 				return 0
 			end
@@ -272,7 +272,7 @@ core.register_allow_player_inventory_action(function(player, action, inventory, 
 			local index = inventory_info.to_index
 			local stack = inventory:get_stack(inventory_info.from_list, inventory_info.from_index)
 			if index == 1
-				and core.get_item_group (stack:get_name (),
+				and core.get_item_group(stack:get_name(),
 							 "filled_map") > 0 then
 				return 1
 			end
@@ -317,20 +317,20 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		end
 		if inventory_info.to_list == "cartography_table_sorter" then
 			local info = inventory_info
-			local stack = inventory:get_stack (info.to_list, info.to_index)
+			local stack = inventory:get_stack(info.to_list, info.to_index)
 
-			if core.get_item_group (stack:get_name (), "filled_map") > 0 then
-				inventory:set_stack ("cartography_table_input", 1, stack)
+			if core.get_item_group(stack:get_name(), "filled_map") > 0 then
+				inventory:set_stack("cartography_table_input", 1, stack)
 			else
 				local stack2
-					= inventory:get_stack ("cartography_table_input", 2)
-				stack2:add_item (stack)
-				inventory:set_stack ("cartography_table_input", 2, stack2)
+					= inventory:get_stack("cartography_table_input", 2)
+				stack2:add_item(stack)
+				inventory:set_stack("cartography_table_input", 2, stack2)
 			end
 
 			-- Leftovers should not exist here.
-			inventory:set_stack ("cartography_table_sorter", 1, ItemStack ())
-			update_cartography_table (player)
+			inventory:set_stack("cartography_table_sorter", 1, ItemStack())
+			update_cartography_table(player)
 		end
 	elseif action == "put" then
 		if inventory_info.listname == "cartography_table_input" then

@@ -284,7 +284,7 @@ end
 
 local player_fs_info = {}
 
-local function generate_settings_formspec (player)
+local function generate_settings_formspec(player)
 	local fs_info = player_fs_info[player]
 	local fs = new_stringbuilder()
 	fs.mobile = mcl_player.get_player_setting(player, "mcl_player:mobile_ui", false)

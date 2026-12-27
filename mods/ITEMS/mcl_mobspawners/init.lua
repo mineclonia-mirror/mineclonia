@@ -107,7 +107,7 @@ end
 local posns = {}
 
 for i = 0, 242 do
-	table.insert (posns, i)
+	table.insert(posns, i)
 end
 
 local floor = math.floor
@@ -189,18 +189,18 @@ local function spawn_mobs(pos)
 		return
 	end
 
-	table.shuffle (posns)
+	table.shuffle(posns)
 	local spawned = 0
-	local v1 = vector.new ()
-	for _, posn in ipairs (posns) do
+	local v1 = vector.new()
+	for _, posn in ipairs(posns) do
 		local dx = posn % 9
-		local dy = floor (posn / 9) % 3
-		local dz = floor (posn / 27) % 9
+		local dy = floor(posn / 9) % 3
+		local dz = floor(posn / 27) % 9
 		v1.x = pos.x + dx - 4
 		v1.y = pos.y + dy
 		v1.z = pos.z + dz - 4
 
-		if mcl_mobs.spawn_abnormally (v1, mob, {}, "spawner") then
+		if mcl_mobs.spawn_abnormally(v1, mob, {}, "spawner") then
 			spawned = spawned + 1
 			if spawned == 4 then
 				break
@@ -209,7 +209,7 @@ local function spawn_mobs(pos)
 	end
 
 	-- Spawn attempt done. Next spawn attempt much later
-	timer:start (mcl_util.float_random(10, 39.95))
+	timer:start(mcl_util.float_random(10, 39.95))
 end
 
 -- The mob spawner node.
@@ -291,21 +291,21 @@ core.register_node("mcl_mobspawners:spawner", {
 		mcl_experience.throw_xp(pos, math.random(15, 43))
 	end,
 
-	on_construct = function (pos)
-		local meta = core.get_meta (pos)
-		local mob = meta:get_string ("Mob")
+	on_construct = function(pos)
+		local meta = core.get_meta(pos)
+		local mob = meta:get_string("Mob")
 
 		if mob and mob ~= "" then
 			-- Create doll or replace existing doll
-			local doll = find_doll (pos)
+			local doll = find_doll(pos)
 			if not doll then
-				doll = spawn_doll (pos)
+				doll = spawn_doll(pos)
 			end
-			set_doll_properties (doll, mob)
+			set_doll_properties(doll, mob)
 
 			-- Start spawning very soon
-			local t = core.get_node_timer (pos)
-			t:start (2)
+			local t = core.get_node_timer(pos)
+			t:start(2)
 		end
 	end,
 

@@ -17,7 +17,7 @@ local function resolve_commands(commands, pos)
 	-- No players online: remove all commands containing
 	-- problematic placeholders.
 	if #players == 0 then
-		commands = commands:gsub("[^\r\n]+", function (line)
+		commands = commands:gsub("[^\r\n]+", function(line)
 			line = line:gsub("@@", SUBSTITUTE_CHARACTER)
 			if line:find("@n") then return "" end
 			if line:find("@p") then return "" end

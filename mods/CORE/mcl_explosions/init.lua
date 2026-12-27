@@ -315,7 +315,7 @@ local function trace_explode(pos, strength, raydirs, radius, info, direct, sourc
 		-- Punch End Crystals to make them explode
 		if ent and ent.name == "mcl_end:crystal" then
 			-- Trigger end crystals.
-			ent.object:punch (direct, 1.0, {
+			ent.object:punch(direct, 1.0, {
 				full_punch_interval = 1.0,
 				damage_groups = {fleshy = 1},
 			}, nil, nil)

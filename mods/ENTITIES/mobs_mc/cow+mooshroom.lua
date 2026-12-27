@@ -72,7 +72,7 @@ local cow_def = {
 -- Cow interaction.
 ------------------------------------------------------------------------
 
-function cow_def:on_rightclick (clicker)
+function cow_def:on_rightclick(clicker)
 	if self:follow_holding(clicker) and self:feed_tame(clicker, 4, true, false) then return end
 	if self.child then return end
 
@@ -104,7 +104,7 @@ cow_def.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:cow", cow_def)
+mcl_mobs.register_mob("mobs_mc:cow", cow_def)
 
 ------------------------------------------------------------------------
 -- Mooshroom.
@@ -121,7 +121,7 @@ local mooshroom = table.merge(cow_def, {
 	_sus_ingredient_held = nil,
 })
 
-function mooshroom:on_rightclick (clicker)
+function mooshroom:on_rightclick(clicker)
 	if self:follow_holding(clicker) and self:feed_tame(clicker, 4, true, false) then return end
 	if self.child then return end
 
@@ -194,17 +194,17 @@ function mooshroom:on_rightclick (clicker)
 	end
 end
 
-function mooshroom:_on_lightning_strike ()
+function mooshroom:_on_lightning_strike()
 	if self.base_texture[1] == "mobs_mc_mooshroom_brown.png" then
 		self.base_texture = { "mobs_mc_mooshroom.png", "mobs_mc_mushroom_red.png" }
 	else
 		self.base_texture = { "mobs_mc_mooshroom_brown.png", "mobs_mc_mushroom_brown.png" }
 	end
-	self:set_textures (self.base_texture)
+	self:set_textures(self.base_texture)
 	return true
 end
 
-function mooshroom:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
+function mooshroom:_on_dispense(dropitem, pos, droppos, dropnode, dropdir)
 	if core.get_item_group(dropitem:get_name(), "shears") > 0 then
 		local droppos = vector.offset(pos, 0, 1.4, 0)
 		if self.base_texture[1] == "mobs_mc_mooshroom_brown.png" then
@@ -218,7 +218,7 @@ function mooshroom:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
 	return mcl_mobs.mob_class._on_dispense(self, dropitem, pos, droppos, dropnode, dropdir)
 end
 
-mcl_mobs.register_mob ("mobs_mc:mooshroom", mooshroom)
+mcl_mobs.register_mob("mobs_mc:mooshroom", mooshroom)
 
 ------------------------------------------------------------------------
 -- Cow & Mooshroom spawning.
@@ -232,15 +232,15 @@ mcl_mobs.register_egg("mobs_mc:mooshroom", S("Mooshroom"), "#a00f10", "#b7b7b7",
 -- Modern Cow & Mooshroom spawning.
 ------------------------------------------------------------------------
 
-local cow_spawner = table.merge (mobs_mc.animal_spawner, {
+local cow_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:cow",
 	biomes = mobs_mc.farm_animal_biomes,
 	weight = 12,
 })
 
-mcl_mobs.register_spawner (cow_spawner)
+mcl_mobs.register_spawner(cow_spawner)
 
-local mooshroom_spawner = table.merge (mobs_mc.animal_spawner, {
+local mooshroom_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:mooshroom",
 	biomes = {
 		"MushroomIslands",
@@ -250,12 +250,12 @@ local mooshroom_spawner = table.merge (mobs_mc.animal_spawner, {
 	pack_max = 8,
 })
 
-function mooshroom_spawner:test_supporting_node (node)
-	return core.get_item_group (node.name, "mycelium") > 0
+function mooshroom_spawner:test_supporting_node(node)
+	return core.get_item_group(node.name, "mycelium") > 0
 end
 
-function mooshroom_spawner:describe_supporting_nodes ()
+function mooshroom_spawner:describe_supporting_nodes()
 	return "on mycelium"
 end
 
-mcl_mobs.register_spawner (mooshroom_spawner)
+mcl_mobs.register_spawner(mooshroom_spawner)

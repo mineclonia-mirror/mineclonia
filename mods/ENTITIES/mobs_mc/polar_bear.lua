@@ -82,20 +82,20 @@ local polar_bear = {
 -- Polar bear visuals.
 ------------------------------------------------------------------------
 
-function polar_bear:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function polar_bear:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self._rearing_time = nil
 	return true
 end
 
-function polar_bear:do_custom (dtime, moveresult)
+function polar_bear:do_custom(dtime, moveresult)
 	local t = self._rearing_time
 	if t then
 		local cbox_extend
 		if t >= 0 then
-			t = math.min (0.5, t + dtime)
+			t = math.min(0.5, t + dtime)
 			cbox_extend = t * 1.0 / 0.6
 		else
 			t = t + dtime
@@ -107,7 +107,7 @@ function polar_bear:do_custom (dtime, moveresult)
 
 		local cbox = self.collisionbox
 		cbox[5] = 1.39 + cbox_extend
-		self.object:set_properties ({
+		self.object:set_properties({
 			collisionbox = cbox,
 		})
 
@@ -119,32 +119,32 @@ function polar_bear:do_custom (dtime, moveresult)
 	end
 end
 
-local SIXTY_FIVE_DEG = math.rad (64)
+local SIXTY_FIVE_DEG = math.rad(64)
 
 --- XXX: creating additional bone overrides prevents bone override
 --- interpolation from functioning.
 
-function polar_bear:check_head_swivel (attach_pos, dtime, clear)
+function polar_bear:check_head_swivel(attach_pos, dtime, clear)
 	if self._rearing_time
 		and self._rearing_time < 0.3 then
 		return
 	end
-	mob_class.check_head_swivel (self, attach_pos, dtime, clear)
+	mob_class.check_head_swivel(self, attach_pos, dtime, clear)
 end
 
-function polar_bear:rear_up ()
+function polar_bear:rear_up()
 	if self._rearing_time and self._rearing_time > 0 then
 		return nil
 	end
-	self:set_animation ("stand")
-	self.object:set_bone_override ("body.back", {
+	self:set_animation("stand")
+	self.object:set_bone_override("body.back", {
 	       rotation = {
-		       vec = vector.new (-SIXTY_FIVE_DEG, 0, 0),
+		       vec = vector.new(-SIXTY_FIVE_DEG, 0, 0),
 		       interpolation = 0.3,
 		       absolute = true,
 	       },
 	       position = {
-		       vec = vector.new (0, 0, 0.3),
+		       vec = vector.new(0, 0, 0.3),
 		       interpolation = 0.3,
 		       absolute = true,
 	       }
@@ -153,18 +153,18 @@ function polar_bear:rear_up ()
 	self._head_pitch_offset = SIXTY_FIVE_DEG
 end
 
-function polar_bear:rear_down ()
+function polar_bear:rear_down()
 	if not self._rearing_time or self._rearing_time < 0 then
 		return
 	end
-	self.object:set_bone_override ("body.back", {
+	self.object:set_bone_override("body.back", {
 	       rotation = {
-		       vec = vector.zero (),
+		       vec = vector.zero(),
 		       interpolation = 0.3,
 		       absolute = true,
 	       },
 	       position = {
-		       vec = vector.zero (),
+		       vec = vector.zero(),
 		       interpolation = 0.3,
 		       absolute = true,
 	       }
@@ -173,25 +173,25 @@ function polar_bear:rear_down ()
 	self._head_pitch_offset = 0
 end
 
-function polar_bear:attack_end ()
-	mob_class.attack_end (self)
-	self:rear_down ()
+function polar_bear:attack_end()
+	mob_class.attack_end(self)
+	self:rear_down()
 end
 
-function polar_bear:pre_melee_attack (distance, delay, line_of_sight)
-	local ok = mob_class.pre_melee_attack (self, distance, delay,
+function polar_bear:pre_melee_attack(distance, delay, line_of_sight)
+	local ok = mob_class.pre_melee_attack(self, distance, delay,
 					line_of_sight)
 	if ok then
-		self:rear_down ()
+		self:rear_down()
 		return true
 	end
 
 	local cbox = self.collisionbox
 	if distance < cbox[4] - cbox[1] + 3.0
 		and line_of_sight and delay < 0.5 then
-		self:rear_up ()
+		self:rear_up()
 	else
-		self:rear_down ()
+		self:rear_down()
 	end
 	return false
 end
@@ -200,14 +200,14 @@ end
 -- Polar bear AI.
 ------------------------------------------------------------------------
 
-local function is_child_nearby (self, self_pos, _, _)
+local function is_child_nearby(self, self_pos, _, _)
 	if self._child_nearby == nil then
-		local aa = vector.offset (self_pos, -8, -4, -8)
-		local bb = vector.offset (self_pos, 8, 4, 8)
+		local aa = vector.offset(self_pos, -8, -4, -8)
+		local bb = vector.offset(self_pos, 8, 4, 8)
 		self._child_nearby = false
 
-		for object in core.objects_in_area (aa, bb) do
-			local entity = object:get_luaentity ()
+		for object in core.objects_in_area(aa, bb) do
+			local entity = object:get_luaentity()
 			if entity and entity.name == self.name
 				and entity.child then
 				self._child_nearby = true
@@ -217,26 +217,26 @@ local function is_child_nearby (self, self_pos, _, _)
 	return self._child_nearby
 end
 
-function polar_bear:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function polar_bear:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	self._child_nearby = nil
 	self.runaway = self.child
 end
 
-function polar_bear:is_frightened ()
+function polar_bear:is_frightened()
 	if self.child
 		and self.runaway_timer
 		and self.runaway_timer > 0 then
 		return true
 	end
-	return mcl_burning.is_burning (self.object)
+	return mcl_burning.is_burning(self.object)
 end
 
-function polar_bear:check_attack (self_pos, dtime)
+function polar_bear:check_attack(self_pos, dtime)
 	if self.child then
 		return false
 	end
-	return mob_class.check_attack (self, self_pos, dtime)
+	return mob_class.check_attack(self, self_pos, dtime)
 end
 
 polar_bear.ai_functions = {
@@ -246,7 +246,7 @@ polar_bear.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function child_to_adult_p (self, self_pos, obj, entity)
+local function child_to_adult_p(self, self_pos, obj, entity)
 	return self.child
 		and entity
 		and entity.name == self.name
@@ -254,12 +254,12 @@ local function child_to_adult_p (self, self_pos, obj, entity)
 end
 
 polar_bear._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, true, child_to_adult_p),
-	mcl_mobs.build_nearest_target_rule ("player", is_child_nearby, nil, nil, nil),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_retaliation_target_rule(nil, true, child_to_adult_p),
+	mcl_mobs.build_nearest_target_rule("player", is_child_nearby, nil, nil, nil),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:polar_bear", polar_bear)
+mcl_mobs.register_mob("mobs_mc:polar_bear", polar_bear)
 
 ------------------------------------------------------------------------
 -- Polar bear spawning.
@@ -275,7 +275,7 @@ mcl_mobs.register_egg("mobs_mc:polar_bear", S("Polar Bear"), "#f2f2f2", "#959590
 local default_spawner = mcl_mobs.default_spawner
 local animal_spawner = mobs_mc.animal_spawner
 
-local polar_bear_spawner = table.merge (animal_spawner, {
+local polar_bear_spawner = table.merge(animal_spawner, {
 	name = "mobs_mc:polar_bear",
 	biomes = {
 		"DeepFrozenOcean",
@@ -292,30 +292,30 @@ local polar_bear_spawner = table.merge (animal_spawner, {
 	weight = 1,
 })
 
-function polar_bear_spawner:spawn (spawn_pos, idx, sdata, pack_size)
+function polar_bear_spawner:spawn(spawn_pos, idx, sdata, pack_size)
 	if idx == 2 then
 		sdata = {
 			child = true,
 			can_ride_boat = true,
 		}
 	end
-	return default_spawner.spawn (self, spawn_pos, idx, sdata, pack_size)
+	return default_spawner.spawn(self, spawn_pos, idx, sdata, pack_size)
 end
 
-function polar_bear_spawner:test_supporting_node (node)
-	return core.get_item_group (node.name, "grass_block") > 0
+function polar_bear_spawner:test_supporting_node(node)
+	return core.get_item_group(node.name, "grass_block") > 0
 		or node.name == "mcl_core:snowblock"
 end
 
-function polar_bear_spawner:describe_supporting_nodes ()
-	return S ("on grass or snow blocks")
+function polar_bear_spawner:describe_supporting_nodes()
+	return S("on grass or snow blocks")
 end
 
-function polar_bear_spawner:describe_criteria (tbl, omit_group_details)
-	animal_spawner.describe_criteria (self, tbl, omit_group_details)
+function polar_bear_spawner:describe_criteria(tbl, omit_group_details)
+	animal_spawner.describe_criteria(self, tbl, omit_group_details)
 	if not omit_group_details then
-		table.insert (tbl, S ("The second polar bear in a group will always be spawned as a cub."))
+		table.insert(tbl, S("The second polar bear in a group will always be spawned as a cub."))
 	end
 end
 
-mcl_mobs.register_spawner (polar_bear_spawner)
+mcl_mobs.register_spawner(polar_bear_spawner)

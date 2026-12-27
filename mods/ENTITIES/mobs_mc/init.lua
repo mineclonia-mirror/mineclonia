@@ -77,6 +77,6 @@ local files = {
 	"zombiepig.lua",
 	"piglin.lua",
 }
-for _, file in pairs (files) do
-	dofile (path .. "/" .. file)
+for _, file in pairs(files) do
+	dofile(path .. "/" .. file)
 end

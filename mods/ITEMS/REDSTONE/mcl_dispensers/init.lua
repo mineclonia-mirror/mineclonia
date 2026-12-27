@@ -318,7 +318,7 @@ do
 			setup_dispenser(pos)
 			orientate(pos, placer, "dispenser")
 		end,
-		on_construct = function (pos)
+		on_construct = function(pos)
 			setup_dispenser(pos)
 		end
 	}))
@@ -326,7 +326,7 @@ do
 	core.register_node("mcl_dispensers:dispenser_down", table.merge(dispenserdef, {
 		description = S("Dispenser"),
 		after_place_node = setup_dispenser,
-		on_construct = function (pos)
+		on_construct = function(pos)
 			setup_dispenser(pos)
 		end,
 		tiles = {
@@ -341,7 +341,7 @@ do
 	core.register_node("mcl_dispensers:dispenser_up", table.merge(dispenserdef, {
 		description = S("Dispenser"),
 		after_place_node = setup_dispenser,
-		on_construct = function (pos)
+		on_construct = function(pos)
 			setup_dispenser(pos)
 		end,
 		tiles = {

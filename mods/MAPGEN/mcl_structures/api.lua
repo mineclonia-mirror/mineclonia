@@ -76,7 +76,7 @@ end
 
 local is_structure_constructor = false
 
-function mcl_structures.is_structure_constructor ()
+function mcl_structures.is_structure_constructor()
 	return is_structure_constructor
 end
 
@@ -164,10 +164,10 @@ function mcl_structures.spawn_mobs(mob, spawnon, p1 ,p2 ,_ ,n , water)
 		if not mcl_vars.only_peaceful_mobs and i <= n then
 			local pos = vector.offset(node,0,1,0)
 			if pos then
-				local sdata = core.serialize ({_structure_generation_spawn = true,})
+				local sdata = core.serialize({_structure_generation_spawn = true,})
 				local obj = core.add_entity(vector.offset(pos,0,-0.5,0),mob, sdata)
 				if obj then
-					local entity = obj:get_luaentity ()
+					local entity = obj:get_luaentity()
 					entity.persistent = true
 				end
 			end
@@ -317,7 +317,7 @@ function mcl_structures.register_structure_spawn(def)
 					return
 				end
 			end
-			mcl_mobs.spawn_abnormally (p, def.name, {
+			mcl_mobs.spawn_abnormally(p, def.name, {
 				_structure_spawn = 1,
 			}, "structure")
 		end,

@@ -64,24 +64,24 @@ local airborne_gwp_edges = "local function airborne_gwp_edges (self, context, no
 \tlocal n = 0\
 \tlocal v = airborne_gwp_edges_scratch\n\n"
 
-for i, direction in ipairs (gwp_airborne_directions) do
+for i, direction in ipairs(gwp_airborne_directions) do
 	airborne_gwp_edges = airborne_gwp_edges
-		.. string.format ("\tv.x = node.x + %d\n\tv.y = node.y + %d\n\tv.z = node.z + %d\n",
+		.. string.format("\tv.x = node.x + %d\n\tv.y = node.y + %d\n\tv.z = node.z + %d\n",
 				  direction[1], direction[2], direction[3])
-		.. string.format ("\tlocal e%d = airborne_gwp_edges_1 (self, context, v)\n",
+		.. string.format("\tlocal e%d = airborne_gwp_edges_1 (self, context, v)\n",
 				  i)
 	airborne_gwp_edges = airborne_gwp_edges
-		.. string.format ("\tif e%d", i)
+		.. string.format("\tif e%d", i)
 	for i = 4, #direction do
 		airborne_gwp_edges = airborne_gwp_edges
 			.. "\n\t\tand "
-			.. string.format ("e%d", direction[i])
+			.. string.format("e%d", direction[i])
 	end
 	airborne_gwp_edges = airborne_gwp_edges
 		.. " then\n"
-		.. string.format ("\t\tn = n + 1; results[n] = e%d\n", i)
+		.. string.format("\t\tn = n + 1; results[n] = e%d\n", i)
 		.. "\tend\n"
 end
 
 airborne_gwp_edges = airborne_gwp_edges .. "\tresults[n + 1] = nil\n\treturn results\nend\n"
-print (airborne_gwp_edges)
+print(airborne_gwp_edges)

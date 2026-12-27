@@ -247,9 +247,9 @@ mcl_potions.register_effect({
 	on_hit_timer = function(object)
 		local entity = object:get_luaentity()
 		if object:is_player() then
-			mcl_damage.heal_player (object, 1)
+			mcl_damage.heal_player(object, 1)
 		elseif entity and entity.is_mob then
-			entity:heal_mob (1)
+			entity:heal_mob(1)
 		end
 	end,
 	particle_color = "#CD5CAB",
@@ -310,12 +310,12 @@ mcl_potions.register_effect({
 			hb.hide_hudbar(object, "breath")
 			if object:get_breath() < 10 then object:set_breath(10) end
 		else
-			local entity = object:get_luaentity ()
+			local entity = object:get_luaentity()
 			if entity and entity.is_mob then
 			-- This should apply to waterborne creatures
 			-- also:
 			-- https://minecraft.wiki/w/Water_Breathing.
-			entity:reset_breath ()
+			entity:reset_breath()
 			end
 		end
 	end,
@@ -327,35 +327,35 @@ local function add_physics_factor(object, player_name, mob_field, id, factor, mo
 	-- mob_field2 and 3 are for cases where two or more mob properties
 	-- must be adjusted, such as walk_velocity and run_velocity and
 	-- their ilk.
-	if object:is_player () then
-		playerphysics.add_physics_factor (object, player_name,
+	if object:is_player() then
+		playerphysics.add_physics_factor(object, player_name,
 						  id, factor)
 	else
-		local entity = object:get_luaentity ()
+		local entity = object:get_luaentity()
 		if entity and entity.is_mob then
-			entity:add_physics_factor (mob_field, id, factor)
+			entity:add_physics_factor(mob_field, id, factor)
 			if mob_field2 then
-				entity:add_physics_factor (mob_field2, id, factor)
+				entity:add_physics_factor(mob_field2, id, factor)
 				if mob_field3 then
-					entity:add_physics_factor (mob_field3, id, factor)
+					entity:add_physics_factor(mob_field3, id, factor)
 				end
 			end
 		end
 	end
 end
 
-local function remove_physics_factor (object, player_name, mob_field,
+local function remove_physics_factor(object, player_name, mob_field,
 					  id, mob_field2, mob_field3)
-	if object:is_player () then
-		playerphysics.remove_physics_factor (object, player_name, id)
+	if object:is_player() then
+		playerphysics.remove_physics_factor(object, player_name, id)
 	else
-		local entity = object:get_luaentity ()
+		local entity = object:get_luaentity()
 		if entity and entity.is_mob then
-			entity:remove_physics_factor (mob_field, id)
+			entity:remove_physics_factor(mob_field, id)
 			if mob_field2 then
-				entity:remove_physics_factor (mob_field2, id)
+				entity:remove_physics_factor(mob_field2, id)
 				if mob_field3 then
-					entity:remove_physics_factor (mob_field3, id)
+					entity:remove_physics_factor(mob_field3, id)
 				end
 			end
 		end
@@ -373,15 +373,15 @@ mcl_potions.register_effect({
 		-- TODO: apply this only to swimming for mobs.
 		if node and core.registered_nodes[node.name]
 			and core.get_item_group(node.name, "liquid") ~= 0 then
-			add_physics_factor (object, "speed", "movement_speed",
+			add_physics_factor(object, "speed", "movement_speed",
 					"mcl_potions:dolphin", 1.6)
 		else
-			remove_physics_factor (object, "speed", "movement_speed",
+			remove_physics_factor(object, "speed", "movement_speed",
 					   "mcl_potions:dolphin")
 		end
 	end,
 	on_end = function(object)
-			remove_physics_factor (object, "speed", "movement_speed",
+			remove_physics_factor(object, "speed", "movement_speed",
 					   "mcl_potions:dolphin")
 	end,
 	particle_color = "#88A3BE",
@@ -390,7 +390,7 @@ mcl_potions.register_effect({
 	hit_timer_step = 1,
 })
 
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:dolphin")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:dolphin")
 
 mcl_potions.register_effect({
 	name = "leaping",
@@ -400,33 +400,33 @@ mcl_potions.register_effect({
 		return S("-@1% jumping power", math.floor(-factor*100))
 	end,
 	on_start = function(object, factor)
-		add_physics_factor (object, "jump", "jump_height",
+		add_physics_factor(object, "jump", "jump_height",
 				"mcl_potions:leaping", 1 + factor)
-		if not object:is_player () then
-			local entity = object:get_luaentity ()
+		if not object:is_player() then
+			local entity = object:get_luaentity()
 			if entity and entity.is_mob then
-				entity:add_physics_factor ("_safe_fall_distance",
+				entity:add_physics_factor("_safe_fall_distance",
 							   "mcl_potions:leaping_fall_distance",
 							   2.0 * factor, "add")
 			end
 			return
 		end
-		mcl_serverplayer.add_physics_factor (object, "safe_fall_distance",
+		mcl_serverplayer.add_physics_factor(object, "safe_fall_distance",
 				"mcl_potions:leaping_fall_distance", 2.0 * factor,
 				"add")
 	end,
 	on_end = function(object)
-		remove_physics_factor (object, "jump", "jump_height",
+		remove_physics_factor(object, "jump", "jump_height",
 				   "mcl_potions:leaping")
-		if not object:is_player () then
-			local entity = object:get_luaentity ()
+		if not object:is_player() then
+			local entity = object:get_luaentity()
 			if entity and entity.is_mob then
-				entity:remove_physics_factor ("_safe_fall_distance",
+				entity:remove_physics_factor("_safe_fall_distance",
 							      "mcl_potions:leaping_fall_distance")
 			end
 			return
 		end
-		mcl_serverplayer.remove_physics_factor (object, "safe_fall_distance",
+		mcl_serverplayer.remove_physics_factor(object, "safe_fall_distance",
 				"mcl_potions:leaping_fall_distance")
 	end,
 	particle_color = "#FDFF84",
@@ -435,8 +435,8 @@ mcl_potions.register_effect({
 	lvl2_factor = 1,
 })
 
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:leaping")
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:leaping_fall_distance")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:leaping")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:leaping_fall_distance")
 
 mcl_potions.register_effect({
 	name = "slow_falling",
@@ -445,12 +445,12 @@ mcl_potions.register_effect({
 		return S("decreases gravity effects")
 	end,
 	on_start = function(object)
-		add_physics_factor (object, "gravity", "fall_speed",
+		add_physics_factor(object, "gravity", "fall_speed",
 				"mcl_potions:slow_falling", 0.5)
 	end,
 	on_step = function(_, object)
-		if object:is_player ()
-			and mcl_serverplayer.is_csm_capable (object) then
+		if object:is_player()
+			and mcl_serverplayer.is_csm_capable(object) then
 			return
 		end
 		local vel = object:get_velocity()
@@ -462,13 +462,13 @@ mcl_potions.register_effect({
 		end
 	end,
 	on_end = function(object)
-		remove_physics_factor (object, "gravity", "fall_speed",
+		remove_physics_factor(object, "gravity", "fall_speed",
 				   "mcl_potions:slow_falling")
 	end,
 	particle_color = "#F3CFB9",
 })
 
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:slow_falling")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:slow_falling")
 
 mcl_player.register_player_setting("mcl_potions:fov_effect_strength", {
         type = "slider",
@@ -500,12 +500,12 @@ mcl_potions.register_effect({
 		if object:is_player() then
 			playerphysics.add_physics_factor(object, "fov", "mcl_potions:swiftness", speed_to_fov_factor(object, 1 + factor))
 		end
-		add_physics_factor (object, "speed", "movement_speed",
+		add_physics_factor(object, "speed", "movement_speed",
 				"mcl_potions:swiftness", 1 + factor)
-		if not object:is_player () then
+		if not object:is_player() then
 			return
 		end
-		mcl_serverplayer.add_physics_factor (object, "movement_speed",
+		mcl_serverplayer.add_physics_factor(object, "movement_speed",
 				"mcl_potions:swiftness", factor,
 				"add_multiplied_total")
 	end,
@@ -513,12 +513,12 @@ mcl_potions.register_effect({
 		if object:is_player() then
 			playerphysics.remove_physics_factor(object, "fov", "mcl_potions:swiftness")
 		end
-		remove_physics_factor (object, "speed", "movement_speed",
+		remove_physics_factor(object, "speed", "movement_speed",
 				   "mcl_potions:swiftness")
-		if not object:is_player () then
+		if not object:is_player() then
 			return
 		end
-		mcl_serverplayer.remove_physics_factor (object, "movement_speed",
+		mcl_serverplayer.remove_physics_factor(object, "movement_speed",
 				"mcl_potions:swiftness")
 	end,
 	particle_color = "#33EBFF",
@@ -527,7 +527,7 @@ mcl_potions.register_effect({
 	lvl2_factor = 0.4,
 })
 
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:swiftness")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:swiftness")
 
 mcl_potions.register_effect({
 	name = "slowness",
@@ -540,12 +540,12 @@ mcl_potions.register_effect({
 		if object:is_player() then
 			playerphysics.add_physics_factor(object, "fov", "mcl_potions:slowness", speed_to_fov_factor(object, 1 - factor))
 		end
-		add_physics_factor (object, "speed", "movement_speed",
+		add_physics_factor(object, "speed", "movement_speed",
 				"mcl_potions:slowness", 1 - factor)
-		if not object:is_player () then
+		if not object:is_player() then
 			return
 		end
-		mcl_serverplayer.add_physics_factor (object, "movement_speed",
+		mcl_serverplayer.add_physics_factor(object, "movement_speed",
 					     "mcl_potions:slowness", -factor,
 					     "add_multiplied_total")
 	end,
@@ -553,12 +553,12 @@ mcl_potions.register_effect({
 		if object:is_player() then
 			playerphysics.remove_physics_factor(object, "fov", "mcl_potions:slowness")
 		end
-		remove_physics_factor (object, "speed", "movement_speed",
+		remove_physics_factor(object, "speed", "movement_speed",
 				   "mcl_potions:slowness")
-		if not object:is_player () then
+		if not object:is_player() then
 			return
 		end
-		mcl_serverplayer.remove_physics_factor (object, "movement_speed",
+		mcl_serverplayer.remove_physics_factor(object, "movement_speed",
 				"mcl_potions:slowness")
 	end,
 	particle_color = "#8BAFE0",
@@ -573,25 +573,25 @@ mcl_potions.register_effect({
 	get_tt = function(factor)
 		return S("moves body upwards at @1 nodes/s", factor)
 	end,
-	on_step = function (_, object, factor)
-		if object:is_player () and mcl_serverplayer.is_csm_capable (object) then
+	on_step = function(_, object, factor)
+		if object:is_player() and mcl_serverplayer.is_csm_capable(object) then
 			return
 		end
-		local entity = object:get_luaentity ()
+		local entity = object:get_luaentity()
 		if not entity or not entity._levitation_immune then
-			local v = object:get_velocity ()
+			local v = object:get_velocity()
 			if v and v.y < factor then
-				object:add_velocity (vector.new (0, factor - v.y, 0))
+				object:add_velocity(vector.new(0, factor - v.y, 0))
 			end
 		end
 	end,
-	on_start = function (object, factor)
-		local entity = object:get_luaentity ()
+	on_start = function(object, factor)
+		local entity = object:get_luaentity()
 		if not entity or not entity._levitation_immune then
 			local v = object:get_velocity()
 			if v then
 				add_physics_factor(object, "gravity", "fall_speed", "mcl_potions:levitation", 0)
-				if object:is_player () and mcl_serverplayer.is_csm_capable (object) then
+				if object:is_player() and mcl_serverplayer.is_csm_capable(object) then
 					return
 				end
 				object:set_acceleration(vector.zero())
@@ -599,7 +599,7 @@ mcl_potions.register_effect({
 			end
 		end
 	end,
-	on_end = function (object)
+	on_end = function(object)
 		remove_physics_factor(object, "gravity", "fall_speed", "mcl_potions:levitation")
 	end,
 	particle_color = "#CEFFFF",
@@ -608,7 +608,7 @@ mcl_potions.register_effect({
 	lvl2_factor = 1.8,
 })
 
-mcl_mobs.make_physics_factor_persistent ("mcl_potions:levitation")
+mcl_mobs.make_physics_factor_persistent("mcl_potions:levitation")
 
 mcl_potions.register_effect({
 	name = "night_vision",
@@ -617,25 +617,25 @@ mcl_potions.register_effect({
 		return S("improved vision during the night")
 	end,
 	on_start = function(object)
-		if object:is_player () then
+		if object:is_player() then
 			object:get_meta():set_int("night_vision", 1)
 			mcl_weather.skycolor.update_sky_color({object})
 		end
 	end,
 	on_load = function(object)
-		if object:is_player () then
+		if object:is_player() then
 			object:get_meta():set_int("night_vision", 1)
 			mcl_weather.skycolor.update_sky_color({object})
 		end
 	end,
 	on_step = function(_, object)
-		if object:is_player ()
-			and not mcl_serverplayer.is_csm_at_least (object, 2) then
+		if object:is_player()
+			and not mcl_serverplayer.is_csm_at_least(object, 2) then
 			mcl_weather.skycolor.update_sky_color({object})
 		end
 	end,
 	on_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		local meta = object:get_meta()
 		meta:set_int("night_vision", 0)
 		mcl_weather.skycolor.update_sky_color({object})
@@ -652,7 +652,7 @@ mcl_potions.register_effect({
 		return S("surrounded by darkness").."\n"..S("not seeing anything beyond @1 nodes", factor)
 	end,
 	on_start = function(object, factor)
-		if object:is_player () then
+		if object:is_player() then
 		object:get_meta():set_int("darkness", 1)
 		mcl_weather.skycolor.update_sky_color({object})
 		object:set_sky({fog = {
@@ -662,7 +662,7 @@ mcl_potions.register_effect({
 		end
 	end,
 	on_step = function(dtime, object)
-		if object:is_player () then
+		if object:is_player() then
 		if object:get_meta():get_int("night_vision") ~= 1 then
 			local flash = EF.darkness[object].flash
 			if flash < 0.2 then EF.darkness[object].flashdir = true
@@ -681,7 +681,7 @@ mcl_potions.register_effect({
 		end
 	end,
 	on_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		object:get_meta():set_int("darkness", 0)
 		mcl_weather.skycolor.update_sky_color({object})
 		object:set_sky({fog = {
@@ -769,13 +769,13 @@ mcl_potions.register_effect({
 		return S("HP increased by @1", factor)
 	end,
 	on_start = function(object, factor)
-		if object:is_player () then
+		if object:is_player() then
 		-- TODO can mob "physics" overrides also affect hp?
 		object:set_properties({hp_max = core.PLAYER_MAX_HP_DEFAULT+factor})
 		end
 	end,
 	on_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		object:set_properties({hp_max = core.PLAYER_MAX_HP_DEFAULT})
 		end
 	end,
@@ -795,7 +795,7 @@ mcl_potions.register_effect({
 		hb.change_hudbar(object, "absorption", factor, (math.floor(factor/20-0.05)+1)*20)
 		EF.absorption[object].absorb = factor
 	end,
-	on_reject = function (object, factor)
+	on_reject = function(object, factor)
 		-- Remaining absorption health might fall short of what
 		-- this level provides, despite the currently active
 		-- effect being nominally superior.
@@ -953,7 +953,7 @@ mcl_potions.register_effect({
 		return S("impaired sight")
 	end,
 	on_start = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		EF.blindness[object].vignette = object:hud_add({
 			type = "image",
 			position = {x = 0.5, y = 0.5},
@@ -964,7 +964,7 @@ mcl_potions.register_effect({
 		end
 	end,
 	on_load = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		EF.blindness[object].vignette = object:hud_add({
 			type = "image",
 			position = {x = 0.5, y = 0.5},
@@ -975,7 +975,7 @@ mcl_potions.register_effect({
 		end
 	end,
 	on_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		if not EF.blindness[object] then return end
 		object:hud_remove(EF.blindness[object].vignette)
 		end
@@ -994,22 +994,22 @@ mcl_potions.register_effect({
 		return S("exhausts by @1 per second", factor)
 	end,
 	on_start = function(object)
-		if object:is_player () and mcl_hunger.active then
+		if object:is_player() and mcl_hunger.active then
 			hb.change_hudbar(object, "hunger", nil, nil, "mcl_hunger_icon_foodpoison.png", nil, "mcl_hunger_bar_foodpoison.png")
 		end
 	end,
 	on_load = function(object) -- TODO refactor and add hunger bar modifier API
-		if object:is_player () and mcl_hunger.active then
+		if object:is_player() and mcl_hunger.active then
 			hb.change_hudbar(object, "hunger", nil, nil, "mcl_hunger_icon_foodpoison.png", nil, "mcl_hunger_bar_foodpoison.png")
 		end
 	end,
 	on_step = function(dtime, object, factor)
-		if object:is_player () and mcl_hunger.active then
+		if object:is_player() and mcl_hunger.active then
 			mcl_hunger.exhaust(object:get_player_name(), dtime*factor)
 		end
 	end,
 	on_end = function(object)
-		if object:is_player () and mcl_hunger.active then
+		if object:is_player() and mcl_hunger.active then
 			hb.change_hudbar(object, "hunger", nil, nil, "hbhunger_icon.png", nil, "hbhunger_bar.png")
 		end
 	end,
@@ -1058,7 +1058,7 @@ mcl_potions.register_effect({
 		return S("saturates by @1 per second", factor)
 	end,
 	on_step = function(dtime, object, factor)
-		if object:is_player () then
+		if object:is_player() then
 		mcl_hunger.set_hunger(object, math.min(mcl_hunger.get_hunger(object)+dtime*factor, 20))
 		mcl_hunger.saturate(object:get_player_name(), dtime*factor)
 		end
@@ -1075,10 +1075,10 @@ mcl_potions.LONGEST_PUNCH_INTERVAL = LONGEST_PUNCH_INTERVAL
 
 function mcl_potions.apply_haste_fatigue(toolcaps, h_fac, f_fac)
 	local interval = toolcaps.full_punch_interval
-	local h_level = registered_effects.haste.factor_to_level (h_fac)
-	local f_level = registered_effects.fatigue.factor_to_level (f_fac)
+	local h_level = registered_effects.haste.factor_to_level(h_fac)
+	local f_level = registered_effects.fatigue.factor_to_level(f_fac)
 	interval = interval * (1.0 + 0.1 * (-h_level + f_level))
-	toolcaps.full_punch_interval = math.min (interval, LONGEST_PUNCH_INTERVAL)
+	toolcaps.full_punch_interval = math.min(interval, LONGEST_PUNCH_INTERVAL)
 	for _, group in pairs(toolcaps.groupcaps) do
 		local t = group.times
 		for i=1, #t do
@@ -1102,7 +1102,7 @@ function mcl_potions.hf_update_internal(hand, object)
 	local h_fac = mcl_potions.get_total_haste(object)
 	local f_fac = mcl_potions.get_total_fatigue(object)
 	-- Reset the capabilities of the hand to its default.
-	meta:set_tool_capabilities ()
+	meta:set_tool_capabilities()
 	local toolcaps = hand:get_tool_capabilities()
 	meta:set_tool_capabilities(mcl_potions.apply_haste_fatigue(toolcaps, h_fac, f_fac))
 	return hand
@@ -1121,13 +1121,13 @@ mcl_potions.register_effect({
 	get_tt = function(factor)
 		return S("+@1% mining and attack speed", math.floor(factor*100))
 	end,
-	on_start = function (object)
-		if object:is_player () then
-		mcl_potions.update_haste_and_fatigue (object)
+	on_start = function(object)
+		if object:is_player() then
+		mcl_potions.update_haste_and_fatigue(object)
 		end
 	end,
 	after_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		haste_fatigue_hand_update(object)
 		mcl_potions._reset_haste_fatigue_item_meta(object)
 		end
@@ -1145,13 +1145,13 @@ mcl_potions.register_effect({
 	get_tt = function(factor)
 		return S("-@1% mining and attack speed", math.floor((1-factor)*100))
 	end,
-	on_start = function (object)
-		if object:is_player () then
-		mcl_potions.update_haste_and_fatigue (object)
+	on_start = function(object)
+		if object:is_player() then
+		mcl_potions.update_haste_and_fatigue(object)
 		end
 	end,
 	after_end = function(object)
-		if object:is_player () then
+		if object:is_player() then
 		haste_fatigue_hand_update(object)
 		mcl_potions._reset_haste_fatigue_item_meta(object)
 		end
@@ -1169,9 +1169,9 @@ mcl_potions.register_effect({
 	get_tt = function(factor)
 		return S("+@1% mining and attack speed in water").."\n"..S("limitless breathing under water", math.floor(factor*100))
 	end,
-	on_start = function (object)
-		if object:is_player () then
-		mcl_potions.update_haste_and_fatigue (object)
+	on_start = function(object)
+		if object:is_player() then
+		mcl_potions.update_haste_and_fatigue(object)
 		end
 	end,
 	on_step = function(_, object)
@@ -1500,7 +1500,7 @@ local function potions_init_icons(player)
 	-- Health HUD bars should be concealed when damage is
 	-- disabled.
 	if enable_damage then
-		hb.init_hudbar (player, "absorption")
+		hb.init_hudbar(player, "absorption")
 	end
 end
 
@@ -1601,7 +1601,7 @@ core.register_globalstep(function(dtime)
 
 		if not vals.no_particles and not vals.spawner then
 			vals.spawner
-			= add_spawner (object, effect.particle_color)
+			= add_spawner(object, effect.particle_color)
 		end
 
 		if effect.on_step then effect.on_step(dtime, object, vals.factor, vals.dur) end
@@ -1618,7 +1618,7 @@ core.register_globalstep(function(dtime)
 
 		if not object or not EF[name][object] or EF[name][object].timer >= vals.dur or not object:get_pos() then
 			if vals.spawner then
-			core.delete_particlespawner (vals.spawner)
+			core.delete_particlespawner(vals.spawner)
 			end
 			if effect.on_end then effect.on_end(object) end
 			EF[name][object] = nil
@@ -1639,7 +1639,7 @@ core.register_globalstep(function(dtime)
 				ent._mcl_potions["_EF_"..name] = nil
 			end
 			end
-			mcl_serverplayer.remove_status_effect (object, name)
+			mcl_serverplayer.remove_status_effect(object, name)
 		elseif object:is_player() then
 			local hud_id = icon_ids[object:get_player_name()][vals.hud_index].timestamp
 			if vals.dur == math.huge then
@@ -1712,15 +1712,15 @@ function mcl_potions._reset_effects(object, set_hud)
 	for name, effect in pairs(registered_effects) do
 		local val = EF[name][object]
 		if val and effect.on_end then
-			effect.on_end (object)
+			effect.on_end(object)
 		end
 		if val and val.spawner then
-		core.delete_particlespawner (val.spawner)
+		core.delete_particlespawner(val.spawner)
 		end
 		if effect.after_end then table.insert(removed_effects, effect.after_end) end
-		mcl_serverplayer.remove_status_effect (object, name)
+		mcl_serverplayer.remove_status_effect(object, name)
 	end
-	for _, tbl in pairs (item_speed_effects) do
+	for _, tbl in pairs(item_speed_effects) do
 		tbl[object] = nil
 	end
 
@@ -1734,7 +1734,7 @@ function mcl_potions._reset_effects(object, set_hud)
 		potions_set_hud(object)
 	end
 
-	local ent = object:get_luaentity ()
+	local ent = object:get_luaentity()
 	if ent then
 		ent._mcl_potions = {}
 	end
@@ -1842,16 +1842,16 @@ function mcl_potions._load_player_effects(player)
 	end
 end
 
-function mcl_potions.send_effects_to_client (player)
-	for effect, list in pairs (EF) do
+function mcl_potions.send_effects_to_client(player)
+	for effect, list in pairs(EF) do
 		if list[player] then
 			local def = registered_effects[effect]
 			local level = 1
 
 			if def.uses_level then
-				level = def.factor_to_level (list[player].factor)
+				level = def.factor_to_level(list[player].factor)
 			end
-			mcl_serverplayer.send_register_status_effect (player, {
+			mcl_serverplayer.send_register_status_effect(player, {
 				name = effect,
 				factor = list[player].factor or 0,
 				level = level,
@@ -1876,10 +1876,10 @@ function mcl_potions._load_entity_effects(entity)
 			if effect.on_load then
 				effect.on_load(object, EF[name][object].factor)
 			end
-			mcl_serverplayer.add_status_effect (object, {
+			mcl_serverplayer.add_status_effect(object, {
 				name = name,
 				factor = EF[name][object].factor or 0,
-				level = mcl_potions.get_effect_level (object, name),
+				level = mcl_potions.get_effect_level(object, name),
 			})
 		end
 	end
@@ -1943,16 +1943,16 @@ function mcl_potions.clear_effect(object, effectname)
 	if effect then
 		if def.on_end then def.on_end(object) end
 		if effect.spawner then
-			core.delete_particlespawner (effect.spawner)
+			core.delete_particlespawner(effect.spawner)
 		end
 		EF[effectname][object] = nil
 		if def.after_end then def.after_end(object) end
-		mcl_serverplayer.remove_status_effect (object, effectname)
+		mcl_serverplayer.remove_status_effect(object, effectname)
 	end
 	if item_speed_effects[effectname] then
 		item_speed_effects[effectname][object] = nil
 	end
-	local entity = object:get_luaentity ()
+	local entity = object:get_luaentity()
 	if entity and entity._mcl_potions then
 		entity._mcl_potions["_EF_" .. effectname] = nil
 	end
@@ -1999,14 +1999,14 @@ end)
 -- ██║░░░░░╚██████╔╝██║░╚███║╚█████╔╝░░░██║░░░██║╚█████╔╝██║░╚███║██████╔╝
 -- ╚═╝░░░░░░╚═════╝░╚═╝░░╚══╝░╚════╝░░░░╚═╝░░░╚═╝░╚════╝░╚═╝░░╚══╝╚═════╝░
 
-function mcl_potions.detect_hit (obj, pos, moveresult, velocity)
+function mcl_potions.detect_hit(obj, pos, moveresult, velocity)
 	local val
-	local entity = obj:get_luaentity ()
+	local entity = obj:get_luaentity()
 	local in_thrower_body = entity and not entity._exited_thrower
-	for _, item in ipairs (moveresult.collisions) do
+	for _, item in ipairs(moveresult.collisions) do
 		if item.type == "node" then
 			-- Detect targets.
-			local node = core.get_node (item.node_pos)
+			local node = core.get_node(item.node_pos)
 			if node and node.name == "mcl_target:target_off" then
 				val = { target = item.node_pos, }
 			elseif node then
@@ -2021,24 +2021,24 @@ function mcl_potions.detect_hit (obj, pos, moveresult, velocity)
 	-- Mobs and objects are currently non-colliding, so supplement the
 	-- move results with a raycast as in mcl_bows.
 	if not val or in_thrower_body then
-		local raycast_dst = vector.add (pos, velocity * 0.04)
-		local raycast = mcl_attachments.raycast (pos, raycast_dst,
+		local raycast_dst = vector.add(pos, velocity * 0.04)
+		local raycast = mcl_attachments.raycast(pos, raycast_dst,
 							 true, false)
 		local still_inside = false
 		local thrower = entity._thrower
 
 		-- If the thrower should be a string, try to look up the
 		-- player by that name.
-		if type (thrower) == "string" then
-			thrower = core.get_player_by_name (thrower)
+		if type(thrower) == "string" then
+			thrower = core.get_player_by_name(thrower)
 		end
 
 		for hitpoint in raycast do
-			mcl_attachments.raycast_intercept (pos, raycast_dst, hitpoint)
+			mcl_attachments.raycast_intercept(pos, raycast_dst, hitpoint)
 			if hitpoint.type == "object" and hitpoint.ref ~= obj then
-				if hitpoint.ref:is_player ()
-					or (hitpoint.ref:get_luaentity ()
-					    and hitpoint.ref:get_luaentity ().is_mob) then
+				if hitpoint.ref:is_player()
+					or (hitpoint.ref:get_luaentity()
+					    and hitpoint.ref:get_luaentity().is_mob) then
 					-- Don't return the thrower if the potion was
 					-- launched from within it and has not yet
 					-- exited.
@@ -2084,7 +2084,7 @@ function mcl_potions.make_invisible(obj_ref, hide)
 			local color = show and WHITE_color or EMPTY_color
 			obj_ref:set_nametag_attributes({ text = nametag, color = color })
 			-- TODO: check whether named mobs should be shown on the minimap (currently they aren't)
-			--obj_ref:set_properties ({show_on_minimap = show})
+			--obj_ref:set_properties({show_on_minimap = show})
 		end
 	end
 end
@@ -2121,20 +2121,20 @@ function mcl_potions.register_generic_resistance_predicate(predicate)
 	table.insert(registered_res_predicates, predicate)
 end
 
-function mcl_potions.level_from_details (details, potency)
+function mcl_potions.level_from_details(details, potency)
 	if details.uses_level then
 	return details.level + details.level_scaling * potency
 	end
 	return details.level
 end
 
-function mcl_potions.duration_from_details (details, potency, plus, attenuation)
+function mcl_potions.duration_from_details(details, potency, plus, attenuation)
 	local dur
 
 	if details.dur_variable then
-	dur = (details.dur * math.pow (mcl_potions.PLUS_FACTOR, plus)
+	dur = (details.dur * math.pow(mcl_potions.PLUS_FACTOR, plus)
 		   / (potency > 0 and details.uses_level and
-		  math.pow (details.potent_factor
+		  math.pow(details.potent_factor
 				or mcl_potions.POTENT_FACTOR, potency)
 		  or 1)
 		   * (attenuation or 1))
@@ -2174,10 +2174,10 @@ function mcl_potions.give_effect(name, object, factor, duration, no_particles)
 		end
 		EF[name][object] = vals
 		if edef.on_start then edef.on_start(object, factor) end
-		mcl_serverplayer.add_status_effect (object, {
+		mcl_serverplayer.add_status_effect(object, {
 			name = name,
 			factor = factor or 0,
-			level = mcl_potions.get_effect_level (object, name),
+			level = mcl_potions.get_effect_level(object, name),
 		})
 	else
 		local present = EF[name][object]
@@ -2195,10 +2195,10 @@ function mcl_potions.give_effect(name, object, factor, duration, no_particles)
 			if duration == "INF" then
 				present.dur = math.huge
 			end
-			mcl_serverplayer.add_status_effect (object, {
+			mcl_serverplayer.add_status_effect(object, {
 				name = name,
 				factor = factor or 0,
-				level = mcl_potions.get_effect_level (object, name),
+				level = mcl_potions.get_effect_level(object, name),
 			})
 		else
 			-- on_reject must be called at all events if it
@@ -2207,7 +2207,7 @@ function mcl_potions.give_effect(name, object, factor, duration, no_particles)
 			-- by `object' have already been spent.  This is
 			-- solely applicable to Absorption AFAICT.
 			if edef.on_reject then
-				return edef.on_reject (object, factor)
+				return edef.on_reject(object, factor)
 			end
 			return false
 		end
@@ -2227,10 +2227,10 @@ function mcl_potions.give_effect_by_level(name, object, level, duration, no_part
 	return mcl_potions.give_effect(name, object, factor, duration, no_particles)
 end
 
-function mcl_potions.all_effects (object)
+function mcl_potions.all_effects(object)
 	local val = {}
 
-	for name, _ in pairs (registered_effects) do
+	for name, _ in pairs(registered_effects) do
 	if EF[name][object] then
 		val[name] = EF[name][object]
 	end
@@ -2239,7 +2239,7 @@ function mcl_potions.all_effects (object)
 	return val
 end
 
-function mcl_potions.healing_func (object, hp, source)
+function mcl_potions.healing_func(object, hp, source)
 	if not object or object:get_hp() <= 0 then return false end
 	local ent = object:get_luaentity()
 
@@ -2252,9 +2252,9 @@ function mcl_potions.healing_func (object, hp, source)
 		end
 
 		if ent and ent.is_mob then
-			ent:heal_mob (hp)
+			ent:heal_mob(hp)
 		elseif object:is_player() then
-			mcl_damage.heal_player (object, hp)
+			mcl_damage.heal_player(object, hp)
 		end
 
 	elseif hp < 0 then
@@ -2262,7 +2262,7 @@ function mcl_potions.healing_func (object, hp, source)
 			hp = -1
 		end
 
-		mcl_util.deal_damage (object, -hp, {
+		mcl_util.deal_damage(object, -hp, {
 			type = "magic",
 			source = source,
 		})
@@ -2383,24 +2383,24 @@ function mcl_potions._water_effect(pos, radius)
 	-- extinguish them.  Damage those entities which are
 	-- vulnerable to water.  Clear suffocation counters of
 	-- Axolotls.
-	local aa = vector.subtract (pos, { x = radius / 2, y = 1, z = radius / 2, })
-	local bb = vector.add (pos, { x = radius / 2, y = 1, z = radius / 2, })
-	for obj in core.objects_in_area (aa, bb) do
-		local entity = obj:get_luaentity (obj)
+	local aa = vector.subtract(pos, { x = radius / 2, y = 1, z = radius / 2, })
+	local bb = vector.add(pos, { x = radius / 2, y = 1, z = radius / 2, })
+	for obj in core.objects_in_area(aa, bb) do
+		local entity = obj:get_luaentity(obj)
 
-		if mcl_burning.is_burning (obj) then
-			mcl_burning.extinguish (obj)
+		if mcl_burning.is_burning(obj) then
+			mcl_burning.extinguish(obj)
 			exting = true
 		end
 
 		if entity and entity.is_mob then
 			if entity._water_sensitive then
-				obj:punch (obj, 1.0, { full_punch_interval = 1.0,
+				obj:punch(obj, 1.0, { full_punch_interval = 1.0,
 						       damage_groups = {water_vulnerable=1}, },
 					   nil)
 				exting = true
 			elseif entity.name == "mobs_mc:axolotl" then
-				entity:reset_breath ()
+				entity:reset_breath()
 				exting = true
 			end
 		end

@@ -7,7 +7,7 @@
 local S = core.get_translator("mobs_mc")
 local mob_class = mcl_mobs.mob_class
 
-local guardian_elder = table.merge (mobs_mc.guardian, {
+local guardian_elder = table.merge(mobs_mc.guardian, {
 	description = S("Elder Guardian"),
 	type = "monster",
 	_spawn_category = "monster",
@@ -92,26 +92,26 @@ local guardian_elder = table.merge (mobs_mc.guardian, {
 -- Elder Guardian AI.
 ------------------------------------------------------------------------
 
-function guardian_elder:on_spawn ()
+function guardian_elder:on_spawn()
 	-- Restrict to a 16 node radius around spawn point.
-	self:restrict_to (self.object:get_pos (), 16)
+	self:restrict_to(self.object:get_pos(), 16)
 end
 
-function guardian_elder:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function guardian_elder:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	local self_pos
 	-- See:
 	-- https://minecraft.wiki/w/Elder_Guardian#Inflicting_Mining_Fatigue
 	self._fatigue_counter = (self._fatigue_counter or 60) + dtime
-	self_pos = self.object:get_pos ()
+	self_pos = self.object:get_pos()
 	if self._fatigue_counter > 60 then
 		self._fatigue_counter = self._fatigue_counter - 60
 
 		for player in mcl_util.connected_players() do
-			local pos = player:get_pos ()
-			if vector.distance (pos, self_pos) <= 50 then
+			local pos = player:get_pos()
+			if vector.distance(pos, self_pos) <= 50 then
 				-- Inflict Mining Fatigue III for 5 minutes.
-				mcl_potions.give_effect_by_level ("fatigue", player, 3, 300)
+				mcl_potions.give_effect_by_level("fatigue", player, 3, 300)
 				-- TODO: display an apparition and play eerie noises.
 			end
 		end
@@ -124,7 +124,7 @@ guardian_elder.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:guardian_elder", guardian_elder)
+mcl_mobs.register_mob("mobs_mc:guardian_elder", guardian_elder)
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:guardian_elder", S("Elder Guardian"), "#ceccba", "#747693", 0)

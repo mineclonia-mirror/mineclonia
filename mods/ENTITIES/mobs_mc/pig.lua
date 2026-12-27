@@ -66,10 +66,10 @@ local pig = {
 			names = {
 				"mcl_mobitems:saddle",
 			},
-			fn = function (self, item)
+			fn = function(self, item)
 				if self.saddle ~= "yes" and not self.child then
-					item:take_item ()
-					self:equip_saddle ()
+					item:take_item()
+					self:equip_saddle()
 					return item
 				end
 				return nil
@@ -86,22 +86,22 @@ local pig = {
 -- Pig mechanics.
 ------------------------------------------------------------------------
 
-function pig:_on_lightning_strike ()
-	mcl_util.replace_mob (self.object, "mobs_mc:zombified_piglin")
+function pig:_on_lightning_strike()
+	mcl_util.replace_mob(self.object, "mobs_mc:zombified_piglin")
 	return true
 end
 
-function pig:on_breed (parent2)
-	local pos = self.object:get_pos ()
-	local child = mcl_mobs.spawn_child (pos, self.name)
+function pig:on_breed(parent2)
+	local pos = self.object:get_pos()
+	local child = mcl_mobs.spawn_child(pos, self.name)
 	if child then
-		local ent_c = child:get_luaentity ()
+		local ent_c = child:get_luaentity()
 		ent_c.persistent = true
 	end
 end
 
-function pig:actionable_on_rightclick (clicker)
-	local wielditem = clicker:get_wielded_item ()
+function pig:actionable_on_rightclick(clicker)
+	local wielditem = clicker:get_wielded_item()
 	local wield_follow = table.indexof(self.follow, wielditem:get_name()) ~= -1
 	return self.saddle == "yes" or wield_follow
 end
@@ -110,7 +110,7 @@ end
 -- Pig steering.
 ------------------------------------------------------------------------
 
-function pig:on_die ()
+function pig:on_die()
 	-- drop saddle when horse is killed while riding
 	-- also detach from horse properly
 	if self.driver then
@@ -122,12 +122,12 @@ local saddle_equip_sound = {
 	name = "mcl_armor_equip_leather",
 }
 
-function pig:equip_saddle ()
+function pig:equip_saddle()
 	self.base_texture = {
 		"mobs_mc_pig.png", -- base
 		"mobs_mc_pig_saddle.png", -- saddle
 	}
-	self:set_textures (self.base_texture)
+	self:set_textures(self.base_texture)
 	self.saddle = "yes"
 	self.tamed = true
 	self.drops = {
@@ -144,14 +144,14 @@ function pig:equip_saddle ()
 			max = 1,
 		},
 	}
-	core.sound_play (saddle_equip_sound, {
+	core.sound_play(saddle_equip_sound, {
 		gain = 0.5,
 		max_hear_distance = 8,
-		pos = self.object:get_pos (),
+		pos = self.object:get_pos(),
 	}, true)
 end
 
-function pig:on_rightclick (clicker)
+function pig:on_rightclick(clicker)
 	if not clicker or not clicker:is_player() then
 		return
 	end
@@ -160,7 +160,7 @@ function pig:on_rightclick (clicker)
 	local item_name = item:get_name()
 
 	-- Feed pig
-	if self:follow_holding (clicker) then
+	if self:follow_holding(clicker) then
 		if item_name ~= "mcl_mobitems:carrot_on_a_stick" and
 			item_name ~= "mcl_mobitems:carrot_on_a_stick_enchanted" and
 			self:feed_tame(clicker, 4, true, false) then
@@ -172,7 +172,7 @@ function pig:on_rightclick (clicker)
 
 	-- Put saddle on pig
 	if item_name == "mcl_mobitems:saddle" and self.saddle ~= "yes" then
-		self:equip_saddle ()
+		self:equip_saddle()
 		if not core.is_creative_enabled(clicker:get_player_name()) then
 			local inv = clicker:get_inventory()
 			local stack = inv:get_stack("main", clicker:get_wield_index())
@@ -206,9 +206,9 @@ function pig:on_rightclick (clicker)
 	-- Accelerate pig when right clicked with carrot on a stick.
 	if self.driver and clicker == self.driver and
 	mcl_util.is_item_or_in_group(self.driver:get_wielded_item():get_name(), self.steer_item) then
-		if self:hog_boost () and not core.is_creative_enabled(clicker:get_player_name()) then
+		if self:hog_boost() and not core.is_creative_enabled(clicker:get_player_name()) then
 			local inv = self.driver:get_inventory()
-			local wielditem = clicker:get_wielded_item ()
+			local wielditem = clicker:get_wielded_item()
 			-- 26 uses
 			if wielditem:get_wear() > 63000 then
 				-- Break carrot on a stick
@@ -227,33 +227,33 @@ function pig:on_rightclick (clicker)
 
 	if not self.driver and self.saddle == "yes" then
 		-- Initialize attachment properties.
-		local vsize = self.object:get_properties ().visual_size
+		local vsize = self.object:get_properties().visual_size
 		self.driver_attach_at = {x = 0.0, y = 6.5, z = -3.75}
 		self.driver_scale = {x = 1/vsize.x, y = 1/vsize.y}
 
 		-- Ride pig if it has a saddle
-		self:attach (clicker)
+		self:attach(clicker)
 		return
 	end
 end
 
-function pig:after_activate ()
+function pig:after_activate()
 	if self.saddle == "yes" then -- Make saddle load upon rejoin
 		self.base_texture = {
 			"mobs_mc_pig.png", -- base
 			"mobs_mc_pig_saddle.png", -- saddle
 		}
-		self:set_textures (self.base_texture)
+		self:set_textures(self.base_texture)
 	end
 end
 
-function pig:do_custom ()
+function pig:do_custom()
 	if self.driver then
-		local controls = self.driver:get_player_control ()
+		local controls = self.driver:get_player_control()
 		if not controls.sneak then
 			return
 		end
-		self:detach (self.driver, {x = 1, y = 0, z = 1})
+		self:detach(self.driver, {x = 1, y = 0, z = 1})
 	end
 end
 
@@ -269,7 +269,7 @@ pig.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:pig", pig)
+mcl_mobs.register_mob("mobs_mc:pig", pig)
 
 ------------------------------------------------------------------------
 -- Pig spawning.
@@ -282,9 +282,9 @@ mcl_mobs.register_egg("mobs_mc:pig", S("Pig"), "#f0a5a2", "#db635f", 0)
 -- Modern Pig spawning.
 ------------------------------------------------------------------------
 
-local pig_spawner = table.merge (mobs_mc.animal_spawner, {
+local pig_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:pig",
 	biomes = mobs_mc.farm_animal_biomes,
 	weight = 10,
 })
-mcl_mobs.register_spawner (pig_spawner)
+mcl_mobs.register_spawner(pig_spawner)

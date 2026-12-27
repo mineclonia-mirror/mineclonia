@@ -107,17 +107,17 @@ local spider = {
 -- Spider movement and physics.
 ------------------------------------------------------------------------
 
-spider.slowdown_nodes = table.copy (mob_class.slowdown_nodes)
+spider.slowdown_nodes = table.copy(mob_class.slowdown_nodes)
 spider.slowdown_nodes["mcl_core:cobweb"] = nil
 
-function spider:gopath_internal (target, speed_bonus, animation, tolerance, penalties)
+function spider:gopath_internal(target, speed_bonus, animation, tolerance, penalties)
 	-- Record the destination so that this spider may attempt to
 	-- scale walls obstructing movement to it.
-	local rc = mob_class.gopath_internal (self, target, speed_bonus,
+	local rc = mob_class.gopath_internal(self, target, speed_bonus,
 						animation, tolerance, penalties)
 	if rc then
 		self._gopath_destination
-			= mcl_util.get_nodepos (target)
+			= mcl_util.get_nodepos(target)
 		return rc
 	else
 		return nil
@@ -126,17 +126,17 @@ end
 
 -- Prevent animations from being reset if an obstruction is being
 -- climbed.
-function spider:set_animation (anim, fixed_frame)
+function spider:set_animation(anim, fixed_frame)
 	if self._climbing_obstruction then
 		anim = "walk"
 	end
-	mob_class.set_animation (self, anim, fixed_frame)
+	mob_class.set_animation(self, anim, fixed_frame)
 end
 
-function spider:navigation_step (dtime, moveresult)
-	mob_class.navigation_step (self, dtime, moveresult)
+function spider:navigation_step(dtime, moveresult)
+	mob_class.navigation_step(self, dtime, moveresult)
 
-	if self:navigation_finished () then
+	if self:navigation_finished() then
 		-- If navigation has completed but this spider is
 		-- still separated from its target by an obstruction,
 		-- continuing moving forward so as to climb over the
@@ -150,12 +150,12 @@ function spider:navigation_step (dtime, moveresult)
 			-- if they fail to navigate to a target
 			-- location.  Identical behavior may be
 			-- observed in Minecraft.
-			local dest = vector.offset (self._gopath_destination, 0, -0.5, 0)
-			local self_pos = self.object:get_pos ()
+			local dest = vector.offset(self._gopath_destination, 0, -0.5, 0)
+			local self_pos = self.object:get_pos()
 			local dx = self_pos.x - dest.x
 			local dz = self_pos.z - dest.z
 			local bb_width = (self.collisionbox[4] - self.collisionbox[1]) / 2
-			local dist_xz = math.sqrt (dx * dx + dz * dz)
+			local dist_xz = math.sqrt(dx * dx + dz * dz)
 			if ((self_pos.y <= dest.y and dist_xz > bb_width / 2)
 				or dist_xz > bb_width) then
 				self.movement_goal = "go_pos"
@@ -165,7 +165,7 @@ function spider:navigation_step (dtime, moveresult)
 			else
 				self._climbing_obstruction = false
 				self._gopath_destination = nil
-				self:halt_in_tracks ()
+				self:halt_in_tracks()
 			end
 		end
 	end
@@ -182,45 +182,45 @@ local spider_effects = {
 	"invisibility",
 }
 
-function spider:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function spider:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	core.add_entity(self.object:get_pos (), "mobs_mc:spider_eyes")
+	core.add_entity(self.object:get_pos(), "mobs_mc:spider_eyes")
 		:set_attach(self.object, "body.head", vector.new(0,-0.98,2), vector.new(90,180,180))
 	return true
 end
 
-function spider:on_spawn ()
+function spider:on_spawn()
 	-- Spawn as jockeys ridden by skeletons 1% of the time.
-	local self_pos = self.object:get_pos ()
-	if math.random (100) == 1 then
-		local skelly = core.add_entity (self_pos,
+	local self_pos = self.object:get_pos()
+	if math.random(100) == 1 then
+		local skelly = core.add_entity(self_pos,
 						"mobs_mc:skeleton")
 		if skelly then
-			local entity = skelly:get_luaentity ()
-			local v = vector.zero ()
-			entity:jock_to_existing (self.object, "", v, v)
+			local entity = skelly:get_luaentity()
+			local v = vector.zero()
+			entity:jock_to_existing(self.object, "", v, v)
 		end
 	end
 
 	-- Occasionally spawn with various beneficial status effects
 	-- on hard difficulty.
 	if mcl_vars.difficulty == 3 then
-		local random = math.random ()
-		if random < 0.1 * mcl_worlds.get_special_difficulty (self_pos) then
-			local effect = spider_effects[math.random (#spider_effects)]
-			mcl_potions.give_effect (effect, self.object, 1, math.huge)
+		local random = math.random()
+		if random < 0.1 * mcl_worlds.get_special_difficulty(self_pos) then
+			local effect = spider_effects[math.random(#spider_effects)]
+			mcl_potions.give_effect(effect, self.object, 1, math.huge)
 		end
 	end
 end
 
 local r = 1.0 / 15.0
 
-local function mc_light_value (self)
+local function mc_light_value(self)
 	local brightness, value
-	local pos = self.object:get_pos ()
-	brightness = (core.get_node_light (pos) or 0) * r
+	local pos = self.object:get_pos()
+	brightness = (core.get_node_light(pos) or 0) * r
 	value = brightness / (4 - 3 * brightness)
 	return value
 end
@@ -229,7 +229,7 @@ end
 -- Spider AI.
 ------------------------------------------------------------------------
 
-function spider:attack_melee (attach_pos, self_pos, dtime, target_pos, line_of_sight)
+function spider:attack_melee(attach_pos, self_pos, dtime, target_pos, line_of_sight)
 	if not self.attacking then
 		self._leaping = false
 	end
@@ -247,33 +247,33 @@ function spider:attack_melee (attach_pos, self_pos, dtime, target_pos, line_of_s
 	end
 
 	-- Possibly leap at the target.
-	local dist = vector.distance (attach_pos, target_pos)
-	local chance = math.round (5 * dtime / 0.05)
-	local r = math.random (chance)
+	local dist = vector.distance(attach_pos, target_pos)
+	local chance = math.round(5 * dtime / 0.05)
+	local r = math.random(chance)
 
 	if self.attacking
 		and dist > 2 and dist < 4 and r == 1
 		and moveresult.touching_ground
 			or moveresult.standing_on_object then
 		self._leaping = true
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
-		local leap = vector.direction (attach_pos, target_pos)
-		local v = self.object:get_velocity ()
+		self:cancel_navigation()
+		self:halt_in_tracks()
+		local leap = vector.direction(attach_pos, target_pos)
+		local v = self.object:get_velocity()
 		leap.x = leap.x * 8.0 + v.x * 0.2
 		leap.y = 8.0
 		leap.z = leap.z * 8.0 + v.z * 0.2
-		self:set_yaw (math.atan2 (leap.z, leap.x) - math.pi / 2)
-		self.object:set_velocity (leap)
+		self:set_yaw(math.atan2(leap.z, leap.x) - math.pi / 2)
+		self.object:set_velocity(leap)
 		return
 	end
 
-	mob_class.attack_melee (self, attach_pos, self_pos, dtime, target_pos,
+	mob_class.attack_melee(self, attach_pos, self_pos, dtime, target_pos,
 				line_of_sight)
 end
 
-function spider:track_current_target (self_pos, dtime, obj, dist, persistence)
-	local result = mob_class.track_current_target (self, self_pos, dtime,
+function spider:track_current_target(self_pos, dtime, obj, dist, persistence)
+	local result = mob_class.track_current_target(self, self_pos, dtime,
 						       obj, dist, persistence)
 	if not result then
 		return nil
@@ -281,30 +281,30 @@ function spider:track_current_target (self_pos, dtime, obj, dist, persistence)
 	-- Terminate aggression in daylight with a random probability,
 	-- unless the target has actually provoked this mob.
 	if persistence <= 3.0
-		and math.random (100) == 1
+		and math.random(100) == 1
 		and self._saved_light_value >= 0.5 then
 		return nil
 	end
 	return result
 end
 
-function spider:get_staticdata_table ()
-	local tbl = mob_class.get_staticdata_table (self)
+function spider:get_staticdata_table()
+	local tbl = mob_class.get_staticdata_table(self)
 	if tbl then
 		tbl._saved_light_value = nil
 	end
 	return tbl
 end
 
-function spider:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function spider:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	if not self._saved_light_value
-		or self:check_timer ("seek_target", 0.5) then
-		self._saved_light_value = mc_light_value (self)
+		or self:check_timer("seek_target", 0.5) then
+		self._saved_light_value = mc_light_value(self)
 	end
 end
 
-local function spider_not_neutral_p (self)
+local function spider_not_neutral_p(self)
 	return self._saved_light_value < 0.5
 end
 
@@ -314,21 +314,21 @@ spider.ai_functions = {
 }
 
 spider._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (),
-	mcl_mobs.build_nearest_target_rule ("player", nil, spider_not_neutral_p,
+	mcl_mobs.build_retaliation_target_rule(),
+	mcl_mobs.build_nearest_target_rule("player", nil, spider_not_neutral_p,
 					    nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:iron_golem", {
+	mcl_mobs.build_nearest_target_rule("mobs_mc:iron_golem", {
 		"mobs_mc:iron_golem",
 	}, spider_not_neutral_p, nil, nil),
 }
 
-mcl_mobs.register_mob ("mobs_mc:spider", spider)
+mcl_mobs.register_mob("mobs_mc:spider", spider)
 
 ------------------------------------------------------------------------
 -- Cave spider.
 ------------------------------------------------------------------------
 
-local cave_spider = table.merge (spider, {
+local cave_spider = table.merge(spider, {
 	description = S("Cave Spider"),
 	textures = {
 		{"mobs_mc_cave_spider.png^(mobs_mc_spider_eyes.png^[makealpha:0,0,0)"}
@@ -341,10 +341,10 @@ local cave_spider = table.merge (spider, {
 		x=0.55,
 		y=0.5,
 	},
-	sounds = table.merge (spider.sounds, {
+	sounds = table.merge(spider.sounds, {
 		base_pitch = 1.25,
 	}),
-	animation = table.merge (spider.animation, {
+	animation = table.merge(spider.animation, {
 		walk_speed = 40,
 	}),
 	dealt_effect = {
@@ -356,12 +356,12 @@ local cave_spider = table.merge (spider, {
 	},
 })
 
-function cave_spider:on_spawn ()
+function cave_spider:on_spawn()
 	-- Cave spiders cannot receive special status effects or spawn
 	-- as jockeys.
 end
 
-mcl_mobs.register_mob ("mobs_mc:cave_spider", cave_spider)
+mcl_mobs.register_mob("mobs_mc:cave_spider", cave_spider)
 
 ------------------------------------------------------------------------
 -- Spider spawning.
@@ -375,7 +375,7 @@ mcl_mobs.register_egg("mobs_mc:cave_spider", S("Cave Spider"), "#0c424e", "#a80e
 -- Modern Spider spawning.
 ---------------------------------------------------------------
 
-local spider_spawner = table.merge (mobs_mc.monster_spawner, {
+local spider_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:spider",
 	weight = 100,
 	pack_max = 4,
@@ -383,12 +383,12 @@ local spider_spawner = table.merge (mobs_mc.monster_spawner, {
 	biomes = mobs_mc.monster_biomes,
 })
 
-mcl_mobs.register_spawner (spider_spawner)
+mcl_mobs.register_spawner(spider_spawner)
 
-local cave_spider_spawner = table.merge (mobs_mc.monster_spawner, {
+local cave_spider_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:cave_spider",
 	biomes = {},
 	is_canonical = true,
 })
 
-mcl_mobs.register_spawner (cave_spider_spawner)
+mcl_mobs.register_spawner(cave_spider_spawner)

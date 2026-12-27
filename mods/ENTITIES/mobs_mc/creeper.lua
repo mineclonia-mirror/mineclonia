@@ -68,7 +68,7 @@ local creeper_defs = {
 
 local CREEPER_SWELL_TIME = 30/20
 
-function creeper_defs:on_rightclick (clicker)
+function creeper_defs:on_rightclick(clicker)
 	local item = clicker:get_wielded_item()
 	if core.get_item_group(item:get_name(), "flint_and_steel") > 0 then
 		if not core.is_creative_enabled(clicker:get_player_name()) then
@@ -82,78 +82,78 @@ function creeper_defs:on_rightclick (clicker)
 			clicker:set_wielded_item(item)
 		end
 		self.attack = self.object
-		self:custom_attack ()
+		self:custom_attack()
 	end
 end
 
-function creeper_defs:update_swell ()
-	local self_pos = self.object:get_pos ()
+function creeper_defs:update_swell()
+	local self_pos = self.object:get_pos()
 	local visual_size = self.initial_properties.visual_size
-	self:cancel_navigation ()
-	self:halt_in_tracks ()
+	self:cancel_navigation()
+	self:halt_in_tracks()
 
 	if not self.attack
-		or not self.attack:is_valid ()
+		or not self.attack:is_valid()
 		or self._swell_time <= 0 then
 		self._swell_dir = -1
 	else
 		local target_pos
-			= mcl_attachments.get_attachment_pos (self.attack)
-		if vector.distance (self_pos, target_pos) > 7.0
-			or not self:target_visible (self_pos, self.attack) then
+			= mcl_attachments.get_attachment_pos(self.attack)
+		if vector.distance(self_pos, target_pos) > 7.0
+			or not self:target_visible(self_pos, self.attack) then
 			-- Cancel swelling if the target is no longer valid.
 			self._swell_dir = -1
 		end
 	end
 
 	if self._swell_time >= CREEPER_SWELL_TIME then
-		self:creeper_explode (mcl_util.get_object_center (self.object),
+		self:creeper_explode(mcl_util.get_object_center(self.object),
 				      self.explosion_strength)
 		return
 	end
 
 	local swell = self._swell_time / CREEPER_SWELL_TIME
-	local interpolated = 1 + math.sin (swell * 100) * swell * 0.01
+	local interpolated = 1 + math.sin(swell * 100) * swell * 0.01
 	swell = swell * swell * swell
 	local xz = (1.0 + swell * 0.4) * interpolated
 	local y = (1.0 + swell * 0.1) / interpolated
-	self:set_properties ({
+	self:set_properties({
 		visual_size = {
 			x = visual_size.x * xz,
 			y = visual_size.y * y,
 		},
 	})
 
-	local t = math.floor (self._swell_time * 20)
+	local t = math.floor(self._swell_time * 20)
 	if t % 12 == 6 or self._swell_dir == -1 then
-		self:remove_texture_mod ("^[brighten")
+		self:remove_texture_mod("^[brighten")
 	elseif t % 12 == 0 then
-		self:add_texture_mod ("^[brighten")
+		self:add_texture_mod("^[brighten")
 	end
 end
 
-function creeper_defs:creeper_explode (pos, strength)
+function creeper_defs:creeper_explode(pos, strength)
 	-- Prevent any further damage from being dealt to this mob
 	-- by the explosion by removing it now.
-	self:safe_remove ()
-	mcl_explosions.explode (pos, strength, {
+	self:safe_remove()
+	mcl_explosions.explode(pos, strength, {
 		griefing = mobs_mc.is_mob_griefing_enabled("creeper"),
 	}, self.object)
 	-- Dissipate active status effects.
-	for name, val in pairs (mcl_potions.all_effects (self.object)) do
-		local level = mcl_potions.get_effect_level (self.object,
+	for name, val in pairs(mcl_potions.all_effects(self.object)) do
+		local level = mcl_potions.get_effect_level(self.object,
 							    name)
-		mcl_potions.add_lingering_effect (pos, name, val.dur / 2,
+		mcl_potions.add_lingering_effect(pos, name, val.dur / 2,
 						  level, 2.5)
 	end
 end
 
-function creeper_defs:do_custom (dtime)
+function creeper_defs:do_custom(dtime)
 	local swell_time = self._swell_time
 	local swell_dir  = self._swell_dir
 	if swell_dir == 1 then
 		self._swell_time = swell_time + dtime
-		self:update_swell ()
+		self:update_swell()
 		return false
 	elseif swell_dir == -1 then
 		local t = swell_time - dtime
@@ -161,7 +161,7 @@ function creeper_defs:do_custom (dtime)
 		if t <= 0 then
 			self._swell_time = 0
 		end
-		self:update_swell ()
+		self:update_swell()
 		-- Clear this after update_swell is called, to
 		-- override any value it might set.
 		if t <= 0 then
@@ -171,7 +171,7 @@ function creeper_defs:do_custom (dtime)
 	end
 end
 
-function creeper_defs:on_die (pos, mcl_reason)
+function creeper_defs:on_die(pos, mcl_reason)
 	-- Drop a random music disc when killed by skeleton or stray
 	if mcl_reason and mcl_reason.type == "arrow" then
 		if mcl_reason.mob_name == "mobs_mc:skeleton"
@@ -184,12 +184,12 @@ function creeper_defs:on_die (pos, mcl_reason)
 	end
 end
 
-function creeper_defs:damage_mob (reason, damage)
-	mob_class.damage_mob (self, reason, damage)
+function creeper_defs:damage_mob(reason, damage)
+	mob_class.damage_mob(self, reason, damage)
 	if reason == "fall" then
 		self._swell_time
 			= ((self._swell_time or 0)
-				+ math.floor (damage * 1.5) / 20)
+				+ math.floor(damage * 1.5) / 20)
 		if self._swell_time > CREEPER_SWELL_TIME - 0.25 then
 			self._swell_time = CREEPER_SWELL_TIME - 0.25
 		end
@@ -200,13 +200,13 @@ end
 -- Creeper AI.
 ---------------------------------------------------------------
 
-function creeper_defs:custom_attack ()
+function creeper_defs:custom_attack()
 	-- Begin swelling.
-	self:mob_sound ("attack")
+	self:mob_sound("attack")
 	self._swell_time = self._swell_time or 0
 	self._swell_dir = 1
-	self:cancel_navigation ()
-	self:halt_in_tracks ()
+	self:cancel_navigation()
+	self:halt_in_tracks()
 end
 
 creeper_defs.ai_functions = {
@@ -216,15 +216,15 @@ creeper_defs.ai_functions = {
 }
 
 creeper_defs._targeting_rules = {
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, nil),
-	mcl_mobs.build_retaliation_target_rule (nil, nil, nil),
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, nil),
+	mcl_mobs.build_retaliation_target_rule(nil, nil, nil),
 }
 
 ---------------------------------------------------------------
 -- Creeper registration and spawning.
 ---------------------------------------------------------------
 
-local regular_creeper = table.merge (creeper_defs, {
+local regular_creeper = table.merge(creeper_defs, {
 	description = S("Creeper"),
 	head_swivel = "Head_Control",
 	bone_eye_height = 2.35,
@@ -240,14 +240,14 @@ local regular_creeper = table.merge (creeper_defs, {
 	explosion_damage_radius = 3.5,
 })
 
-function regular_creeper:_on_lightning_strike ()
+function regular_creeper:_on_lightning_strike()
 	mcl_util.replace_mob(self.object, "mobs_mc:creeper_charged")
 	return true
 end
 
-mcl_mobs.register_mob ("mobs_mc:creeper", regular_creeper)
+mcl_mobs.register_mob("mobs_mc:creeper", regular_creeper)
 
-local charged_creeper = table.merge (creeper_defs, {
+local charged_creeper = table.merge(creeper_defs, {
 	description = S("Charged Creeper"),
 	textures = {
 		{
@@ -262,7 +262,7 @@ local charged_creeper = table.merge (creeper_defs, {
 	use_texture_alpha = true,
 })
 
-mcl_mobs.register_mob ("mobs_mc:creeper_charged", charged_creeper)
+mcl_mobs.register_mob("mobs_mc:creeper_charged", charged_creeper)
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:creeper", S("Creeper"), "#0da70a", "#000000", 0)
@@ -271,7 +271,7 @@ mcl_mobs.register_egg("mobs_mc:creeper", S("Creeper"), "#0da70a", "#000000", 0)
 -- Modern Creeper spawning.
 ---------------------------------------------------------------
 
-local creeper_spawner = table.merge (mobs_mc.monster_spawner, {
+local creeper_spawner = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:creeper",
 	weight = 100,
 	pack_max = 4,
@@ -279,4 +279,4 @@ local creeper_spawner = table.merge (mobs_mc.monster_spawner, {
 	biomes = mobs_mc.monster_biomes,
 })
 
-mcl_mobs.register_spawner (creeper_spawner)
+mcl_mobs.register_spawner(creeper_spawner)

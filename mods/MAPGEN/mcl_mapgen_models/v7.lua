@@ -6,7 +6,7 @@ if not core.get_value_noise then
 	core.get_value_noise = core.get_perlin
 end
 
-local function value_noise_max (params)
+local function value_noise_max(params)
 	local a = 1.0
 	local f = 1.0
 	local g = 1.0
@@ -18,37 +18,37 @@ local function value_noise_max (params)
 	return params.offset + a * params.scale
 end
 
-function mcl_mapgen_models.v7_mapgen_model ()
+function mcl_mapgen_models.v7_mapgen_model()
 	local np_terrain_base
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_terrain_base")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_terrain_base")
 	local np_terrain_alt
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_terrain_alt")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_terrain_alt")
 	local np_terrain_persist
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_terrain_persist")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_terrain_persist")
 	local np_height_select
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_height_select")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_height_select")
 	local np_mount_height
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_mount_height")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_mount_height")
 	local np_ridge_uwater
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_ridge_uwater")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_ridge_uwater")
 	local np_mountain
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_mountain")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_mountain")
 	local np_ridge
-		= core.get_mapgen_setting_noiseparams ("mgv7_np_ridge")
+		= core.get_mapgen_setting_noiseparams("mgv7_np_ridge")
 	local mount_zero_level
-		= tonumber (core.get_mapgen_setting ("mgv7_mount_zero_level"))
-	local flags = mcl_mapgen_models.parse_flags ("mgv7_spflags")
+		= tonumber(core.get_mapgen_setting("mgv7_mount_zero_level"))
+	local flags = mcl_mapgen_models.parse_flags("mgv7_spflags")
 
-	local terrain_persist = core.get_value_noise (np_terrain_persist)
-	local height_select = core.get_value_noise (np_height_select)
-	local mount_height = core.get_value_noise (np_mount_height)
-	local ridge_uwater = core.get_value_noise (np_ridge_uwater)
-	local mountain = core.get_value_noise (np_mountain)
-	local ridge = core.get_value_noise (np_ridge)
-	local pos = vector.new ()
+	local terrain_persist = core.get_value_noise(np_terrain_persist)
+	local height_select = core.get_value_noise(np_height_select)
+	local mount_height = core.get_value_noise(np_mount_height)
+	local ridge_uwater = core.get_value_noise(np_ridge_uwater)
+	local mountain = core.get_value_noise(np_mountain)
+	local ridge = core.get_value_noise(np_ridge)
+	local pos = vector.new()
 
-	local mountain_noise_max = value_noise_max (np_mountain)
-	local ridge_min = -value_noise_max (np_ridge)
+	local mountain_noise_max = value_noise_max(np_mountain)
+	local ridge_min = -value_noise_max(np_ridge)
 
 	local mathmin = math.min
 	local mathmax = math.max
@@ -59,60 +59,60 @@ function mcl_mapgen_models.v7_mapgen_model ()
 
 	local mgv7_mountains = flags.mountains or false
 	local mgv7_ridges = flags.ridges or false
-	local sea_level = tonumber (core.get_mapgen_setting ("water_level"))
+	local sea_level = tonumber(core.get_mapgen_setting("water_level"))
 
 	local mg_overworld_min = mcl_vars.mg_overworld_min
 
 	local v7_base_height
-	local function v7_sampler_default (y, pos)
+	local function v7_sampler_default(y, pos)
 		return y <= v7_base_height
 	end
 
 	local v7_absuwatern
-	local function v7_sampler_river (y, pos)
+	local function v7_sampler_river(y, pos)
 		local altitude = y - sea_level
 		local height_mod = (altitude + 17.0) / 2.5
 		local width_mod = 0.2 - v7_absuwatern
-		local nridge = ridge:get_3d (pos)
-			* mathmax (0, altitude) / 7.0
+		local nridge = ridge:get_3d(pos)
+			* mathmax(0, altitude) / 7.0
 		return nridge + width_mod * height_mod < 0.6
 	end
 
 	local v7_mounthn
-	local function v7_sampler_mountains (y, pos)
+	local function v7_sampler_mountains(y, pos)
 		if y <= v7_base_height then
 			return true
 		else
 			local density_gradient = -((y - mount_zero_level) / v7_mounthn)
-			local mountn = mountain:get_3d (pos)
+			local mountn = mountain:get_3d(pos)
 			return mountn + density_gradient >= 0.0
 		end
 	end
 
-	local function v7_sampler_mountains_river (y, pos)
-		return v7_sampler_river (y, pos)
-			and v7_sampler_mountains (y, pos)
+	local function v7_sampler_mountains_river(y, pos)
+		return v7_sampler_river(y, pos)
+			and v7_sampler_mountains(y, pos)
 	end
 
-	local function rtz (x)
+	local function rtz(x)
 		if x < 0 then
-			return ceil (x)
+			return ceil(x)
 		else
-			return floor (x)
+			return floor(x)
 		end
 	end
 
-	local function base_terrain_level ()
+	local function base_terrain_level()
 		-- MapgenV7::baseTerrainLevelFromMap (int)
-		local persistence = terrain_persist:get_2d (pos)
+		local persistence = terrain_persist:get_2d(pos)
 		np_terrain_base.persistence = persistence
 		np_terrain_alt.persistence = persistence
-		local terrain_base = core.get_value_noise (np_terrain_base)
-		local terrain_alt = core.get_value_noise (np_terrain_alt)
-		local hselect = height_select:get_2d (pos)
-		local height_alt = terrain_alt:get_2d (pos)
-		local height_base = terrain_base:get_2d (pos)
-		local hselect = mathmax (0.0, mathmin (hselect, 1.0))
+		local terrain_base = core.get_value_noise(np_terrain_base)
+		local terrain_alt = core.get_value_noise(np_terrain_alt)
+		local hselect = height_select:get_2d(pos)
+		local height_alt = terrain_alt:get_2d(pos)
+		local height_base = terrain_base:get_2d(pos)
+		local hselect = mathmax(0.0, mathmin(hselect, 1.0))
 		local base_height
 
 		if height_alt > height_base then
@@ -121,7 +121,7 @@ function mcl_mapgen_models.v7_mapgen_model ()
 			base_height = (height_base * hselect)
 				+ (height_alt * (1.0 - hselect))
 		end
-		return rtz (base_height)
+		return rtz(base_height)
 	end
 
 	local mount_noise_samples = {
@@ -131,22 +131,22 @@ function mcl_mapgen_models.v7_mapgen_model ()
 
 	return {
 		is_ersatz_model = false,
-		get_biome_override = function (x, z)
+		get_biome_override = function(x, z)
 			pos.x = x
 			pos.y = z
-			local base_height = base_terrain_level ()
+			local base_height = base_terrain_level()
 
 			if base_height < sea_level - 2 then
-				local mounthn = mathmax (1.0, mount_height:get_2d (pos))
+				local mounthn = mathmax(1.0, mount_height:get_2d(pos))
 				pos.z = z
 
 				local mountn = 0.0
-				for i, y in ipairs (mount_noise_samples) do
+				for i, y in ipairs(mount_noise_samples) do
 					pos.y = y
-					mountn = mathmax (mountn, mountain:get_3d (pos))
+					mountn = mathmax(mountn, mountain:get_3d(pos))
 				end
 
-				local y = mathmax (mountn * mounthn, 0.0)
+				local y = mathmax(mountn * mounthn, 0.0)
 					+ mount_zero_level
 				base_height = base_height + y
 
@@ -158,16 +158,16 @@ function mcl_mapgen_models.v7_mapgen_model ()
 			end
 			return nil
 		end,
-		get_column_height = function (x, z, liquids_solid)
+		get_column_height = function(x, z, liquids_solid)
 			pos.x = x
 			pos.y = z
-			local base_height = base_terrain_level ()
+			local base_height = base_terrain_level()
 
 			-- MapGenV7::getRiverChannelFromMap (int, int, s16)
 			local any_river = false
 			local river_max = -huge
 			if mgv7_ridges then
-				v7_absuwatern = mathabs (ridge_uwater:get_2d (pos)) * 2.0
+				v7_absuwatern = mathabs(ridge_uwater:get_2d(pos)) * 2.0
 				any_river = v7_absuwatern <= 0.2
 				if any_river then
 					local width_mod = 0.2 - v7_absuwatern
@@ -176,16 +176,16 @@ function mcl_mapgen_models.v7_mapgen_model ()
 					-- Where y - water_level = M, N = ridge_min, and W = width_mod.
 					local max_alt = (-119 * width_mod + 10.5)
 						/ (2.5 * ridge_min + 7 * width_mod)
-					river_max = ceil (sea_level + max_alt)
+					river_max = ceil(sea_level + max_alt)
 				end
 			end
 
 			-- MapgenV7::getMountainTerrainFromMap (int, int, s16)
 			local mountmax = -huge
 			if mgv7_mountains then
-				local mounthn = mathmax (1.0, mount_height:get_2d (pos))
-				mountmax = ceil (mounthn / mountain_noise_max)
-					+ ceil (mount_zero_level + mounthn)
+				local mounthn = mathmax(1.0, mount_height:get_2d(pos))
+				mountmax = ceil(mounthn / mountain_noise_max)
+					+ ceil(mount_zero_level + mounthn)
 				v7_mounthn = mounthn
 			end
 
@@ -205,7 +205,7 @@ function mcl_mapgen_models.v7_mapgen_model ()
 				end
 			end
 
-			local y_start = mathmax (base_height, mountmax, river_max)
+			local y_start = mathmax(base_height, mountmax, river_max)
 			if liquids_solid and y_start <= sea_level then
 				return sea_level + 1
 			end
@@ -214,7 +214,7 @@ function mcl_mapgen_models.v7_mapgen_model ()
 			for y = y_start, mg_overworld_min, -1 do
 				pos.y = y
 				if (liquids_solid and y <= sea_level)
-					or v7_sampler (y, pos) then
+					or v7_sampler(y, pos) then
 					return y + 1
 				end
 			end

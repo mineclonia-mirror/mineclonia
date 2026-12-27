@@ -141,7 +141,7 @@ local function lay_down(player, pos, bed_pos, is_straw_bed)
 	end
 
 	-- physics, eye_offset, etc
-	if not mcl_serverplayer.is_csm_capable (player) then
+	if not mcl_serverplayer.is_csm_capable(player) then
 		player:set_eye_offset({x = 0, y = -13, z = 0}, {x = 0, y = 0, z = 0})
 	end
 	player:set_look_horizontal(yaw)
@@ -159,7 +159,7 @@ local function lay_down(player, pos, bed_pos, is_straw_bed)
 	mcl_player.players[player].attached = true
 	hud_flags.wielditem = false
 	mcl_player.player_set_animation(player, "lay" , 0)
-	mcl_serverplayer.override_pose (player, mcl_serverplayer.POSE_SLEEPING)
+	mcl_serverplayer.override_pose(player, mcl_serverplayer.POSE_SLEEPING)
 	awards.unlock(player:get_player_name(), "mcl:sweetDreams")
 
 	player:hud_set_flags(hud_flags)
@@ -214,7 +214,7 @@ local function stand_up(player, pos, bed_pos, skip)
 	player:get_meta():set_string("mcl_beds:sleeping", "false")
 	hud_flags.wielditem = true
 	mcl_player.player_set_animation(player, "stand" , 30)
-	mcl_serverplayer.override_pose (player, nil)
+	mcl_serverplayer.override_pose(player, nil)
 
 	player:hud_set_flags(hud_flags)
 	return true
@@ -343,7 +343,7 @@ function mcl_beds.skip_night()
 	core.set_timeofday(0.25) -- tod = 6000
 end
 
-function mcl_beds.get_bed_top (pos)
+function mcl_beds.get_bed_top(pos)
 	local node = core.get_node(pos)
 	local dir = core.facedir_to_dir(node.param2)
 	local bed_top_pos = vector.add(pos, dir)
@@ -351,7 +351,7 @@ function mcl_beds.get_bed_top (pos)
 	return bed_top_pos
 end
 
-function mcl_beds.get_bed_bottom (pos)
+function mcl_beds.get_bed_bottom(pos)
 	local node = core.get_node(pos)
 	local dir = core.facedir_to_dir(node.param2)
 	local bed_bottom = vector.add(pos, -dir)
@@ -400,7 +400,7 @@ function mcl_beds.on_rightclick(pos, player, is_top, is_straw_bed)
 		if is_top then
 			message = select(2, lay_down(player, ppos, pos, is_straw_bed))
 		else
-			local other = mcl_beds.get_bed_top (pos)
+			local other = mcl_beds.get_bed_top(pos)
 			message = select(2, lay_down(player, ppos, other, is_straw_bed))
 		end
 		if message then

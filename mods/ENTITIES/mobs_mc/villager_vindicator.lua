@@ -12,7 +12,7 @@ local posing_humanoid = mcl_mobs.posing_humanoid
 -- Vindicator.
 ------------------------------------------------------------------------
 
-local vindicator = table.merge (illager, table.merge (posing_humanoid, {
+local vindicator = table.merge(illager, table.merge(posing_humanoid, {
 	description = S("Vindicator"),
 	type = "monster",
 	_spawn_category = "monster",
@@ -56,16 +56,16 @@ local vindicator = table.merge (illager, table.merge (posing_humanoid, {
 	},
 	can_wield_items = "no_pickup",
 	wielditem_info = {
-		toollike_position = vector.new (-1.0, 2.0, 0) * 2.75,
-		toollike_rotation = vector.new (-180, 0, -135),
-		bow_position = vector.new (0, 2.1, 0) * 2.75,
-		bow_rotation = vector.new (-7, 7, -45),
-		crossbow_position = vector.new (-0.45, 2.0, 0) * 2.75,
-		crossbow_rotation = vector.new (90, 135, 90),
-		blocklike_position = vector.new (-0.8, 2.0, -0.3) * 2.75,
-		blocklike_rotation = vector.new (135, 0, 0),
-		position = vector.new (-0.6, 2.0, 0) * 2.75,
-		rotation = vector.new (-90, 0, 0),
+		toollike_position = vector.new(-1.0, 2.0, 0) * 2.75,
+		toollike_rotation = vector.new(-180, 0, -135),
+		bow_position = vector.new(0, 2.1, 0) * 2.75,
+		bow_rotation = vector.new(-7, 7, -45),
+		crossbow_position = vector.new(-0.45, 2.0, 0) * 2.75,
+		crossbow_rotation = vector.new(90, 135, 90),
+		blocklike_position = vector.new(-0.8, 2.0, -0.3) * 2.75,
+		blocklike_rotation = vector.new(135, 0, 0),
+		position = vector.new(-0.6, 2.0, 0) * 2.75,
+		rotation = vector.new(-90, 0, 0),
 		bone = "bow",
 		rotate_bone = true,
 	},
@@ -75,7 +75,7 @@ local vindicator = table.merge (illager, table.merge (posing_humanoid, {
 	floats = 1,
 	pace_bonus = 0.6,
 	_banner_bone = "head",
-	_banner_bone_position = vector.new (0, 0, -2.556729),
+	_banner_bone_position = vector.new(0, 0, -2.556729),
 }))
 
 ------------------------------------------------------------------------
@@ -88,49 +88,49 @@ local vindicator_poses = {
 		["magic.arm.left"] = {
 			nil,
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 		["magic.arm.right"] = {
 			nil,
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 	},
 	attack = {
 		["arm"] = {
 			nil,
 			nil,
-			vector.zero (),
+			vector.zero(),
 		},
 		["magic.arm.right"] = {
-			vector.zero (),
-			vector.new (0, 180, 80),
-			vector.new (1.0, 1.0, 1.0),
+			vector.zero(),
+			vector.new(0, 180, 80),
+			vector.new(1.0, 1.0, 1.0),
 		},
 		["magic.arm.left"] = {
-			vector.zero (),
-			vector.new (0, 180, 180),
-			vector.new (1.0, 1.0, 1.0),
+			vector.zero(),
+			vector.new(0, 180, 180),
+			vector.new(1.0, 1.0, 1.0),
 		},
 	},
 }
 
-mcl_mobs.define_composite_pose (vindicator_poses, "jockey", {
+mcl_mobs.define_composite_pose(vindicator_poses, "jockey", {
 	["leg.left"] = {
-		vector.zero (),
-		vector.new (90, -30, 0),
+		vector.zero(),
+		vector.new(90, -30, 0),
 		nil,
 	},
 	["leg.right"] = {
-		vector.zero (),
-		vector.new (90, 30, 0),
+		vector.zero(),
+		vector.new(90, 30, 0),
 		nil,
 	},
 })
 
 vindicator._arm_poses = vindicator_poses
 
-function vindicator:select_arm_pose ()
+function vindicator:select_arm_pose()
 	local pose
 	if self.attack
 		or self._current_animation == "punch" then
@@ -145,40 +145,40 @@ end
 -- Vindicator mechanics.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () + 4)
+local pr = PcgRandom(os.time() + 4)
 
-function vindicator:apply_raid_buffs (stage)
-	illager.apply_raid_buffs (self, stage)
+function vindicator:apply_raid_buffs(stage)
+	illager.apply_raid_buffs(self, stage)
 
-	local raid = self:_get_active_raid ()
-	if mcl_raids.should_enchant (raid) then
-		local wielditem = self:get_wielditem ()
-		local name = wielditem:get_name ()
+	local raid = self:_get_active_raid()
+	if mcl_raids.should_enchant(raid) then
+		local wielditem = self:get_wielditem()
+		local name = wielditem:get_name()
 		if name ~= "mcl_tools:axe_iron"
 			and name ~= "mcl_tools:axe_iron_enchanted" then
 			return
 		end
 		if stage > 5 then -- Max number of stages on Normal difficulty.
-			mcl_enchanting.enchant (wielditem, "sharpness", 2)
+			mcl_enchanting.enchant(wielditem, "sharpness", 2)
 		elseif stage > 3 then -- Max number of stages on Easy difficulty.
-			mcl_enchanting.enchant (wielditem, "sharpness", 1)
+			mcl_enchanting.enchant(wielditem, "sharpness", 1)
 		end
-		self:set_wielditem (wielditem)
+		self:set_wielditem(wielditem)
 	end
 end
 
-function vindicator:on_spawn ()
-	illager.on_spawn (self)
+function vindicator:on_spawn()
+	illager.on_spawn(self)
 
-	local self_pos = self.object:get_pos ()
-	local mob_factor = mcl_worlds.get_special_difficulty (self_pos)
-	local wielditem = ItemStack ("mcl_tools:axe_iron")
-	self:set_wielditem (wielditem)
-	self:enchant_default_weapon (mob_factor, pr)
+	local self_pos = self.object:get_pos()
+	local mob_factor = mcl_worlds.get_special_difficulty(self_pos)
+	local wielditem = ItemStack("mcl_tools:axe_iron")
+	self:set_wielditem(wielditem)
+	self:enchant_default_weapon(mob_factor, pr)
 end
 
-function vindicator:set_nametag (nametag)
-	mob_class.set_nametag (self, nametag)
+function vindicator:set_nametag(nametag)
+	mob_class.set_nametag(self, nametag)
 	if nametag == "Johnny" then
 		self._is_johnny = true
 	end
@@ -188,15 +188,15 @@ end
 -- Vindicator AI.
 ------------------------------------------------------------------------
 
-local door_penalties = table.merge (mob_class.gwp_penalties, {
+local door_penalties = table.merge(mob_class.gwp_penalties, {
 	DOOR_WOOD_CLOSED = 0.0,
 })
 
-function vindicator:ai_step (dtime)
-	illager.ai_step (self, dtime)
+function vindicator:ai_step(dtime)
+	illager.ai_step(self, dtime)
 	self.can_open_doors = false
 	self.gwp_penalties = mob_class.gwp_penalties
-	local raid = self:_get_active_raid ()
+	local raid = self:_get_active_raid()
 
 	if raid then
 		self.can_open_doors = true
@@ -206,39 +206,39 @@ end
 
 -- Vindicators do not close doors they have passed.
 
-function vindicator:gwp_close_memorized_doors ()
+function vindicator:gwp_close_memorized_doors()
 end
 
-function vindicator:gwp_memorize_door (door_node)
+function vindicator:gwp_memorize_door(door_node)
 end
 
-function vindicator:gwp_open_door (door, nodedef, dtime)
+function vindicator:gwp_open_door(door, nodedef, dtime)
 	-- On Normal and Hard, there is a 10% chance per tick that a
 	-- vindicator will choose to break rather than open a door.
 
 	if mobs_mc.is_mob_griefing_enabled("vindicator") and mcl_vars.difficulty >= 2
-		and pr:next (1, 10) == 1
-		and not core.is_protected (door, "") then
-		self:set_animation ("punch")
+		and pr:next(1, 10) == 1
+		and not core.is_protected(door, "") then
+		self:set_animation("punch")
 		self._punch_animation_timeout = 1.0
-		core.dig_node (door)
-		core.sound_play ("default_dig_choppy", {
+		core.dig_node(door)
+		core.sound_play("default_dig_choppy", {
 			pos = door,
 			gain = 0.5,
 		})
 	else
-		mob_class.gwp_open_door (self, door, nodedef, dtime)
+		mob_class.gwp_open_door(self, door, nodedef, dtime)
 	end
 end
 
-function vindicator:gwp_initialize (targets, range, tolerance, penalties)
+function vindicator:gwp_initialize(targets, range, tolerance, penalties)
 	-- Vindicators are assigned a relatively low tracking
 	-- distance, but their pathfinding abilities should not be
 	-- limited accordingly.
 	if not range or range < 32.0 then
 		range = 32.0
 	end
-	return mob_class.gwp_initialize (self, targets, range, tolerance, penalties)
+	return mob_class.gwp_initialize(self, targets, range, tolerance, penalties)
 end
 
 vindicator.ai_functions = {
@@ -252,31 +252,31 @@ vindicator.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function johnny_attack_p (self)
+local function johnny_attack_p(self)
 	return self._is_johnny
 end
 
 vindicator._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (mobs_mc.raid_mob_predicate,
+	mcl_mobs.build_retaliation_target_rule(mobs_mc.raid_mob_predicate,
 						true, {"mobs_mc:vindicator",}),
-	mobs_mc.build_raid_player_detection_rule (),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:villager", {
+	mobs_mc.build_raid_player_detection_rule(),
+	mcl_mobs.build_nearest_target_rule("mobs_mc:villager", {
 		"mobs_mc:villager",
 		"mobs_mc:wandering_trader",
 	}, nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:iron_golem", {
+	mcl_mobs.build_nearest_target_rule("mobs_mc:iron_golem", {
 		"mobs_mc:iron_golem",
 	}, nil, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mob", nil, johnny_attack_p, nil,
+	mcl_mobs.build_nearest_target_rule("mob", nil, johnny_attack_p, nil,
 					    nil),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:vindicator", vindicator)
+mcl_mobs.register_mob("mobs_mc:vindicator", vindicator)
 
 ------------------------------------------------------------------------
 -- Vindicator spawning.
 ------------------------------------------------------------------------
 
 -- spawn eggs
-mcl_mobs.register_egg ("mobs_mc:vindicator", S("Vindicator"), "#959b9b", "#275e61", 0)
+mcl_mobs.register_egg("mobs_mc:vindicator", S("Vindicator"), "#959b9b", "#275e61", 0)

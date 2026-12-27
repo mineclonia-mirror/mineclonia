@@ -140,8 +140,8 @@ function mcl_itemframes.tpl_node.on_rightclick(pos, _, clicker, ostack, _)
 	local imeta = ostack:get_meta()
 	local nmeta = core.get_meta(pos)
 	nmeta:set_string("infotext", imeta:get_string("name"))
-	nmeta:set_string ("mcl_itemframes:dynamic_map_id", "")
-	nmeta:set_string ("mcl_itemframes:dynamic_map_texture", "")
+	nmeta:set_string("mcl_itemframes:dynamic_map_id", "")
+	nmeta:set_string("mcl_itemframes:dynamic_map_texture", "")
 	local itemstack = pstack:take_item()
 	drop_item(pos)
 	inv:set_stack("main", 1, itemstack)
@@ -155,17 +155,17 @@ end
 mcl_itemframes.tpl_node.on_destruct = drop_item
 
 function mcl_itemframes.tpl_node.on_construct(pos)
-	if not mcl_structures.is_structure_constructor () then
+	if not mcl_structures.is_structure_constructor() then
 		local meta = core.get_meta(pos)
 		local inv = meta:get_inventory()
 		inv:set_size("main", 1)
 	else
-		local meta = core.get_meta (pos)
-		local inv = meta:get_inventory ()
-		if inv:get_size ("main") == 0 then
-			inv:set_size ("main", 1)
+		local meta = core.get_meta(pos)
+		local inv = meta:get_inventory()
+		if inv:get_size("main") == 0 then
+			inv:set_size("main", 1)
 		end
-		update_entity (pos)
+		update_entity(pos)
 	end
 end
 
@@ -173,14 +173,14 @@ function mcl_itemframes.tpl_node.on_rotate()
 	return false
 end
 
-local function find_cached_map_texture (pos, dynamic_id)
-	local meta = core.get_meta (pos)
-	if meta:get_string ("mcl_itemframes:dynamic_map_id") == dynamic_id then
-		return meta:get_string ("mcl_itemframes:dynamic_map_texture")
+local function find_cached_map_texture(pos, dynamic_id)
+	local meta = core.get_meta(pos)
+	if meta:get_string("mcl_itemframes:dynamic_map_id") == dynamic_id then
+		return meta:get_string("mcl_itemframes:dynamic_map_texture")
 	else
-		local texture = mcl_maps.load_map_texture (dynamic_id)
-		meta:set_string ("mcl_itemframes:dynamic_map_id", dynamic_id)
-		meta:set_string ("mcl_itemframes:dynamic_map_texture", texture)
+		local texture = mcl_maps.load_map_texture(dynamic_id)
+		meta:set_string("mcl_itemframes:dynamic_map_id", dynamic_id)
+		meta:set_string("mcl_itemframes:dynamic_map_texture", texture)
 		return texture
 	end
 end
@@ -204,10 +204,10 @@ function mcl_itemframes.tpl_entity:set_item(itemstack, pos)
 		return
 	end
 	local prop_overrides
-	local stackdef = itemstack:get_definition ()
+	local stackdef = itemstack:get_definition()
 	if stackdef and stackdef._on_set_item_entity then
 		local s
-		s, prop_overrides = stackdef._on_set_item_entity (itemstack, self)
+		s, prop_overrides = stackdef._on_set_item_entity(itemstack, self)
 		if s then
 			itemstack = s
 		end
@@ -215,7 +215,7 @@ function mcl_itemframes.tpl_entity:set_item(itemstack, pos)
 	local def = mcl_itemframes.registered_itemframes[ndef._mcl_itemframe]
 	self._item = itemstack:get_name()
 	self._stack = itemstack
-	local id = load_map_id (itemstack)
+	local id = load_map_id(itemstack)
 	self._dynamic_map_id = id
 
 	local dir = core.wallmounted_to_dir(core.get_node(pos).param2)
@@ -224,14 +224,14 @@ function mcl_itemframes.tpl_entity:set_item(itemstack, pos)
 
 	if self._dynamic_map_id then
 		local texture
-			= find_cached_map_texture (pos, self._dynamic_map_id)
+			= find_cached_map_texture(pos, self._dynamic_map_id)
 		if texture then
-			local props = table.merge (map_props, {
+			local props = table.merge(map_props, {
 				textures = {
 					"blank.png^" .. texture,
 				},
 			}, def.object_properties or {})
-			self.object:set_properties (props)
+			self.object:set_properties(props)
 		end
 		return
 	end

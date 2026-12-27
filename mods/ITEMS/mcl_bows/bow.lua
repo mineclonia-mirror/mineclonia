@@ -43,15 +43,15 @@ function mcl_bows.shoot_arrow(arrow_item, pos, dir, yaw, shooter, power, damage,
 		shooter = nil
 	end
 	local speed = power * BOW_MAX_SPEED
-	local mob_shooter = shooter and not shooter:is_player ()
-	local player_shooter = shooter and shooter:is_player ()
+	local mob_shooter = shooter and not shooter:is_player()
+	local player_shooter = shooter and shooter:is_player()
 
 	if damage == nil then
 		if mob_shooter then
 			-- Randomize arrow damage by difficulty.
 			damage = 2.0
 			local bonus
-				= mcl_util.dist_triangular (mcl_vars.difficulty * 0.11,
+				= mcl_util.dist_triangular(mcl_vars.difficulty * 0.11,
 								0.57425)
 			damage = damage + bonus
 		else
@@ -109,11 +109,11 @@ local function get_arrow(player)
 	return arrow_stack, arrow_stack_id
 end
 
-function mcl_bows.get_arrow_stack_for_bow (player)
-	return get_arrow (player)
+function mcl_bows.get_arrow_stack_for_bow(player)
+	return get_arrow(player)
 end
 
-local function player_shoot_arrow (player, power, is_critical)
+local function player_shoot_arrow(player, power, is_critical)
 	local arrow_stack, arrow_stack_id = get_arrow(player)
 	local arrow_itemstring
 	local has_infinity_enchantment = mcl_enchanting.has_enchantment(player:get_wielded_item(), "infinity")
@@ -138,7 +138,7 @@ local function player_shoot_arrow (player, power, is_critical)
 	if not arrow_itemstring then
 		return false
 	end
-	local playerpos = mcl_util.target_eye_pos (player)
+	local playerpos = mcl_util.target_eye_pos(player)
 	playerpos.y = playerpos.y - 0.1
 	local dir = player:get_look_dir()
 	local yaw = player:get_look_horizontal()
@@ -147,8 +147,8 @@ local function player_shoot_arrow (player, power, is_critical)
 	arrow_itemstring:set_count(1)
 	arrow_itemstring = arrow_itemstring:to_string()
 
-	mcl_bows.shoot_arrow (arrow_itemstring, playerpos, dir, yaw, player,
-			      power, nil, is_critical, player:get_wielded_item (),
+	mcl_bows.shoot_arrow(arrow_itemstring, playerpos, dir, yaw, player,
+			      power, nil, is_critical, player:get_wielded_item(),
 			      not has_infinity_enchantment)
 	return true
 end
@@ -251,7 +251,7 @@ for level=0, 2 do
 	})
 end
 
-function mcl_bows.player_shoot (player, wielditem, usetime_us)
+function mcl_bows.player_shoot(player, wielditem, usetime_us)
 	local enchanted = mcl_enchanting.is_enchanted(wielditem:get_name())
 	local charge = math.max(math.min(usetime_us, BOW_CHARGE_TIME_FULL), 0)
 	local charge_ratio = charge / BOW_CHARGE_TIME_FULL
@@ -263,7 +263,7 @@ function mcl_bows.player_shoot (player, wielditem, usetime_us)
 		is_critical = true
 	end
 
-	local has_shot = player_shoot_arrow (player, charge_ratio, is_critical)
+	local has_shot = player_shoot_arrow(player, charge_ratio, is_critical)
 
 	if enchanted then
 		wielditem:set_name("mcl_bows:bow_enchanted")
@@ -279,11 +279,11 @@ function mcl_bows.player_shoot (player, wielditem, usetime_us)
 		end
 		wielditem:add_wear(65535/durability)
 	end
-	player:set_wielded_item (wielditem)
+	player:set_wielded_item(wielditem)
 end
 
 controls.register_on_release(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	if key~="RMB" and key~="zoom" then return end
@@ -303,13 +303,13 @@ controls.register_on_release(function(player, key)
 			charge = 0
 			core.log("warning", "[mcl_bows] Player "..player:get_player_name().." fires arrow with non-numeric bow_load!")
 		end
-		mcl_bows.player_shoot (player, wielditem, charge)
+		mcl_bows.player_shoot(player, wielditem, charge)
 		reset_bow_state(player, true)
 	end
 end)
 
 controls.register_on_hold(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	local name = player:get_player_name()
@@ -362,7 +362,7 @@ controls.register_on_hold(function(player, key)
 end)
 
 mcl_player.register_globalstep(function(player)
-	if not mcl_serverplayer.is_csm_capable (player) then
+	if not mcl_serverplayer.is_csm_capable(player) then
 		local name = player:get_player_name()
 		local wielditem = player:get_wielded_item()
 		local wieldindex = player:get_wield_index()

@@ -29,8 +29,8 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 	local thorns_damage_irregular = 0
 	local thorns_pieces = {}
 
-	local inv = mcl_util.get_inventory (obj)
-	local luaentity = obj:get_luaentity ()
+	local inv = mcl_util.get_inventory(obj)
+	local luaentity = obj:get_luaentity()
 	local is_mob = luaentity and luaentity.is_mob and luaentity.armor_list
 
 	-- If this is a mob, refer to its armor list.
@@ -39,7 +39,7 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 	end
 
 	if reason.source and mcl_tools.mace_cooldown[reason.source] and mcl_tools.mace_cooldown[reason.source] and core.get_gametime() - mcl_tools.mace_cooldown[reason.source] < 2 then
-		breach_level = mcl_enchanting.get_enchantment(mcl_util.get_wielditem (reason.source), "breach")
+		breach_level = mcl_enchanting.get_enchantment(mcl_util.get_wielditem(reason.source), "breach")
 	end
 
 	if inv or is_mob then
@@ -47,7 +47,7 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 			local itemstack
 
 			if is_mob then
-				itemstack = ItemStack (luaentity.armor_list[name] or "")
+				itemstack = ItemStack(luaentity.armor_list[name] or "")
 			else
 				itemstack = inv:get_stack("armor", element.index)
 			end
@@ -57,13 +57,13 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 
 				if not flags.bypasses_armor
 					and core.get_item_group(itemname, "non_combat_armor") == 0
-					and core.get_item_group (itemname, "elytra") == 0 then
+					and core.get_item_group(itemname, "elytra") == 0 then
 					points = points + core.get_item_group(itemname, "mcl_armor_points")
 					toughness = toughness + core.get_item_group(itemname, "mcl_armor_toughness")
 
 					use_durability(obj, inv, element.index, itemstack, uses)
 					if is_mob then
-						luaentity.armor_list[name] = itemstack:to_string ()
+						luaentity.armor_list[name] = itemstack:to_string()
 					end
 				end
 
@@ -130,7 +130,7 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 		use_durability(obj, inv, thorns_item.index, thorns_item.itemstack, 2)
 
 		if is_mob then
-			luaentity.armor_list[thorns_item.name] = thorns_item.itemstack:to_string ()
+			luaentity.armor_list[thorns_item.name] = thorns_item.itemstack:to_string()
 		end
 	end
 

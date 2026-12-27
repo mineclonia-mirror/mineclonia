@@ -153,7 +153,7 @@ local function get_effect_level_button(bdata)
 	end
 end
 
-local function generate_beacon_formspec (meta, pos)
+local function generate_beacon_formspec(meta, pos)
 	local bdata = {
 		power_level = check_pyramid(pos),
 		effect = meta:get_string("effect"),
@@ -224,14 +224,14 @@ end
 local function effect_player(effect, pos, power_level, effect_level,player)
 	local distance =  vector.distance(player:get_pos(), pos)
 	if distance > (power_level+1)*10 then return end
-	mcl_potions.give_effect_by_level (effect, player, effect_level, 16)
+	mcl_potions.give_effect_by_level(effect, player, effect_level, 16)
 end
 
 local function apply_effects_to_all_players(pos)
 	local meta = core.get_meta(pos)
 	local effect_string = meta:get_string("effect")
 	local effect_level = meta:get_int("effect_level")
-	local secondary = meta:get_string ("secondary_effect")
+	local secondary = meta:get_string("secondary_effect")
 	local old_power_level = meta:get_int("power_level")
 
 	local power_level = check_pyramid(pos)
@@ -248,12 +248,12 @@ local function apply_effects_to_all_players(pos)
 
 	for player in mcl_util.connected_players(pos, beacon_distance) do
 		if vector.distance(pos, player:get_pos()) <= beacon_distance then
-			if not clear_obstructed_beam (pos) then
+			if not clear_obstructed_beam(pos) then
 				if effect_string and effect_string ~= "" then
-					effect_player (effect_string, pos, power_level, effect_level, player)
+					effect_player(effect_string, pos, power_level, effect_level, player)
 				end
 				if secondary and secondary ~= "" and power_level == 4 then
-					effect_player (secondary, pos, power_level, 1, player)
+					effect_player(secondary, pos, power_level, 1, player)
 				end
 			end
 		end
@@ -278,7 +278,7 @@ local function add_group(item, group)
 	end
 end
 
-function mcl_beacons.register_beaconblock (itemstring)
+function mcl_beacons.register_beaconblock(itemstring)
 	mcl_util.log_deprecated_call("error", "[mcl_beacons] use the \"beacon_block\" item group instead!")
 	add_group(itemstring, "beacon_block")
 end
@@ -291,22 +291,22 @@ end
 local function set_effect(pos, effect)
 	local meta = core.get_meta(pos)
 	if meta:get_string("effect") == effect then return false end
-	meta:set_string ("effect", effect)
-	if meta:get_int ("effect_level") < 1 then
-		meta:set_int ("effect_level", 1)
+	meta:set_string("effect", effect)
+	if meta:get_int("effect_level") < 1 then
+		meta:set_int("effect_level", 1)
 	end
 	return true
 end
 
-local function apply_beacon_formspec (pos, _, fields, sender)
-	local sender_name = sender:get_player_name ()
+local function apply_beacon_formspec(pos, _, fields, sender)
+	local sender_name = sender:get_player_name()
 	-- Return if the node is no longer a beacon.
-	if not pos or core.get_node (pos).name ~= "mcl_beacons:beacon" then
+	if not pos or core.get_node(pos).name ~= "mcl_beacons:beacon" then
 		return
 	end
 
-	if core.is_protected (pos, sender_name) then
-		core.record_protection_violation (pos, sender_name)
+	if core.is_protected(pos, sender_name) then
+		core.record_protection_violation(pos, sender_name)
 		return
 	end
 
@@ -315,16 +315,16 @@ local function apply_beacon_formspec (pos, _, fields, sender)
 	or fields.haste) then
 		local power_level = check_pyramid(pos)
 
-		if core.is_protected (pos, sender_name) then
+		if core.is_protected(pos, sender_name) then
 			core.record_protection_violation(pos, sender_name)
 			return
 		elseif power_level == 0 then
 			return
 		end
 
-		local meta = core.get_meta (pos)
-		local inv = meta:get_inventory ()
-		local input = inv:get_stack ("input", 1)
+		local meta = core.get_meta(pos)
+		local inv = meta:get_inventory()
+		local input = inv:get_stack("input", 1)
 
 		if input:is_empty() then
 			return
@@ -358,8 +358,8 @@ local function apply_beacon_formspec (pos, _, fields, sender)
 			-- If a secondary effect is enabled, the effect level must
 			-- be reset to 1.
 			if meta:get_string("secondary_effect") ~= "regeneration" then
-				meta:set_int ("effect_level", 1)
-				meta:set_string ("secondary_effect", "regeneration")
+				meta:set_int("effect_level", 1)
+				meta:set_string("secondary_effect", "regeneration")
 				successful = true
 			end
 		elseif fields.upgrade_ii and power_level == 4 then
@@ -367,9 +367,9 @@ local function apply_beacon_formspec (pos, _, fields, sender)
 			-- Upgrade the primary effect to II but cancel the
 			-- secondary one.  Also verify that there is an effect to
 			-- upgrade.
-			if meta:get_string ("effect") ~= "" and meta:get_int ("effect_level") < 2 then
-				meta:set_int ("effect_level", 2)
-				meta:set_string ("secondary_effect", "")
+			if meta:get_string("effect") ~= "" and meta:get_int("effect_level") < 2 then
+				meta:set_int("effect_level", 2)
+				meta:set_string("secondary_effect", "")
 				successful = true
 			end
 		end
@@ -380,7 +380,7 @@ local function apply_beacon_formspec (pos, _, fields, sender)
 			awards.unlock(sender_name, "mcl:beacon")
 
 			if apply_cost then
-				input:take_item ()
+				input:take_item()
 				inv:set_stack("input",1,input)
 			end
 
@@ -411,7 +411,7 @@ core.register_node("mcl_beacons:beacon", {
 	on_destruct = remove_beacon_beam,
 	on_receive_fields = apply_beacon_formspec,
 	allow_metadata_inventory_put = allow_metadata_inventory_take_put,
-	allow_metadata_inventory_move = function () return 0 end,
+	allow_metadata_inventory_move = function() return 0 end,
 	allow_metadata_inventory_take = allow_metadata_inventory_take_put,
 	light_source = 14,
 	groups = {handy=1, deco_block=1},
@@ -471,12 +471,12 @@ core.register_lbm({
 		local m = core.get_meta(pos)
 		m:set_string("formspec", generate_beacon_formspec(m, pos))
 
-		if m:get_string ("effect") == "regeneration" then
-			m:set_string ("effect", "")
-			m:set_string ("secondary_effect", "regeneration")
-			m:set_string ("effect_level", 1)
-		elseif m:get_string ("effect") == "strenght" then
-			m:set_string ("effect", "strength")
+		if m:get_string("effect") == "regeneration" then
+			m:set_string("effect", "")
+			m:set_string("secondary_effect", "regeneration")
+			m:set_string("effect_level", 1)
+		elseif m:get_string("effect") == "strenght" then
+			m:set_string("effect", "strength")
 		end
 	end,
 })

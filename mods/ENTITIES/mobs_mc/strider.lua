@@ -71,10 +71,10 @@ local strider = {
 			names = {
 				"mcl_mobitems:saddle",
 			},
-			fn = function (self, item)
+			fn = function(self, item)
 				if self.saddle ~= "yes" and not self.child then
-					item:take_item ()
-					self:equip_saddle ()
+					item:take_item()
+					self:equip_saddle()
 					return item
 				end
 				return nil
@@ -100,47 +100,47 @@ local strider = {
 -- Strider mechanics.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () - 74)
+local pr = PcgRandom(os.time() - 74)
 
-function strider:on_spawn ()
+function strider:on_spawn()
 	if not self.child then
-		if pr:next (1, 30) == 1 then
-			local self_pos = self.object:get_pos ()
-			local no_jockeys = core.serialize ({
+		if pr:next(1, 30) == 1 then
+			local self_pos = self.object:get_pos()
+			local no_jockeys = core.serialize({
 				_no_chicken_jockeys = true,
 			})
-			local rider = core.add_entity (self_pos, "mobs_mc:zombified_piglin",
+			local rider = core.add_entity(self_pos, "mobs_mc:zombified_piglin",
 							   no_jockeys)
 			if rider then
-				local entity = rider:get_luaentity ()
+				local entity = rider:get_luaentity()
 				local pos = {
 					x = 0,
 					y = entity.child and 4.3 or 3.0,
 					z = 0,
 				}
-				entity:jock_to_existing (self.object, "", pos)
-				entity:set_wielditem (ItemStack ("mcl_mobitems:warped_fungus_on_a_stick"))
+				entity:jock_to_existing(self.object, "", pos)
+				entity:set_wielditem(ItemStack("mcl_mobitems:warped_fungus_on_a_stick"))
 			end
-		elseif pr:next (1, 10) == 1 then
-			local self_pos = self.object:get_pos ()
-			local child = core.serialize ({
+		elseif pr:next(1, 10) == 1 then
+			local self_pos = self.object:get_pos()
+			local child = core.serialize({
 				child = true,
 			})
-			local rider = core.add_entity (self_pos, self.name, child)
+			local rider = core.add_entity(self_pos, self.name, child)
 			if rider then
-				local entity = rider:get_luaentity ()
+				local entity = rider:get_luaentity()
 				local pos = {
 					x = 0,
 					y = 5.0,
 					z = 0,
 				}
-				entity:jock_to_existing (self.object, "", pos)
+				entity:jock_to_existing(self.object, "", pos)
 			end
 		end
 	end
 end
 
-function strider:actionable_on_rightclick (player)
+function strider:actionable_on_rightclick(player)
 	return self.saddle == "yes"
 end
 
@@ -148,10 +148,10 @@ end
 -- Strider mounting.
 ------------------------------------------------------------------------
 
-function mobs_mc.is_riding_strider (obj)
-	local obj = obj:get_attach ()
-	if obj and obj:is_valid () then
-		local entity = obj:get_luaentity ()
+function mobs_mc.is_riding_strider(obj)
+	local obj = obj:get_attach()
+	if obj and obj:is_valid() then
+		local entity = obj:get_luaentity()
 		return entity and entity.name == "mobs_mc:strider"
 	end
 	return false
@@ -160,45 +160,45 @@ end
 -- Nullify all lava damage for players mounted on striders.  This is
 -- not optimal at all, but the server is unaware of attachment points
 -- and would otherwise regard riders as in contact with lava below.
-mcl_damage.register_modifier (function (obj, damage, reason)
-	if reason.type == "lava" and obj:is_player ()
-		and mobs_mc.is_riding_strider (obj) then
+mcl_damage.register_modifier(function(obj, damage, reason)
+	if reason.type == "lava" and obj:is_player()
+		and mobs_mc.is_riding_strider(obj) then
 		return 0
 	end
 	return damage
 end, -1000)
 
-function strider:detach (driver, pos)
-	local thing = mcl_util.get_pointed_thing (driver, false, false, {})
+function strider:detach(driver, pos)
+	local thing = mcl_util.get_pointed_thing(driver, false, false, {})
 	if thing and thing.type == "node" then
-		local self_pos = self.object:get_pos ()
-		local node_pos = vector.offset (thing.under, 0, 1, 0)
-		local node = core.get_node (node_pos)
+		local self_pos = self.object:get_pos()
+		local node_pos = vector.offset(thing.under, 0, 1, 0)
+		local node = core.get_node(node_pos)
 		local def = core.registered_nodes[node.name]
-		local node_1 = core.get_node (vector.offset (node_pos, 0, 1, 0))
+		local node_1 = core.get_node(vector.offset(node_pos, 0, 1, 0))
 		local def_1 = core.registered_nodes[node_1.name]
 
-		if vector.distance (self_pos, node_pos) <= 4
+		if vector.distance(self_pos, node_pos) <= 4
 			and def and not def.walkable and not def_1.walkable then
-			mob_class.detach (self, driver, vector.zero ())
-			core.after (0.1, function ()
-				if driver:is_valid () then
-					driver:set_pos (vector.offset (node_pos, 0, -0.5, 0))
+			mob_class.detach(self, driver, vector.zero())
+			core.after(0.1, function()
+				if driver:is_valid() then
+					driver:set_pos(vector.offset(node_pos, 0, -0.5, 0))
 				end
 			end)
 			return
 		end
 	end
-	mob_class.detach (self, driver, pos)
+	mob_class.detach(self, driver, pos)
 end
 
-function strider:do_custom (dtime)
+function strider:do_custom(dtime)
 	if self.driver then
-		local controls = self.driver:get_player_control ()
+		local controls = self.driver:get_player_control()
 		if not controls.sneak then
 			return
 		end
-		self:detach (self.driver, {x = 1, y = 0, z = 1})
+		self:detach(self.driver, {x = 1, y = 0, z = 1})
 	end
 end
 
@@ -206,12 +206,12 @@ local saddle_equip_sound = {
 	name = "mcl_armor_equip_leather",
 }
 
-function strider:equip_saddle ()
+function strider:equip_saddle()
 	self.base_texture = {
 		"extra_mobs_strider.png",
 		"mobs_mc_pig_saddle.png",
 	}
-	self:set_textures (self:get_strider_textures ())
+	self:set_textures(self:get_strider_textures())
 	self.saddle = "yes"
 	self.drops = {
 		{
@@ -227,20 +227,20 @@ function strider:equip_saddle ()
 			max = 1,
 		},
 	}
-	core.sound_play (saddle_equip_sound, {
+	core.sound_play(saddle_equip_sound, {
 		gain = 0.5,
 		max_hear_distance = 8,
-		pos = self.object:get_pos (),
+		pos = self.object:get_pos(),
 	}, true)
 end
 
-function strider:on_rightclick (clicker)
-	local item = clicker:get_wielded_item ()
-	local name = item:get_name ()
+function strider:on_rightclick(clicker)
+	local item = clicker:get_wielded_item()
+	local name = item:get_name()
 
 	if name == "mcl_crimson:warped_fungus" then
-		self:mob_sound ("eat")
-		if self:feed_tame (clicker, nil, true, false) then
+		self:mob_sound("eat")
+		if self:feed_tame(clicker, nil, true, false) then
 			return
 		end
 	end
@@ -250,18 +250,18 @@ function strider:on_rightclick (clicker)
 	end
 
 	if name == "mcl_mobitems:saddle" and self.saddle ~= "yes" then
-		self:equip_saddle ()
-		local clicker_name = clicker:get_player_name ()
-		if not core.is_creative_enabled (clicker_name) then
-			item:take_item ()
-			clicker:set_wielded_item (item)
+		self:equip_saddle()
+		local clicker_name = clicker:get_player_name()
+		if not core.is_creative_enabled(clicker_name) then
+			item:take_item()
+			clicker:set_wielded_item(item)
 		end
 	elseif core.get_item_group(name, "shears") > 0 and self.saddle == "yes" and not self.driver then
 		self.base_texture = {
 			"extra_mobs_strider.png",
 			"blank.png",
 		}
-		self:set_textures (self:get_strider_textures ())
+		self:set_textures(self:get_strider_textures())
 		self.saddle = "false"
 		self.drops = {
 			{
@@ -283,13 +283,13 @@ function strider:on_rightclick (clicker)
 	elseif not self.driver
 		and not self._jockey_rider
 		and self.saddle == "yes" then
-		local vsize = self.object:get_properties ().visual_size
+		local vsize = self.object:get_properties().visual_size
 		self.driver_attach_at = {x = 0, y = 5.1, z = -1.75}
 		self.driver_scale = {x = 1/vsize.x, y = 1/vsize.y}
-		self:attach (clicker)
+		self:attach(clicker)
 	elseif self.driver and clicker == self.driver then
 		if mcl_util.is_item_or_in_group(name, self.steer_item) then
-			if self:hog_boost () and not core.is_creative_enabled(clicker:get_player_name()) then
+			if self:hog_boost() and not core.is_creative_enabled(clicker:get_player_name()) then
 				local inv = clicker:get_inventory()
 				local wielditem = clicker:get_wielded_item()
 				if wielditem:get_wear() > 62865 then
@@ -312,8 +312,8 @@ end
 -- Strider AI.
 ------------------------------------------------------------------------
 
-function strider:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function strider:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self._aground = false
@@ -322,16 +322,16 @@ end
 
 -- The default breeding routine is unsuitable as it is apt to
 -- propagate the textures of saddled striders to their offspring.
-function strider:on_breed (parent2)
-	local pos = self.object:get_pos ()
-	local child = mcl_mobs.spawn_child (pos, self.name)
+function strider:on_breed(parent2)
+	local pos = self.object:get_pos()
+	local child = mcl_mobs.spawn_child(pos, self.name)
 	if child then
-		local ent_c = child:get_luaentity ()
+		local ent_c = child:get_luaentity()
 		ent_c.persistent = true
 	end
 end
 
-function strider:get_strider_textures ()
+function strider:get_strider_textures()
 	return {
 		self._aground
 			and "extra_mobs_strider_cold.png"
@@ -340,98 +340,98 @@ function strider:get_strider_textures ()
 	}
 end
 
-function strider:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function strider:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 
 	local was_aground = self._aground
 	self._aground = false
 
-	if core.get_item_group (self.standing_on, "lava") == 0
-		and core.get_item_group (self.standing_in, "lava") == 0 then
+	if core.get_item_group(self.standing_on, "lava") == 0
+		and core.get_item_group(self.standing_in, "lava") == 0 then
 		self._aground = true
 	end
 	if self.jockey_vehicle then
-		local vehicle = self.jockey_vehicle:get_luaentity ()
+		local vehicle = self.jockey_vehicle:get_luaentity()
 		if vehicle and vehicle.name == "mobs_mc:strider" then
 			self._aground = vehicle._aground
 		end
 	end
 
 	if self._aground and not was_aground then
-		self:add_physics_factor ("movement_speed", "mobs_mc:strider_out_of_water", 0.66)
+		self:add_physics_factor("movement_speed", "mobs_mc:strider_out_of_water", 0.66)
 		local textures = {
 			"extra_mobs_strider_cold.png",
 			self.base_texture[2],
 		}
-		self:set_textures (textures)
+		self:set_textures(textures)
 		self.shaking = true
 		self.drive_bonus = 0.35
 	elseif not self._aground and was_aground then
-		self:remove_physics_factor ("movement_speed", "mobs_mc:strider_out_of_water")
-		self:set_textures (self.base_texture)
+		self:remove_physics_factor("movement_speed", "mobs_mc:strider_out_of_water")
+		self:set_textures(self.base_texture)
 		self.shaking = false
 		self.drive_bonus = 0.55
 	end
 end
 
-function strider:pacing_target (pos, width, height, groups)
-	local lava = mob_class.pacing_target (self, pos, width, height, {
+function strider:pacing_target(pos, width, height, groups)
+	local lava = mob_class.pacing_target(self, pos, width, height, {
 		"group:lava",
 	})
 	if lava then
 		return lava
 	end
-	return mob_class.pacing_target (self, pos, width, height, groups)
+	return mob_class.pacing_target(self, pos, width, height, groups)
 end
 
-local function manhattan3d (v1, v2)
-	return math.abs (v1.x - v2.x)
-		+ math.abs (v1.y - v2.y)
-		+ math.abs (v1.z - v2.z)
+local function manhattan3d(v1, v2)
+	return math.abs(v1.x - v2.x)
+		+ math.abs(v1.y - v2.y)
+		+ math.abs(v1.z - v2.z)
 end
 
-local function strider_go_to_lava (self, self_pos, dtime)
+local function strider_go_to_lava(self, self_pos, dtime)
 	if self._heading_to_lava then
 		local t = self._heading_to_lava_time + dtime
 		self._heading_to_lava_time = t
-		if vector.distance (self_pos, self._heading_to_lava) < 1.0
-			or self:navigation_finished () or t > 60 then
-			if not self:navigation_finished () then
-				self:cancel_navigation ()
-				self:halt_in_tracks ()
+		if vector.distance(self_pos, self._heading_to_lava) < 1.0
+			or self:navigation_finished() or t > 60 then
+			if not self:navigation_finished() then
+				self:cancel_navigation()
+				self:halt_in_tracks()
 			end
 			self._heading_to_lava = nil
 			return true
 		end
-		if self:check_timer ("strider_repath", 1.0) then
-			self:gopath (self._heading_to_lava)
+		if self:check_timer("strider_repath", 1.0) then
+			self:gopath(self._heading_to_lava)
 		end
 		return true
 	elseif self._aground then
-		if not self:check_timer ("strider_locate_lava", 0.5) then
+		if not self:check_timer("strider_locate_lava", 0.5) then
 			return false
 		end
-		local nodepos = mcl_util.get_nodepos (self_pos)
-		local aa = vector.offset (nodepos, -8, -2, -8)
-		local bb = vector.offset (nodepos, 8, 2, 8)
-		local lava = core.find_nodes_in_area_under_air (aa, bb, {
+		local nodepos = mcl_util.get_nodepos(self_pos)
+		local aa = vector.offset(nodepos, -8, -2, -8)
+		local bb = vector.offset(nodepos, 8, 2, 8)
+		local lava = core.find_nodes_in_area_under_air(aa, bb, {
 			"group:lava",
 		})
 		if #lava == 0 then
 			return false
 		end
-		table.sort (lava, function (a, b)
-			return manhattan3d (a, nodepos)
-				< manhattan3d (b, nodepos)
+		table.sort(lava, function(a, b)
+			return manhattan3d(a, nodepos)
+				< manhattan3d(b, nodepos)
 		end)
-		for _, node in ipairs (lava) do
-			local offset = vector.offset (node, 0, 1, 0)
+		for _, node in ipairs(lava) do
+			local offset = vector.offset(node, 0, 1, 0)
 
-			if self:gwp_classify_for_movement (offset)
+			if self:gwp_classify_for_movement(offset)
 				== "WALKABLE" then
 				self._heading_to_lava = node
 				self._heading_to_lava_time = 0.0
-				self:gopath (node)
+				self:gopath(node)
 				return "_heading_to_lava"
 			end
 		end
@@ -453,10 +453,10 @@ strider.ai_functions = {
 -- Strider pathfinding.
 ------------------------------------------------------------------------
 
-local gwp_ej_scratch = vector.zero ()
+local gwp_ej_scratch = vector.zero()
 local gwp_basic_classify = mcl_mobs.gwp_basic_classify
 
-function strider:gwp_essay_jump (context, target, parent, floor)
+function strider:gwp_essay_jump(context, target, parent, floor)
 	-- Striders cannot jump from lava onto a normal walkable
 	-- surface.
 
@@ -472,7 +472,7 @@ function strider:gwp_essay_jump (context, target, parent, floor)
 			v.y = parent.y - 1
 			v.z = parent.z + z - 1
 
-			local class = gwp_basic_classify (v)
+			local class = gwp_basic_classify(v)
 			if (not surface_class or class ~= "LAVA")
 				and not floortypes[class] then
 				surface_class = class
@@ -481,7 +481,7 @@ function strider:gwp_essay_jump (context, target, parent, floor)
 			v.x = target.x + x - 1
 			v.y = target.y - 1
 			v.z = target.z + z - 1
-			local class = gwp_basic_classify (v)
+			local class = gwp_basic_classify(v)
 			if (not target_class or class ~= "LAVA")
 				and not floortypes[class] then
 				target_class = class
@@ -493,13 +493,13 @@ function strider:gwp_essay_jump (context, target, parent, floor)
 		and surface_class == "LAVA" then
 		return nil
 	end
-	return mob_class.gwp_essay_jump (self, context, target, parent, floor)
+	return mob_class.gwp_essay_jump(self, context, target, parent, floor)
 end
 
-strider.gwp_floortypes = table.copy (mob_class.gwp_floortypes)
+strider.gwp_floortypes = table.copy(mob_class.gwp_floortypes)
 strider.gwp_floortypes.LAVA = nil
 
-strider.gwp_penalties = table.merge (mob_class.gwp_penalties, {
+strider.gwp_penalties = table.merge(mob_class.gwp_penalties, {
 	WATER = -1.0,
 	LAVA = 0.0,
 	DANGER_FIRE = 0.0,
@@ -510,9 +510,9 @@ strider.gwp_penalties = table.merge (mob_class.gwp_penalties, {
 -- Strider spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_mob ("mobs_mc:strider", strider)
+mcl_mobs.register_mob("mobs_mc:strider", strider)
 
-mcl_mobs.register_egg ("mobs_mc:strider", S("Strider"), "#000000", "#FF0000", 0)
+mcl_mobs.register_egg("mobs_mc:strider", S("Strider"), "#000000", "#FF0000", 0)
 
 ------------------------------------------------------------------------
 -- Modern Strider spawning.
@@ -535,22 +535,22 @@ local strider_spawner = {
 	},
 }
 
-function strider_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function strider_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					      spawn_flag)
-	local above = self:get_node (node_cache, 1, node_pos)
+	local above = self:get_node(node_cache, 1, node_pos)
 	return above.name == "air"
-		and default_spawner.test_spawn_position (self, spawn_pos, node_pos,
+		and default_spawner.test_spawn_position(self, spawn_pos, node_pos,
 							 sdata, node_cache,
 							 spawn_flag)
 end
 
-mcl_mobs.register_spawner (strider_spawner)
+mcl_mobs.register_spawner(strider_spawner)
 
 -----------------------------------------------------------------------
 -- Legacy baby strider.
 -----------------------------------------------------------------------
 
-local old_baby_strider = table.merge (strider, {
+local old_baby_strider = table.merge(strider, {
 	description = S("Baby Strider"),
 	collisionbox = {-.3, -0.01, -.3, .3, 0.94, .3},
 	xp_min = 13,
@@ -564,13 +564,13 @@ local old_baby_strider = table.merge (strider, {
 	child = true,
 })
 
-function old_baby_strider:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function old_baby_strider:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	self:replace_with ("mobs_mc:strider", true)
+	self:replace_with("mobs_mc:strider", true)
 	return true
 end
 
-mcl_mobs.register_mob ("mobs_mc:baby_strider", old_baby_strider)
+mcl_mobs.register_mob("mobs_mc:baby_strider", old_baby_strider)
 

@@ -56,7 +56,7 @@ end
 function mcl_util.use_item_durability(itemstack, n)
 	if n > 0 then
 		local uses = mcl_util.calculate_durability(itemstack)
-		itemstack:add_wear_by_uses (math.floor (uses / n))
+		itemstack:add_wear_by_uses(math.floor(uses / n))
 	end
 end
 

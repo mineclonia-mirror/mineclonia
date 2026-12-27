@@ -37,9 +37,9 @@ end
 
 mcl_moon.get_moon_texture = get_moon_texture
 
-function mcl_moon.get_moon_brightness ()
-	local phase = mcl_moon.get_moon_phase ()
-	return math.abs (phase - 4) / 4
+function mcl_moon.get_moon_brightness()
+	local phase = mcl_moon.get_moon_phase()
+	return math.abs(phase - 4) / 4
 end
 
 local timer = 0
@@ -57,7 +57,7 @@ core.register_globalstep(function(dtime)
 	end
 	core.log("info", "[mcl_moon] New moon phase: "..phase)
 	last_reported_phase = phase
-	local texture = get_moon_texture ()
+	local texture = get_moon_texture()
 	local moon_arg = {
 		texture = texture,
 	}
@@ -65,8 +65,8 @@ core.register_globalstep(function(dtime)
 		moon_texture = texture,
 	}
 	for pl in mcl_util.connected_players() do
-		if mcl_serverplayer.is_csm_at_least (pl, 3) then
-			mcl_serverplayer.send_effect_ctrl (pl, tbl)
+		if mcl_serverplayer.is_csm_at_least(pl, 3) then
+			mcl_serverplayer.send_effect_ctrl(pl, tbl)
 		else
 			pl:set_moon(moon_arg)
 		end

@@ -61,7 +61,7 @@ local function barrel_open(pos, node, clicker)
 	core.swap_node(pos, { name = "mcl_barrels:barrel_open", param2 = node.param2 })
 	open_barrels[playername] = pos
 	core.sound_play({ name = "mcl_barrels_default_barrel_open" }, { pos = pos, gain = 0.5, max_hear_distance = 16 }, true)
-	mobs_mc.enrage_piglins (clicker, true)
+	mobs_mc.enrage_piglins(clicker, true)
 end
 
 local function close_forms(pos)

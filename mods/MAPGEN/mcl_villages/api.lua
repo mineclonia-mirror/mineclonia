@@ -154,11 +154,11 @@ local function adjust_weights(biome, crop_type, list)
 	local nodes = {}
 	for node, weight in pairs(list) do
 		if node ~= "total_weight" then
-			table.insert (nodes, { node = node, weight = weight, })
+			table.insert(nodes, { node = node, weight = weight, })
 		end
 	end
 
-	table.sort (nodes, function (a, b)
+	table.sort(nodes, function(a, b)
 		if a.weight < b.weight then
 			return true
 		elseif a.weight > b.weight then
@@ -170,13 +170,13 @@ local function adjust_weights(biome, crop_type, list)
 		end
 	end)
 
-	for _, pair in ipairs (nodes) do
+	for _, pair in ipairs(nodes) do
 		local node, weight = pair.node, pair.weight
 		total = total + (math.round(weight * factor))
-		table.insert (weighted_crops[biome][crop_type], { total = total, node = node })
+		table.insert(weighted_crops[biome][crop_type], { total = total, node = node })
 	end
 
-	table.sort (weighted_crops[biome][crop_type], function (a, b)
+	table.sort(weighted_crops[biome][crop_type], function(a, b)
 		if a.total < b.total then
 			return true
 		elseif a.total > b.total then
@@ -189,13 +189,13 @@ local function adjust_weights(biome, crop_type, list)
 	end)
 end
 
-core.register_on_mods_loaded (function ()
-	for biome, by_type in pairs (crop_list) do
-		for crop_type, list in pairs (by_type) do
-			adjust_weights (biome, crop_type, list)
+core.register_on_mods_loaded(function()
+	for biome, by_type in pairs(crop_list) do
+		for crop_type, list in pairs(by_type) do
+			adjust_weights(biome, crop_type, list)
 		end
 	end
-	core.ipc_set ("mcl_villages:crop_types", weighted_crops)
+	core.ipc_set("mcl_villages:crop_types", weighted_crops)
 end)
 
 function mcl_villages.get_crop_types()

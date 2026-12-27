@@ -215,8 +215,8 @@ mcl_mobs.mob_class = {
 	_dominant_in_jockeys = true,
 	_inventory_size = nil,
 	_persistent_physics_factors = {},
-	_old_head_swivel_vector = vector.zero (),
-	_old_head_swivel_pos = vector.zero (),
+	_old_head_swivel_vector = vector.zero(),
+	_old_head_swivel_pos = vector.zero(),
 	_head_axis_scale = nil,
 	_max_air_supply = 15.0,
 	_water_sensitive = false,
@@ -238,8 +238,8 @@ mcl_mobs.mob_class = {
 			groups = {
 				"armor",
 			},
-			fn = function (self, item)
-				return self:dispense_armor (item)
+			fn = function(self, item)
+				return self:dispense_armor(item)
 			end,
 		},
 	},
@@ -266,7 +266,7 @@ mcl_mobs.mob_class = {
 	_immersion_depth = 0,
 	_activated = false,
 	_stuck_in = nil,
-	_water_current = vector.zero (),
+	_water_current = vector.zero(),
 	_liquidtype = nil,
 	_last_liquidtype = nil,
 	raidmob = false,
@@ -294,7 +294,7 @@ end
 
 --api and helpers
 -- -- profiler
--- dofile (path .. "/profiler.lua")
+-- dofile(path .. "/profiler.lua")
 -- effects: sounds and particles mostly
 dofile(path .. "/effects.lua")
 -- physics: involuntary mob movement - particularly falling and death
@@ -342,7 +342,7 @@ end
 
 local on_rightclick_prefix = function(self, clicker)
 	if not (clicker and clicker:is_player()) then return end
-	if mcl_mobs.maybe_test_pathfinding (self, clicker) then
+	if mcl_mobs.maybe_test_pathfinding(self, clicker) then
 		return
 	end
 	local playername = clicker:get_player_name()
@@ -437,7 +437,7 @@ function mcl_mobs.register_mob(name, def)
 			and def._unplaceable_by_default
 			or (not def.on_rightclick),
 		gwp_penalties = def.can_open_doors
-			and table.merge (gwp_penalties, {
+			and table.merge(gwp_penalties, {
 						 DOOR_WOOD_CLOSED = 0.0,
 					}) or gwp_penalties,
 
@@ -449,11 +449,11 @@ function mcl_mobs.register_mob(name, def)
 			return false, true, {}
 		end,
 		on_activate = function(self, staticdata, dtime)
-			return self:mob_activate (staticdata, dtime)
+			return self:mob_activate(staticdata, dtime)
 		end,
 		_spawner = def._spawner,
 		_persistent_physics_factors
-			= table.merge (mob_class._persistent_physics_factors,
+			= table.merge(mob_class._persistent_physics_factors,
 					def._persistent_physics_factors),
 	}),mcl_mobs.mob_class_meta)
 
@@ -492,13 +492,13 @@ mcl_mobs.arrow_class = {
 	on_punch = function(self, puncher)
 		if self.redirectable then
 			local uv -- Direction in which the puncher is staring.
-			if puncher:is_player () then
-				uv = puncher:get_look_dir ()
+			if puncher:is_player() then
+				uv = puncher:get_look_dir()
 			end
 			if uv then
-				uv = uv * vector.length (self.object:get_velocity ())
-				self.object:set_velocity (uv)
-				self.owner_id = tostring (puncher)
+				uv = uv * vector.length(self.object:get_velocity())
+				self.object:set_velocity(uv)
+				self.owner_id = tostring(puncher)
 				self._old_shooter = self._shooter
 				self._shooter = puncher
 			end
@@ -558,7 +558,7 @@ function mcl_mobs.register_arrow(name, def)
 
 			-- Should this be on fire?
 			if self._is_fireball then
-				mcl_burning.set_on_fire (self.object, 5)
+				mcl_burning.set_on_fire(self.object, 5)
 			end
 
 			if self.hit_node then
@@ -587,14 +587,14 @@ function mcl_mobs.register_arrow(name, def)
 			end
 
 			if self.hit_player or self.hit_mob or self.hit_object then
-				local pos_dst = pos + self.object:get_velocity () * 0.04
+				local pos_dst = pos + self.object:get_velocity() * 0.04
 				local raycast
-					= mcl_attachments.raycast (pos, pos_dst)
+					= mcl_attachments.raycast(pos, pos_dst)
 				local ok = false
 				local closest_object
 				local closest_distance
 				for hitpoint in raycast do
-					mcl_attachments.raycast_intercept (pos, pos_dst, hitpoint)
+					mcl_attachments.raycast_intercept(pos, pos_dst, hitpoint)
 				if hitpoint.type == "object" and hitpoint.ref ~= self.object then
 					local player = hitpoint.ref
 					if self.hit_player and player:is_player() then
@@ -619,7 +619,7 @@ function mcl_mobs.register_arrow(name, def)
 						end
 
 						if ok then
-							local dist = vector.distance (player:get_pos (), pos)
+							local dist = vector.distance(player:get_pos(), pos)
 							if not closest_object or dist < closest_distance then
 								closest_object = hitpoint.ref
 								closest_distance = dist
@@ -630,17 +630,17 @@ function mcl_mobs.register_arrow(name, def)
 				-- If an object has been struck, call the
 				-- appropriate function.
 				if closest_object then
-					local entity = closest_object:get_luaentity ()
-					if closest_object:is_player () then
-						self:hit_player (closest_object)
+					local entity = closest_object:get_luaentity()
+					if closest_object:is_player() then
+						self:hit_player(closest_object)
 					elseif entity then
 						if entity.is_mob and self.hit_mob then
-							self:hit_mob (closest_object)
+							self:hit_mob(closest_object)
 						elseif self.hit_object then
-							self:hit_object (closest_object)
+							self:hit_object(closest_object)
 						end
 					end
-					self.object:remove ()
+					self.object:remove()
 				end
 			end
 			self.lastpos = pos

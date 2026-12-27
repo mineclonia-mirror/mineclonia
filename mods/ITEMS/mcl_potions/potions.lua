@@ -51,20 +51,20 @@ local function generate_get_all_virtual_items_func(itemname, pdef, nocreative)
 	end
 end
 
-function mcl_potions.consume_potion (mob, id, potency, plus)
+function mcl_potions.consume_potion(mob, id, potency, plus)
 	local def = registered_potions[id]
 	local ef_level, dur
 	if not def then
 	return
 	end
-	for name, details in pairs (def._effect_list) do
-	ef_level = mcl_potions.level_from_details (details, potency)
-	dur = mcl_potions.duration_from_details (details, potency,
+	for name, details in pairs(def._effect_list) do
+	ef_level = mcl_potions.level_from_details(details, potency)
+	dur = mcl_potions.duration_from_details(details, potency,
 						 plus)
-	mcl_potions.give_effect_by_level (name, mob, ef_level, dur)
+	mcl_potions.give_effect_by_level(name, mob, ef_level, dur)
 	end
 	if def.custom_effect then
-	def.custom_effect (mob, potency + 1, plus)
+	def.custom_effect(mob, potency + 1, plus)
 	end
 end
 
@@ -178,14 +178,14 @@ function mcl_potions.register_potion(def)
 	pdef._default_extend_level = def.default_extend_level or 1
 	pdef.has_plus = has_plus
 	if def.drinkable ~= false then
-		pdef._mcl_eat_effect = function (itemstack, player)
+		pdef._mcl_eat_effect = function(itemstack, player)
 			local potency = itemstack:get_meta():get_int("mcl_potions:potion_potent")
 			local plus = itemstack:get_meta():get_int("mcl_potions:potion_plus")
 			local ef_level
 			local dur
 			for name, details in pairs(pdef._effect_list) do
-				ef_level = mcl_potions.level_from_details (details, potency)
-				dur = mcl_potions.duration_from_details (details, potency,
+				ef_level = mcl_potions.level_from_details(details, potency)
+				dur = mcl_potions.duration_from_details(details, potency,
 									plus)
 				mcl_potions.give_effect_by_level(name, player, ef_level, dur)
 			end
@@ -204,7 +204,7 @@ function mcl_potions.register_potion(def)
 	local itemname = modname .. ":" .. name
 
 	pdef._get_all_virtual_items = generate_get_all_virtual_items_func(itemname, pdef, def.nocreative)
-	core.register_craftitem (":" .. itemname, pdef)
+	core.register_craftitem(":" .. itemname, pdef)
 
 	if def.has_splash or def.has_splash == nil then
 		local splash_desc = S("Splash @1", pdef.description)
@@ -288,8 +288,8 @@ function mcl_potions.register_potion(def)
 	mcl_potions.registered_potions[modname..":"..name] = internal_def
 end
 
-function mcl_potions.filter_potion_description (itemstack, orig_desc)
-	local meta = itemstack:get_meta ()
+function mcl_potions.filter_potion_description(itemstack, orig_desc)
+	local meta = itemstack:get_meta()
 	local potency = meta:get_int("mcl_potions:potion_potent")
 	local plus = meta:get_int("mcl_potions:potion_plus")
 	if potency > 0 then
@@ -471,7 +471,7 @@ mcl_potions.register_potion({
 	_effect_list = {
 		slowness = {dur=mcl_potions.DURATION_INV,
 			-- Slowness IV should last 20 seconds.
-			potent_factor = math.pow (4.5, 1/3),
+			potent_factor = math.pow(4.5, 1/3),
 		},
 	},
 	default_potent_level = 4,

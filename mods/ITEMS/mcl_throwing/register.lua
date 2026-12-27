@@ -181,19 +181,19 @@ end
 
 local function pearl_tp(player, pos)
 	player:set_pos(pos)
-	mcl_damage.damage_player (player, 5, { type = "fall", })
+	mcl_damage.damage_player(player, 5, { type = "fall", })
 end
 
-local function check_gateway_teleportation (self, pos, lastpos)
-	local raycast = core.raycast (lastpos, pos, false, false)
+local function check_gateway_teleportation(self, pos, lastpos)
+	local raycast = core.raycast(lastpos, pos, false, false)
 	for hitpoint in raycast do
 		if hitpoint.type == "node" then
-			local node = core.get_node (hitpoint.under)
+			local node = core.get_node(hitpoint.under)
 			local player = self._thrower
-				and core.get_player_by_name (self._thrower)
+				and core.get_player_by_name(self._thrower)
 			if node.name == "mcl_portals:portal_gateway"
-				and player and mcl_portals.gateway_teleport (hitpoint.under, player) then
-				self.object:remove ()
+				and player and mcl_portals.gateway_teleport(hitpoint.under, player) then
+				self.object:remove()
 				return true
 			end
 		end
@@ -212,7 +212,7 @@ local function pearl_on_step(self, dtime)
 
 	-- Destroy when hitting a solid node
 	if self._lastpos.x~=nil then
-		if check_gateway_teleportation (self, pos, self._lastpos) then
+		if check_gateway_teleportation(self, pos, self._lastpos) then
 			return
 		end
 		local walkable = (def and def.walkable)

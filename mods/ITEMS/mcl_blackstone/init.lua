@@ -278,8 +278,8 @@ core.register_craft({
 --
 -- Lava vs Blue ice and soul soil interaction
 --
-local cid_soul_soil = core.get_content_id ("mcl_blackstone:soul_soil")
-local cid_blue_ice = core.get_content_id ("mcl_core:blue_ice")
+local cid_soul_soil = core.get_content_id("mcl_blackstone:soul_soil")
+local cid_blue_ice = core.get_content_id("mcl_core:blue_ice")
 
 core.register_abm({
 	label = "Basalt generation",

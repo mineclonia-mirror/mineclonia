@@ -29,8 +29,8 @@ function mcl_weather.has_snow(pos)
 	if not mcl_weather.can_see_outdoors(pos) then
 		return false
 	end
-	local name = mcl_biome_dispatch.get_biome_name (pos)
-	return name and mcl_biome_dispatch.is_position_cold (name, pos)
+	local name = mcl_biome_dispatch.get_biome_name(pos)
+	return name and mcl_biome_dispatch.is_position_cold(name, pos)
 end
 
 local snow_sky = {
@@ -76,7 +76,7 @@ mcl_weather.snow.make_weather_for_player = make_weather_for_player
 
 function mcl_weather.snow.make_weather()
 	for player in mcl_util.connected_players() do
-		local pos = mcl_util.get_nodepos (player:get_pos ())
+		local pos = mcl_util.get_nodepos(player:get_pos())
 		if mcl_weather.has_snow(pos) then
 			make_weather_for_player(player)
 		end
@@ -108,7 +108,7 @@ if mcl_weather.allow_abm then
 			    and mcl_weather.state ~= "thunder"
 			    and mcl_weather.state ~= "snow")
 				or not mcl_weather.has_snow(abovehalf)
-				or mcl_levelgen.is_protected_chunk (pos)
+				or mcl_levelgen.is_protected_chunk(pos)
 				or node.name == "mcl_core:snowblock" then
 				return
 			end
@@ -142,9 +142,9 @@ if mcl_weather.allow_abm then
 		chance = 1,
 		action = function(pos)
 			if mcl_weather.state == "rain"
-				and mcl_weather.is_outdoor (pos)
-				and mcl_weather.has_snow (pos)
-				and not mcl_levelgen.is_protected_chunk (pos) then
+				and mcl_weather.is_outdoor(pos)
+				and mcl_weather.has_snow(pos)
+				and not mcl_levelgen.is_protected_chunk(pos) then
 				mcl_cauldrons.add_level(pos, 1, "powder_snow")
 			end
 		end

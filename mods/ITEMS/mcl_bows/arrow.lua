@@ -59,7 +59,7 @@ S("Arrows might get stuck on solid blocks and can be retrieved again. They are a
 		-- Shoot arrow
 		local shootpos = vector.add(dispenserpos, vector.multiply(dropdir, 0.51))
 		local yaw = math.atan2(dropdir.z, dropdir.x) + YAW_OFFSET
-		mcl_bows.shoot_arrow (itemstack:get_name(), shootpos, dropdir, yaw, "mcl_dispensers:dispenser", 0.366666)
+		mcl_bows.shoot_arrow(itemstack:get_name(), shootpos, dropdir, yaw, "mcl_dispensers:dispenser", 0.366666)
 	end,
 })
 
@@ -81,8 +81,8 @@ local ARROW_ENTITY={
 	_damage=1,	-- Damage on impact
 	_is_critical=false, -- Whether this arrow would deal critical damage
 	_stuck=false,   -- Whether arrow is stuck
-	_lifetime=0,-- Amount of time (in seconds) the arrow has existed
-	_dragtime=0,-- Amount of time (in seconds) the arrow has slowed down
+	_lifetime=0,-- Amount of time(in seconds) the arrow has existed
+	_dragtime=0,-- Amount of time(in seconds) the arrow has slowed down
 	_stuckrechecktimer=nil,-- An additional timer for periodically re-checking the stuck status of an arrow
 	_stuckin=nil,	--Position of node in which arrow is stuck.
 	_shooter=nil,	-- ObjectRef of player or mob who shot it.
@@ -100,14 +100,14 @@ local function spawn_item(self, pos)
 	if not core.is_creative_enabled("") then
 		local itemstring = "mcl_bows:arrow"
 		if self._itemstring then
-			local stack = ItemStack (self.itemstring)
-			if stack:get_definition () then
+			local stack = ItemStack(self.itemstring)
+			if stack:get_definition() then
 				itemstring = self._itemstring
 			end
 		end
 		local item = core.add_item(pos, itemstring)
 		if item then
-			local luaentity = item:get_luaentity ()
+			local luaentity = item:get_luaentity()
 			item:set_velocity(vector.new(0, 0, 0))
 			item:set_yaw(self.object:get_yaw())
 			luaentity._insta_collect = true
@@ -142,7 +142,7 @@ function mcl_bows.add_bow_height(pos)
 	return pos
 end
 
--- Add inaccuracy to a _direction_ vector (before speed is applied).
+-- Add inaccuracy to a _direction_ vector(before speed is applied).
 -- Player has an inaccuracy of 1, dispenser 6, mobs varies by difficulty (input nil)
 -- The distribution will form a bell shape, loosely speaking.
 function mcl_bows.add_inaccuracy(dir, inaccuracy)
@@ -163,25 +163,25 @@ function ARROW_ENTITY:get_last_pos()
 end
 
 -- Multiply x and z velocity by given factor.
-function ARROW_ENTITY:multiply_xz_velocity (factor)
-	local vel = self.object:get_velocity ()
+function ARROW_ENTITY:multiply_xz_velocity(factor)
+	local vel = self.object:get_velocity()
 	vel.x = vel.x * factor
 	vel.z = vel.z * factor
 	vel.y = vel.y * factor
 	self.object:set_velocity(vel)
 end
 
-function ARROW_ENTITY:arrow_knockback (object, damage)
-	local entity = object:get_luaentity ()
-	local v = self.object:get_velocity ()
+function ARROW_ENTITY:arrow_knockback(object, damage)
+	local entity = object:get_luaentity()
+	local v = self.object:get_velocity()
 	v.y = 0
-	local dir = vector.normalize (v)
+	local dir = vector.normalize(v)
 
 	-- Utilize different methods of applying knockback for consistency.
 	if entity and entity.is_mob then
-		entity:projectile_knockback (1, dir)
-	elseif object:is_player () then
-		mcl_player.player_knockback (object, self.object, dir, nil, damage)
+		entity:projectile_knockback(1, dir)
+	elseif object:is_player() then
+		mcl_player.player_knockback(object, self.object, dir, nil, damage)
 	end
 
 	if self._knockback and self._knockback > 0 then
@@ -189,29 +189,29 @@ function ARROW_ENTITY:arrow_knockback (object, damage)
 		-- Apply an additional horizontal force of
 		-- self._knockback * 0.6 * 20 * 0.546 to the object.
 		local total_kb = self._knockback * (1.0 - resistance) * 12 * 0.546
-		v = vector.multiply (dir, total_kb)
+		v = vector.multiply(dir, total_kb)
 
 		-- And a vertical force of 2.0 * 0.91.
 		v.y = v.y + 2.0 * 0.91 * (1.0 - resistance)
 
-		if not mcl_util.object_has_mc_physics (object) then
+		if not mcl_util.object_has_mc_physics(object) then
 			v.x = v.x * 0.25
 			v.z = v.z * 0.25
 		end
-		object:add_velocity (v)
+		object:add_velocity(v)
 	end
 end
 
-function ARROW_ENTITY:calculate_damage (v)
+function ARROW_ENTITY:calculate_damage(v)
 	if not v then v = self.object:get_velocity() end
 	local crit_bonus = 0
-	local multiplier = vector.length (v) / 20
+	local multiplier = vector.length(v) / 20
 	local damage = (self._damage or 2) * multiplier
 
 	if self._is_critical then
-		crit_bonus = math.random (damage / 2 + 2)
+		crit_bonus = math.random(damage / 2 + 2)
 	end
-	return math.ceil (damage + crit_bonus)
+	return math.ceil(damage + crit_bonus)
 end
 
 function ARROW_ENTITY:do_particle()
@@ -219,8 +219,8 @@ function ARROW_ENTITY:do_particle()
 	self._particle_id = core.add_particlespawner({
 		amount = ARROW_LIFETIME * 15,
 		time = ARROW_LIFETIME,
-		pos = vector.new (0.5, 0, 0),
-		vel = vector.new (6.0, 0.0, 0.0),
+		pos = vector.new(0.5, 0, 0),
+		vel = vector.new(6.0, 0.0, 0.0),
 		alpha_tween = {	1.0, 0.0, },
 		exptime = 0.25,
 		size = 2,
@@ -301,7 +301,7 @@ function ARROW_ENTITY:on_hit_player(obj, _, ray_hit)
 		mcl_shields.add_wear(obj, damage, stack)
 		core.sound_play({ name = "mcl_block" }, { pos = obj:get_pos(), max_hear_distance = 16 })
 		self._blocked = obj:get_player_name()
-		self:arrow_knockback (obj, damage)
+		self:arrow_knockback(obj, damage)
 		self.object:set_velocity(vector.multiply(vec, -0.15))
 		-- Intersection point can be in the past or future.
 		self.object:set_pos(ray_hit.intersection_point or mcl_bows.add_bow_height(obj:get_pos()))
@@ -344,21 +344,21 @@ local STUCK_COLLISIONBOX = {
 	0.25, 0.25, 0.25,
 }
 
-function ARROW_ENTITY:update_collisionbox ()
+function ARROW_ENTITY:update_collisionbox()
 	-- When stuck, slightly expand the collisionbox to prevent
 	-- this arrow from being rendered as completely unlit.
 	if self._stuck then
-		self.object:set_properties ({
+		self.object:set_properties({
 			collisionbox = STUCK_COLLISIONBOX,
 		})
 	else
-		self.object:set_properties ({
+		self.object:set_properties({
 			collisionbox = ARROW_ENTITY.initial_properties.collisionbox,
 		})
 	end
 end
 
-function ARROW_ENTITY:set_stuck (new_pos, node)
+function ARROW_ENTITY:set_stuck(new_pos, node)
 	local selfobj = self.object
 	local self_pos = selfobj:get_pos()
 	self:cut_off(STUCK_ARROW_TIMEOUT, "keep fire")
@@ -369,17 +369,17 @@ function ARROW_ENTITY:set_stuck (new_pos, node)
 	self._piercing = 0
 	self._ignored = nil
 	if not self._stuckin then
-		self._stuckin = core.get_nodepos (new_pos)
+		self._stuckin = core.get_nodepos(new_pos)
 	end
 	selfobj:set_velocity(vector.new(0, 0, 0))
 	selfobj:set_acceleration(vector.new(0, 0, 0))
 	core.sound_play({name = "mcl_bows_hit_other",gain=0.6,},
 		{pos=self_pos, max_hear_distance=16}, true)
-	selfobj:set_animation ({x = 10, y = 60,}, 210, 1.0, false)
+	selfobj:set_animation({x = 10, y = 60,}, 210, 1.0, false)
 	self._animtime = 0.0
 
-	local new_pos = mcl_util.get_nodepos (new_pos)
-	local new_node = core.get_node (new_pos)
+	local new_pos = mcl_util.get_nodepos(new_pos)
+	local new_node = core.get_node(new_pos)
 	local def = core.registered_nodes[new_node.name]
 	if (def and def._on_arrow_hit) then   -- Entities: Button, Candle etc.
 		def._on_arrow_hit(new_pos, self)
@@ -389,30 +389,30 @@ function ARROW_ENTITY:set_stuck (new_pos, node)
 			def._on_arrow_hit(self._stuckin, self)
 		end
 	end
-	self:update_collisionbox ()
+	self:update_collisionbox()
 
 	return "stop"
 end
 
 -- Hit a non-liquid node.  Either arrow could be stopped by engine or on its way to target.
-function ARROW_ENTITY:on_solid_hit (node_pos, node, collisiondata)
+function ARROW_ENTITY:on_solid_hit(node_pos, node, collisiondata)
 	if not node then
 		node = core.get_node(node_pos)
 	end
 	if node.name == "air" or node.name == "ignore" then return end
-	local dir = vector.normalize (collisiondata.old_vel)
-	local movement = vector.multiply (dir, 0.15)
-	local pos = vector.add (collisiondata.new_pos, movement)
-	self.object:move_to (pos)
-	local collision_node = core.get_node (collisiondata.collision_pos)
-	return self:set_stuck (collisiondata.new_pos, collision_node)
+	local dir = vector.normalize(collisiondata.old_vel)
+	local movement = vector.multiply(dir, 0.15)
+	local pos = vector.add(collisiondata.new_pos, movement)
+	self.object:move_to(pos)
+	local collision_node = core.get_node(collisiondata.collision_pos)
+	return self:set_stuck(collisiondata.new_pos, collision_node)
 end
 
-function ARROW_ENTITY:on_liquid_passthrough (node, def) ---@diagnostic disable-line: unused-local
+function ARROW_ENTITY:on_liquid_passthrough(node, def) ---@diagnostic disable-line: unused-local
 	-- Slow down arrow in liquids. 8 water blocks shall kill most horizontal velocity.
 	-- Water visco = 1, Lava visco = 7, but mc lava seems to not slowdown arrows a lot?
 	--local v = def.liquid_viscosity or 0
-	self:multiply_xz_velocity (LIQUID_RATE)
+	self:multiply_xz_velocity(LIQUID_RATE)
 end
 
 -- Handle "arrow hitting things".  Return "stop" if arrow is stopped by this thing.
@@ -420,7 +420,7 @@ function ARROW_ENTITY:on_intersect(ray_hit)
 	local selfobj = self.object
 	local result
 	local ignored = self._ignored or {}
-	local attach = self._shooter and self._shooter:get_attach ()
+	local attach = self._shooter and self._shooter:get_attach()
 	if ray_hit.type == "object" then
 		local obj = ray_hit.ref
 		if obj:is_valid() and obj:get_hp() > 0
@@ -456,9 +456,9 @@ function ARROW_ENTITY:on_intersect(ray_hit)
 		end
 	elseif ray_hit.type == "node" then
 		local hit_node_pos = core.get_pointed_thing_position(ray_hit)
-		local hit_node_hash = core.hash_node_position (hit_node_pos)
+		local hit_node_hash = core.hash_node_position(hit_node_pos)
 		if table.indexof(ignored, hit_node_hash) == -1 then
-			local hit_node = core.get_node (hit_node_pos)
+			local hit_node = core.get_node(hit_node_pos)
 			local def = core.registered_nodes[hit_node.name or ""]
 			-- Set fire when passing through lava or fire, or put out fire when passing through water.
 			if core.get_item_group(hit_node.name, "set_on_fire") > 0 then
@@ -471,9 +471,9 @@ function ARROW_ENTITY:on_intersect(ray_hit)
 				result = self:on_liquid_passthrough(hit_node, def)
 			elseif def and def.walkable then
 				self._stuckin = hit_node_pos
-				result = self:on_solid_hit (hit_node_pos, hit_node, {
-					old_vel = self.object:get_velocity (),
-					new_pos = ray_hit.intersection_point or self.object:get_pos (),
+				result = self:on_solid_hit(hit_node_pos, hit_node, {
+					old_vel = self.object:get_velocity(),
+					new_pos = ray_hit.intersection_point or self.object:get_pos(),
 					collision_pos = hit_node_pos,
 			})
 			end
@@ -486,12 +486,12 @@ function ARROW_ENTITY:on_intersect(ray_hit)
 	return result
 end
 
-function ARROW_ENTITY:find_first_collision (moveresult)
+function ARROW_ENTITY:find_first_collision(moveresult)
 	local first_collision
 	local max_len = -math.huge
 
-	for _, collision in ipairs (moveresult.collisions) do
-		local len = vector.length (collision.old_velocity)
+	for _, collision in ipairs(moveresult.collisions) do
+		local len = vector.length(collision.old_velocity)
 		if max_len < len then
 			first_collision = collision
 			max_len = len
@@ -538,9 +538,9 @@ function ARROW_ENTITY:on_step(dtime, moveresult)
 	local result = nil
 	local shooter_located = false
 	-- Raycasting movement during dtime to handle lava, water, and hits.
-	local attach = self._shooter and self._shooter:get_attach ()
+	local attach = self._shooter and self._shooter:get_attach()
 	for ray_hit in mcl_attachments.raycast(last_pos, self_pos, true, true) do
-		mcl_attachments.raycast_intercept (last_pos, self_pos, ray_hit)
+		mcl_attachments.raycast_intercept(last_pos, self_pos, ray_hit)
 		if (self._shooter and ray_hit.ref == self._shooter)
 			or (attach and ray_hit.ref == attach) then
 			shooter_located = true
@@ -558,11 +558,11 @@ function ARROW_ENTITY:on_step(dtime, moveresult)
 	-- Look for colliding nodes within moveresult.
 	if result ~= "stop" then
 		local old_vel, new_pos, collision_pos
-			= self:find_first_collision (moveresult)
+			= self:find_first_collision(moveresult)
 		if collision_pos then
 			self._stuckin = collision_pos
-			local stuck_node = core.get_node (collision_pos)
-			self:on_solid_hit (collision_pos, stuck_node, {
+			local stuck_node = core.get_node(collision_pos)
+			self:on_solid_hit(collision_pos, stuck_node, {
 				old_vel = old_vel,
 				new_pos = new_pos,
 				collision_pos = collision_pos,
@@ -576,11 +576,11 @@ function ARROW_ENTITY:on_step(dtime, moveresult)
 		self_pos = selfobj:get_pos()
 		local predict = vector.add(self_pos, vector.multiply(vector.copy(vel), 0.05))
 		for ray_hit in mcl_attachments.raycast(self_pos, predict, true, true) do
-			mcl_attachments.raycast_intercept (self_pos, predict, ray_hit)
+			mcl_attachments.raycast_intercept(self_pos, predict, ray_hit)
 			if ray_hit.type == "node" then
 				local hit_node_pos
-					= core.get_pointed_thing_position (ray_hit)
-				local hit_node = core.get_node (hit_node_pos)
+					= core.get_pointed_thing_position(ray_hit)
+				local hit_node = core.get_node(hit_node_pos)
 				local def = core.registered_nodes[hit_node.name]
 				if def and def.walkable then
 					break -- Hit a node, stop prediction and defer to next step.
@@ -613,7 +613,7 @@ function ARROW_ENTITY:step_on_stuck(last_pos, dtime)
 	local t = self._animtime or 0.0
 	self._animtime = t + dtime
 	if t + dtime >= 0.30 then
-		self.object:set_animation ({x = 0, y = 0,})
+		self.object:set_animation({x = 0, y = 0,})
 	end
 	self._stuckrechecktimer = 0
 
@@ -641,9 +641,9 @@ function ARROW_ENTITY:step_on_stuck(last_pos, dtime)
 			self._lifetime = 0
 			self._dragtime = 0
 			self._is_critical = false
-			self.object:set_animation ({x = 0, y = 0,})
+			self.object:set_animation({x = 0, y = 0,})
 			self.object:set_acceleration({x=0, y=-GRAVITY, z=0})
-			self:update_collisionbox ()
+			self:update_collisionbox()
 		end
 	end
 end
@@ -714,8 +714,8 @@ function ARROW_ENTITY:on_activate(staticdata)
 				self._shooter = shooter
 			end
 		end
-		self:update_collisionbox ()
-		self:do_particle ()
+		self:update_collisionbox()
+		self:do_particle()
 	end
 	self.object:set_armor_groups({ immortal = 1 })
 end

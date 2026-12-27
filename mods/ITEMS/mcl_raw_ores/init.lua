@@ -18,7 +18,7 @@ local function register_raw_ore(ore, description, block_desc, longdesc, block_lo
 		_doc_items_longdesc = block_longdesc,
 		tiles = { texture.."_block.png" },
 		is_ground_content = false,
-		groups = table.merge ({
+		groups = table.merge({
 			pickaxey = 2,
 			building_block = 1,
 			blast_furnace_smeltable = 1,

@@ -104,11 +104,11 @@ end
 local BREW_TIME = 10 -- all brews brew the same
 local BURN_TIME = BREW_TIME * 20
 
-local function take_fuel (pos, meta, inv)
+local function take_fuel(pos, meta, inv)
 	-- only allow blaze powder fuel
 	local fuel_name, fuel_count
-	fuel_name = inv:get_stack ("fuel", 1):get_name ()
-	fuel_count = inv:get_stack ("fuel", 1):get_count ()
+	fuel_name = inv:get_stack("fuel", 1):get_name()
+	fuel_count = inv:get_stack("fuel", 1):get_count()
 
 	if fuel_name == "mcl_mobitems:blaze_powder" then -- Grab another fuel
 	if (fuel_count-1) ~= 0 then
@@ -128,16 +128,16 @@ local function brewing_stand_timer(pos, elapsed)
 	local meta = core.get_meta(pos)
 
 	-- Number of seconds of fuel remaining to be consumed.
-	local fuel_timer = meta:get_float ("fuel_timer_new")
-	local stand_timer = meta:get_float ("stand_timer")
-	local inv = meta:get_inventory ()
+	local fuel_timer = meta:get_float("fuel_timer_new")
+	local stand_timer = meta:get_float("stand_timer")
+	local inv = meta:get_inventory()
 	local brew_output, d
 	local input_count, formspec, fuel_percent, brew_percent
 
 	brew_output = brewable(inv)
 	if brew_output then
 		if fuel_timer <= 0 then -- Is more fuel required?
-		fuel_timer = take_fuel (pos, meta, inv)
+		fuel_timer = take_fuel(pos, meta, inv)
 		end
 
 		-- If enough fuel remains, continue.
@@ -178,7 +178,7 @@ local function brewing_stand_timer(pos, elapsed)
 			if brew_output[i] then
 				core.sound_play("mcl_brewing_complete",
 						{pos=pos, gain=0.4, max_hear_range=6}, true)
-				inv:set_stack ("stand", i, brew_output[i])
+				inv:set_stack("stand", i, brew_output[i])
 				core.sound_play("mcl_potions_bottle_pour",
 						{pos=pos, gain=0.6, max_hear_range=6}, true)
 			end
@@ -190,7 +190,7 @@ local function brewing_stand_timer(pos, elapsed)
 	end
 
 	-- The formspec must be updated after each change.
-	fuel_percent = 100 - math.floor (math.max (fuel_timer, 0)
+	fuel_percent = 100 - math.floor(math.max(fuel_timer, 0)
 					 / BURN_TIME * 100)
 	brew_percent = math.floor(stand_timer/BREW_TIME*100)
 	formspec = active_brewing_formspec(fuel_percent, brew_percent*1 % 100)
@@ -199,7 +199,7 @@ local function brewing_stand_timer(pos, elapsed)
 	-- If the stand becomes inactive, as when no fuel remains or
 	-- no valid recipe exists, cancel the timer.
 	if fuel_timer <= 0 or not brew_output then
-		core.get_node_timer (pos):stop ()
+		core.get_node_timer(pos):stop()
 		value = false
 	end
 
@@ -282,21 +282,21 @@ local function start_stand_if_not_empty(pos)
 end
 
 local function on_put(pos, listname, _, stack, _)
-	local meta = core.get_meta (pos)
-	local inv = meta:get_inventory ()
+	local meta = core.get_meta(pos)
+	local inv = meta:get_inventory()
 
 	if listname == "sorter" then
-		listname = sort_stack (stack)
+		listname = sort_stack(stack)
 		inv:add_item(listname, stack)
 		inv:set_stack("sorter", 1, ItemStack(""))
 	end
 
 	if listname == "fuel" then
 		-- Refuel immediately if no fuel remains.
-		local fuel_timer = meta:get_float ("fuel_timer_new")
+		local fuel_timer = meta:get_float("fuel_timer_new")
 		if fuel_timer <= 0 then
-		fuel_timer = take_fuel (pos, meta, inv)
-		meta:set_float ("fuel_timer_new", fuel_timer)
+		fuel_timer = take_fuel(pos, meta, inv)
+		meta:set_float("fuel_timer_new", fuel_timer)
 		end
 	end
 
@@ -304,7 +304,7 @@ local function on_put(pos, listname, _, stack, _)
 		start_stand_if_not_empty(pos)
 		return
 	end
-	core.get_node_timer (pos):start (1.0)
+	core.get_node_timer(pos):start(1.0)
 	mcl_redstone.update_comparators(pos)
 end
 
@@ -317,7 +317,7 @@ local function allow_move(pos, from_list, from_index, to_list, _, count, _)
 	return 0
 end
 
-local function allow_take (pos, listname, _, stack, player)
+local function allow_take(pos, listname, _, stack, player)
 	if listname == "sorter" then return 0 end
 	local name = player:get_player_name()
 	if core.is_protected(pos, name) then
@@ -342,7 +342,7 @@ local function hopper_in(pos, to_pos)
 			start_timer_if_not_running(to_pos)
 		else
 			local slot_id,_ = mcl_util.get_eligible_transfer_item_slot(sinv, "main", dinv, "stand", function(itemstack)
-				return sort_stack (itemstack) == "stand"
+				return sort_stack(itemstack) == "stand"
 			end)
 			if slot_id and mcl_util.move_item(sinv, "main", slot_id, dinv, "stand") then
 				start_timer_if_not_running(to_pos)
@@ -528,15 +528,15 @@ core.register_lbm({
 	nodenames = { "group:brewing_stand" },
 	run_at_every_load = false,
 	action = function(pos)
-		local m = core.get_meta (pos)
-		local old_fuel = m:get_int ("fuel")
-		local old_burntime = m:get_int ("fuel_timer")
+		local m = core.get_meta(pos)
+		local old_fuel = m:get_int("fuel")
+		local old_burntime = m:get_int("fuel_timer")
 
 		if old_fuel ~= 0 then
-		m:set_int ("fuel_timer_new", old_burntime - BURN_TIME)
+		m:set_int("fuel_timer_new", old_burntime - BURN_TIME)
 		end
 		-- Clear obsolete fields.
-		m:set_int ("fuel", 0)
-		m:set_int ("fuel_timer", 0)
+		m:set_int("fuel", 0)
+		m:set_int("fuel_timer", 0)
 	end,
 })

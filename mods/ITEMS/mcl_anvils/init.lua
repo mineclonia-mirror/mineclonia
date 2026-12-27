@@ -141,8 +141,8 @@ local function update_anvil_slots(meta, player)
 	clear_cost(meta)
 	-- Both input slots occupied
 	if (not input1:is_empty() and not input2:is_empty()) then
-		local p1 = math.pow (2, mcl_enchanting.get_prior_work_penalty (input1)) - 1
-		local p2 = math.pow (2, mcl_enchanting.get_prior_work_penalty (input2)) - 1
+		local p1 = math.pow(2, mcl_enchanting.get_prior_work_penalty(input1)) - 1
+		local p2 = math.pow(2, mcl_enchanting.get_prior_work_penalty(input2)) - 1
 		add_cost(meta, p1 + p2)
 		-- Repair, if tool
 		local def1 = input1:get_definition()
@@ -170,12 +170,12 @@ local function update_anvil_slots(meta, player)
 					= calculate_repair(wear_1, input2:get_wear(), SAME_TOOL_REPAIR_BOOST)
 				input1:set_wear(new_wear)
 				if wear_1 > new_wear then
-					add_cost (meta, 2)
+					add_cost(meta, 2)
 				end
 
-				local tooldef = input1:get_definition ()
+				local tooldef = input1:get_definition()
 				if tooldef and tooldef._on_repair then
-					tooldef._on_repair (input1)
+					tooldef._on_repair(input1)
 				end
 			end
 
@@ -223,10 +223,10 @@ local function update_anvil_slots(meta, player)
 					add_cost(meta, materials_used)
 					tool:set_wear(new_wear)
 					if tooldef and tooldef._on_repair then
-						tooldef._on_repair (tool)
+						tooldef._on_repair(tool)
 					end
 					name_item = tool
-					mcl_enchanting.add_prior_work_penalty (name_item)
+					mcl_enchanting.add_prior_work_penalty(name_item)
 					new_output = name_item
 				else
 					new_output = ""
@@ -261,7 +261,7 @@ local function update_anvil_slots(meta, player)
 			new_name = mcl_util.truncate_utf8(new_name, nil, MAX_NAME_LENGTH)
 			-- Don't rename if names are identical
 			if new_name ~= old_name then
-				add_cost (anvilmeta, 1)
+				add_cost(anvilmeta, 1)
 				-- Save the raw name internally
 				meta:set_string("name", new_name)
 				-- Rename item handled by tt

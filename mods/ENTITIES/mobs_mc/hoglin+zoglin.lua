@@ -99,7 +99,7 @@ local hoglin = {
 -- that they may be rendered with a visual_size of 1, to facilitate
 -- riding by Piglins.
 
-function hoglin:get_child_visual_size (scale)
+function hoglin:get_child_visual_size(scale)
 	return {
 		x = scale * 2,
 		y = scale * 2,
@@ -112,18 +112,18 @@ end
 
 local MELEE_INTERVAL_MODIFIER = "mobs_mc:baby_hoglin_melee_interval"
 
-function hoglin:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function hoglin:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 
 	if self.child then
-		self:add_physics_factor ("melee_interval", MELEE_INTERVAL_MODIFIER, 0.375)
+		self:add_physics_factor("melee_interval", MELEE_INTERVAL_MODIFIER, 0.375)
 	end
 end
 
-function hoglin:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function hoglin:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	if self._stay_passive_for then
 		self._stay_passive_for
 			= self._stay_passive_for - dtime
@@ -131,33 +131,33 @@ function hoglin:ai_step (dtime)
 			self._stay_passive_for = nil
 		end
 	end
-	local self_pos = self.object:get_pos ()
-	self:conversion_step (self_pos, dtime)
-	self:step_sensors (self_pos)
+	local self_pos = self.object:get_pos()
+	self:conversion_step(self_pos, dtime)
+	self:step_sensors(self_pos)
 end
 
-local function is_piglin (entity)
+local function is_piglin(entity)
 	return entity and (entity.name == "mobs_mc:sword_piglin"
 			  or entity.name == "mobs_mc:piglin"
 			  or entity.name == "mobs_mc:piglin_brute")
 end
 
-local function is_hoglin (entity)
+local function is_hoglin(entity)
 	return entity and entity.name == "mobs_mc:hoglin"
 end
 
-function hoglin:step_sensors (self_pos)
-	if not self:check_timer ("hoglin_sensing", 0.20) then
+function hoglin:step_sensors(self_pos)
+	if not self:check_timer("hoglin_sensing", 0.20) then
 		return nil
 	end
 
-	local aa = vector.offset (self_pos, -8, -4, -8)
-	local bb = vector.offset (self_pos, 8, 4, 8)
-	local blocks = core.find_nodes_in_area (aa, bb, self.avoid_nodes)
+	local aa = vector.offset(self_pos, -8, -4, -8)
+	local bb = vector.offset(self_pos, 8, 4, 8)
+	local blocks = core.find_nodes_in_area(aa, bb, self.avoid_nodes)
 	if #blocks > 0 then
-		table.sort (blocks, function (a, b)
-				    return vector.distance (self_pos, a)
-					    < vector.distance (self_pos, b)
+		table.sort(blocks, function(a, b)
+				    return vector.distance(self_pos, a)
+					    < vector.distance(self_pos, b)
 		end)
 		self._closest_repellent = blocks[1]
 		self._stay_passive_for = 10
@@ -170,18 +170,18 @@ function hoglin:step_sensors (self_pos)
 	local piglins = {}
 	local nearest_hoglin, distance_h = nil, 1000
 	local nearest_piglin, distance_p = nil, 1000
-	for object in core.objects_inside_radius (self_pos, 16) do
-		local entity = object:get_luaentity ()
-		if is_piglin (entity) and self:target_visible (self_pos, object) then
-			table.insert (piglins, object)
-			local new = vector.distance (self_pos, object:get_pos ())
+	for object in core.objects_inside_radius(self_pos, 16) do
+		local entity = object:get_luaentity()
+		if is_piglin(entity) and self:target_visible(self_pos, object) then
+			table.insert(piglins, object)
+			local new = vector.distance(self_pos, object:get_pos())
 			if distance_p > new then
 				distance_p = new
 				nearest_piglin = object
 			end
-		elseif is_hoglin (entity) and self:target_visible (self_pos, object) then
-			table.insert (hoglins, object)
-			local new = vector.distance (self_pos, object:get_pos ())
+		elseif is_hoglin(entity) and self:target_visible(self_pos, object) then
+			table.insert(hoglins, object)
+			local new = vector.distance(self_pos, object:get_pos())
 			if distance_h > new then
 				distance_h = new
 				nearest_hoglin = object
@@ -196,8 +196,8 @@ function hoglin:step_sensors (self_pos)
 	self._nearest_piglin = nearest_piglin
 end
 
-function hoglin:get_staticdata_table ()
-	local supertable = mob_class.get_staticdata_table (self)
+function hoglin:get_staticdata_table()
+	local supertable = mob_class.get_staticdata_table(self)
 	if supertable then
 		supertable._nearest_hoglin = nil
 		supertable._nearest_piglin = nil
@@ -209,19 +209,19 @@ function hoglin:get_staticdata_table ()
 	return supertable
 end
 
-local function hoglin_avoid_repellent (self, self_pos, dtime)
+local function hoglin_avoid_repellent(self, self_pos, dtime)
 	if self._avoiding_repellent then
-		if self:navigation_finished () then
+		if self:navigation_finished() then
 			self._avoiding_repellent = false
 			return false
 		end
 		return true
 	elseif self._closest_repellent
-		and vector.distance (self_pos, self._closest_repellent) < 8 then
+		and vector.distance(self_pos, self._closest_repellent) < 8 then
 		local target
-			= self:target_away_from (self_pos, self._closest_repellent)
+			= self:target_away_from(self_pos, self._closest_repellent)
 		if target then
-			self:gopath (target)
+			self:gopath(target)
 			self._avoiding_repellent = true
 			return true
 		end
@@ -229,24 +229,24 @@ local function hoglin_avoid_repellent (self, self_pos, dtime)
 	return false
 end
 
-local function hoglin_retreat (self, self_pos, dtime)
+local function hoglin_retreat(self, self_pos, dtime)
 	if self._retreating then
 		self._retreat_asap = false
 		self._retreat_time = self._retreat_time - dtime
-		local retreat_pos = self._retreating:get_pos ()
+		local retreat_pos = self._retreating:get_pos()
 		if self._nearby_hoglins > self._nearby_piglins
 			or self._retreat_time <= 0
 			or not retreat_pos
-			or vector.distance (self_pos, retreat_pos) > 15 then
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			or vector.distance(self_pos, retreat_pos) > 15 then
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			self._retreating = nil
 			return false
 		end
-		if self:navigation_finished () then
-			local target = self:target_away_from (self_pos, retreat_pos)
+		if self:navigation_finished() then
+			local target = self:target_away_from(self_pos, retreat_pos)
 			if target then
-				self:gopath (target, 1.3)
+				self:gopath(target, 1.3)
 			end
 		end
 		return true
@@ -260,30 +260,30 @@ local function hoglin_retreat (self, self_pos, dtime)
 			return false
 		end
 		self._retreat_from = false
-		local pos = piglin:get_pos ()
+		local pos = piglin:get_pos()
 		if not pos then
 			return false
 		end
-		local target = self:target_away_from (self_pos, pos)
+		local target = self:target_away_from(self_pos, pos)
 		if target then
-			self:gopath (target, 1.3)
+			self:gopath(target, 1.3)
 			self._retreating = piglin
-			self._retreat_time = math.random (5, 20)
+			self._retreat_time = math.random(5, 20)
 			return "_retreating"
 		end
 	end
 	return false
 end
 
-function hoglin:beat_a_retreat (hitter)
+function hoglin:beat_a_retreat(hitter)
 	self._retreat_asap = true
 	self._retreat_from = hitter
 	if self.child then
 		return
 	end
-	for _, hoglin in pairs (self._nearby_hoglin_list) do
+	for _, hoglin in pairs(self._nearby_hoglin_list) do
 		if hoglin ~= self.object then
-			local entity = hoglin:get_luaentity ()
+			local entity = hoglin:get_luaentity()
 			if entity then
 				entity._retreat_asap = true
 			end
@@ -291,35 +291,35 @@ function hoglin:beat_a_retreat (hitter)
 	end
 end
 
-function hoglin:call_group_attack (hitter)
+function hoglin:call_group_attack(hitter)
 	-- Retreat if outnumbered.
 	if self.child
-		or is_piglin (hitter)
+		or is_piglin(hitter)
 			and self._nearby_piglins > self._nearby_hoglins then
-		self:beat_a_retreat (hitter)
+		self:beat_a_retreat(hitter)
 		return false
 	else -- Otherwise call reinforcements.
-		local entity = hitter:get_luaentity ()
-		local pos = hitter:get_pos ()
-		for _, hoglin in pairs (self._nearby_hoglin_list) do
+		local entity = hitter:get_luaentity()
+		local pos = hitter:get_pos()
+		for _, hoglin in pairs(self._nearby_hoglin_list) do
 			-- If the hitter isn't a hoglin or the hoglin
 			-- is not retreating, retaliate.
-			local hoglin = hoglin:get_luaentity ()
+			local hoglin = hoglin:get_luaentity()
 			if hoglin and hoglin ~= self
-				and (not hoglin._retreating or not is_piglin (entity)) then
-				if hoglin.attack and hoglin.attack:is_valid () then
-					local hoglin_pos = hoglin.object:get_pos ()
-					local attack_pos = hoglin.attack:get_pos ()
-					local d1 = vector.distance (pos, hoglin_pos)
-					local d2 = vector.distance (attack_pos, hoglin_pos)
+				and (not hoglin._retreating or not is_piglin(entity)) then
+				if hoglin.attack and hoglin.attack:is_valid() then
+					local hoglin_pos = hoglin.object:get_pos()
+					local attack_pos = hoglin.attack:get_pos()
+					local d1 = vector.distance(pos, hoglin_pos)
+					local d2 = vector.distance(attack_pos, hoglin_pos)
 					-- Don't attack if the current
 					-- target is closer by four
 					-- nodes.
 					if d2 - d1 < 4.0 then
-						hoglin:receive_attack (hitter)
+						hoglin:receive_attack(hitter)
 					end
 				else
-					hoglin:receive_attack (hitter)
+					hoglin:receive_attack(hitter)
 				end
 			end
 		end
@@ -327,72 +327,72 @@ function hoglin:call_group_attack (hitter)
 	end
 end
 
-function hoglin:acceptable_pacing_target (pos)
+function hoglin:acceptable_pacing_target(pos)
 	if self._closest_repellent then
 		local pos1 = self._closest_repellent
-		return vector.distance (vector.offset (pos, 0, 1, 0), pos1) <= 8.0
+		return vector.distance(vector.offset(pos, 0, 1, 0), pos1) <= 8.0
 	end
 	return true
 end
 
-function hoglin:breeding_possible ()
-	return not self._stay_passive_for and mob_class.breeding_possible (self)
+function hoglin:breeding_possible()
+	return not self._stay_passive_for and mob_class.breeding_possible(self)
 end
 
-local function get_knockback_resistance (object)
-	local entity = object:get_luaentity ()
+local function get_knockback_resistance(object)
+	local entity = object:get_luaentity()
 	if entity then
 		return entity.knockback_resistance or 0.0
 	end
 	return 0.0
 end
 
-function hoglin:custom_attack ()
-	self:set_animation ("punch")
+function hoglin:custom_attack()
+	self:set_animation("punch")
 	self._punch_animation_timeout = 0.52
 	local damage = self.damage
 	if not self.child and damage > 0 then
-		damage = damage / 2.0 + math.random (0, damage - 1)
+		damage = damage / 2.0 + math.random(0, damage - 1)
 	elseif damage > 0 then
 		damage = 0.5
 	end
-	mcl_util.deal_damage (self.attack, damage, {
+	mcl_util.deal_damage(self.attack, damage, {
 		type = "mob",
 		source = self.object,
 	})
 	-- self.attack may be reset if the target dies or is removed.
-	if not self.attack or not self.attack:is_valid () then
+	if not self.attack or not self.attack:is_valid() then
 		return
 	end
-	local knockback = 1.0 - get_knockback_resistance (self.attack)
+	local knockback = 1.0 - get_knockback_resistance(self.attack)
 	if knockback > 0 and not self.child then
-		local self_pos = self.object:get_pos ()
-		local attack_pos = mcl_attachments.get_attachment_pos (self.attack)
+		local self_pos = self.object:get_pos()
+		local attack_pos = mcl_attachments.get_attachment_pos(self.attack)
 		local dx = attack_pos.x - self_pos.x
 		local dz = attack_pos.z - self_pos.z
-		local random = math.rad (math.random (21) - 10)
-		local xz_mag = knockback * (math.random () * 0.5 + 0.2)
-		local v = vector.new (dx, 0, dz)
-		v = vector.normalize (v)
-		v = vector.multiply (v, xz_mag * 20)
-		v = vector.rotate_around_axis (v, {x = 0, y = 1, z = 0,}, random)
+		local random = math.rad(math.random(21) - 10)
+		local xz_mag = knockback * (math.random() * 0.5 + 0.2)
+		local v = vector.new(dx, 0, dz)
+		v = vector.normalize(v)
+		v = vector.multiply(v, xz_mag * 20)
+		v = vector.rotate_around_axis(v, {x = 0, y = 1, z = 0,}, random)
 
-		if not self.attack:is_player () then
-			v.y = knockback * (math.random () * 10)
+		if not self.attack:is_player() then
+			v.y = knockback * (math.random() * 10)
 		else
-			v.y = math.random () * 20
+			v.y = math.random() * 20
 		end
-		if mcl_serverplayer.is_csm_capable (self.attack) then
-			local v1 = vector.add (v, self.attack:get_velocity ())
-			mcl_serverplayer.send_knockback (self.attack, v1)
+		if mcl_serverplayer.is_csm_capable(self.attack) then
+			local v1 = vector.add(v, self.attack:get_velocity())
+			mcl_serverplayer.send_knockback(self.attack, v1)
 		else
-			self.attack:add_velocity (v)
+			self.attack:add_velocity(v)
 		end
 	end
-	if is_piglin (self.attack)
+	if is_piglin(self.attack)
 		and self.child
 			or self._nearby_piglins > self._nearby_hoglins then
-		self:beat_a_retreat (self.attack)
+		self:beat_a_retreat(self.attack)
 	end
 end
 
@@ -406,27 +406,27 @@ hoglin.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function hoglin_check_passivity (self, _)
+local function hoglin_check_passivity(self, _)
 	return self._stay_passive_for == nil
 end
 
-local function hoglin_strategize_rule (self, self_pos, dtime, obj, is_current)
+local function hoglin_strategize_rule(self, self_pos, dtime, obj, is_current)
 	if is_current then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, 15.0)
+		return self:track_current_target(self_pos, dtime, obj, dist, 15.0)
 	end
 
-	local attacker = self:read_last_attacker ()
+	local attacker = self:read_last_attacker()
 	local do_attack = nil
 	if attacker then
-		local obj_pos = mcl_attachments.get_attachment_pos (attacker)
+		local obj_pos = mcl_attachments.get_attachment_pos(attacker)
 		-- If this attacker is a valid target.
-		if self:test_object_and_restriction (attacker, obj_pos)
+		if self:test_object_and_restriction(attacker, obj_pos)
 		-- ... and reinforcements are in fact summoned.
-			and self:call_group_attack (attacker)
+			and self:call_group_attack(attacker)
 		-- ... and the target is within range not only of the
 		-- reinforcements but also this mob.
-			and vector.distance (self_pos, obj_pos) < self.view_range then
+			and vector.distance(self_pos, obj_pos) < self.view_range then
 			-- .. then retaliate against it.
 			do_attack = attacker
 		end
@@ -435,54 +435,54 @@ local function hoglin_strategize_rule (self, self_pos, dtime, obj, is_current)
 end
 
 hoglin._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = hoglin_strategize_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_nearest_target_rule ("player", nil, hoglin_check_passivity,
+	mcl_mobs.build_nearest_target_rule("player", nil, hoglin_check_passivity,
 					    nil, false),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
 ------------------------------------------------------------------------
 -- Hoglin breeding.
 ------------------------------------------------------------------------
 
-function hoglin:on_rightclick (clicker)
-	if not clicker or not clicker:is_player () then
+function hoglin:on_rightclick(clicker)
+	if not clicker or not clicker:is_player() then
 		return
 	end
-	local item = clicker:get_wielded_item ()
-	if item:get_name () == "mcl_crimson:crimson_fungus" then
-		self:feed_tame (clicker, 4, true, false)
+	local item = clicker:get_wielded_item()
+	if item:get_name() == "mcl_crimson:crimson_fungus" then
+		self:feed_tame(clicker, 4, true, false)
 	end
 end
 
-function hoglin:on_breed (parent2)
-	local pos = self.object:get_pos ()
-	local child = mcl_mobs.spawn_child (pos, self.name)
+function hoglin:on_breed(parent2)
+	local pos = self.object:get_pos()
+	local child = mcl_mobs.spawn_child(pos, self.name)
 	if not child then
 		return
 	end
 
-	local entity = child:get_luaentity ()
+	local entity = child:get_luaentity()
 	entity.persistent = true
 	entity.can_ride_boat = true
-	mcl_mobs.effect (pos, 15, "mcl_particles_smoke.png", 1, 2, 2, 15, 5)
+	mcl_mobs.effect(pos, 15, "mcl_particles_smoke.png", 1, 2, 2, 15, 5)
 end
 
-function hoglin:on_grown ()
+function hoglin:on_grown()
 	self.can_ride_boat = false
-	self:remove_physics_factor ("melee_interval", MELEE_INTERVAL_MODIFIER)
-	self.object:set_detach ()
+	self:remove_physics_factor("melee_interval", MELEE_INTERVAL_MODIFIER)
+	self.object:set_detach()
 end
 
 ------------------------------------------------------------------------
 -- Hoglin metamorphosis.
 ------------------------------------------------------------------------
 
-function hoglin:conversion_step (self_pos, dtime)
-	local dimension = mcl_worlds.pos_to_dimension (self_pos)
+function hoglin:conversion_step(self_pos, dtime)
+	local dimension = mcl_worlds.pos_to_dimension(self_pos)
 	if dimension == "overworld" then
 		if not self._conversion_time then
 			self._conversion_time = 0
@@ -492,9 +492,9 @@ function hoglin:conversion_step (self_pos, dtime)
 			= self._conversion_time + dtime
 		if self._conversion_time > 15 then
 			local object
-				= mcl_util.replace_mob (self.object, self._convert_to)
+				= mcl_util.replace_mob(self.object, self._convert_to)
 			if object then
-				mcl_potions.give_effect ("nausea", object, 1, 10, false)
+				mcl_potions.give_effect("nausea", object, 1, 10, false)
 			end
 		end
 	else
@@ -503,14 +503,14 @@ function hoglin:conversion_step (self_pos, dtime)
 	end
 end
 
-mcl_mobs.register_mob ("mobs_mc:hoglin", hoglin)
+mcl_mobs.register_mob("mobs_mc:hoglin", hoglin)
 
 ------------------------------------------------------------------------
 -- Hoglin spawning.
 ------------------------------------------------------------------------
 
 -- Spawn eggs.
-mcl_mobs.register_egg ("mobs_mc:hoglin", S("Hoglin"), "#85682e", "#2b2140", 0)
+mcl_mobs.register_egg("mobs_mc:hoglin", S("Hoglin"), "#85682e", "#2b2140", 0)
 
 ------------------------------------------------------------------------
 -- Modern Hoglin spawning.
@@ -519,7 +519,7 @@ mcl_mobs.register_egg ("mobs_mc:hoglin", S("Hoglin"), "#85682e", "#2b2140", 0)
 local default_spawner = mcl_mobs.default_spawner
 local monster_spawner = mobs_mc.monster_spawner
 
-local hoglin_spawner = table.merge (monster_spawner, {
+local hoglin_spawner = table.merge(monster_spawner, {
 	name = "mobs_mc:hoglin",
 	spawn_category = "monster",
 	pack_min = 3,
@@ -530,44 +530,44 @@ local hoglin_spawner = table.merge (monster_spawner, {
 	weight = 9,
 })
 
-local child_sdata = core.serialize ({
+local child_sdata = core.serialize({
 	child = true,
 })
 
-function hoglin_spawner:spawn (spawn_pos, _, _, _)
-	if math.random () >= 0.2 then
-		return core.add_entity (spawn_pos, "mobs_mc:hoglin")
+function hoglin_spawner:spawn(spawn_pos, _, _, _)
+	if math.random() >= 0.2 then
+		return core.add_entity(spawn_pos, "mobs_mc:hoglin")
 	else
-		return core.add_entity (spawn_pos, "mobs_mc:hoglin", child_sdata)
+		return core.add_entity(spawn_pos, "mobs_mc:hoglin", child_sdata)
 	end
 end
 
-function hoglin_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function hoglin_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					     spawn_flag)
 	if mcl_vars.difficulty == 0 then
 		return false
 	end
-	local node = self:get_node (node_cache, -1, node_pos)
+	local node = self:get_node(node_cache, -1, node_pos)
 	return node.name ~= "mcl_nether:nether_wart_block"
-		and default_spawner.test_spawn_position (self, spawn_pos,
+		and default_spawner.test_spawn_position(self, spawn_pos,
 							 node_pos, sdata,
 							 node_cache,
 							 spawn_flag)
 end
 
-function hoglin_spawner:describe_criteria (tbl, omit_group_details)
-	monster_spawner.describe_criteria (self, tbl, omit_group_details)
-	table.insert (tbl, S ("Hoglins do not spawn above Nether Wart blocks."))
-	table.insert (tbl, S ("20% of Hoglins spawn as their baby variants."))
+function hoglin_spawner:describe_criteria(tbl, omit_group_details)
+	monster_spawner.describe_criteria(self, tbl, omit_group_details)
+	table.insert(tbl, S("Hoglins do not spawn above Nether Wart blocks."))
+	table.insert(tbl, S("20% of Hoglins spawn as their baby variants."))
 end
 
-mcl_mobs.register_spawner (hoglin_spawner)
+mcl_mobs.register_spawner(hoglin_spawner)
 
 ------------------------------------------------------------------------
 -- Zoglins.
 ------------------------------------------------------------------------
 
-local zoglin = table.merge (hoglin, {
+local zoglin = table.merge(hoglin, {
 	description = S("Zoglin"),
 	textures = {"extra_mobs_zoglin.png"},
 	fire_resistant = true,
@@ -591,11 +591,11 @@ local zoglin = table.merge (hoglin, {
 	runaway_from = nil,
 })
 
-function zoglin:tick_breeding (_)
+function zoglin:tick_breeding(_)
 	-- Prevent this from ever growing up
 end
 
-local function zoglin_attack_predicate (self, self_pos, obj, entity)
+local function zoglin_attack_predicate(self, self_pos, obj, entity)
 	return not entity -- Players.
 		or (entity.name ~= "mobs_mc:creeper"
 		    and entity.name ~= "mobs_mc:creeper_charged"
@@ -603,7 +603,7 @@ local function zoglin_attack_predicate (self, self_pos, obj, entity)
 end
 
 zoglin._targeting_rules = {
-	mcl_mobs.build_nearest_target_rule ("entity", zoglin_attack_predicate,
+	mcl_mobs.build_nearest_target_rule("entity", zoglin_attack_predicate,
 					     nil, nil, nil),
 }
 
@@ -611,37 +611,37 @@ zoglin.ai_step = nil
 zoglin.on_rightclick = nil
 zoglin.get_staticdata_table = mob_class.get_staticdata_table
 
-mcl_mobs.register_mob ("mobs_mc:zoglin", zoglin)
+mcl_mobs.register_mob("mobs_mc:zoglin", zoglin)
 
 ------------------------------------------------------------------------
 -- Legacy baby mobs.
 ------------------------------------------------------------------------
 
-local old_baby_hoglin = table.merge (hoglin, {
+local old_baby_hoglin = table.merge(hoglin, {
 	child = true,
 })
 
-function old_baby_hoglin:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function old_baby_hoglin:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self.child = true
-	self:replace_with ("mobs_mc:hoglin", true)
+	self:replace_with("mobs_mc:hoglin", true)
 	return true
 end
 
-local old_baby_zoglin = table.merge (zoglin, {
+local old_baby_zoglin = table.merge(zoglin, {
 	child = true,
 })
 
-function old_baby_zoglin:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function old_baby_zoglin:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	self.child = true
-	self:replace_with ("mobs_mc:zoglin", true)
+	self:replace_with("mobs_mc:zoglin", true)
 	return true
 end
 
-mcl_mobs.register_mob ("mobs_mc:baby_hoglin", old_baby_hoglin)
-mcl_mobs.register_mob ("mobs_mc:baby_zoglin", old_baby_zoglin)
+mcl_mobs.register_mob("mobs_mc:baby_hoglin", old_baby_hoglin)
+mcl_mobs.register_mob("mobs_mc:baby_zoglin", old_baby_zoglin)

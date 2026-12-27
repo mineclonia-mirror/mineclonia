@@ -29,7 +29,7 @@ core.register_craftitem("mcl_sus_stew:stew",{
 	groups = { food = 2, eatable = 6, can_eat_when_full = 1, not_in_creative_inventory=1,},
 	_mcl_saturation = 7.2,
 	_mcl_eat_replace_with = "mcl_core:bowl",
-	_mcl_eat_effect = function (itemstack, placer, pointed_thing)
+	_mcl_eat_effect = function(itemstack, placer, pointed_thing)
 		local effect = itemstack:get_meta():get_string("effect")
 		if effect == "jump" then
 			-- some old sus stew items may still have a legacy effect name.

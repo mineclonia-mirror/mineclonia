@@ -150,7 +150,7 @@ for s=1, #surfaces do
 	end
 end
 if core.ipc_set then
-	core.ipc_set ("mcl_ocean:seagrass_surfaces", surfaces)
+	core.ipc_set("mcl_ocean:seagrass_surfaces", surfaces)
 end
 
 doc.add_entry_alias("nodes", "mcl_ocean:seagrass_dirt", "craftitems", "mcl_ocean:seagrass")

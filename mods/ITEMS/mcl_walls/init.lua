@@ -122,15 +122,15 @@ end
 -- XXX: render this asynchronous and move it into nodeprops.lua.
 local level_to_minetest_position = mcl_levelgen.level_to_minetest_position
 local update_wall = mcl_walls.update_wall
-local v = vector.zero ()
+local v = vector.zero()
 
-mcl_levelgen.register_notification_handler ("mcl_walls:update_walls", function (_, data)
-	for _, pos in ipairs (data) do
-		local x, y, z = level_to_minetest_position (pos.x, pos.y, pos.z)
+mcl_levelgen.register_notification_handler("mcl_walls:update_walls", function(_, data)
+	for _, pos in ipairs(data) do
+		local x, y, z = level_to_minetest_position(pos.x, pos.y, pos.z)
 		v.x = x
 		v.y = y
 		v.z = z
-		update_wall (v)
+		update_wall(v)
 	end
 end)
 
@@ -264,7 +264,7 @@ local tpl_wall = {
 * tiles: Wall textures table
 * inventory_image: Inventory image (optional)
 * groups: Base group memberships (optional, default is {pickaxey=1})
-* sounds: Sound table (optional, default is stone)
+* sounds: Sound table(optional, default is stone)
 ]]
 function mcl_walls.register_wall(nodename, description, source, tiles, inventory_image, groups, sounds, overrides)
 

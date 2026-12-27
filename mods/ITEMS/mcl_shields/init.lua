@@ -109,12 +109,12 @@ end
 local shield_texture_builder = {
 	-- luacheck will flag this style of "function table" as non-standard global hence add an exception
 	blank = function() return shield_texture_builder.combine("mcl_banners_banner_base.png","") end, -- luacheck: globals shield_texture_builder
-	base = function (rgb, ratio)
+	base = function(rgb, ratio)
 		local banner = "mcl_banners_banner_base.png"
 		if rgb then banner = "(" .. banner .. "^[colorize:"..rgb..":"..ratio .. ")" end
 		return banner -- Passed as "base" in combine()
 	end,
-	combine = function (base, layers)
+	combine = function(base, layers)
 		local escape = mcl_util.escape_texture
 		-- Enlarge base texture for banner placement.  Banner patterns need to be resized and offset to leave only front.
 		local shield = "[combine:128x128:0,0=mcl_shield_base_nopattern.png\\^[resize\\:128x128"
@@ -211,8 +211,8 @@ end
 local shield_disable_duration = 5
 function mcl_shields.disable_player_shield(player)
 	shield_disables[player] = shield_disable_duration
-	if mcl_serverplayer.is_csm_at_least (player, 10) then
-		mcl_serverplayer.send_shieldctrl (player, shield_disable_duration)
+	if mcl_serverplayer.is_csm_at_least(player, 10) then
+		mcl_serverplayer.send_shieldctrl(player, shield_disable_duration)
 	end
 	core.sound_play("default_tool_breaks", {object = player}, true)
 end
@@ -235,7 +235,7 @@ end
 -- Return the dot product of normalised attack vector and normalised view vector.
 -- -1 means the attack is at the center of view.  -0.7 or -cos(45°) means attack is at a frontal 45 degree.
 -- 0 means exactly perpendicular (side/top/bottom). >0 means it come from the rear.
-function mcl_shields.find_angle (attack_pos, obj)
+function mcl_shields.find_angle(attack_pos, obj)
 	if not attack_pos then return end
 	local obj_pos = obj:get_pos()
 	obj_pos.y = obj_pos.y + ( obj:get_properties().eye_height * 2/3 ) -- Loose approximation of shield centre.
@@ -250,7 +250,7 @@ end
 -- if dpos/dot is provided, or deducible from reason, attack angle will be checked.
 -- When attack is not blockable, return false and reason (string)
 -- When attack is bloackable, return true, {blocking,itemstack}, is_angle_checked.
-function mcl_shields.can_block (obj, dpos_or_dot, reason)
+function mcl_shields.can_block(obj, dpos_or_dot, reason)
 	if not obj or not obj:is_player() then return false, "non-player" end
 
 	if shield_disables[obj] then return false, "shield-disabled" end
@@ -299,7 +299,7 @@ end
 -- n is number of use to reduce, default 1.
 -- When wear is not reduced, return false and reason (string).
 -- Otherwise return true.
-function mcl_shields.add_wear (obj, damage, blockstack, n)
+function mcl_shields.add_wear(obj, damage, blockstack, n)
 	if not obj or not obj:is_player() then return false, "non-player" end
 	if core.is_creative_enabled(obj:get_player_name()) then return false, "creative" end
 
@@ -314,7 +314,7 @@ function mcl_shields.add_wear (obj, damage, blockstack, n)
 	end
 	if not blocking then return false, "no-shield" end
 
-	mcl_util.use_item_durability (shieldstack, math.ceil (damage))
+	mcl_util.use_item_durability(shieldstack, math.ceil(damage))
 	if blocking == 2 then
 		obj:set_wielded_item(shieldstack)
 	else
@@ -325,7 +325,7 @@ function mcl_shields.add_wear (obj, damage, blockstack, n)
 end
 
 mcl_damage.register_modifier(function(obj, damage, reason)
-	local can_block, stack, dpos = mcl_shields.can_block (obj, nil, reason)
+	local can_block, stack, dpos = mcl_shields.can_block(obj, nil, reason)
 	if can_block and dpos then
 		local wielded_item = mcl_util.get_wielditem(reason.direct)
 		if core.get_item_group(wielded_item:get_name(), "axe") > 0 then
@@ -334,9 +334,9 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 		mcl_shields.add_wear(obj, damage, stack)
 		local direct = reason.direct
 		if direct then
-			local entity = direct:get_luaentity ()
-			if entity and entity.is_mob and obj:is_valid () then
-				entity:shield_impact (obj, reason)
+			local entity = direct:get_luaentity()
+			if entity and entity.is_mob and obj:is_valid() then
+				entity:shield_impact(obj, reason)
 			end
 		end
 		core.sound_play({name = "mcl_block"}, {pos = obj:get_pos(), max_hear_distance = 16})
@@ -453,7 +453,7 @@ local function is_rmb_conflicting_node(nodename)
 	return nodedef and nodedef.on_rightclick
 end
 
-function mcl_shields.set_blocking (player, blocking)
+function mcl_shields.set_blocking(player, blocking)
 	local player_shield = mcl_shields.players[player]
 	if player_shield then
 		player_shield.blocking = blocking
@@ -464,11 +464,11 @@ local function handle_blocking(player)
 	local player_shield = mcl_shields.players[player]
 	if not player_shield then return end
 
-	if mcl_serverplayer.is_csm_at_least (player, 1) then
+	if mcl_serverplayer.is_csm_at_least(player, 1) then
 		local shield_in_offhand
-			= mcl_shields.wielding_shield (player, 1)
+			= mcl_shields.wielding_shield(player, 1)
 		local shield_in_hand
-			= mcl_shields.wielding_shield (player)
+			= mcl_shields.wielding_shield(player)
 		if not shield_in_hand and not shield_in_offhand then
 			player_shield.blocking = 0
 		end
@@ -484,7 +484,7 @@ local function handle_blocking(player)
 		(has_touchscreen and not control.sneak)	     -- mobile
 	if should_clear_block then
 		if player_shield.blocking ~= 0 then
-			mcl_serverplayer.handle_blocking (player, 0)
+			mcl_serverplayer.handle_blocking(player, 0)
 		end
 		player_shield.blocking = 0
 		return
@@ -520,7 +520,7 @@ local function handle_blocking(player)
 			core.after(0.05, function()
 				if (not_blocking or not shield_in_offhand) and shield_in_hand then
 					if player_shield.blocking ~= 2 then
-						mcl_serverplayer.handle_blocking (player, 2)
+						mcl_serverplayer.handle_blocking(player, 2)
 					end
 					player_shield.blocking = 2
 					set_shield(player, true, 2)
@@ -529,7 +529,7 @@ local function handle_blocking(player)
 		elseif not shield_in_offhand then
 			player_shield.blocking = 2
 			if player_shield.blocking ~= 2 then
-				mcl_serverplayer.handle_blocking (player, 2)
+				mcl_serverplayer.handle_blocking(player, 2)
 			end
 		end
 	elseif shield_in_offhand then -- usual case for blocking
@@ -546,7 +546,7 @@ local function handle_blocking(player)
 			core.after(0.05, function()
 				if (not_blocking or not shield_in_hand) and shield_in_offhand and want_block and offhand_can_block then
 					if player_shield.blocking ~= 1 then
-						mcl_serverplayer.handle_blocking (player, 1)
+						mcl_serverplayer.handle_blocking(player, 1)
 					end
 					player_shield.blocking = 1
 					set_shield(player, true, 1)
@@ -554,13 +554,13 @@ local function handle_blocking(player)
 			end)
 		elseif not shield_in_hand then
 			if player_shield.blocking ~= 1 then
-				mcl_serverplayer.handle_blocking (player, 1)
+				mcl_serverplayer.handle_blocking(player, 1)
 			end
 			player_shield.blocking = 1
 		end
 	else			-- not holding any shield
 		if player_shield.blocking ~= 0 then
-			mcl_serverplayer.handle_blocking (player, 0)
+			mcl_serverplayer.handle_blocking(player, 0)
 		end
 		player_shield.blocking = 0
 	end
@@ -719,7 +719,7 @@ for colorkey, colortab in pairs(mcl_banners.colors) do
 		_shield_color_key = colorkey,
 		_mcl_wieldview_item = "",
 		_mcl_generate_description = mcl_banners.update_description,
-		_on_set_item_entity = function (stack)
+		_on_set_item_entity = function(stack)
 			local meta = stack:get_meta()
 			meta:set_string("mcl_shields:banner_texture", "") -- Force texture rebuild to clear wield texture.
 			local pattern = meta:get_string("inventory_overlay")

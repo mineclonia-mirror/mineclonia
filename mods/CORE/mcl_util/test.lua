@@ -1,8 +1,8 @@
-dofile ("shape.lua")
+dofile("shape.lua")
 
 local Vec3 = {}
 
-function Vec3.new (x, y, z)
+function Vec3.new(x, y, z)
 	return {
 		x = x,
 		y = y,
@@ -10,29 +10,29 @@ function Vec3.new (x, y, z)
 	}
 end
 
-local function test_AABB_to_rgn ()
-	print ("AABB_to_rgn: ")
-	local rgn = mcl_util.decompose_AABBs ({{
+local function test_AABB_to_rgn()
+	print("AABB_to_rgn: ")
+	local rgn = mcl_util.decompose_AABBs({{
 		10.0, 10.0, 10.0,
 		23.0, 11.0, 25.0,
 	}})
-	assert (rgn.x_size == 2)
-	assert (rgn.y_size == 2)
-	assert (rgn.z_size == 2)
-	assert (rgn.x_edges[1] == 10.0
+	assert(rgn.x_size == 2)
+	assert(rgn.y_size == 2)
+	assert(rgn.z_size == 2)
+	assert(rgn.x_edges[1] == 10.0
 		and rgn.x_edges[2] == 23.0)
-	assert (rgn.y_edges[1] == 10.0
+	assert(rgn.y_edges[1] == 10.0
 		and rgn.y_edges[2] == 11.0)
-	assert (rgn.y_edges[1] == 10.0
+	assert(rgn.y_edges[1] == 10.0
 		and rgn.z_edges[2] == 25.0)
-	assert (rgn:is_AABB (10, 10, 10))
-	assert (not rgn:is_AABB (11, 11, 11))
-	assert (not rgn:is_AABB (23, 11, 25))
+	assert(rgn:is_AABB(10, 10, 10))
+	assert(not rgn:is_AABB(11, 11, 11))
+	assert(not rgn:is_AABB(23, 11, 25))
 end
 
-local function AABB_intersect_p (a, b)
-	local x1a, y1a, z1a, x2a, y2a, z2a = unpack (a)
-	local x1b, y1b, z1b, x2b, y2b, z2b = unpack (b)
+local function AABB_intersect_p(a, b)
+	local x1a, y1a, z1a, x2a, y2a, z2a = unpack(a)
+	local x1b, y1b, z1b, x2b, y2b, z2b = unpack(b)
 
 	return x1a <= x2b
 		and y1a <= y2b
@@ -42,22 +42,22 @@ local function AABB_intersect_p (a, b)
 		and z2a >= z1b
 end
 
-local function AABB_intersect (a, b)
-	local x1a, y1a, z1a, x2a, y2a, z2a = unpack (a)
-	local x1b, y1b, z1b, x2b, y2b, z2b = unpack (b)
+local function AABB_intersect(a, b)
+	local x1a, y1a, z1a, x2a, y2a, z2a = unpack(a)
+	local x1b, y1b, z1b, x2b, y2b, z2b = unpack(b)
 	return {
-		math.max (x1a, x1b),
-		math.max (y1a, y1b),
-		math.max (z1a, z1b),
-		math.min (x2a, x2b),
-		math.min (y2a, y2b),
-		math.min (z2a, z2b),
+		math.max(x1a, x1b),
+		math.max(y1a, y1b),
+		math.max(z1a, z1b),
+		math.min(x2a, x2b),
+		math.min(y2a, y2b),
+		math.min(z2a, z2b),
 	}
 end
 
-local function any_aabb_containing (aabbs, v)
-	for _, iter in pairs (aabbs) do
-		local x1, y1, z1, x2, y2, z2 = unpack (iter)
+local function any_aabb_containing(aabbs, v)
+	for _, iter in pairs(aabbs) do
+		local x1, y1, z1, x2, y2, z2 = unpack(iter)
 		if v.x >= x1 and v.y >= y1 and v.z >= z1
 		-- The extrema of AABBs are not labeled occupied.
 			and v.x < x2 and v.y < y2 and v.z < z2 then
@@ -68,49 +68,49 @@ local function any_aabb_containing (aabbs, v)
 	return nil
 end
 
-local function verify_union_identity_1 (region, v, should_match)
+local function verify_union_identity_1(region, v, should_match)
 	if should_match then
-		assert (region:is_AABB (v.x, v.y, v.z),
-		string.format ("not region:is_AABB (%f, %f, %f)",
+		assert(region:is_AABB(v.x, v.y, v.z),
+		string.format("not region:is_AABB (%f, %f, %f)",
 				       v.x, v.y, v.z))
 	else
-		assert (not region:is_AABB (v.x, v.y, v.z),
-			string.format ("not region:is_AABB (%f, %f, %f)",
+		assert(not region:is_AABB(v.x, v.y, v.z),
+			string.format("not region:is_AABB (%f, %f, %f)",
 				       v.x, v.y, v.z))
 	end
 end
 
-local function verify_union_identity (region, aabbs)
-	local function verify_one (s1, s2, s3)
-		local v = Vec3.new (s1[1], s2[2], s3[3])
-		if any_aabb_containing (aabbs, v) then
-			verify_union_identity_1 (region, v, true)
+local function verify_union_identity(region, aabbs)
+	local function verify_one(s1, s2, s3)
+		local v = Vec3.new(s1[1], s2[2], s3[3])
+		if any_aabb_containing(aabbs, v) then
+			verify_union_identity_1(region, v, true)
 		else
-			verify_union_identity_1 (region, v, false)
+			verify_union_identity_1(region, v, false)
 		end
 
-		v = Vec3.new (s1[4], s2[5], s3[6])
-		if any_aabb_containing (aabbs, v) then
-			verify_union_identity_1 (region, v, true)
+		v = Vec3.new(s1[4], s2[5], s3[6])
+		if any_aabb_containing(aabbs, v) then
+			verify_union_identity_1(region, v, true)
 		else
-			verify_union_identity_1 (region, v, false)
+			verify_union_identity_1(region, v, false)
 		end
 	end
 
-	for i, a in ipairs (aabbs) do
-		for j, b in ipairs (aabbs) do
-			verify_one (a, a, a)
-			verify_one (a, a, b)
-			verify_one (b, a, b)
-			verify_one (b, a, a)
-			verify_one (a, b, a)
-			verify_one (b, b, a)
-			verify_one (b, b, b)
+	for i, a in ipairs(aabbs) do
+		for j, b in ipairs(aabbs) do
+			verify_one(a, a, a)
+			verify_one(a, a, b)
+			verify_one(b, a, b)
+			verify_one(b, a, a)
+			verify_one(a, b, a)
+			verify_one(b, b, a)
+			verify_one(b, b, b)
 		end
 	end
 end
 
-local function test_AABBs_to_rgn (void)
+local function test_AABBs_to_rgn(void)
 	local test_AABBs = {
 		{
 			10.0, 10.0, 10.0,
@@ -142,36 +142,36 @@ local function test_AABBs_to_rgn (void)
 		},
 	}
 
-	print ("AABBs_to_rgn: ")
-	local rgn = mcl_util.decompose_AABBs (test_AABBs)
-	assert (rgn:is_AABB (10, 10, 10))
-	verify_union_identity (rgn, test_AABBs)
-	assert (rgn:is_AABB (10, 10, 10))
-	assert (rgn:is_AABB (41, 43, 50))
-	assert (rgn:is_AABB (100, 100, 100))
+	print("AABBs_to_rgn: ")
+	local rgn = mcl_util.decompose_AABBs(test_AABBs)
+	assert(rgn:is_AABB(10, 10, 10))
+	verify_union_identity(rgn, test_AABBs)
+	assert(rgn:is_AABB(10, 10, 10))
+	assert(rgn:is_AABB(41, 43, 50))
+	assert(rgn:is_AABB(100, 100, 100))
 end
 
-local function verify_intersection_identity_1 (region, l, r)
+local function verify_intersection_identity_1(region, l, r)
 	-- Compute the intersection of ITER with every AABB in L.
-	for _, iter in ipairs (l) do
-		for _, rhs in ipairs (r) do
-			if AABB_intersect_p (iter, rhs) then
+	for _, iter in ipairs(l) do
+		for _, rhs in ipairs(r) do
+			if AABB_intersect_p(iter, rhs) then
 				-- Verify that the top-left corner of
 				-- the AABB is a valid AABB.
-				local test = AABB_intersect (iter, rhs)
-				local v = Vec3.new (test[1], test[2], test[3])
-				verify_union_identity_1 (region, v, true)
+				local test = AABB_intersect(iter, rhs)
+				local v = Vec3.new(test[1], test[2], test[3])
+				verify_union_identity_1(region, v, true)
 			end
 		end
 	end
 end
 
-local function verify_intersection_identity (region, l, r)
-	verify_intersection_identity_1 (region, l, r)
-	verify_intersection_identity_1 (region, r, l)
+local function verify_intersection_identity(region, l, r)
+	verify_intersection_identity_1(region, l, r)
+	verify_intersection_identity_1(region, r, l)
 end
 
-local function test_region_ops ()
+local function test_region_ops()
 	local basic_cube = {
 		-8.0, -8.0, -8.0,
 		8.0, 8.0, 8.0,
@@ -181,12 +181,12 @@ local function test_region_ops ()
 		16.0, 16.0, 16.0,
 	}
 
-	print ("region_ops: ")
-	local a = mcl_util.decompose_AABBs ({basic_cube})
-	local b = mcl_util.decompose_AABBs ({basic_cube})
-	assert (a:equal_p (b))
-	b = mcl_util.decompose_AABBs ({larger_cube})
-	assert (not a:equal_p (b))
+	print("region_ops: ")
+	local a = mcl_util.decompose_AABBs({basic_cube})
+	local b = mcl_util.decompose_AABBs({basic_cube})
+	assert(a:equal_p(b))
+	b = mcl_util.decompose_AABBs({larger_cube})
+	assert(not a:equal_p(b))
 
 	local staggered = {
 		{
@@ -218,31 +218,31 @@ local function test_region_ops ()
 		},
 	}
 
-	a = mcl_util.decompose_AABBs (staggered)
-	b = mcl_util.decompose_AABBs (staggered)
-	assert (a:equal_p (b))
-	a = mcl_util.decompose_AABBs (staggered)
-	b = mcl_util.decompose_AABBs (staggered_1)
-	assert (not a:equal_p (b))
+	a = mcl_util.decompose_AABBs(staggered)
+	b = mcl_util.decompose_AABBs(staggered)
+	assert(a:equal_p(b))
+	a = mcl_util.decompose_AABBs(staggered)
+	b = mcl_util.decompose_AABBs(staggered_1)
+	assert(not a:equal_p(b))
 
-	a = mcl_util.decompose_AABBs ({larger_cube})
-	b = mcl_util.decompose_AABBs ({basic_cube})
-	local dest = a:op (b, mcl_util.OP_AND)
-	assert (dest:equal_p (b))
-	assert (not dest:equal_p (a))
-	dest = a:op (b, mcl_util.OP_OR)
-	assert (dest:equal_p (a))
-	assert (not dest:equal_p (b))
+	a = mcl_util.decompose_AABBs({larger_cube})
+	b = mcl_util.decompose_AABBs({basic_cube})
+	local dest = a:op(b, mcl_util.OP_AND)
+	assert(dest:equal_p(b))
+	assert(not dest:equal_p(a))
+	dest = a:op(b, mcl_util.OP_OR)
+	assert(dest:equal_p(a))
+	assert(not dest:equal_p(b))
 
-	a = mcl_util.decompose_AABBs (staggered)
-	b = mcl_util.decompose_AABBs (staggered_1)
-	dest = a:op (b, mcl_util.OP_AND) -- staggered_1 & staggered
-	assert (dest:equal_p (b))
-	assert (not dest:equal_p (a))
-	verify_intersection_identity (dest, staggered, staggered_1)
-	dest = a:op (b, mcl_util.OP_OR) -- staggered_1 | staggered
-	assert (dest:equal_p (a))
-	assert (not dest:equal_p (b))
+	a = mcl_util.decompose_AABBs(staggered)
+	b = mcl_util.decompose_AABBs(staggered_1)
+	dest = a:op(b, mcl_util.OP_AND) -- staggered_1 & staggered
+	assert(dest:equal_p(b))
+	assert(not dest:equal_p(a))
+	verify_intersection_identity(dest, staggered, staggered_1)
+	dest = a:op(b, mcl_util.OP_OR) -- staggered_1 | staggered
+	assert(dest:equal_p(a))
+	assert(not dest:equal_p(b))
 
 	local big_cube = {
 		-8.0, -8.0, -8.0,
@@ -267,14 +267,14 @@ local function test_region_ops ()
 		},
 	}
 
-	a = mcl_util.decompose_AABBs ({big_cube})
-	b = mcl_util.decompose_AABBs ({small_cube})
-	dest = a:op (b, mcl_util.OP_SUB)
-	a = mcl_util.decompose_AABBs (expected)
-	assert (dest:equal_p (a))
-	assert (not dest:equal_p (b))
-	a = dest:op (dest, mcl_util.OP_SUB)
-	assert (a:is_empty ())
+	a = mcl_util.decompose_AABBs({big_cube})
+	b = mcl_util.decompose_AABBs({small_cube})
+	dest = a:op(b, mcl_util.OP_SUB)
+	a = mcl_util.decompose_AABBs(expected)
+	assert(dest:equal_p(a))
+	assert(not dest:equal_p(b))
+	a = dest:op(dest, mcl_util.OP_SUB)
+	assert(a:is_empty())
 end
 
 local big_region = {
@@ -1435,39 +1435,39 @@ local big_region_1 = {
   },
 }
 
-local function test_region_ops_1 ()
+local function test_region_ops_1()
 	local combined = {}
 
-	print ("region_ops_1: ")
+	print("region_ops_1: ")
 
-	for _, aabb in ipairs (big_region) do
-		table.insert (combined, aabb)
+	for _, aabb in ipairs(big_region) do
+		table.insert(combined, aabb)
 	end
-	for _, aabb in ipairs (big_region_1) do
-		table.insert (combined, aabb)
+	for _, aabb in ipairs(big_region_1) do
+		table.insert(combined, aabb)
 	end
 
 	for i = 1, 1 do
-		local rgn = mcl_util.decompose_AABBs (big_region)
-		local rgn1 = mcl_util.decompose_AABBs (big_region_1)
-		local dest = rgn:op (rgn1, mcl_util.OP_OR)
-		local dest_s = dest:simplify ()
-		local rgn_combined = mcl_util.decompose_AABBs (combined)
-		assert (rgn_combined:equal_p (dest))
-		assert (rgn_combined:equal_p (dest_s))
-		rgn = dest:op (rgn1, mcl_util.OP_AND)
-		assert (rgn:equal_p (rgn, rgn1))
-		rgn = dest_s:op (rgn1, mcl_util.OP_AND)
-		assert (rgn:equal_p (rgn, rgn1))
+		local rgn = mcl_util.decompose_AABBs(big_region)
+		local rgn1 = mcl_util.decompose_AABBs(big_region_1)
+		local dest = rgn:op(rgn1, mcl_util.OP_OR)
+		local dest_s = dest:simplify()
+		local rgn_combined = mcl_util.decompose_AABBs(combined)
+		assert(rgn_combined:equal_p(dest))
+		assert(rgn_combined:equal_p(dest_s))
+		rgn = dest:op(rgn1, mcl_util.OP_AND)
+		assert(rgn:equal_p(rgn, rgn1))
+		rgn = dest_s:op(rgn1, mcl_util.OP_AND)
+		assert(rgn:equal_p(rgn, rgn1))
 	end
 end
 
-local function collect_AABBs (aabb, data)
-	table.insert (data, aabb)
+local function collect_AABBs(aabb, data)
+	table.insert(data, aabb)
 	return nil
 end
 
-local function test_walk_AABBs ()
+local function test_walk_AABBs()
 	local basic_cube = {
 		-8.0, -8.0, -8.0,
 		8.0, 8.0, 8.0,
@@ -1506,43 +1506,43 @@ local function test_walk_AABBs ()
 		},
 	}
 
-	print ("test_walk_aabbs: ")
-	local rgn = mcl_util.decompose_AABBs (big_region)
-	local simple = rgn:simplify ()
+	print("test_walk_aabbs: ")
+	local rgn = mcl_util.decompose_AABBs(big_region)
+	local simple = rgn:simplify()
 	local aabbs = {}
-	simple:walk (collect_AABBs, aabbs)
-	rgn = mcl_util.decompose_AABBs (aabbs)
-	print (string.format ("Yielded %d AABBs", #aabbs))
-	assert (rgn:equal_p (simple))
+	simple:walk(collect_AABBs, aabbs)
+	rgn = mcl_util.decompose_AABBs(aabbs)
+	print(string.format("Yielded %d AABBs", #aabbs))
+	assert(rgn:equal_p(simple))
 	aabbs = {}
-	rgn:walk (collect_AABBs, aabbs)
-	simple = mcl_util.decompose_AABBs (aabbs)
-	assert (rgn:equal_p (simple))
+	rgn:walk(collect_AABBs, aabbs)
+	simple = mcl_util.decompose_AABBs(aabbs)
+	assert(rgn:equal_p(simple))
 
 	aabbs = {}
-	rgn = mcl_util.decompose_AABBs (big_region_1)
-	simple = rgn:simplify ()
-	simple:walk (collect_AABBs, aabbs)
-	rgn = mcl_util.decompose_AABBs (aabbs)
-	print (string.format ("Yielded %d AABBs", #aabbs))
-	assert (rgn:equal_p (simple))
+	rgn = mcl_util.decompose_AABBs(big_region_1)
+	simple = rgn:simplify()
+	simple:walk(collect_AABBs, aabbs)
+	rgn = mcl_util.decompose_AABBs(aabbs)
+	print(string.format("Yielded %d AABBs", #aabbs))
+	assert(rgn:equal_p(simple))
 	aabbs = {}
-	rgn:walk (collect_AABBs, aabbs)
-	simple = mcl_util.decompose_AABBs (aabbs)
-	assert (rgn:equal_p (simple))
+	rgn:walk(collect_AABBs, aabbs)
+	simple = mcl_util.decompose_AABBs(aabbs)
+	assert(rgn:equal_p(simple))
 
 	aabbs = {}
-	simple = mcl_util.decompose_AABBs ({basic_cube})
-	local larger = mcl_util.decompose_AABBs ({larger_cube})
-	rgn = larger:op (simple, mcl_util.OP_SUB)
-	rgn:walk (collect_AABBs, aabbs)
-	rgn = mcl_util.decompose_AABBs (aabbs)
-	print (string.format ("Yielded %d AABBs", #aabbs))
-	simple = mcl_util.decompose_AABBs (difference)
-	assert (simple:equal_p (rgn))
+	simple = mcl_util.decompose_AABBs({basic_cube})
+	local larger = mcl_util.decompose_AABBs({larger_cube})
+	rgn = larger:op(simple, mcl_util.OP_SUB)
+	rgn:walk(collect_AABBs, aabbs)
+	rgn = mcl_util.decompose_AABBs(aabbs)
+	print(string.format("Yielded %d AABBs", #aabbs))
+	simple = mcl_util.decompose_AABBs(difference)
+	assert(simple:equal_p(rgn))
 end
 
-local function AABB_copy (octet, newx1, newy1, newz1, newx2, newy2, newz2)
+local function AABB_copy(octet, newx1, newy1, newz1, newx2, newy2, newz2)
 	return {
 		newx1 or octet[1],
 		newy1 or octet[2],
@@ -1553,8 +1553,8 @@ local function AABB_copy (octet, newx1, newy1, newz1, newx2, newy2, newz2)
 	}
 end
 
-local function test_shorthand_ops ()
-	print ("test_shorthand_ops: ")
+local function test_shorthand_ops()
+	print("test_shorthand_ops: ")
 	local basic_cube = {
 		-8.0, -8.0, -8.0,
 		8.0, 8.0, 8.0,
@@ -1568,44 +1568,44 @@ local function test_shorthand_ops ()
 		0.5, 0.5, 101.0,
 	};
 
-	local big = mcl_util.decompose_AABBs (big_region_1)
-	local lhs = mcl_util.decompose_AABBs ({basic_cube})
-	local dest = big:subtract (basic_cube)
-	local dest1 = big:op (lhs, mcl_util.OP_SUB)
-	assert (dest1:equal_p (dest))
+	local big = mcl_util.decompose_AABBs(big_region_1)
+	local lhs = mcl_util.decompose_AABBs({basic_cube})
+	local dest = big:subtract(basic_cube)
+	local dest1 = big:op(lhs, mcl_util.OP_SUB)
+	assert(dest1:equal_p(dest))
 
-	big = mcl_util.decompose_AABBs (big_region_1)
-	dest = big:intersect (basic_cube)
-	dest1 = big:op (lhs, mcl_util.OP_AND)
-	assert (dest1:equal_p (dest))
+	big = mcl_util.decompose_AABBs(big_region_1)
+	dest = big:intersect(basic_cube)
+	dest1 = big:op(lhs, mcl_util.OP_AND)
+	assert(dest1:equal_p(dest))
 
-	big = mcl_util.decompose_AABBs (big_region_1)
-	dest = big:union (basic_cube)
-	dest1 = big:op (lhs, mcl_util.OP_OR)
-	assert (dest1:equal_p (dest))
+	big = mcl_util.decompose_AABBs(big_region_1)
+	dest = big:union(basic_cube)
+	dest1 = big:op(lhs, mcl_util.OP_OR)
+	assert(dest1:equal_p(dest))
 
-	dest = big:subtract (basic_cube);
-	assert (not dest:contains_p (big))
-	assert (big:contains_p (dest))
+	dest = big:subtract(basic_cube);
+	assert(not dest:contains_p(big))
+	assert(big:contains_p(dest))
 
-	dest1 = dest:union (narrow_though_extreme_cube)
-	assert (not big:contains_p (dest1))
-	assert (dest1:contains_p (dest))
-	lhs = dest1:union (basic_cube)
-	assert (lhs:contains_p (dest))
-	assert (lhs:contains_p (dest1))
-	assert (lhs:contains_p (big))
-	assert (not big:contains_p (lhs))
-	assert (not dest:contains_p (lhs))
-	assert (not dest1:contains_p (lhs))
+	dest1 = dest:union(narrow_though_extreme_cube)
+	assert(not big:contains_p(dest1))
+	assert(dest1:contains_p(dest))
+	lhs = dest1:union(basic_cube)
+	assert(lhs:contains_p(dest))
+	assert(lhs:contains_p(dest1))
+	assert(lhs:contains_p(big))
+	assert(not big:contains_p(lhs))
+	assert(not dest:contains_p(lhs))
+	assert(not dest1:contains_p(lhs))
 
-	local tmp = mcl_util.region_init_from_aabb (narrow_though_extreme_cube)
-	assert (lhs:contains_p (tmp))
-	tmp = mcl_util.region_init_from_aabb (narrow_though_extreme_cube_1)
-	assert (not lhs:contains_p (tmp))
+	local tmp = mcl_util.region_init_from_aabb(narrow_though_extreme_cube)
+	assert(lhs:contains_p(tmp))
+	tmp = mcl_util.region_init_from_aabb(narrow_though_extreme_cube_1)
+	assert(not lhs:contains_p(tmp))
 end
 
-local function test_faces ()
+local function test_faces()
 	local OCTET_NPN = {
 		0.0, 8.0, 0.0, 8.0, 16.0, 8.0,
 	}
@@ -1629,65 +1629,65 @@ local function test_faces ()
 		OCTET_NPP,
 		OCTET_PPP,
 	}
-	for _, item in ipairs (minecraft_stairs) do
+	for _, item in ipairs(minecraft_stairs) do
 		for i = 1, 6 do
 			item[i] = item[i] - 8.0
 		end
 	end
 
-	print ("test_faces: ")
+	print("test_faces: ")
 
-	local stairs = mcl_util.decompose_AABBs (minecraft_stairs)
+	local stairs = mcl_util.decompose_AABBs(minecraft_stairs)
 	-- Bottom face.
-	local face = stairs:select_face ("y", -8.0)
-	local test = mcl_util.decompose_AABBs ({{
+	local face = stairs:select_face("y", -8.0)
+	local test = mcl_util.decompose_AABBs({{
 		-8.0, -8.0, -8.0,
 		8.0, 8.0, 8.0,
 	}})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	-- Top face.
-	face = stairs:select_face ("y", 8.0)
-	test = mcl_util.decompose_AABBs ({
-		AABB_copy (OCTET_PPP, nil, -8.0, nil, nil, nil, nil),
-		AABB_copy (OCTET_NPN, nil, -8.0, nil, nil, nil, nil),
-		AABB_copy (OCTET_NPP, nil, -8.0, nil, nil, nil, nil),
+	face = stairs:select_face("y", 8.0)
+	test = mcl_util.decompose_AABBs({
+		AABB_copy(OCTET_PPP, nil, -8.0, nil, nil, nil, nil),
+		AABB_copy(OCTET_NPN, nil, -8.0, nil, nil, nil, nil),
+		AABB_copy(OCTET_NPP, nil, -8.0, nil, nil, nil, nil),
 	})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	-- Left face.
-	face = stairs:select_face ("x", -8.0)
-	test = mcl_util.decompose_AABBs ({
-		AABB_copy (OCTET_NPN, nil, nil, nil, 8.0, nil, nil),
-		AABB_copy (OCTET_NPP, nil, nil, nil, 8.0, nil, nil),
-		AABB_copy (BOTTOM_AABB, nil, nil, nil, 8.0, nil, nil),
+	face = stairs:select_face("x", -8.0)
+	test = mcl_util.decompose_AABBs({
+		AABB_copy(OCTET_NPN, nil, nil, nil, 8.0, nil, nil),
+		AABB_copy(OCTET_NPP, nil, nil, nil, 8.0, nil, nil),
+		AABB_copy(BOTTOM_AABB, nil, nil, nil, 8.0, nil, nil),
 	})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	-- Right face.
-	face = stairs:select_face ("x", 8.0)
-	test = mcl_util.decompose_AABBs ({
-		AABB_copy (OCTET_PPP, -8.0, nil, nil, nil, nil, nil),
-		AABB_copy (OCTET_PPN, -8.0, nil, nil, nil, nil, nil),
-		AABB_copy (BOTTOM_AABB, -8.0, nil, nil, nil, nil, nil),
+	face = stairs:select_face("x", 8.0)
+	test = mcl_util.decompose_AABBs({
+		AABB_copy(OCTET_PPP, -8.0, nil, nil, nil, nil, nil),
+		AABB_copy(OCTET_PPN, -8.0, nil, nil, nil, nil, nil),
+		AABB_copy(BOTTOM_AABB, -8.0, nil, nil, nil, nil, nil),
 	})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	-- Front face.
-	face = stairs:select_face ("z", -8.0)
-	test = mcl_util.decompose_AABBs ({
-		AABB_copy (OCTET_NPN, nil, nil, nil, nil, nil, 8.0),
-		AABB_copy (BOTTOM_AABB, nil, nil, nil, nil, nil, 8.0),
+	face = stairs:select_face("z", -8.0)
+	test = mcl_util.decompose_AABBs({
+		AABB_copy(OCTET_NPN, nil, nil, nil, nil, nil, 8.0),
+		AABB_copy(BOTTOM_AABB, nil, nil, nil, nil, nil, 8.0),
 	})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	-- Rear face.
-	face = stairs:select_face ("z", 8.0)
-	test = mcl_util.decompose_AABBs ({{
+	face = stairs:select_face("z", 8.0)
+	test = mcl_util.decompose_AABBs({{
 		-8.0, -8.0, -8.0,
 		8.0, 8.0, 8.0,
 	}})
-	assert (face:equal_p (test))
+	assert(face:equal_p(test))
 
 	local fence_post = {
 		-0.125, -0.5, -0.125,
@@ -1698,34 +1698,34 @@ local function test_faces ()
 		0.125, 0.5, 0.125,
 	};
 
-	stairs = mcl_util.decompose_AABBs ({fence_post})
-	face = stairs:select_face ("y", 0.5)
-	test = mcl_util.decompose_AABBs ({fence_post_wanted})
-	assert (test:equal_p (face))
+	stairs = mcl_util.decompose_AABBs({fence_post})
+	face = stairs:select_face("y", 0.5)
+	test = mcl_util.decompose_AABBs({fence_post_wanted})
+	assert(test:equal_p(face))
 end
 
-local function test_empty_region ()
-	print ("test_empty_region: ")
+local function test_empty_region()
+	print("test_empty_region: ")
 
-	local rgn2 = mcl_util.decompose_AABBs (big_region_1)
+	local rgn2 = mcl_util.decompose_AABBs(big_region_1)
 	local empty = mcl_util.empty_region
-	local rgn1 = empty:op (rgn2, mcl_util.OP_OR)
-	assert (rgn1:equal_p (rgn2))
-	local rgn1 = empty:op (rgn2, mcl_util.OP_AND)
-	assert (rgn1:equal_p (empty) and rgn1:is_empty ())
-	local rgn1 = empty:op (rgn2, mcl_util.OP_SUB)
-	assert (rgn1:equal_p (empty) and rgn1:is_empty ())
-	local rgn1 = rgn2:op (empty, mcl_util.OP_SUB)
-	assert (rgn1:equal_p (rgn2))
-	local rgn1 = empty:op (rgn2, mcl_util.OP_NEQ)
-	assert (rgn1:equal_p (rgn2))
+	local rgn1 = empty:op(rgn2, mcl_util.OP_OR)
+	assert(rgn1:equal_p(rgn2))
+	local rgn1 = empty:op(rgn2, mcl_util.OP_AND)
+	assert(rgn1:equal_p(empty) and rgn1:is_empty())
+	local rgn1 = empty:op(rgn2, mcl_util.OP_SUB)
+	assert(rgn1:equal_p(empty) and rgn1:is_empty())
+	local rgn1 = rgn2:op(empty, mcl_util.OP_SUB)
+	assert(rgn1:equal_p(rgn2))
+	local rgn1 = empty:op(rgn2, mcl_util.OP_NEQ)
+	assert(rgn1:equal_p(rgn2))
 end
 
-test_AABB_to_rgn ()
-test_AABBs_to_rgn ()
-test_region_ops ()
-test_region_ops_1 ()
-test_walk_AABBs ()
-test_shorthand_ops ()
-test_faces ()
-test_empty_region ()
+test_AABB_to_rgn()
+test_AABBs_to_rgn()
+test_region_ops()
+test_region_ops_1()
+test_walk_AABBs()
+test_shorthand_ops()
+test_faces()
+test_empty_region()

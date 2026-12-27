@@ -23,32 +23,32 @@ local MAP_SIZE = TEXTURE_SIDE_LENGTH * TEXTURE_SIDE_LENGTH
 local N = mcl_maps.N
 local UPDATE_SIZE = N * TEXTURE_SIDE_LENGTH
 
-local function serialize_argb_data (dst, list, size)
+local function serialize_argb_data(dst, list, size)
 	for i = 1, size do
 		local value = list[i]
-		local b0 = band (value, 0xff)
-		local b1 = rshift (band (value, 0xff00), 8)
-		local b2 = rshift (band (value, 0xff0000), 16)
-		local b3 = rshift (band (value, 0xff000000), 24)
-		dst[i * 4 - 3] = char (b0)
-		dst[i * 4 - 2] = char (b1)
-		dst[i * 4 - 1] = char (b2)
-		dst[i * 4] = char (b3)
+		local b0 = band(value, 0xff)
+		local b1 = rshift(band(value, 0xff00), 8)
+		local b2 = rshift(band(value, 0xff0000), 16)
+		local b3 = rshift(band(value, 0xff000000), 24)
+		dst[i * 4 - 3] = char(b0)
+		dst[i * 4 - 2] = char(b1)
+		dst[i * 4 - 1] = char(b2)
+		dst[i * 4] = char(b3)
 	end
 end
 
-local function serialize_map_data (dst, list)
-	return serialize_argb_data (dst, list, MAP_SIZE)
+local function serialize_map_data(dst, list)
+	return serialize_argb_data(dst, list, MAP_SIZE)
 end
 
 local dst = {}
 local MAX_TEXTURE_SIDE_LENGTH = mcl_serverplayer.MAX_TEXTURE_SIDE_LENGTH
 
-local function send_map_to_player (player, id, map, encoded_map)
-	serialize_map_data (dst, encoded_map)
+local function send_map_to_player(player, id, map, encoded_map)
+	serialize_map_data(dst, encoded_map)
 	local compressed_string
-		= core.compress (concat (dst), "zstd")
-	local encoded_string = encode_base255 (compressed_string)
+		= core.compress(concat(dst), "zstd")
+	local encoded_string = encode_base255(compressed_string)
 	local meta = {
 		id = id,
 		x_start = map.x_start,
@@ -64,7 +64,7 @@ local function send_map_to_player (player, id, map, encoded_map)
 		meta.structure_z = map.structure_pos.z
 	end
 
-	send_map_metadata (player, meta)
+	send_map_metadata(player, meta)
 
 	-- Send the encoded map data.
 	local len = #encoded_string
@@ -73,11 +73,11 @@ local function send_map_to_player (player, id, map, encoded_map)
 
 		if rem > MAX_TEXTURE_SIDE_LENGTH then
 			local str_end = i + MAX_TEXTURE_SIDE_LENGTH - 1
-			local substr = encoded_string:sub (i, str_end)
-			send_map_data_packet (player, id, substr)
+			local substr = encoded_string:sub(i, str_end)
+			send_map_data_packet(player, id, substr)
 		else
-			local substr = encoded_string:sub (i, len)
-			send_map_data_finish (player, id, substr)
+			local substr = encoded_string:sub(i, len)
+			send_map_data_finish(player, id, substr)
 		end
 	end
 end
@@ -86,7 +86,7 @@ end
 -- Server-side cartography data management.
 ------------------------------------------------------------------------
 
-function mcl_serverplayer.request_cartographic_map_data (player, state, payload)
+function mcl_serverplayer.request_cartographic_map_data(player, state, payload)
 	if payload == "" then
 		state.requested_map_id = nil
 		state.requested_explorer_map_id = nil
@@ -98,31 +98,31 @@ function mcl_serverplayer.request_cartographic_map_data (player, state, payload)
 	end
 end
 
-function mcl_serverplayer.request_explorer_map_data (player, state, payload)
-	local id = tonumber (payload)
+function mcl_serverplayer.request_explorer_map_data(player, state, payload)
+	local id = tonumber(payload)
 	if not id then
-		error ("Invalid payload for ServerboundRequestExplorerMapData: " .. payload)
+		error("Invalid payload for ServerboundRequestExplorerMapData: " .. payload)
 	end
 	state.requested_map_id = nil
 	state.requested_explorer_map_id = id
 	state.outstanding_map_request = true
 end
 
-function mcl_serverplayer.step_maps (state, player, dtime)
-	local wielditem = player:get_wielded_item ()
-	local meta = wielditem:get_meta ()
-	local name = wielditem:get_name ()
+function mcl_serverplayer.step_maps(state, player, dtime)
+	local wielditem = player:get_wielded_item()
+	local meta = wielditem:get_meta()
+	local name = wielditem:get_name()
 
 	-- Load the IDs to be compared against the outstanding map
 	-- request.
 	local id, explorer_map_id
-	if core.get_item_group (name, "explorer_map") > 0 then
-		explorer_map_id = meta:get_int ("mcl_maps:explorer_map_id")
+	if core.get_item_group(name, "explorer_map") > 0 then
+		explorer_map_id = meta:get_int("mcl_maps:explorer_map_id")
 		if explorer_map_id == 0 then
 			explorer_map_id = nil
 		end
-	elseif core.get_item_group (name, "filled_map") > 0 then
-		id = meta:get_string ("mcl_maps:map_id")
+	elseif core.get_item_group(name, "filled_map") > 0 then
+		id = meta:get_string("mcl_maps:map_id")
 		if id == "" then
 			id = nil
 		end
@@ -131,19 +131,19 @@ function mcl_serverplayer.step_maps (state, player, dtime)
 	local any_match = (state.requested_map_id == id
 			   and state.requested_explorer_map_id == explorer_map_id)
 	if state.outstanding_map_request and any_match then
-		local map_id = mcl_maps.load_map_id (wielditem)
+		local map_id = mcl_maps.load_map_id(wielditem)
 		if not map_id then
 			return
 		end
-		local map = mcl_maps.load_map_data (map_id)
+		local map = mcl_maps.load_map_data(map_id)
 		if not map then
 			return
 		end
 
 		-- Send the map to the player and clear this request.
-		local encoded = mcl_maps.convert_map_data (map)
-		local id = tostring (id or explorer_map_id)
-		send_map_to_player (player, id, map, encoded)
+		local encoded = mcl_maps.convert_map_data(map)
+		local id = tostring(id or explorer_map_id)
+		send_map_to_player(player, id, map, encoded)
 		state.outstanding_map_request = false
 	elseif not state.outstanding_map_request
 		and not any_match
@@ -161,7 +161,7 @@ end
 local client_states = mcl_serverplayer.client_states
 local dst = {}
 
-local function maybe_send_map_update (player, state, map, key, rows,
+local function maybe_send_map_update(player, state, map, key, rows,
 				      encoded_updates)
 	if not state.proto -- The connection may have yet to be
 			   -- initialized.
@@ -178,7 +178,7 @@ local function maybe_send_map_update (player, state, map, key, rows,
 	if not requested_explorer_map_id and not requested_map_id then
 		return false
 	end
-	local requested_key = tostring (requested_explorer_map_id
+	local requested_key = tostring(requested_explorer_map_id
 					or requested_map_id)
 	if requested_key ~= key then
 		-- A different map is being observed by this client.
@@ -187,22 +187,22 @@ local function maybe_send_map_update (player, state, map, key, rows,
 
 	-- Encode and send this update.
 	if encoded_updates[key] then
-		send_map_data_update (player, key, rows, encoded_updates[key])
+		send_map_data_update(player, key, rows, encoded_updates[key])
 		return true
 	end
-	local update = mcl_maps.encode_map_update (map, rows)
-	serialize_argb_data (dst, update, UPDATE_SIZE)
-	local encoded = encode_base255 (concat (dst))
+	local update = mcl_maps.encode_map_update(map, rows)
+	serialize_argb_data(dst, update, UPDATE_SIZE)
+	local encoded = encode_base255(concat(dst))
 	encoded_updates[key] = encoded
-	send_map_data_update (player, key, rows, encoded)
+	send_map_data_update(player, key, rows, encoded)
 	return true
 end
 
-function mcl_serverplayer.send_cartography_updates (updates, rows)
+function mcl_serverplayer.send_cartography_updates(updates, rows)
 	local encoded_updates = {}
-	for player, state in pairs (client_states) do
-		for map, key in pairs (updates) do
-			if maybe_send_map_update (player, state,
+	for player, state in pairs(client_states) do
+		for map, key in pairs(updates) do
+			if maybe_send_map_update(player, state,
 						  map, key, rows,
 						  encoded_updates) then
 				break
@@ -218,16 +218,16 @@ end
 local explorer_map_items = {}
 local cartographic_map_items = {}
 
-core.register_on_mods_loaded (function ()
-	for k, def in pairs (core.registered_items) do
+core.register_on_mods_loaded(function()
+	for k, def in pairs(core.registered_items) do
 		if def.groups.explorer_map
 			and def.groups.explorer_map > 0 then
-			insert (explorer_map_items, {
+			insert(explorer_map_items, {
 				k, def._treasure_symbol,
 			})
 		elseif def.groups.filled_map
 			and def.groups.filled_map > 0 then
-			insert (cartographic_map_items, k)
+			insert(cartographic_map_items, k)
 		end
 	end
 end)

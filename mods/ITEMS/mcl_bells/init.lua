@@ -7,11 +7,11 @@ local SOUND_PARMS = {
 	max_hear_distance = 150,
 }
 
-function mcl_bells.ring_internal (pos)
-	local alarm_time = core.get_gametime ()
+function mcl_bells.ring_internal(pos)
+	local alarm_time = core.get_gametime()
 
 	SOUND_PARMS.pos = pos
-	core.sound_play ("mcl_bells_bell_stroke", SOUND_PARMS)
+	core.sound_play("mcl_bells_bell_stroke", SOUND_PARMS)
 	for o in core.objects_inside_radius(pos, 32) do
 		local entity = o:get_luaentity()
 		if entity and entity.name == "mobs_mc:villager" then
@@ -19,9 +19,9 @@ function mcl_bells.ring_internal (pos)
 		end
 
 		if entity and entity.is_mob and entity.raidmob then
-			local distance = vector.distance (o:get_pos (), pos)
+			local distance = vector.distance(o:get_pos(), pos)
 			if distance <= 48 then
-				mcl_potions.give_effect ("glowing", o, o, 1, 3)
+				mcl_potions.give_effect("glowing", o, o, 1, 3)
 			end
 		end
 	end
@@ -38,7 +38,7 @@ local bell_rotations = {
 
 local bell_entities = {}
 
-local function create_entity (pos, node)
+local function create_entity(pos, node)
 	local param2 = node.param2 % 6
 	local rot = {x = 0, y = bell_rotations[param2 + 1] or 0, z = 0}
 
@@ -46,12 +46,12 @@ local function create_entity (pos, node)
 		rot.y = bell_rotations[param2 + 2] or 0
 	end
 
-	local obj = core.add_entity (pos, "mcl_bells:bell_ent")
+	local obj = core.add_entity(pos, "mcl_bells:bell_ent")
 	if obj then
-		obj:set_rotation (rot)
-		obj:set_animation ({ x = 195, y = 195, })
+		obj:set_rotation(rot)
+		obj:set_animation({ x = 195, y = 195, })
 		local entity = obj:get_luaentity()
-		local hash = core.hash_node_position (pos)
+		local hash = core.hash_node_position(pos)
 		entity._node_pos = hash
 		bell_entities[hash] = entity
 		return entity
@@ -62,17 +62,17 @@ local function create_entity (pos, node)
 	return nil
 end
 
-local function find_or_create_entity (pos, node)
-	local hash = core.hash_node_position (pos)
-	return bell_entities[hash] or create_entity (pos, node)
+local function find_or_create_entity(pos, node)
+	local hash = core.hash_node_position(pos)
+	return bell_entities[hash] or create_entity(pos, node)
 end
 
-function mcl_bells.ring_once (pos, node)
-	local node = node or core.get_node (pos)
-	local entity = find_or_create_entity (pos, node)
-	mcl_bells.ring_internal (pos)
+function mcl_bells.ring_once(pos, node)
+	local node = node or core.get_node(pos)
+	local entity = find_or_create_entity(pos, node)
+	mcl_bells.ring_internal(pos)
 	if entity then
-		entity:ring ()
+		entity:ring()
 	end
 end
 
@@ -99,10 +99,10 @@ local bell_def = {
 	sunlight_propagates = true,
 	sounds = mcl_sounds.node_sound_metal_defaults(),
 	_mcl_hardness = 5,
-	on_rightclick = function (pos, node)
-		mcl_bells.ring_once (pos, node)
+	on_rightclick = function(pos, node)
+		mcl_bells.ring_once(pos, node)
 	end,
-	on_place = function (itemstack, placer, pointed_thing)
+	on_place = function(itemstack, placer, pointed_thing)
 		local rc = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
 		if rc then return rc end
 
@@ -127,12 +127,12 @@ local bell_def = {
 
 		return itemstack
 	end,
-	on_construct = function (pos)
-		local node = core.get_node (pos)
-		find_or_create_entity (pos, node)
+	on_construct = function(pos)
+		local node = core.get_node(pos)
+		find_or_create_entity(pos, node)
 	end,
-	_on_arrow_hit = function (pos)
-		mcl_bells.ring_once (pos, nil)
+	_on_arrow_hit = function(pos)
+		mcl_bells.ring_once(pos, nil)
 	end,
 	_mcl_redstone = {
 		connects_to = function(node, dir)
@@ -227,21 +227,21 @@ core.register_node("mcl_bells:bell_wall", table.merge(bell_def, {
 	drop = "mcl_bells:bell",
 }))
 
-local function unhash (hash)
+local function unhash(hash)
 	local x = (hash % 65536) - 32768
-	hash  = math.floor (hash / 65536)
+	hash  = math.floor(hash / 65536)
 	local y = (hash % 65536) - 32768
-	hash  = math.floor (hash / 65536)
+	hash  = math.floor(hash / 65536)
 	local z = (hash % 65536) - 32768
 	return x, y, z
 end
 
 local cid_bell_floor
-	= core.get_content_id ("mcl_bells:bell")
+	= core.get_content_id("mcl_bells:bell")
 local cid_bell_wall
-	= core.get_content_id ("mcl_bells:bell_wall")
+	= core.get_content_id("mcl_bells:bell_wall")
 local cid_bell_ceiling
-	= core.get_content_id ("mcl_bells:bell_ceiling")
+	= core.get_content_id("mcl_bells:bell_ceiling")
 
 core.register_entity("mcl_bells:bell_ent", {
 	initial_properties = {
@@ -257,47 +257,47 @@ core.register_entity("mcl_bells:bell_ent", {
 		},
 		static_save = false,
 	},
-	on_deactivate = function (self)
+	on_deactivate = function(self)
 		local hash = self._node_pos
 		if bell_entities[hash] == self then
 			bell_entities[hash] = nil
 		end
 	end,
-	ring = function (self)
+	ring = function(self)
 		local anim = {x = 1, y = 195}
 		local duration = 0.8
 		local fps = (anim.y - anim.x) / duration
-		self.object:set_animation (anim, fps, 0.0, false)
+		self.object:set_animation(anim, fps, 0.0, false)
 	end,
-	on_step = function (self, _)
+	on_step = function(self, _)
 		if self._node_pos then
-			local x, y, z = unhash (self._node_pos)
-			local cid, _, _ = core.get_node_raw (x, y, z)
+			local x, y, z = unhash(self._node_pos)
+			local cid, _, _ = core.get_node_raw(x, y, z)
 			if cid ~= cid_bell_floor
 				and cid ~= cid_bell_ceiling
 				and cid ~= cid_bell_wall then
-				self.object:remove ()
+				self.object:remove()
 				return
 			end
 		end
 	end,
 })
 
-core.register_lbm ({
+core.register_lbm({
 	label = "Fix lighting for old bell nodes",
 	name = "mcl_bells:fix_old_bell_lighting",
 	nodenames = { "mcl_bells:bell" },
-	action = function (pos, node, _)
-		core.fix_light (pos:subtract(1), pos:add(1))
+	action = function(pos, node, _)
+		core.fix_light(pos:subtract(1), pos:add(1))
 	end,
 })
 
-core.register_lbm ({
+core.register_lbm({
 	label = "Spawn Bell Entity",
 	name = "mcl_bells:spawn_bell_entity",
 	nodenames = { "group:bell" },
 	run_at_every_load = true,
-	action = function (pos, node, _)
-		find_or_create_entity (pos, node)
+	action = function(pos, node, _)
+		find_or_create_entity(pos, node)
 	end,
 })

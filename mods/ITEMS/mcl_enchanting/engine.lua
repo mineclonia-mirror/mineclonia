@@ -215,11 +215,11 @@ function mcl_enchanting.add_prior_work_penalty(itemstack, amount)
 	return itemstack
 end
 
-function mcl_enchanting.combine_prior_work_penalty (itemstack, with)
-	local p1 = mcl_enchanting.get_prior_work_penalty (itemstack)
-	local p2 = mcl_enchanting.get_prior_work_penalty (with)
-	local meta = itemstack:get_meta ()
-	meta:set_int ("mcl_enchanting:pwp", math.max (p1, p2) + 1)
+function mcl_enchanting.combine_prior_work_penalty(itemstack, with)
+	local p1 = mcl_enchanting.get_prior_work_penalty(itemstack)
+	local p2 = mcl_enchanting.get_prior_work_penalty(with)
+	local meta = itemstack:get_meta()
+	meta:set_int("mcl_enchanting:pwp", math.max(p1, p2) + 1)
 end
 
 function mcl_enchanting.combine(itemstack, combine_with)
@@ -271,7 +271,7 @@ function mcl_enchanting.combine(itemstack, combine_with)
 	end
 	local level_requirement = 0
 	level_requirement = level_requirement + incompatible_enchants
-	mcl_enchanting.combine_prior_work_penalty (itemstack, combine_with)
+	mcl_enchanting.combine_prior_work_penalty(itemstack, combine_with)
 	if any_new_enchantment then
 		itemstack:set_name(enchanted_itemname)
 		local book_p = mcl_enchanting.is_book(combine_name)
@@ -393,17 +393,17 @@ end
 
 local enchantment_ids = {}
 
-core.register_on_mods_loaded (function ()
-	for key, _ in pairs (mcl_enchanting.enchantments) do
-		table.insert (enchantment_ids, key)
+core.register_on_mods_loaded(function()
+	for key, _ in pairs(mcl_enchanting.enchantments) do
+		table.insert(enchantment_ids, key)
 	end
-	table.sort (enchantment_ids)
+	table.sort(enchantment_ids)
 end)
 
 function mcl_enchanting.get_random_enchantment(itemstack, treasure, weighted, exclude, pr)
 	local possible = {}
 
-	for _, enchantment in ipairs (enchantment_ids) do
+	for _, enchantment in ipairs(enchantment_ids) do
 		local enchantment_def = mcl_enchanting.enchantments[enchantment]
 		local can_enchant, _, _, primary = mcl_enchanting.can_enchant(itemstack, enchantment, 1)
 		local obtainable_randomly = primary or (treasure and enchantment_def.treasure and enchantment_def.tradable)

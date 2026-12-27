@@ -220,8 +220,8 @@ mcl_potions.register_splash("water", S("Splash Water Bottle"), "#8091ff", {
 	no_effect=true,
 	base_potion = "mcl_potions:water",
 	stack_max = 1,
-	on_splash = function (pos, _)
-		mcl_potions._water_effect (pos, 4)
+	on_splash = function(pos, _)
+		mcl_potions._water_effect(pos, 4)
 	end,
 	effect=1
 })
@@ -259,39 +259,39 @@ local output_table = { }
 -- for different outcomes out_table contains the recipes for those
 -- outcomes
 function mcl_potions.register_ingredient_potion(input, out_table)
-	assert (not output_table[input],
+	assert(not output_table[input],
 		"Attempt to register the same ingredient twice!")
-	assert (type(input) == "string", "input must be a string")
-	assert (type(out_table) == "table", "out_table must be a table")
+	assert(type(input) == "string", "input must be a string")
+	assert(type(out_table) == "table", "out_table must be a table")
 	output_table[input] = out_table
 end
 
-local function potion_has_splash (potion)
+local function potion_has_splash(potion)
 	return potion == "mcl_potions:water"
 	or (potions[potion] and potions[potion].has_splash)
 end
 
-local function potion_has_lingering (potion)
+local function potion_has_lingering(potion)
 	return potion == "mcl_potions:water"
 	or (potions[potion] and potions[potion].has_lingering)
 end
 
-local function complete_output_table (input, out_table, copy)
+local function complete_output_table(input, out_table, copy)
 	-- Generate entries for splash and lingering variants of `input'.
 	local tbl_splash = {}
 	local tbl_lingering = {}
 
-	if not potion_has_splash (input)
-	and not potion_has_lingering (input) then
+	if not potion_has_splash(input)
+	and not potion_has_lingering(input) then
 	return
 	end
 
-	for k, v in pairs (out_table) do
-	if potion_has_splash (v) then
+	for k, v in pairs(out_table) do
+	if potion_has_splash(v) then
 		tbl_splash[k] = v .. "_splash"
 	end
 
-	if potion_has_lingering (v) then
+	if potion_has_lingering(v) then
 		tbl_lingering[k] = v .. "_lingering"
 	end
 	end
@@ -299,7 +299,7 @@ local function complete_output_table (input, out_table, copy)
 	copy[input .. "_splash"] = tbl_splash
 end
 
-core.register_on_mods_loaded (function ()
+core.register_on_mods_loaded(function()
 	local splash_table = {}
 	local lingering_table = {}
 	for potion, def in pairs(potions) do
@@ -313,10 +313,10 @@ core.register_on_mods_loaded (function ()
 	mcl_potions.register_table_modifier("mcl_mobitems:gunpowder", splash_table)
 	mcl_potions.register_table_modifier("mcl_potions:dragon_breath", lingering_table)
 	local copy = {}
-	for k, v in pairs (output_table) do
-		complete_output_table (k, v, copy)
+	for k, v in pairs(output_table) do
+		complete_output_table(k, v, copy)
 	end
-	output_table = table.merge (output_table, copy)
+	output_table = table.merge(output_table, copy)
 end)
 
 local water_table = {
@@ -336,10 +336,10 @@ local water_table = {
 -- API
 -- register a potion recipe brewed from water
 function mcl_potions.register_water_brew(ingr, potion)
-	assert (not water_table[ingr],
+	assert(not water_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type(ingr) == "string", "ingr must be a string")
-	assert (type(potion) == "string", "potion must be a string")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(potion) == "string", "potion must be a string")
 	water_table[ingr] = potion
 end
 mcl_potions.register_ingredient_potion("mcl_potions:river_water", water_table)
@@ -365,10 +365,10 @@ local awkward_table = {
 -- API
 -- register a potion recipe brewed from awkward potion
 function mcl_potions.register_awkward_brew(ingr, potion)
-	assert (not awkward_table[ingr],
+	assert(not awkward_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type(ingr) == "string", "ingr must be a string")
-	assert (type(potion) == "string", "potion must be a string")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(potion) == "string", "potion must be a string")
 	awkward_table[ingr] = potion
 end
 mcl_potions.register_ingredient_potion("mcl_potions:awkward", awkward_table)
@@ -379,10 +379,10 @@ local mundane_table = {
 -- API
 -- register a potion recipe brewed from mundane potion
 function mcl_potions.register_mundane_brew(ingr, potion)
-	assert (not mundane_table[ingr],
+	assert(not mundane_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type(ingr) == "string", "ingr must be a string")
-	assert (type(potion) == "string", "potion must be a string")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(potion) == "string", "potion must be a string")
 	mundane_table[ingr] = potion
 end
 mcl_potions.register_ingredient_potion("mcl_potions:mundane", mundane_table)
@@ -393,10 +393,10 @@ local thick_table = {
 -- API
 -- register a potion recipe brewed from thick potion
 function mcl_potions.register_thick_brew(ingr, potion)
-	assert (not thick_table[ingr],
+	assert(not thick_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type(ingr) == "string", "ingr must be a string")
-	assert (type(potion) == "string", "potion must be a string")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(potion) == "string", "potion must be a string")
 	thick_table[ingr] = potion
 end
 mcl_potions.register_ingredient_potion("mcl_potions:thick", thick_table)
@@ -408,10 +408,10 @@ local mod_table = { }
 -- registers a brewing recipe altering the potion using a table
 -- this is supposed to substitute one item with another
 function mcl_potions.register_table_modifier(ingr, modifier)
-	assert (not mod_table[ingr],
+	assert(not mod_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type(ingr) == "string", "ingr must be a string")
-	assert (type(modifier) == "table", "modifier must be a table")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(modifier) == "table", "modifier must be a table")
 	mod_table[ingr] = modifier
 end
 
@@ -436,10 +436,10 @@ local inversion_table = {
 }
 -- API
 function mcl_potions.register_inversion_recipe(input, output)
-	assert (not inversion_table[input],
+	assert(not inversion_table[input],
 		"Attempt to register the same input twice!")
-	assert (type (input) == string, "input must be a string")
-	assert (type (output) == string, "output must be a string")
+	assert(type(input) == string, "input must be a string")
+	assert(type(output) == string, "output must be a string")
 	inversion_table[input] = output
 end
 local function fill_inversion_table() -- autofills with splash and lingering inversion recipes
@@ -465,15 +465,15 @@ local meta_mod_table = { }
 -- registers a brewing recipe altering the potion using a function
 -- this is supposed to be a recipe that changes metadata only
 function mcl_potions.register_meta_modifier(ingr, mod_func)
-	assert (not meta_mod_table[ingr],
+	assert(not meta_mod_table[ingr],
 		"Attempt to register the same ingredient twice!")
-	assert (type (ingr) == "string", "ingr must be a string")
-	assert (type (mod_func) == "function", "mod_func must be a function")
+	assert(type(ingr) == "string", "ingr must be a string")
+	assert(type(mod_func) == "function", "mod_func must be a function")
 	meta_mod_table[ingr] = mod_func
 end
 
 local function extend_dur(potionstack)
-	local name = potionstack:get_name ()
+	local name = potionstack:get_name()
 	local item_def = core.registered_items[name]
 	local def = potions[item_def._base_potion or name]
 	if not def then return false end
@@ -495,7 +495,7 @@ end
 mcl_potions.register_meta_modifier("mcl_redstone:redstone", extend_dur)
 
 local function enhance_pow(potionstack)
-	local name = potionstack:get_name ()
+	local name = potionstack:get_name()
 	local item_def = core.registered_items[name]
 	local def = potions[item_def._base_potion or name]
 	if not def then return false end
@@ -519,7 +519,7 @@ mcl_potions.register_meta_modifier("mcl_nether:glowstone_dust", enhance_pow)
 -- Find an alchemical recipe for given ingredient and potion
 -- returns outcome
 function mcl_potions.get_alchemy(ingr, pot)
-	local potion = pot:get_name ()
+	local potion = pot:get_name()
 	local brew_selector = output_table[potion]
 	if brew_selector and brew_selector[ingr] then
 		local meta = pot:get_meta():to_table()
@@ -547,7 +547,7 @@ function mcl_potions.get_alchemy(ingr, pot)
 
 	if meta_mod_table[ingr] then
 		local brew_func = meta_mod_table[ingr]
-		local alchemy = brew_func (pot)
+		local alchemy = brew_func(pot)
 		if brew_func then
 			return alchemy
 		end

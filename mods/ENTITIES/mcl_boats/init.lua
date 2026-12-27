@@ -74,7 +74,7 @@ local function attach_driver(boat)
 		boat._driver:set_attach(boat.object, "",
 			{x = 0, y = 1.5, z = 1}, {x = 0, y = 0, z = 0})
 	end
-	mcl_attachments.spawn_attachment_entity (boat._driver)
+	mcl_attachments.spawn_attachment_entity(boat._driver)
 end
 
 local function attach_passenger(boat)
@@ -93,7 +93,7 @@ local function attach_passenger(boat)
 
 	boat._passenger:set_attach(boat._passenger_seat, "",
 		{x = 0, y = 0, z = 0}, {x = 0, y = 0, z = 0})
-	mcl_attachments.spawn_attachment_entity (boat._passenger)
+	mcl_attachments.spawn_attachment_entity(boat._passenger)
 end
 
 local function attach_non_player_passenger(boat)
@@ -104,7 +104,7 @@ local function attach_non_player_passenger(boat)
 		boat._passenger:set_attach(boat.object, "",
 			{x = 0, y = 1.5, z = -4.5}, {x = 0, y = 270, z = 0})
 	end
-	mcl_attachments.spawn_attachment_entity (boat._passenger)
+	mcl_attachments.spawn_attachment_entity(boat._passenger)
 end
 
 local function set_attach(boat)
@@ -221,16 +221,16 @@ function boat.on_rightclick(self, clicker)
 	if self._passenger or not clicker or clicker:get_attach() or (self.name == "mcl_boats:chest_boat" and self._driver) then
 		return
 	end
-	if mcl_serverplayer.is_csm_capable (clicker)
-		and (not self._driver or not self._driver:is_player ()) then
-		mcl_serverplayer.begin_mount (clicker, self.object, self.name, {
+	if mcl_serverplayer.is_csm_capable(clicker)
+		and (not self._driver or not self._driver:is_player()) then
+		mcl_serverplayer.begin_mount(clicker, self.object, self.name, {
 			bone = "",
-			position = vector.zero (),
-			rotation = vector.zero (),
+			position = vector.zero(),
+			rotation = vector.zero(),
 		})
 	else
 		self._csm_driving = false
-		attach_object (self, clicker)
+		attach_object(self, clicker)
 	end
 end
 
@@ -394,21 +394,21 @@ function boat:on_step(dtime, moveresult)
 			detach_object(self._driver, true)
 			self._driver = nil
 			self._csm_driving = false
-			self.object:set_animation ({x = 0, y = 0})
+			self.object:set_animation({x = 0, y = 0})
 			return
 		end
 
 		if self._csm_driving then
-			local v = self.object:get_velocity ()
-			local v_horiz = math.sqrt (v.x * v.x + v.z * v.z)
+			local v = self.object:get_velocity()
+			local v_horiz = math.sqrt(v.x * v.x + v.z * v.z)
 			if v_horiz > 0 then
 				if self._animation == 0 then
-					self.object:set_animation (boat_anim, paddling_speed, 0, true)
+					self.object:set_animation(boat_anim, paddling_speed, 0, true)
 					self._animation = 1
 				end
 			else
 				if self._animation ~= 0 then
-					self.object:set_animation ({x = 0, y = 0})
+					self.object:set_animation({x = 0, y = 0})
 					self._animation = 0
 				end
 			end
@@ -549,36 +549,36 @@ end
 --- Client-side steering.
 ------------------------------------------------------------------------
 
-local ZERO_VECTOR = vector.zero ()
+local ZERO_VECTOR = vector.zero()
 
-function boat:complete_attachment (player, state)
-	attach_object (self, player)
+function boat:complete_attachment(player, state)
+	attach_object(self, player)
 	self._csm_driving = true
-	self.object:set_velocity (ZERO_VECTOR)
-	self.object:set_acceleration (ZERO_VECTOR)
+	self.object:set_velocity(ZERO_VECTOR)
+	self.object:set_acceleration(ZERO_VECTOR)
 end
 
-function boat:fallback_attach (player, state)
-	attach_object (self, player)
+function boat:fallback_attach(player, state)
+	attach_object(self, player)
 	self._csm_driving = false
 end
 
-function boat:set_touching_ground (touching_ground)
+function boat:set_touching_ground(touching_ground)
 end
 
-function boat:detach_client_driver (player)
+function boat:detach_client_driver(player)
 	if player == self._driver then
 		self._driver = nil
 		self._csm_driving = false
-		detach_object (player, true)
+		detach_object(player, true)
 	end
 end
 
-function boat:set_yaw (yaw)
-	self.object:set_yaw (yaw)
+function boat:set_yaw(yaw)
+	self.object:set_yaw(yaw)
 end
 
-function boat:max_delta_movement ()
+function boat:max_delta_movement()
 	return 56.0
 end
 
@@ -602,15 +602,15 @@ cboat._itemstring = "mcl_boats:chest_boat"
 cboat.initial_properties.textures = { "mcl_boats_texture_oak_boat.png", "mcl_chests_normal.png" }
 cboat.initial_properties.selectionbox = {-0.7, -0.15, -0.7, 0.7, 0.75, 0.7}
 
-function cboat:_on_show_entity_inv (player)
-	mobs_mc.enrage_piglins (player, true)
+function cboat:_on_show_entity_inv(player)
+	mobs_mc.enrage_piglins(player, true)
 end
 
-function cboat:on_death (killer)
-	boat.on_death (self, killer)
+function cboat:on_death(killer)
+	boat.on_death(self, killer)
 
-	if killer and killer:is_player () then
-		mobs_mc.enrage_piglins (killer, true)
+	if killer and killer:is_player() then
+		mobs_mc.enrage_piglins(killer, true)
 	end
 end
 

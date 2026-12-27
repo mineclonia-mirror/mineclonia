@@ -56,30 +56,30 @@ local is_bow = {
 }
 mcl_serverplayer.bow_info = is_bow
 
-function mcl_serverplayer.update_ammo (state, player, always)
-	local wielditem = player:get_wielded_item ()
-	local name = wielditem:get_name ()
+function mcl_serverplayer.update_ammo(state, player, always)
+	local wielditem = player:get_wielded_item()
+	local name = wielditem:get_name()
 
 	if not is_bow[name] then
 		if state.ammo ~= 0 or always then
 			local challenge = state.ammo_challenge
 			state.ammo = 0
-			mcl_serverplayer.send_ammoctrl (player, 0, challenge)
+			mcl_serverplayer.send_ammoctrl(player, 0, challenge)
 		end
 		return
 	end
 
-	local ammo = core.get_item_group (name, "crossbow") > 0
-		and mcl_bows.get_arrow_stack_for_crossbow (player)
-		or mcl_bows.get_arrow_stack_for_bow (player)
-	local count = ammo and ammo:get_count () or 0
+	local ammo = core.get_item_group(name, "crossbow") > 0
+		and mcl_bows.get_arrow_stack_for_crossbow(player)
+		or mcl_bows.get_arrow_stack_for_bow(player)
+	local count = ammo and ammo:get_count() or 0
 	if state.ammo ~= count or always then
 		local challenge = state.ammo_challenge
 		state.ammo = count
-		mcl_serverplayer.send_ammoctrl (player, count, challenge)
+		mcl_serverplayer.send_ammoctrl(player, count, challenge)
 	end
 
-	local enchantments = mcl_enchanting.get_enchantments (wielditem)
+	local enchantments = mcl_enchanting.get_enchantments(wielditem)
 	local infinity = enchantments.infinity and enchantments.infinity > 0
 	local quick_charge = enchantments.quick_charge or 0
 
@@ -90,10 +90,10 @@ function mcl_serverplayer.update_ammo (state, player, always)
 
 	if infinity ~= state.bow_cap_infinity
 		or quick_charge ~= state.bow_cap_quick_charge then
-		local time = mcl_bows.crossbow_charge_time_multiplier (quick_charge)
+		local time = mcl_bows.crossbow_charge_time_multiplier(quick_charge)
 		state.bow_cap_infinity = infinity
 		state.bow_cap_quick_charge = quick_charge
-		mcl_serverplayer.send_bow_capabilities (player, {
+		mcl_serverplayer.send_bow_capabilities(player, {
 			challenge = state.ammo_challenge,
 			infinity = infinity,
 			charge_time = time,
@@ -101,18 +101,18 @@ function mcl_serverplayer.update_ammo (state, player, always)
 	end
 end
 
-function mcl_serverplayer.release_useitem (state, player, usetime, challenge)
-	local wielditem = player:get_wielded_item ()
-	local name = wielditem:get_name ()
+function mcl_serverplayer.release_useitem(state, player, usetime, challenge)
+	local wielditem = player:get_wielded_item()
+	local name = wielditem:get_name()
 
-	if core.get_item_group (name, "bow") > 0 then
-		mcl_bows.player_shoot (player, wielditem, usetime * 1.0e+6)
-	elseif core.get_item_group (name, "crossbow") > 0 then
-		mcl_bows.load_crossbow (player, wielditem, usetime * 1.0e+6)
+	if core.get_item_group(name, "bow") > 0 then
+		mcl_bows.player_shoot(player, wielditem, usetime * 1.0e+6)
+	elseif core.get_item_group(name, "crossbow") > 0 then
+		mcl_bows.load_crossbow(player, wielditem, usetime * 1.0e+6)
 	end
 
 	state.ammo_challenge = challenge
-	mcl_serverplayer.update_ammo (state, player, true)
+	mcl_serverplayer.update_ammo(state, player, true)
 end
 
 ------------------------------------------------------------------------
@@ -128,13 +128,13 @@ mcl_serverplayer.trident_info = {
 	},
 }
 
-function mcl_serverplayer.release_trident_item (player, state)
-	local wielditem = player:get_wielded_item ()
-	local name = wielditem:get_name ()
+function mcl_serverplayer.release_trident_item(player, state)
+	local wielditem = player:get_wielded_item()
+	local name = wielditem:get_name()
 
-	if core.get_item_group (name, "trident") > 0
-		and mcl_tridents.remaining_durability (wielditem) > 1 then
-		mcl_tridents.player_shoot (player, wielditem)
+	if core.get_item_group(name, "trident") > 0
+		and mcl_tridents.remaining_durability(wielditem) > 1 then
+		mcl_tridents.player_shoot(player, wielditem)
 	end
 end
 
@@ -142,14 +142,14 @@ end
 -- Offhand management.
 ------------------------------------------------------------------------
 
-core.register_on_player_inventory_action (function (player, action, inv, inventory_info)
-	if mcl_serverplayer.is_csm_at_least (player, 1) then
+core.register_on_player_inventory_action(function(player, action, inv, inventory_info)
+	if mcl_serverplayer.is_csm_at_least(player, 1) then
 		if (action == "move"
 			and (inventory_info.from_list == "offhand"
 			     or inventory_info.to_list == "offhand"))
 			or inventory_info.listname == "offhand" then
-			local stack = inv:get_stack ("offhand", 1)
-			mcl_serverplayer.send_offhand_item (player, stack)
+			local stack = inv:get_stack("offhand", 1)
+			mcl_serverplayer.send_offhand_item(player, stack)
 		end
 	end
 end)
@@ -162,11 +162,11 @@ end)
 -- This is a list defining how items should be placed when something
 -- is being pointed at.
 
-core.register_on_mods_loaded (function ()
+core.register_on_mods_loaded(function()
 
 local handshake_item_defs = mcl_serverplayer.handshake_item_defs
 
-for name, item in pairs (core.registered_items) do
+for name, item in pairs(core.registered_items) do
 	-- The following placement classes exist:
 	--   food
 	--   food_edible_whilst_full
@@ -201,7 +201,7 @@ for name, item in pairs (core.registered_items) do
 	elseif item.on_place and core.registered_nodes[name] then
 		-- Probably a node.  Default to being used on nodes.
 		handshake_item_defs[name] = "node_defaults"
-	elseif rawget (item, "on_secondary_use") then
+	elseif rawget(item, "on_secondary_use") then
 		handshake_item_defs[name] = "placeable_item"
 	elseif item.on_place then
 		handshake_item_defs[name] = "placeable_on_any_thing"
@@ -216,7 +216,7 @@ local hand = {
 -- Assign "default" to entities and nodes with
 -- right click menus/actions.
 
-for node, def in pairs (core.registered_nodes) do
+for node, def in pairs(core.registered_nodes) do
 	if def.on_rightclick
 		or def._configures_formspec
 		or core.get_item_group(node, "container") > 0 then
@@ -224,7 +224,7 @@ for node, def in pairs (core.registered_nodes) do
 	end
 end
 
-for entity, def in pairs (core.registered_entities) do
+for entity, def in pairs(core.registered_entities) do
 	if def.on_rightclick and not def._unplaceable_by_default then
 		hand[entity] = "default"
 	end
@@ -237,11 +237,11 @@ handshake_item_defs[""] = nil -- Remove this hand.
 local node_defaults = {
 }
 
-for node, _ in pairs (core.registered_nodes) do
+for node, _ in pairs(core.registered_nodes) do
 	node_defaults[node] = "default"
 end
 
-for entity, def in pairs (core.registered_entities) do
+for entity, def in pairs(core.registered_entities) do
 	if def.on_rightclick and not def._unplaceable_by_default then
 		node_defaults[entity] = "default"
 	end
@@ -260,7 +260,7 @@ handshake_item_defs["placeable_on_any_thing"] = {
 local placeable_on_any_thing = handshake_item_defs["placeable_on_any_thing"]
 
 -- Add all entities.
-for entity, def in pairs (core.registered_entities) do
+for entity, def in pairs(core.registered_entities) do
 	placeable_on_any_thing[entity] = "default"
 end
 
@@ -269,7 +269,7 @@ local placeable_on_actionable = {
 
 -- Assign "default" to entities and nodes with
 -- right click menus.
-for node, def in pairs (core.registered_nodes) do
+for node, def in pairs(core.registered_nodes) do
 	if def.on_rightclick
 		or def._configures_formspec
 		or core.get_item_group(node, "container") > 0 then
@@ -277,7 +277,7 @@ for node, def in pairs (core.registered_nodes) do
 	end
 end
 
-for entity, def in pairs (core.registered_entities) do
+for entity, def in pairs(core.registered_entities) do
 	if def.on_rightclick and not def._unplaceable_by_default then
 		placeable_on_actionable[entity] = "default"
 	end

@@ -1156,7 +1156,7 @@ doc.add_category("mobs", {
 			end
 
 			datastring = datastring
-				.. mcl_mobs.describe_spawning (d.name)
+				.. mcl_mobs.describe_spawning(d.name)
 				.. "\n\n"
 
 			if data.follow then

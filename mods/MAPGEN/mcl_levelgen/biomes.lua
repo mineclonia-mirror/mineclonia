@@ -24,25 +24,25 @@ local band = bit.band
 local bor = bit.bor
 local insert = table.insert
 
-local function toquart (x)
-	return arshift (x, 2)
+local function toquart(x)
+	return arshift(x, 2)
 end
 
-local function inquart (x)
-	return band (x, 3)
+local function inquart(x)
+	return band(x, 3)
 end
 
-local function toblock (x)
-	return lshift (x, 2)
+local function toblock(x)
+	return lshift(x, 2)
 end
 
 mcl_levelgen.toquart = toquart
 mcl_levelgen.inquart = inquart
 mcl_levelgen.toblock = toblock
 
-local function verbose_print (...)
+local function verbose_print(...)
 	if mcl_levelgen.verbose then
-		print (...)
+		print(...)
 	end
 end
 
@@ -50,46 +50,46 @@ end
 -- Biome parameter accessors.
 ------------------------------------------------------------------------
 
-local function rtz (n)
+local function rtz(n)
 	if n < 0 then
-		return ceil (n)
+		return ceil(n)
 	end
-	return floor (n)
+	return floor(n)
 end
 
-local function temperature (x)
+local function temperature(x)
 	return x[1]
 end
 
-local function humidity (x)
+local function humidity(x)
 	return x[2]
 end
 
-local function continentalness (x)
+local function continentalness(x)
 	return x[3]
 end
 
-local function erosion (x)
+local function erosion(x)
 	return x[4]
 end
 
-local function depth (x)
+local function depth(x)
 	return x[5]
 end
 
-local function weirdness (x)
+local function weirdness(x)
 	return x[6]
 end
 
-local function offset (x)
+local function offset(x)
 	return x[7]
 end
 
-local function quantize (x)
-	return rtz (x * 10000)
+local function quantize(x)
+	return rtz(x * 10000)
 end
 
-local function build_biome_extents (temperature_min,
+local function build_biome_extents(temperature_min,
 				    temperature_max,
 				    humidity_min,
 				    humidity_max,
@@ -102,40 +102,40 @@ local function build_biome_extents (temperature_min,
 				    weirdness_min,
 				    weirdness_max,
 				    offset)
-	assert (temperature_min <= temperature_max)
-	assert (humidity_min <= humidity_max)
-	assert (continentalness_min <= continentalness_max)
-	assert (erosion_min <= erosion_max)
-	assert (depth_min <= depth_max)
-	assert (weirdness_min <= weirdness_max)
+	assert(temperature_min <= temperature_max)
+	assert(humidity_min <= humidity_max)
+	assert(continentalness_min <= continentalness_max)
+	assert(erosion_min <= erosion_max)
+	assert(depth_min <= depth_max)
+	assert(weirdness_min <= weirdness_max)
 	return {
 		{
-			quantize (temperature_min),
-			quantize (temperature_max),
+			quantize(temperature_min),
+			quantize(temperature_max),
 		},
 		{
-			quantize (humidity_min),
-			quantize (humidity_max),
+			quantize(humidity_min),
+			quantize(humidity_max),
 		},
 		{
-			quantize (continentalness_min),
-			quantize (continentalness_max),
+			quantize(continentalness_min),
+			quantize(continentalness_max),
 		},
 		{
-			quantize (erosion_min),
-			quantize (erosion_max),
+			quantize(erosion_min),
+			quantize(erosion_max),
 		},
 		{
-			quantize (depth_min),
-			quantize (depth_max),
+			quantize(depth_min),
+			quantize(depth_max),
 		},
 		{
-			quantize (weirdness_min),
-			quantize (weirdness_max),
+			quantize(weirdness_min),
+			quantize(weirdness_max),
 		},
 		{
-			quantize (offset),
-			quantize (offset),
+			quantize(offset),
+			quantize(offset),
 		}
 	}
 end
@@ -143,20 +143,20 @@ end
 -- Redefine a number of functions after they are captured by
 -- `build_biome_extents' to avoid blacklisting, as they are referenced
 -- extensively from code that admits of compilation.
-local function rtz (n)
+local function rtz(n)
 	if n < 0 then
-		return ceil (n)
+		return ceil(n)
 	end
-	return floor (n)
+	return floor(n)
 end
 
-local function quantize (x)
-	return rtz (x * 10000)
+local function quantize(x)
+	return rtz(x * 10000)
 end
 
 mcl_levelgen.quantize = quantize
 
-local function unquantize (x)
+local function unquantize(x)
 	return x / 10000.0
 end
 
@@ -182,75 +182,75 @@ local abs = math.abs
 -- 	value = nil,
 -- }
 
-local function avg_distance (extents)
+local function avg_distance(extents)
 	local x = 0
 
-	x = x + abs (rtz ((temperature (extents)[1] + temperature (extents)[2]) / 2))
-	x = x + abs (rtz ((humidity (extents)[1] + humidity (extents)[2]) / 2))
-	x = x + abs (rtz ((continentalness (extents)[1] + continentalness (extents)[2]) / 2))
-	x = x + abs (rtz ((erosion (extents)[1] + erosion (extents)[2]) / 2))
-	x = x + abs (rtz ((depth (extents)[1] + depth (extents)[2]) / 2))
-	x = x + abs (rtz ((weirdness (extents)[1] + weirdness (extents)[2]) / 2))
-	x = x + abs (rtz ((offset (extents)[1] + offset (extents)[2]) / 2))
+	x = x + abs(rtz((temperature(extents)[1] + temperature(extents)[2]) / 2))
+	x = x + abs(rtz((humidity(extents)[1] + humidity(extents)[2]) / 2))
+	x = x + abs(rtz((continentalness(extents)[1] + continentalness(extents)[2]) / 2))
+	x = x + abs(rtz((erosion(extents)[1] + erosion(extents)[2]) / 2))
+	x = x + abs(rtz((depth(extents)[1] + depth(extents)[2]) / 2))
+	x = x + abs(rtz((weirdness(extents)[1] + weirdness(extents)[2]) / 2))
+	x = x + abs(rtz((offset(extents)[1] + offset(extents)[2]) / 2))
 	return x
 end
 
-local function cost_extents (extents)
+local function cost_extents(extents)
 	local x = 0
 
-	x = x + abs (temperature (extents)[1] - temperature (extents)[2])
-	x = x + abs (humidity (extents)[1] - humidity (extents)[2])
-	x = x + abs (continentalness (extents)[1] - continentalness (extents)[2])
-	x = x + abs (erosion (extents)[1] - erosion (extents)[2])
-	x = x + abs (depth (extents)[1] - depth (extents)[2])
-	x = x + abs (weirdness (extents)[1] - weirdness (extents)[2])
-	x = x + abs (offset (extents)[1] - offset (extents)[2])
+	x = x + abs(temperature(extents)[1] - temperature(extents)[2])
+	x = x + abs(humidity(extents)[1] - humidity(extents)[2])
+	x = x + abs(continentalness(extents)[1] - continentalness(extents)[2])
+	x = x + abs(erosion(extents)[1] - erosion(extents)[2])
+	x = x + abs(depth(extents)[1] - depth(extents)[2])
+	x = x + abs(weirdness(extents)[1] - weirdness(extents)[2])
+	x = x + abs(offset(extents)[1] - offset(extents)[2])
 	return x
 end
 
 local min = math.min
 local max = math.max
 
-local function vol_extents (extents)
+local function vol_extents(extents)
 	local x
 
-	x = max (0.00001, abs (temperature (extents)[1] - temperature (extents)[2]))
-	x = x * max (0.00001, abs (humidity (extents)[1] - humidity (extents)[2]))
-	x = x * max (0.00001, abs (continentalness (extents)[1] - continentalness (extents)[2]))
-	x = x * max (0.00001, abs (erosion (extents)[1] - erosion (extents)[2]))
-	x = x * max (0.00001, abs (weirdness (extents)[1] - weirdness (extents)[2]))
+	x = max(0.00001, abs(temperature(extents)[1] - temperature(extents)[2]))
+	x = x * max(0.00001, abs(humidity(extents)[1] - humidity(extents)[2]))
+	x = x * max(0.00001, abs(continentalness(extents)[1] - continentalness(extents)[2]))
+	x = x * max(0.00001, abs(erosion(extents)[1] - erosion(extents)[2]))
+	x = x * max(0.00001, abs(weirdness(extents)[1] - weirdness(extents)[2]))
 	return x
 end
 
-local function extend_range (r1, r2)
+local function extend_range(r1, r2)
 	if not r1 then
 		return r2
 	end
-	local min1, max1 = unpack (r1)
-	local min2, max2 = unpack (r2)
-	return { min (min1, min2), max (max1, max2), }
+	local min1, max1 = unpack(r1)
+	local min2, max2 = unpack(r2)
+	return { min(min1, min2), max(max1, max2), }
 end
 
-local function compute_extents (children)
+local function compute_extents(children)
 	local new_temp, new_humidity, new_continentalness
 	local new_erosion, new_depth, new_weirdness, new_offset
 
-	for _, node in ipairs (children) do
+	for _, node in ipairs(children) do
 		local extents = node.extents
 		new_temp
-			= extend_range (new_temp, temperature (extents))
+			= extend_range(new_temp, temperature(extents))
 		new_humidity
-			= extend_range (new_humidity, humidity (extents))
+			= extend_range(new_humidity, humidity(extents))
 		new_continentalness
-			= extend_range (new_continentalness, continentalness (extents))
+			= extend_range(new_continentalness, continentalness(extents))
 		new_erosion
-			= extend_range (new_erosion, erosion (extents))
+			= extend_range(new_erosion, erosion(extents))
 		new_depth
-			= extend_range (new_depth, depth (extents))
+			= extend_range(new_depth, depth(extents))
 		new_weirdness
-			= extend_range (new_weirdness, weirdness (extents))
+			= extend_range(new_weirdness, weirdness(extents))
 		new_offset
-			= extend_range (new_offset, offset (extents))
+			= extend_range(new_offset, offset(extents))
 	end
 	return {
 		new_temp, new_humidity, new_continentalness,
@@ -258,17 +258,17 @@ local function compute_extents (children)
 	}
 end
 
-local function sort_by_dim (nodes, first_dim, ignore_sign)
-	local function compare (a, b)
+local function sort_by_dim(nodes, first_dim, ignore_sign)
+	local function compare(a, b)
 		for i = 1, NDIM do
 			local x = (i + first_dim - 2) % NDIM + 1
 			local range_a = a.extents[x]
 			local range_b = b.extents[x]
-			local center_a = rtz ((range_a[1] + range_a[2]) / 2)
-			local center_b = rtz ((range_b[1] + range_b[2]) / 2)
+			local center_a = rtz((range_a[1] + range_a[2]) / 2)
+			local center_b = rtz((range_b[1] + range_b[2]) / 2)
 			if ignore_sign then
-				center_a = abs (center_a)
-				center_b = abs (center_b)
+				center_a = abs(center_a)
+				center_b = abs(center_b)
 			end
 			if center_a < center_b then
 				return true
@@ -279,31 +279,31 @@ local function sort_by_dim (nodes, first_dim, ignore_sign)
 		end
 		return false
 	end
-	table.sort (nodes, compare)
+	table.sort(nodes, compare)
 end
 
 local pow = math.pow
 local log = math.log
-local LOG_M = log (M)
+local LOG_M = log(M)
 
-local function logm (x)
-	return log (x) / LOG_M
+local function logm(x)
+	return log(x) / LOG_M
 end
 
-local function construct_subtrees (nodes)
+local function construct_subtrees(nodes)
 	local children, subtrees = {}, {}
 	-- children_of_subtree is such that the value returned will
 	-- never hold more than M subtrees.
 	local children_per_subtree
-		= floor (pow (M, floor (logm (#nodes - 0.01))))
-	-- print (children_per_subtree, #nodes)
+		= floor(pow(M, floor(logm(#nodes - 0.01))))
+	-- print(children_per_subtree, #nodes)
 
-	for _, node in ipairs (nodes) do
+	for _, node in ipairs(nodes) do
 		local n = #children
 		children[n + 1] = node
 		if n + 1 == children_per_subtree then
-			local extents = compute_extents (children)
-			table.insert (subtrees, {
+			local extents = compute_extents(children)
+			table.insert(subtrees, {
 				extents = extents,
 				children = children,
 			})
@@ -313,8 +313,8 @@ local function construct_subtrees (nodes)
 
 	-- If any children remain, insert them into subtrees.
 	if #children > 0 then
-		local extents = compute_extents (children)
-		table.insert (subtrees, {
+		local extents = compute_extents(children)
+		table.insert(subtrees, {
 			extents = extents,
 			children = children,
 		})
@@ -322,69 +322,69 @@ local function construct_subtrees (nodes)
 	return subtrees
 end
 
-local function subtree_cost (subtrees)
+local function subtree_cost(subtrees)
 	local cost = 0
-	for _, item in ipairs (subtrees) do
-		cost = cost + cost_extents (item.extents)
+	for _, item in ipairs(subtrees) do
+		cost = cost + cost_extents(item.extents)
 	end
 	return cost
 end
 
-local function pack1 (extents)
+local function pack1(extents)
 	local min = extents[1]
 	local max = extents[2]
-	assert (min <= 32767 and min >= -32768)
-	assert (max <= 32767 and max >= -32768)
-	return bor (lshift (min, 16), max + 32768)
+	assert(min <= 32767 and min >= -32768)
+	assert(max <= 32767 and max >= -32768)
+	return bor(lshift(min, 16), max + 32768)
 end
 
-local function pack_extents_1 (extents)
+local function pack_extents_1(extents)
 	return {
-		pack1 (extents[1]),
-		pack1 (extents[2]),
-		pack1 (extents[3]),
-		pack1 (extents[4]),
-		pack1 (extents[5]),
-		pack1 (extents[6]),
-		pack1 (extents[7]),
+		pack1(extents[1]),
+		pack1(extents[2]),
+		pack1(extents[3]),
+		pack1(extents[4]),
+		pack1(extents[5]),
+		pack1(extents[6]),
+		pack1(extents[7]),
 	}
 end
 
-local function pack1_quantize (extents)
-	local min = quantize (extents[1])
-	local max = quantize (extents[2])
-	assert (min <= 32767 and min >= -32768)
-	assert (max <= 32767 and max >= -32768)
-	return bor (lshift (min, 16), max + 32768)
+local function pack1_quantize(extents)
+	local min = quantize(extents[1])
+	local max = quantize(extents[2])
+	assert(min <= 32767 and min >= -32768)
+	assert(max <= 32767 and max >= -32768)
+	return bor(lshift(min, 16), max + 32768)
 end
 
-local function pack_extents_quantize (extents)
+local function pack_extents_quantize(extents)
 	return {
-		pack1_quantize (extents[1]),
-		pack1_quantize (extents[2]),
-		pack1_quantize (extents[3]),
-		pack1_quantize (extents[4]),
-		pack1_quantize (extents[5]),
-		pack1_quantize (extents[6]),
-		pack1_quantize (extents[7]),
+		pack1_quantize(extents[1]),
+		pack1_quantize(extents[2]),
+		pack1_quantize(extents[3]),
+		pack1_quantize(extents[4]),
+		pack1_quantize(extents[5]),
+		pack1_quantize(extents[6]),
+		pack1_quantize(extents[7]),
 	}
 end
 
 mcl_levelgen.pack_extents_quantize = pack_extents_quantize
 
-local function pack_extents (rtree)
-	local new_extents = pack_extents_1 (rtree.extents)
+local function pack_extents(rtree)
+	local new_extents = pack_extents_1(rtree.extents)
 	if rtree.children then
 		local children = {}
-		for _, child in ipairs (rtree.children) do
-			table.insert (children, pack_extents (child))
+		for _, child in ipairs(rtree.children) do
+			table.insert(children, pack_extents(child))
 		end
 		return {
 			extents = new_extents,
 			children = children,
 		}
 	else
-		assert (rtree.value)
+		assert(rtree.value)
 		return {
 			extents = new_extents,
 			value = rtree.value,
@@ -392,20 +392,20 @@ local function pack_extents (rtree)
 	end
 end
 
-local function build_rtree_internal (nodes)
+local function build_rtree_internal(nodes)
 	if #nodes == 0 then
-		error ("A bucket must contain children")
+		error("A bucket must contain children")
 	elseif #nodes == 1 then
 		return nodes[1]
 	elseif #nodes <= M then
 		-- Sort nodes by distance from origin.
-		table.sort (nodes, function (a, b)
-			return avg_distance (a.extents)
-				< avg_distance (b.extents)
+		table.sort(nodes, function(a, b)
+			return avg_distance(a.extents)
+				< avg_distance(b.extents)
 		end)
 		return {
 			sorting = -1,
-			extents = compute_extents (nodes),
+			extents = compute_extents(nodes),
 			children = nodes,
 		}
 	else
@@ -417,9 +417,9 @@ local function build_rtree_internal (nodes)
 		-- area when initially compared by.
 
 		for firstdim = 1, NDIM do
-			sort_by_dim (nodes, firstdim, false)
-			local subtrees = construct_subtrees (nodes)
-			local cost = subtree_cost (subtrees)
+			sort_by_dim(nodes, firstdim, false)
+			local subtrees = construct_subtrees(nodes)
+			local cost = subtree_cost(subtrees)
 			if not best_cost or cost < best_cost then
 				dimid = firstdim
 				best_cost = cost
@@ -428,53 +428,53 @@ local function build_rtree_internal (nodes)
 		end
 
 		-- Order subtrees by distance from the origin.
-		sort_by_dim (children, dimid, true)
+		sort_by_dim(children, dimid, true)
 
 		-- Recurse into subtrees, also dividing them if need
 		-- be.
 		local realchildren = {}
-		for i, child in ipairs (children) do
-			realchildren[i] = build_rtree_internal (child.children)
+		for i, child in ipairs(children) do
+			realchildren[i] = build_rtree_internal(child.children)
 		end
 		return {
 			sorting = dimid,
-			extents = compute_extents (realchildren),
+			extents = compute_extents(realchildren),
 			children = realchildren,
 		}
 	end
 end
 
-local function build_rtree (nodes)
-	local original = build_rtree_internal (nodes)
+local function build_rtree(nodes)
+	local original = build_rtree_internal(nodes)
 	if mcl_levelgen.verbose then
-		verbose_print ("** Biome tree and bucket sorting strategies:")
-		mcl_levelgen.print_rtree (original, 0)
+		verbose_print("** Biome tree and bucket sorting strategies:")
+		mcl_levelgen.print_rtree(original, 0)
 	end
-	return pack_extents (original)
+	return pack_extents(original)
 end
 
-local function distance_to_value (range, value)
-	local dmax = tonumber (value - band (range, 0xffff) + 32768)
-	local dmin = tonumber (arshift (range, 16) - value)
+local function distance_to_value(range, value)
+	local dmax = tonumber(value - band(range, 0xffff) + 32768)
+	local dmin = tonumber(arshift(range, 16) - value)
 	-- For consistency with Minecraft, this comparison function
 	-- treats the upper bounds of these ranges as inclusive
 	-- values.
-	return dmax > 0 and dmax or max (dmin, 0)
+	return dmax > 0 and dmax or max(dmin, 0)
 end
 
-local function sqr (x)
+local function sqr(x)
 	return x * x
 end
 
-local function distance_total (extents, coords)
+local function distance_total(extents, coords)
 	local d = 0
-	d = d + sqr (distance_to_value (extents[1], coords[1]))
-	d = d + sqr (distance_to_value (extents[2], coords[2]))
-	d = d + sqr (distance_to_value (extents[3], coords[3]))
-	d = d + sqr (distance_to_value (extents[4], coords[4]))
-	d = d + sqr (distance_to_value (extents[5], coords[5]))
-	d = d + sqr (distance_to_value (extents[6], coords[6]))
-	d = d + sqr (distance_to_value (extents[7], coords[7]))
+	d = d + sqr(distance_to_value(extents[1], coords[1]))
+	d = d + sqr(distance_to_value(extents[2], coords[2]))
+	d = d + sqr(distance_to_value(extents[3], coords[3]))
+	d = d + sqr(distance_to_value(extents[4], coords[4]))
+	d = d + sqr(distance_to_value(extents[5], coords[5]))
+	d = d + sqr(distance_to_value(extents[6], coords[6]))
+	d = d + sqr(distance_to_value(extents[7], coords[7]))
 	return d
 end
 
@@ -482,63 +482,63 @@ mcl_levelgen.biome_distance_total = distance_total
 
 local huge = math.huge
 
-local function rtree_index_1 (coords, leaf, distance, tree)
+local function rtree_index_1(coords, leaf, distance, tree)
 	local children = tree.children
 	for i = 1, #children do
 		local node = children[i]
 		--- d must be less than distance if it contains any
 		--- constitutents of which the same holds true.
-		local d = distance_total (node.extents, coords)
+		local d = distance_total(node.extents, coords)
 		local value = node.value
 		if d < distance and value then
 			leaf = node
 			distance = d
 		elseif d < distance then
-			leaf, distance = rtree_index_1 (coords, leaf,
+			leaf, distance = rtree_index_1(coords, leaf,
 							distance, node)
 		end
 	end
 	return leaf, distance
 end
 
-local function rtree_index_closest (coords, tree)
+local function rtree_index_closest(coords, tree)
 	local leaf, distance = nil, huge
 	if tree.last_result then
 		leaf = tree.last_result
-		distance = distance_total (leaf.extents, coords)
+		distance = distance_total(leaf.extents, coords)
 	end
-	leaf = rtree_index_1 (coords, leaf, distance, tree)
+	leaf = rtree_index_1(coords, leaf, distance, tree)
 	tree.last_result = leaf
 	return leaf.value
 end
 
-local function fmt_extents (extents)
-	return string.format ("[[%d-%d], [%d-%d], [%d-%d], [%d-%d], [%d-%d], [%d-%d], %d]",
-			      temperature (extents)[1],
-			      temperature (extents)[2],
-			      humidity (extents)[1],
-			      humidity (extents)[2],
-			      continentalness (extents)[1],
-			      continentalness (extents)[2],
-			      erosion (extents)[1],
-			      erosion (extents)[2],
-			      depth (extents)[1],
-			      depth (extents)[2],
-			      weirdness (extents)[1],
-			      weirdness (extents)[2],
-			      offset (extents)[1])
+local function fmt_extents(extents)
+	return string.format("[[%d-%d], [%d-%d], [%d-%d], [%d-%d], [%d-%d], [%d-%d], %d]",
+			      temperature(extents)[1],
+			      temperature(extents)[2],
+			      humidity(extents)[1],
+			      humidity(extents)[2],
+			      continentalness(extents)[1],
+			      continentalness(extents)[2],
+			      erosion(extents)[1],
+			      erosion(extents)[2],
+			      depth(extents)[1],
+			      depth(extents)[2],
+			      weirdness(extents)[1],
+			      weirdness(extents)[2],
+			      offset(extents)[1])
 end
 
-function mcl_levelgen.print_rtree (rtree, depth)
+function mcl_levelgen.print_rtree(rtree, depth)
 	if rtree.children then
-		print (string.rep (' ', depth) .. "+<" .. rtree.sorting .. "> "
-		       .. fmt_extents (rtree.extents))
-		for _, child in ipairs (rtree.children) do
-			mcl_levelgen.print_rtree (child, depth + 1)
+		print(string.rep(' ', depth) .. "+<" .. rtree.sorting .. "> "
+		       .. fmt_extents(rtree.extents))
+		for _, child in ipairs(rtree.children) do
+			mcl_levelgen.print_rtree(child, depth + 1)
 		end
 	else
-		print (string.rep (' ', depth) .. " " .. rtree.value .. " "
-		       .. fmt_extents (rtree.extents))
+		print(string.rep(' ', depth) .. " " .. rtree.value .. " "
+		       .. fmt_extents(rtree.extents))
 	end
 end
 
@@ -552,8 +552,8 @@ local biome_id_to_name_map = {}
 local use_ffi = mcl_levelgen.use_ffi
 
 if use_ffi then
-	local ffi = require ("ffi")
-	ffi.cdef (string.format ([[
+	local ffi = require("ffi")
+	ffi.cdef(string.format([[
 struct NoiseNode
 {
   struct NoiseNode *children[%d];
@@ -572,12 +572,12 @@ extern struct NoiseSamplerRTree *build_rtree (struct NoiseNode *);
 extern void free_rtree (struct NoiseSamplerRTree *);
 ]], M))
 	local ns = mcl_levelgen.ffi_ns
-	local ct_NoiseNode = ffi.typeof ("struct NoiseNode");
-	local c_coords = ffi.new ("int[7]")
+	local ct_NoiseNode = ffi.typeof("struct NoiseNode");
+	local c_coords = ffi.new("int[7]")
 	local allnodes = {}
 
-	local function ffi_copy_rtree_node (root)
-		local gc_node = ffi.new (ct_NoiseNode)
+	local function ffi_copy_rtree_node(root)
+		local gc_node = ffi.new(ct_NoiseNode)
 		if root.value then
 			gc_node.noise_biome
 				= biome_name_to_id_map[root.value]
@@ -586,10 +586,10 @@ extern void free_rtree (struct NoiseSamplerRTree *);
 				local n = #root.children
 				if i < n then
 					local child
-						= ffi_copy_rtree_node (root.children[i + 1])
+						= ffi_copy_rtree_node(root.children[i + 1])
 					gc_node.children[i] = child
 					-- Inhibit garbage collection of CHILD.
-					insert (allnodes, child)
+					insert(allnodes, child)
 				end
 			end
 			gc_node.noise_biome = -1
@@ -600,24 +600,24 @@ extern void free_rtree (struct NoiseSamplerRTree *);
 		return gc_node
 	end
 
-	local function ffi_create_noise_rtree (rtree)
-		local gc_root = ffi_copy_rtree_node (rtree)
-		local ffi_rtree = ns.build_rtree (gc_root)
+	local function ffi_create_noise_rtree(rtree)
+		local gc_root = ffi_copy_rtree_node(rtree)
+		local ffi_rtree = ns.build_rtree(gc_root)
 		allnodes = {}
-		ffi.gc (ffi_rtree, ns.free_rtree)
+		ffi.gc(ffi_rtree, ns.free_rtree)
 		return ffi_rtree
 	end
 
 	local old_build_rtree = build_rtree
 	-- local old_rtree_index_closest = rtree_index_closest
 
-	function build_rtree (nodes)
-		local lua_rtree = old_build_rtree (nodes)
-		local gc_tree = ffi_create_noise_rtree (lua_rtree)
+	function build_rtree(nodes)
+		local lua_rtree = old_build_rtree(nodes)
+		local gc_tree = ffi_create_noise_rtree(lua_rtree)
 		return gc_tree
 	end
 
-	function rtree_index_closest (coords, tree)
+	function rtree_index_closest(coords, tree)
 		c_coords[0] = coords[1]
 		c_coords[1] = coords[2]
 		c_coords[2] = coords[3]
@@ -625,7 +625,7 @@ extern void free_rtree (struct NoiseSamplerRTree *);
 		c_coords[4] = coords[5]
 		c_coords[5] = coords[6]
 		c_coords[6] = coords[7]
-		local id = ns.rtree_index_closest (tree, c_coords)
+		local id = ns.rtree_index_closest(tree, c_coords)
 		return biome_id_to_name_map[id]
 	end
 end
@@ -806,18 +806,18 @@ local FAR_INLAND_CONTINENTALNESS = {
 	0.3, 1.0,
 }
 
-function mcl_levelgen.parameters_adjoin_deep_dark (erosion, depth)
+function mcl_levelgen.parameters_adjoin_deep_dark(erosion, depth)
 	return erosion < -0.225 and depth > 0.9
 end
 
-local function construct_biome (textid, temperature, humidity,
+local function construct_biome(textid, temperature, humidity,
 				continentalness, erosion, depth,
 				weirdness, offset)
-	assert (type (textid) == "string")
+	assert(type(textid) == "string")
 	if not mcl_levelgen.registered_biomes[textid] then
-		verbose_print ("Unregistered biome: " .. textid)
+		verbose_print("Unregistered biome: " .. textid)
 	end
-	local extents = build_biome_extents (temperature[1],
+	local extents = build_biome_extents(temperature[1],
 					     temperature[2],
 					     humidity[1],
 					     humidity[2],
@@ -841,46 +841,46 @@ local ZERO_DEPTH = { 0, 0, }
 local ONE_DEPTH = { 1.0, 1.0, }
 local ALL = { -1.0, 1.0, }
 
-local function register_surface_biome (nodes, textid, temperature, humidity,
+local function register_surface_biome(nodes, textid, temperature, humidity,
 				       continentalness, erosion, weirdness,
 				       offset)
-	local leaf = construct_biome (textid, temperature, humidity,
+	local leaf = construct_biome(textid, temperature, humidity,
 				      continentalness, erosion, ZERO_DEPTH,
 				      weirdness, offset)
-	local leaf1 = construct_biome (textid, temperature, humidity,
+	local leaf1 = construct_biome(textid, temperature, humidity,
 				       continentalness, erosion, ONE_DEPTH,
 				       weirdness, offset)
-	table.insert (nodes, leaf)
-	table.insert (nodes, leaf1)
+	table.insert(nodes, leaf)
+	table.insert(nodes, leaf1)
 end
 
-local function register_biomes_at_sea (nodes)
+local function register_biomes_at_sea(nodes)
 	-- Mushroom Islands.
-	register_surface_biome (nodes, "MushroomIslands",
+	register_surface_biome(nodes, "MushroomIslands",
 				ALL, ALL, MUSHROOM_ISLANDS_CONTINENTALNESS,
 				ALL, ALL, 0.0)
 
 	-- Ocean biomes.
 	for i = 1, #temperature_grades do
 		local range = temperature_grades[i]
-		register_surface_biome (nodes, DEEP_OCEAN_BIOMES[i], range,
+		register_surface_biome(nodes, DEEP_OCEAN_BIOMES[i], range,
 					ALL, DEEP_OCEAN_CONTINENTALNESS, ALL,
 					ALL, 0.0)
-		register_surface_biome (nodes, OCEAN_BIOMES[i], range,
+		register_surface_biome(nodes, OCEAN_BIOMES[i], range,
 					ALL, OCEAN_CONTINENTALNESS, ALL,
 					ALL, 0.0)
 	end
 end
 
-local function grade_select (list, a, b)
+local function grade_select(list, a, b)
 	return { list[a][1], list[b][2], }
 end
 
-local function range_select (a, b)
+local function range_select(a, b)
 	return { a[1], b[2], }
 end
 
-local function select_ordinary_biome (temp, humidity, weirdness)
+local function select_ordinary_biome(temp, humidity, weirdness)
 	if weirdness[2] < 0 then
 		return ORDINARY_BIOMES[temp][humidity]
 	else
@@ -890,7 +890,7 @@ local function select_ordinary_biome (temp, humidity, weirdness)
 	end
 end
 
-local function select_badlands_biome (humidity, weirdness)
+local function select_badlands_biome(humidity, weirdness)
 	if humidity <= 2 then
 		return weirdness[2] < 0 and "Mesa" or "ErodedMesa"
 	elseif humidity <= 3 then
@@ -900,15 +900,15 @@ local function select_badlands_biome (humidity, weirdness)
 	end
 end
 
-local function select_ordinary_or_badlands (temp, humidity, weirdness)
+local function select_ordinary_or_badlands(temp, humidity, weirdness)
 	if temp == 5 then
-		return select_badlands_biome (humidity, weirdness)
+		return select_badlands_biome(humidity, weirdness)
 	else
-		return select_ordinary_biome (temp, humidity, weirdness)
+		return select_ordinary_biome(temp, humidity, weirdness)
 	end
 end
 
-local function select_plateau (temp, humidity, weirdness)
+local function select_plateau(temp, humidity, weirdness)
 	if weirdness[2] < 0 then
 		return PLATEAU_BIOMES[temp][humidity]
 	else
@@ -918,9 +918,9 @@ local function select_plateau (temp, humidity, weirdness)
 	end
 end
 
-local function select_slope (temp, humidity, weirdness)
+local function select_slope(temp, humidity, weirdness)
 	if temp >= 4 then
-		return select_plateau (temp, humidity, weirdness)
+		return select_plateau(temp, humidity, weirdness)
 	elseif humidity <= 2 then
 		return "SnowySlopes"
 	else
@@ -928,21 +928,21 @@ local function select_slope (temp, humidity, weirdness)
 	end
 end
 
-local function select_ordinary_badlands_or_slope (temp, humidity, weirdness)
+local function select_ordinary_badlands_or_slope(temp, humidity, weirdness)
 	if temp == 1 then
-		return select_slope (temp, humidity, weirdness)
+		return select_slope(temp, humidity, weirdness)
 	else
-		return select_ordinary_or_badlands (temp, humidity, weirdness)
+		return select_ordinary_or_badlands(temp, humidity, weirdness)
 	end
 end
 
-local function select_windswept (temp, humidity, weirdness)
+local function select_windswept(temp, humidity, weirdness)
 	local value = WINDSWEPT_BIOMES[temp][humidity]
 	return (value and value ~= 0)
-		and value or select_ordinary_biome (temp, humidity, weirdness)
+		and value or select_ordinary_biome(temp, humidity, weirdness)
 end
 
-local function select_beach (temp, humidity)
+local function select_beach(temp, humidity)
 	if temp == 1 then
 		return "SnowyBeach"
 	elseif temp == 5 then
@@ -952,7 +952,7 @@ local function select_beach (temp, humidity)
 	end
 end
 
-local function potentially_select_windswept_savannah (temp, humidity, weirdness, plain)
+local function potentially_select_windswept_savannah(temp, humidity, weirdness, plain)
 	if temp > 2 and humidity <= 4 and weirdness[2] >= 0 then
 		return "WindsweptSavannah"
 	else
@@ -960,20 +960,20 @@ local function potentially_select_windswept_savannah (temp, humidity, weirdness,
 	end
 end
 
-local function select_windswept_or_coast (temp, humidity, weirdness)
+local function select_windswept_or_coast(temp, humidity, weirdness)
 	local plain_or_beach
 	if weirdness[2] >= 0 then
 		plain_or_beach
-			= select_ordinary_biome (temp, humidity, weirdness)
+			= select_ordinary_biome(temp, humidity, weirdness)
 	else
 		plain_or_beach
-			= select_beach (temp, humidity, weirdness)
+			= select_beach(temp, humidity, weirdness)
 	end
-	return potentially_select_windswept_savannah (temp, humidity, weirdness,
+	return potentially_select_windswept_savannah(temp, humidity, weirdness,
 						      plain_or_beach)
 end
 
-local function register_medium_pv_biomes_for_climate_grade (nodes, i, j,
+local function register_medium_pv_biomes_for_climate_grade(nodes, i, j,
 							    temp_range,
 							    humidity_range,
 							    weirdness,
@@ -986,82 +986,82 @@ local function register_medium_pv_biomes_for_climate_grade (nodes, i, j,
 							    windswept_savannah,
 							    windswept_coast,
 							    slope)
-	register_surface_biome (nodes, slope,
+	register_surface_biome(nodes, slope,
 				temp_range, humidity_range,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[1], weirdness,
 				0.0)
-	register_surface_biome (nodes, plain_or_badlands_or_slope,
+	register_surface_biome(nodes, plain_or_badlands_or_slope,
 				temp_range, humidity_range,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      MID_INLAND_CONTINENTALNESS),
 				erosion_grades[2], weirdness,
 				0.0)
-	register_surface_biome (nodes, i == 1 and slope or plateau,
+	register_surface_biome(nodes, i == 1 and slope or plateau,
 				temp_range, humidity_range,
 				FAR_INLAND_CONTINENTALNESS,
 				erosion_grades[2], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range,
+	register_surface_biome(nodes, plain, temp_range,
 				humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
 				erosion_grades[3], weirdness,
 				0.0)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
 				MID_INLAND_CONTINENTALNESS,
 				erosion_grades[3], weirdness,
 				0.0)
-	register_surface_biome (nodes, plateau,
+	register_surface_biome(nodes, plateau,
 				temp_range, humidity_range,
 				FAR_INLAND_CONTINENTALNESS,
 				erosion_grades[3], weirdness,
 				0.0)
-	register_surface_biome (nodes, plain,
+	register_surface_biome(nodes, plain,
 				temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
 				erosion_grades[4], weirdness,
 				0.0)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[4], weirdness,
 				0.0)
 	if weirdness[2] < 0 then
-		register_surface_biome (nodes, beach,
+		register_surface_biome(nodes, beach,
 					temp_range, humidity_range,
 					COAST_CONTINENTALNESS,
 					erosion_grades[5], weirdness,
 					0.0)
-		register_surface_biome (nodes, plain,
+		register_surface_biome(nodes, plain,
 					temp_range, humidity_range,
-					range_select (NEAR_INLAND_CONTINENTALNESS,
+					range_select(NEAR_INLAND_CONTINENTALNESS,
 						      FAR_INLAND_CONTINENTALNESS),
 					erosion_grades[5], weirdness,
 					0.0)
 	else
-		register_surface_biome (nodes, plain,
+		register_surface_biome(nodes, plain,
 					temp_range, humidity_range,
-					range_select (COAST_CONTINENTALNESS,
+					range_select(COAST_CONTINENTALNESS,
 						      FAR_INLAND_CONTINENTALNESS),
 					erosion_grades[5], weirdness,
 					0.0)
 	end
-	register_surface_biome (nodes, windswept_coast,
+	register_surface_biome(nodes, windswept_coast,
 				temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
 				erosion_grades[6], weirdness,
 				0.0)
-	register_surface_biome (nodes, windswept_savannah,
+	register_surface_biome(nodes, windswept_savannah,
 				temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
 				erosion_grades[6], weirdness,
 				0.0)
-	register_surface_biome (nodes, windswept,
+	register_surface_biome(nodes, windswept,
 				temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness,
 				0.0)
@@ -1069,7 +1069,7 @@ local function register_medium_pv_biomes_for_climate_grade (nodes, i, j,
 	if weirdness[2] < 0 then
 		eroded_coast = beach
 	end
-	register_surface_biome (nodes, eroded_coast,
+	register_surface_biome(nodes, eroded_coast,
 				temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
 				erosion_grades[7], weirdness,
@@ -1077,39 +1077,39 @@ local function register_medium_pv_biomes_for_climate_grade (nodes, i, j,
 
 	-- Very eroded snowy plains.
 	if i == 1 then
-		register_surface_biome (nodes, plain,
+		register_surface_biome(nodes, plain,
 					temp_range, humidity_range,
-					range_select (NEAR_INLAND_CONTINENTALNESS,
+					range_select(NEAR_INLAND_CONTINENTALNESS,
 						      FAR_INLAND_CONTINENTALNESS),
 					erosion_grades[7], weirdness,
 					0.0)
 	end
 end
 
-local function select_peak (temp, humidity, weirdness)
+local function select_peak(temp, humidity, weirdness)
 	if temp <= 3 then
 		return weirdness[2] < 0 and "JaggedPeaks" or "FrozenPeaks"
 	else
 		return temp == 4 and "StonyPeaks"
-			or select_badlands_biome (humidity, weirdness)
+			or select_badlands_biome(humidity, weirdness)
 	end
 end
 
-local function register_medium_pv_biomes (nodes, weirdness)
-	register_surface_biome (nodes, "StonyShore", ALL, ALL,
+local function register_medium_pv_biomes(nodes, weirdness)
+	register_surface_biome(nodes, "StonyShore", ALL, ALL,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 3),
+				grade_select(erosion_grades, 1, 3),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "Swamp",
-				grade_select (temperature_grades, 2, 3),
+	register_surface_biome(nodes, "Swamp",
+				grade_select(temperature_grades, 2, 3),
 				ALL,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
-	register_surface_biome (nodes, "MangroveSwamp",
-				grade_select (temperature_grades, 4, 5),
+	register_surface_biome(nodes, "MangroveSwamp",
+				grade_select(temperature_grades, 4, 5),
 				ALL,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
 
@@ -1117,23 +1117,23 @@ local function register_medium_pv_biomes (nodes, weirdness)
 		local temp_range = temperature_grades[i]
 		for j = 1, #humidity_grades do
 			local humidity_range = humidity_grades[j]
-			local plain = select_ordinary_biome (i, j, weirdness)
+			local plain = select_ordinary_biome(i, j, weirdness)
 			local plain_or_badlands
-				= select_ordinary_or_badlands (i, j, weirdness)
+				= select_ordinary_or_badlands(i, j, weirdness)
 			local plain_or_badlands_or_slope
-				= select_ordinary_badlands_or_slope (i, j, weirdness)
-			local windswept = select_windswept (i, j, weirdness)
-			local plateau = select_plateau (i, j, weirdness)
-			local beach = select_beach (i, j)
+				= select_ordinary_badlands_or_slope(i, j, weirdness)
+			local windswept = select_windswept(i, j, weirdness)
+			local plateau = select_plateau(i, j, weirdness)
+			local beach = select_beach(i, j)
 			local windswept_savannah
-				= potentially_select_windswept_savannah (i, j,
+				= potentially_select_windswept_savannah(i, j,
 									 weirdness,
 									 plain)
 			local windswept_coast
-				= select_windswept_or_coast (i, j, weirdness, plain)
-			local slope = select_slope (i, j, weirdness)
+				= select_windswept_or_coast(i, j, weirdness, plain)
+			local slope = select_slope(i, j, weirdness)
 
-			register_medium_pv_biomes_for_climate_grade (nodes, i, j,
+			register_medium_pv_biomes_for_climate_grade(nodes, i, j,
 								     temp_range,
 								     humidity_range,
 								     weirdness,
@@ -1150,7 +1150,7 @@ local function register_medium_pv_biomes (nodes, weirdness)
 	end
 end
 
-local function register_high_pv_biomes_for_climate_grade (nodes, i, j,
+local function register_high_pv_biomes_for_climate_grade(nodes, i, j,
 							  temp_range,
 							  humidity_range,
 							  weirdness,
@@ -1162,80 +1162,80 @@ local function register_high_pv_biomes_for_climate_grade (nodes, i, j,
 							  plateau,
 							  slope,
 							  peak)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, slope, temp_range, humidity_range,
+	register_surface_biome(nodes, slope, temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
 				erosion_grades[1], weirdness, 0.0)
-	register_surface_biome (nodes, peak, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, peak, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[1], weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands_or_slope,
+	register_surface_biome(nodes, plain_or_badlands_or_slope,
 				temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
 				erosion_grades[2], weirdness, 0.0)
-	register_surface_biome (nodes, slope, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, slope, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[2], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 3, 4),
+				grade_select(erosion_grades, 3, 4),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plateau, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, plateau, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[3], weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
 				MID_INLAND_CONTINENTALNESS,
 				erosion_grades[4], weirdness, 0.0)
-	register_surface_biome (nodes, plateau, temp_range, humidity_range,
+	register_surface_biome(nodes, plateau, temp_range, humidity_range,
 				FAR_INLAND_CONTINENTALNESS,
 				erosion_grades[4], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[5], weirdness, 0.0)
-	register_surface_biome (nodes, windswept_savannah,
+	register_surface_biome(nodes, windswept_savannah,
 				temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, windswept, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, windswept, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
 end
 
-local function register_high_pv_biomes (nodes, weirdness)
+local function register_high_pv_biomes(nodes, weirdness)
 	for i = 1, #temperature_grades do
 		local temp_range = temperature_grades[i]
 		for j = 1, #humidity_grades do
 			local humidity_range = humidity_grades[j]
-			local plain = select_ordinary_biome (i, j, weirdness)
+			local plain = select_ordinary_biome(i, j, weirdness)
 			local plain_or_badlands
-				= select_ordinary_or_badlands (i, j, weirdness)
+				= select_ordinary_or_badlands(i, j, weirdness)
 			local plain_or_badlands_or_slope
-				= select_ordinary_badlands_or_slope (i, j, weirdness)
-			local windswept = select_windswept (i, j, weirdness)
+				= select_ordinary_badlands_or_slope(i, j, weirdness)
+			local windswept = select_windswept(i, j, weirdness)
 			local windswept_savannah
-				= potentially_select_windswept_savannah (i, j,
+				= potentially_select_windswept_savannah(i, j,
 									 weirdness,
 									 plain)
-			local plateau = select_plateau (i, j, weirdness)
-			local slope = select_slope (i, j, weirdness)
-			local peak = select_peak (i, j, weirdness)
+			local plateau = select_plateau(i, j, weirdness)
+			local slope = select_slope(i, j, weirdness)
+			local peak = select_peak(i, j, weirdness)
 
-			register_high_pv_biomes_for_climate_grade (nodes, i, j,
+			register_high_pv_biomes_for_climate_grade(nodes, i, j,
 								   temp_range,
 								   humidity_range,
 								   weirdness,
@@ -1251,7 +1251,7 @@ local function register_high_pv_biomes (nodes, weirdness)
 	end
 end
 
-local function register_low_pv_biomes_for_climate_grade (nodes, i, j,
+local function register_low_pv_biomes_for_climate_grade(nodes, i, j,
 							 temp_range,
 							 humidity_range,
 							 weirdness,
@@ -1261,74 +1261,74 @@ local function register_low_pv_biomes_for_climate_grade (nodes, i, j,
 							 beach,
 							 windswept_savannah,
 							 windswept_coast)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands_or_slope,
+	register_surface_biome(nodes, plain_or_badlands_or_slope,
 				temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
-				grade_select (erosion_grades, 3, 4),
+				grade_select(erosion_grades, 3, 4),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 3, 4),
+				grade_select(erosion_grades, 3, 4),
 				weirdness, 0.0)
-	register_surface_biome (nodes, beach, temp_range, humidity_range,
+	register_surface_biome(nodes, beach, temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 4, 5),
+				grade_select(erosion_grades, 4, 5),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[5], weirdness, 0.0)
-	register_surface_biome (nodes, windswept_coast,
+	register_surface_biome(nodes, windswept_coast,
 				temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, windswept_savannah,
+	register_surface_biome(nodes, windswept_savannah,
 				temp_range, humidity_range,
 				NEAR_INLAND_CONTINENTALNESS,
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, beach, temp_range, humidity_range,
+	register_surface_biome(nodes, beach, temp_range, humidity_range,
 				COAST_CONTINENTALNESS,
 				erosion_grades[7], weirdness, 0.0)
 	if i == 1 then
-		register_surface_biome (nodes, plain,
+		register_surface_biome(nodes, plain,
 					temp_range, humidity_range,
-					range_select (NEAR_INLAND_CONTINENTALNESS,
+					range_select(NEAR_INLAND_CONTINENTALNESS,
 						      FAR_INLAND_CONTINENTALNESS),
 					erosion_grades[7], weirdness, 0.0)
 	end
 end
 
-local function register_low_pv_biomes (nodes, weirdness)
-	register_surface_biome (nodes, "StonyShore", ALL, ALL,
+local function register_low_pv_biomes(nodes, weirdness)
+	register_surface_biome(nodes, "StonyShore", ALL, ALL,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 3),
+				grade_select(erosion_grades, 1, 3),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "Swamp",
-				grade_select (temperature_grades, 2, 3),
+	register_surface_biome(nodes, "Swamp",
+				grade_select(temperature_grades, 2, 3),
 				ALL,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
-	register_surface_biome (nodes, "MangroveSwamp",
-				grade_select (temperature_grades, 4, 5),
+	register_surface_biome(nodes, "MangroveSwamp",
+				grade_select(temperature_grades, 4, 5),
 				ALL,
-				range_select (NEAR_INLAND_CONTINENTALNESS,
+				range_select(NEAR_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
 
@@ -1336,19 +1336,19 @@ local function register_low_pv_biomes (nodes, weirdness)
 		local temp_range = temperature_grades[i]
 		for j = 1, #humidity_grades do
 			local humidity_range = humidity_grades[j]
-			local plain = select_ordinary_biome (i, j, weirdness)
+			local plain = select_ordinary_biome(i, j, weirdness)
 			local plain_or_badlands
-				= select_ordinary_or_badlands (i, j, weirdness)
+				= select_ordinary_or_badlands(i, j, weirdness)
 			local plain_or_badlands_or_slope
-				= select_ordinary_badlands_or_slope (i, j, weirdness)
-			local beach = select_beach (i, j)
+				= select_ordinary_badlands_or_slope(i, j, weirdness)
+			local beach = select_beach(i, j)
 			local windswept_savannah
-				= potentially_select_windswept_savannah (i, j,
+				= potentially_select_windswept_savannah(i, j,
 									 weirdness,
 									 plain)
 			local windswept_coast
-				= select_windswept_or_coast (i, j, weirdness, plain)
-			register_low_pv_biomes_for_climate_grade (nodes, i, j,
+				= select_windswept_or_coast(i, j, weirdness, plain)
+			register_low_pv_biomes_for_climate_grade(nodes, i, j,
 								  temp_range,
 								  humidity_range,
 								  weirdness,
@@ -1362,7 +1362,7 @@ local function register_low_pv_biomes (nodes, weirdness)
 	end
 end
 
-local function register_peak_pv_biomes_for_climate_grade (nodes, i, j,
+local function register_peak_pv_biomes_for_climate_grade(nodes, i, j,
 							  temp_range,
 							  humidity_range,
 							  weirdness,
@@ -1373,72 +1373,72 @@ local function register_peak_pv_biomes_for_climate_grade (nodes, i, j,
 							  windswept,
 							  windswept_savannah,
 							  peak)
-	register_surface_biome (nodes, peak, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, peak, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[1], weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands_or_slope,
+	register_surface_biome(nodes, plain_or_badlands_or_slope,
 				temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
 				erosion_grades[2], weirdness, 0.0)
-	register_surface_biome (nodes, peak, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, peak, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[2], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 3, 4),
+				grade_select(erosion_grades, 3, 4),
 				weirdness, 0.0)
-	register_surface_biome (nodes, plateau, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, plateau, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[3], weirdness, 0.0)
-	register_surface_biome (nodes, plain_or_badlands,
+	register_surface_biome(nodes, plain_or_badlands,
 				temp_range, humidity_range,
 				MID_INLAND_CONTINENTALNESS,
 				erosion_grades[4], weirdness, 0.0)
-	register_surface_biome (nodes, plateau,	temp_range, humidity_range,
+	register_surface_biome(nodes, plateau,	temp_range, humidity_range,
 				FAR_INLAND_CONTINENTALNESS,
 				erosion_grades[4], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[5], weirdness, 0.0)
-	register_surface_biome (nodes, windswept_savannah,
+	register_surface_biome(nodes, windswept_savannah,
 				temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+				range_select(COAST_CONTINENTALNESS,
 					      NEAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, windswept, temp_range, humidity_range,
-				range_select (MID_INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, windswept, temp_range, humidity_range,
+				range_select(MID_INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[6], weirdness, 0.0)
-	register_surface_biome (nodes, plain, temp_range, humidity_range,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, plain, temp_range, humidity_range,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
 end
 
-local function register_peak_pv_biomes (nodes, weirdness)
+local function register_peak_pv_biomes(nodes, weirdness)
 	for i = 1, #temperature_grades do
 		local temp_range = temperature_grades[i]
 		for j = 1, #humidity_grades do
 			local humidity_range = humidity_grades[j]
-			local plain = select_ordinary_biome (i, j, weirdness)
+			local plain = select_ordinary_biome(i, j, weirdness)
 			local plain_or_badlands
-				= select_ordinary_or_badlands (i, j, weirdness)
+				= select_ordinary_or_badlands(i, j, weirdness)
 			local plain_or_badlands_or_slope
-				= select_ordinary_badlands_or_slope (i, j, weirdness)
-			local plateau = select_plateau (i, j, weirdness)
-			local windswept = select_windswept (i, j, weirdness)
+				= select_ordinary_badlands_or_slope(i, j, weirdness)
+			local plateau = select_plateau(i, j, weirdness)
+			local windswept = select_windswept(i, j, weirdness)
 			local windswept_savannah
-				= potentially_select_windswept_savannah (i, j,
+				= potentially_select_windswept_savannah(i, j,
 									 weirdness,
 									 windswept)
-			local peak = select_peak (i, j, weirdness)
-			register_peak_pv_biomes_for_climate_grade (nodes, i, j,
+			local peak = select_peak(i, j, weirdness)
+			register_peak_pv_biomes_for_climate_grade(nodes, i, j,
 								   temp_range,
 								   humidity_range,
 								   weirdness,
@@ -1453,57 +1453,57 @@ local function register_peak_pv_biomes (nodes, weirdness)
 	end
 end
 
-local function register_valley_pv_biomes (nodes, weirdness)
+local function register_valley_pv_biomes(nodes, weirdness)
 	local FROZEN = temperature_grades[1]
-	local NOT_FROZEN = grade_select (temperature_grades, 2, 5)
+	local NOT_FROZEN = grade_select(temperature_grades, 2, 5)
 
 	local biome = weirdness[2] < 0 and "StonyShore" or "FrozenRiver"
-	register_surface_biome (nodes, biome, FROZEN, ALL,
+	register_surface_biome(nodes, biome, FROZEN, ALL,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
 	local biome = weirdness[2] < 0 and "StonyShore" or "River"
-	register_surface_biome (nodes, biome, NOT_FROZEN, ALL,
+	register_surface_biome(nodes, biome, NOT_FROZEN, ALL,
 				COAST_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "FrozenRiver", FROZEN, ALL,
+	register_surface_biome(nodes, "FrozenRiver", FROZEN, ALL,
 				NEAR_INLAND_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "River", NOT_FROZEN, ALL,
+	register_surface_biome(nodes, "River", NOT_FROZEN, ALL,
 				NEAR_INLAND_CONTINENTALNESS,
-				grade_select (erosion_grades, 1, 2),
+				grade_select(erosion_grades, 1, 2),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "FrozenRiver", FROZEN, ALL,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, "FrozenRiver", FROZEN, ALL,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 3, 6),
+				grade_select(erosion_grades, 3, 6),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "River", NOT_FROZEN, ALL,
-				range_select (COAST_CONTINENTALNESS,
+	register_surface_biome(nodes, "River", NOT_FROZEN, ALL,
+				range_select(COAST_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
-				grade_select (erosion_grades, 3, 6),
+				grade_select(erosion_grades, 3, 6),
 				weirdness, 0.0)
-	register_surface_biome (nodes, "FrozenRiver", FROZEN, ALL,
+	register_surface_biome(nodes, "FrozenRiver", FROZEN, ALL,
 				COAST_CONTINENTALNESS,
 				erosion_grades[7], weirdness, 0.0)
-	register_surface_biome (nodes, "River", NOT_FROZEN, ALL,
+	register_surface_biome(nodes, "River", NOT_FROZEN, ALL,
 				COAST_CONTINENTALNESS,
 				erosion_grades[7], weirdness, 0.0)
 
-	register_surface_biome (nodes, "Swamp",
-				grade_select (temperature_grades, 2, 3), ALL,
-				range_select (INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, "Swamp",
+				grade_select(temperature_grades, 2, 3), ALL,
+				range_select(INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
-	register_surface_biome (nodes, "MangroveSwamp",
-				grade_select (temperature_grades, 4, 5), ALL,
-				range_select (INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, "MangroveSwamp",
+				grade_select(temperature_grades, 4, 5), ALL,
+				range_select(INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
-	register_surface_biome (nodes, "FrozenRiver", FROZEN, ALL,
-				range_select (INLAND_CONTINENTALNESS,
+	register_surface_biome(nodes, "FrozenRiver", FROZEN, ALL,
+				range_select(INLAND_CONTINENTALNESS,
 					      FAR_INLAND_CONTINENTALNESS),
 				erosion_grades[7], weirdness, 0.0)
 
@@ -1512,18 +1512,18 @@ local function register_valley_pv_biomes (nodes, weirdness)
 		for j = 1, #humidity_grades do
 			local humidity_range = humidity_grades[j]
 			local plain_or_badlands
-				= select_ordinary_or_badlands (i, j, weirdness)
-			register_surface_biome (nodes, plain_or_badlands,
+				= select_ordinary_or_badlands(i, j, weirdness)
+			register_surface_biome(nodes, plain_or_badlands,
 						temp_range, humidity_range,
-						range_select (MID_INLAND_CONTINENTALNESS,
+						range_select(MID_INLAND_CONTINENTALNESS,
 							      FAR_INLAND_CONTINENTALNESS),
-						grade_select (erosion_grades, 1, 2),
+						grade_select(erosion_grades, 1, 2),
 						weirdness, 0.0)
 		end
 	end
 end
 
-local function register_biomes_on_land (nodes)
+local function register_biomes_on_land(nodes)
 	-- Register biomes against the weirdness values that will
 	-- yield PV values appropriate for them.  WARNING: the order
 	-- in which biomes are defined is significant and directly
@@ -1533,92 +1533,92 @@ local function register_biomes_on_land (nodes)
 	-- attempted random permutations of these PV grades till the
 	-- biome list aligned with Minecraft 1.20.4.
 
-	register_medium_pv_biomes (nodes, {-1.0, -0.93333334,})
-	register_high_pv_biomes (nodes, {-0.93333334, -0.7666667})
-	register_peak_pv_biomes (nodes, {-0.7666667, -0.56666666,})
-	register_high_pv_biomes (nodes, {-0.56666666, -0.4,})
-	register_medium_pv_biomes (nodes, {-0.4, -0.26666668,})
-	register_low_pv_biomes (nodes, {-0.26666668, -0.05,})
-	register_valley_pv_biomes (nodes, {-0.05, 0.05,})
-	register_low_pv_biomes (nodes, {0.05, 0.26666668,})
-	register_medium_pv_biomes (nodes, {0.26666668, 0.4,})
-	register_high_pv_biomes (nodes, {0.4, 0.56666666,})
-	register_peak_pv_biomes (nodes, {0.56666666, 0.7666667,})
-	register_high_pv_biomes (nodes, {0.7666667, 0.93333334,})
-	register_medium_pv_biomes (nodes, {0.93333334, 1.0,})
+	register_medium_pv_biomes(nodes, {-1.0, -0.93333334,})
+	register_high_pv_biomes(nodes, {-0.93333334, -0.7666667})
+	register_peak_pv_biomes(nodes, {-0.7666667, -0.56666666,})
+	register_high_pv_biomes(nodes, {-0.56666666, -0.4,})
+	register_medium_pv_biomes(nodes, {-0.4, -0.26666668,})
+	register_low_pv_biomes(nodes, {-0.26666668, -0.05,})
+	register_valley_pv_biomes(nodes, {-0.05, 0.05,})
+	register_low_pv_biomes(nodes, {0.05, 0.26666668,})
+	register_medium_pv_biomes(nodes, {0.26666668, 0.4,})
+	register_high_pv_biomes(nodes, {0.4, 0.56666666,})
+	register_peak_pv_biomes(nodes, {0.56666666, 0.7666667,})
+	register_high_pv_biomes(nodes, {0.7666667, 0.93333334,})
+	register_medium_pv_biomes(nodes, {0.93333334, 1.0,})
 end
 
 local UNDERGROUND_DEPTH = {
 	0.2, 0.9,
 }
 
-local function register_underground_biome (nodes, textid, temperature, humidity,
+local function register_underground_biome(nodes, textid, temperature, humidity,
 					   continentalness, erosion, weirdness,
 					   offset)
-	local leaf = construct_biome (textid, temperature, humidity,
+	local leaf = construct_biome(textid, temperature, humidity,
 				      continentalness, erosion,
 				      UNDERGROUND_DEPTH, weirdness, offset)
-	table.insert (nodes, leaf)
+	table.insert(nodes, leaf)
 end
 
-local function register_biomes_underground (nodes)
-	register_underground_biome (nodes, "DripstoneCaves", ALL, ALL,
+local function register_biomes_underground(nodes)
+	register_underground_biome(nodes, "DripstoneCaves", ALL, ALL,
 				    {0.8, 1.0,}, ALL, ALL, 0.0)
-	register_underground_biome (nodes, "LushCaves", ALL, {0.7, 1.0,},
+	register_underground_biome(nodes, "LushCaves", ALL, {0.7, 1.0,},
 				    ALL, ALL, ALL, 0.0)
-	local deep_dark = construct_biome ("DeepDark", ALL, ALL, ALL,
-					   grade_select (erosion_grades, 1, 2),
+	local deep_dark = construct_biome("DeepDark", ALL, ALL, ALL,
+					   grade_select(erosion_grades, 1, 2),
 					   {1.1, 1.1,}, ALL, 0.0)
-	table.insert (nodes, deep_dark)
+	table.insert(nodes, deep_dark)
 end
 
-local function print_biome_report (levelname, nodes)
+local function print_biome_report(levelname, nodes)
 	local nunique, seen, unique = 0, {}, {}
 	local cost_total = 0
-	verbose_print (string.format ("Registered %d biome definitions for level %s",
+	verbose_print(string.format("Registered %d biome definitions for level %s",
 				      #nodes, levelname))
-	for _, biome in pairs (nodes) do
+	for _, biome in pairs(nodes) do
 		if not seen[biome.value] then
 			seen[biome.value] = 0
-			table.insert (unique, biome.value)
+			table.insert(unique, biome.value)
 			nunique = nunique + 1
 		end
-		local cost = seen[biome.value] + vol_extents (biome.extents)
-		cost_total = cost_total + vol_extents (biome.extents)
+		local cost = seen[biome.value] + vol_extents(biome.extents)
+		cost_total = cost_total + vol_extents(biome.extents)
 		seen[biome.value] = cost
 	end
-	verbose_print (string.format ("  (comprising %d unique biomes, distributed as follows:)",
+	verbose_print(string.format("  (comprising %d unique biomes, distributed as follows:)",
 				      nunique))
-	table.sort (unique, function (a, b)
+	table.sort(unique, function(a, b)
 		return seen[a] > seen[b]
 	end)
-	for _, biome in pairs (unique) do
-		local str = string.format ("%-25s%.8f%%", biome,
+	for _, biome in pairs(unique) do
+		local str = string.format("%-25s%.8f%%", biome,
 					   seen[biome] / cost_total * 100.0)
-		verbose_print (str)
+		verbose_print(str)
 	end
 end
 
-local function construct_overworld_lut ()
+local function construct_overworld_lut()
 	local nodes = {}
-	verbose_print ("** Registering offshore biomes")
-	register_biomes_at_sea (nodes)
-	verbose_print ("** Registering inland biomes")
-	register_biomes_on_land (nodes)
-	verbose_print ("** Registering cave & Deep Dark biomes")
-	register_biomes_underground (nodes)
-	print_biome_report ("Overworld", nodes)
+	verbose_print("** Registering offshore biomes")
+	register_biomes_at_sea(nodes)
+	verbose_print("** Registering inland biomes")
+	register_biomes_on_land(nodes)
+	verbose_print("** Registering cave & Deep Dark biomes")
+	register_biomes_underground(nodes)
+	print_biome_report("Overworld", nodes)
 
 	-- Preserve `node''s order, as this ultimately affects the
 	-- order in which biome decorations are assigned IDs.
-	return build_rtree (table.copy (nodes)), nodes
+	return build_rtree(table.copy(nodes)), nodes
 end
 
-local function rtree_index_silly (coords, nodes)
+local function rtree_index_silly(coords, nodes)
 	local d = math.huge
 	local value = nil
-	for _, biome in ipairs (nodes) do
-		local d1 = distance_total (biome.extents, coords)
+	for _, biome in ipairs(nodes) do
+		local d1 = distance_total(biome.extents, coords)
 		if d1 < d then
 			value = biome
 			d = d1
@@ -1636,25 +1636,25 @@ for i = 1, 7 do
 	scratch[i] = 0.0
 end
 
-local function quantize_index (temperature, humidity,
+local function quantize_index(temperature, humidity,
 			       continentalness, erosion,
 			       depth, weirdness)
-	scratch[1] = quantize (temperature)
-	scratch[2] = quantize (humidity)
-	scratch[3] = quantize (continentalness)
-	scratch[4] = quantize (erosion)
-	scratch[5] = quantize (depth)
-	scratch[6] = quantize (weirdness)
+	scratch[1] = quantize(temperature)
+	scratch[2] = quantize(humidity)
+	scratch[3] = quantize(continentalness)
+	scratch[4] = quantize(erosion)
+	scratch[5] = quantize(depth)
+	scratch[6] = quantize(weirdness)
 	return scratch
 end
 
-function mcl_levelgen.index_biome_lut (tree, temperature, humidity,
+function mcl_levelgen.index_biome_lut(tree, temperature, humidity,
 				       continentalness,
 				       erosion, depth, weirdness)
-	local coords = quantize_index (temperature, humidity,
+	local coords = quantize_index(temperature, humidity,
 				       continentalness, erosion,
 				       depth, weirdness)
-	local value = rtree_index_closest (coords, tree)
+	local value = rtree_index_closest(coords, tree)
 	return value
 end
 
@@ -1662,22 +1662,22 @@ end
 -- Nether Biomes.
 ------------------------------------------------------------------------
 
-function mcl_levelgen.construct_nether_lut ()
+function mcl_levelgen.construct_nether_lut()
 	local ZERO = { 0.0, 0.0, }
 	local nodes = {
-		construct_biome ("NetherWastes", ZERO, ZERO, ZERO,
+		construct_biome("NetherWastes", ZERO, ZERO, ZERO,
 				 ZERO, ZERO, ZERO, 0.0),
-		construct_biome ("SoulSandValley", ZERO, {-0.5, -0.5,},
+		construct_biome("SoulSandValley", ZERO, {-0.5, -0.5,},
 				 ZERO, ZERO, ZERO, ZERO, 0.0),
-		construct_biome ("CrimsonForest", {0.4, 0.4,},
+		construct_biome("CrimsonForest", {0.4, 0.4,},
 				 ZERO, ZERO, ZERO, ZERO, ZERO, 0.0),
-		construct_biome ("WarpedForest", ZERO, {0.5, 0.5,},
+		construct_biome("WarpedForest", ZERO, {0.5, 0.5,},
 				 ZERO, ZERO, ZERO, ZERO, 0.375),
-		construct_biome ("BasaltDeltas", {-0.5, -0.5,}, ZERO,
+		construct_biome("BasaltDeltas", {-0.5, -0.5,}, ZERO,
 				 ZERO, ZERO, ZERO, ZERO, 0.175),
 	}
-	print_biome_report ("Nether", nodes)
-	return build_rtree (table.copy (nodes)), nodes
+	print_biome_report("Nether", nodes)
+	return build_rtree(table.copy(nodes)), nodes
 end
 
 ------------------------------------------------------------------------
@@ -1691,25 +1691,25 @@ end
 local registered_biomes = {}
 mcl_levelgen.registered_biomes = registered_biomes
 
-function mcl_levelgen.register_biome (name, def)
-	assert (def.temperature, "Biome definition does not define a temperature")
-	assert (def.grass_palette_index,
+function mcl_levelgen.register_biome(name, def)
+	assert(def.temperature, "Biome definition does not define a temperature")
+	assert(def.grass_palette_index,
 		"Biome definition does not define a grass palette index")
-	assert (def.groups, "Biome definition does not define a group list")
+	assert(def.groups, "Biome definition does not define a group list")
 	if def.grass_palette_index > 31
 		and not def.leaves_palette_index then
-		error ("Biome definition requires a leaf palette index but none "
+		error("Biome definition requires a leaf palette index but none "
 		       .. "is specified")
 	elseif not def.leaves_palette_index then
 		def.leaves_palette_index = def.grass_palette_index
 	end
 	-- Copy the feature list, or modifications to it may affect
 	-- unintended different biomes.
-	def.features = table.copy (def.features)
+	def.features = table.copy(def.features)
 	registered_biomes[name] = def
 end
 
-mcl_levelgen.register_biome ("TheVoid", {
+mcl_levelgen.register_biome("TheVoid", {
 	carvers = {},
 	downfall = 0.5,
 	features = {
@@ -1763,7 +1763,7 @@ local OVERWORLD_DEFAULT_ORES = {
 	"mcl_levelgen:disk_gravel",
 }
 
-mcl_levelgen.register_biome ("Mesa", {
+mcl_levelgen.register_biome("Mesa", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -1849,7 +1849,7 @@ mcl_levelgen.register_biome ("Mesa", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("BambooJungle", {
+mcl_levelgen.register_biome("BambooJungle", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -1908,7 +1908,7 @@ mcl_levelgen.register_biome ("BambooJungle", {
 	sky_color = "#77a8ff",
 })
 
-mcl_levelgen.register_biome ("BasaltDeltas", {
+mcl_levelgen.register_biome("BasaltDeltas", {
 	carvers = {
 		air = {
 			"mcl_levelgen:nether_cave_carver",
@@ -1957,7 +1957,7 @@ mcl_levelgen.register_biome ("BasaltDeltas", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("Beach", {
+mcl_levelgen.register_biome("Beach", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2011,7 +2011,7 @@ mcl_levelgen.register_biome ("Beach", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("BirchForest", {
+mcl_levelgen.register_biome("BirchForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2066,7 +2066,7 @@ mcl_levelgen.register_biome ("BirchForest", {
 	sky_color = "#7aa5ff",
 })
 
-mcl_levelgen.register_biome ("CherryGrove", {
+mcl_levelgen.register_biome("CherryGrove", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2151,7 +2151,7 @@ mcl_levelgen.register_biome ("CherryGrove", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("ColdOcean", {
+mcl_levelgen.register_biome("ColdOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2238,7 +2238,7 @@ mcl_levelgen.register_biome ("ColdOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("CrimsonForest", {
+mcl_levelgen.register_biome("CrimsonForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:nether_cave_carver",
@@ -2287,7 +2287,7 @@ mcl_levelgen.register_biome ("CrimsonForest", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("DarkForest", {
+mcl_levelgen.register_biome("DarkForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2373,7 +2373,7 @@ mcl_levelgen.register_biome ("DarkForest", {
 	sky_color = "#79a6ff",
 })
 
-mcl_levelgen.register_biome ("DeepColdOcean", {
+mcl_levelgen.register_biome("DeepColdOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2461,7 +2461,7 @@ mcl_levelgen.register_biome ("DeepColdOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("DeepDark", {
+mcl_levelgen.register_biome("DeepDark", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2543,7 +2543,7 @@ mcl_levelgen.register_biome ("DeepDark", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("DeepFrozenOcean", {
+mcl_levelgen.register_biome("DeepFrozenOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2633,7 +2633,7 @@ mcl_levelgen.register_biome ("DeepFrozenOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("DeepLukewarmOcean", {
+mcl_levelgen.register_biome("DeepLukewarmOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2721,7 +2721,7 @@ mcl_levelgen.register_biome ("DeepLukewarmOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("DeepOcean", {
+mcl_levelgen.register_biome("DeepOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2809,7 +2809,7 @@ mcl_levelgen.register_biome ("DeepOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("Desert", {
+mcl_levelgen.register_biome("Desert", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2898,7 +2898,7 @@ mcl_levelgen.register_biome ("Desert", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("DripstoneCaves", {
+mcl_levelgen.register_biome("DripstoneCaves", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -2987,7 +2987,7 @@ mcl_levelgen.register_biome ("DripstoneCaves", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("EndBarrens", {
+mcl_levelgen.register_biome("EndBarrens", {
 	carvers = {
 	},
 	downfall = 0.500000,
@@ -3003,7 +3003,7 @@ mcl_levelgen.register_biome ("EndBarrens", {
 	sky_color = "#000000",
 })
 
-mcl_levelgen.register_biome ("EndHighlands", {
+mcl_levelgen.register_biome("EndHighlands", {
 	carvers = {
 	},
 	downfall = 0.500000,
@@ -3033,7 +3033,7 @@ mcl_levelgen.register_biome ("EndHighlands", {
 	sky_color = "#000000",
 })
 
-mcl_levelgen.register_biome ("EndMidlands", {
+mcl_levelgen.register_biome("EndMidlands", {
 	carvers = {
 	},
 	downfall = 0.500000,
@@ -3049,7 +3049,7 @@ mcl_levelgen.register_biome ("EndMidlands", {
 	sky_color = "#000000",
 })
 
-mcl_levelgen.register_biome ("ErodedMesa", {
+mcl_levelgen.register_biome("ErodedMesa", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3135,7 +3135,7 @@ mcl_levelgen.register_biome ("ErodedMesa", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("FlowerForest", {
+mcl_levelgen.register_biome("FlowerForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3221,7 +3221,7 @@ mcl_levelgen.register_biome ("FlowerForest", {
 	sky_color = "#79a6ff",
 })
 
-mcl_levelgen.register_biome ("Forest", {
+mcl_levelgen.register_biome("Forest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3307,7 +3307,7 @@ mcl_levelgen.register_biome ("Forest", {
 	sky_color = "#79a6ff",
 })
 
-mcl_levelgen.register_biome ("FrozenOcean", {
+mcl_levelgen.register_biome("FrozenOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3397,7 +3397,7 @@ mcl_levelgen.register_biome ("FrozenOcean", {
 	sky_color = "#7fa1ff",
 })
 
-mcl_levelgen.register_biome ("FrozenPeaks", {
+mcl_levelgen.register_biome("FrozenPeaks", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3479,7 +3479,7 @@ mcl_levelgen.register_biome ("FrozenPeaks", {
 	sky_color = "#859dff",
 })
 
-mcl_levelgen.register_biome ("FrozenRiver", {
+mcl_levelgen.register_biome("FrozenRiver", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3563,7 +3563,7 @@ mcl_levelgen.register_biome ("FrozenRiver", {
 	sky_color = "#7fa1ff",
 })
 
-mcl_levelgen.register_biome ("Grove", {
+mcl_levelgen.register_biome("Grove", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3648,7 +3648,7 @@ mcl_levelgen.register_biome ("Grove", {
 	sky_color = "#81a0ff",
 })
 
-mcl_levelgen.register_biome ("IceSpikes", {
+mcl_levelgen.register_biome("IceSpikes", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3735,7 +3735,7 @@ mcl_levelgen.register_biome ("IceSpikes", {
 	sky_color = "#7fa1ff",
 })
 
-mcl_levelgen.register_biome ("JaggedPeaks", {
+mcl_levelgen.register_biome("JaggedPeaks", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3817,7 +3817,7 @@ mcl_levelgen.register_biome ("JaggedPeaks", {
 	sky_color = "#859dff",
 })
 
-mcl_levelgen.register_biome ("Jungle", {
+mcl_levelgen.register_biome("Jungle", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3905,7 +3905,7 @@ mcl_levelgen.register_biome ("Jungle", {
 	sky_color = "#77a8ff",
 })
 
-mcl_levelgen.register_biome ("LukewarmOcean", {
+mcl_levelgen.register_biome("LukewarmOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -3992,7 +3992,7 @@ mcl_levelgen.register_biome ("LukewarmOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("LushCaves", {
+mcl_levelgen.register_biome("LushCaves", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4078,7 +4078,7 @@ mcl_levelgen.register_biome ("LushCaves", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("MangroveSwamp", {
+mcl_levelgen.register_biome("MangroveSwamp", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4161,7 +4161,7 @@ mcl_levelgen.register_biome ("MangroveSwamp", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("Meadow", {
+mcl_levelgen.register_biome("Meadow", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4246,7 +4246,7 @@ mcl_levelgen.register_biome ("Meadow", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("MushroomIslands", {
+mcl_levelgen.register_biome("MushroomIslands", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4328,7 +4328,7 @@ mcl_levelgen.register_biome ("MushroomIslands", {
 	sky_color = "#77a8ff",
 })
 
-mcl_levelgen.register_biome ("NetherWastes", {
+mcl_levelgen.register_biome("NetherWastes", {
 	carvers = {
 		air = {
 			"mcl_levelgen:nether_cave_carver",
@@ -4377,7 +4377,7 @@ mcl_levelgen.register_biome ("NetherWastes", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("Ocean", {
+mcl_levelgen.register_biome("Ocean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4465,7 +4465,7 @@ mcl_levelgen.register_biome ("Ocean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("OldGrowthBirchForest", {
+mcl_levelgen.register_biome("OldGrowthBirchForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4551,7 +4551,7 @@ mcl_levelgen.register_biome ("OldGrowthBirchForest", {
 	sky_color = "#7aa5ff",
 })
 
-mcl_levelgen.register_biome ("OldGrowthPineTaiga", {
+mcl_levelgen.register_biome("OldGrowthPineTaiga", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4642,7 +4642,7 @@ mcl_levelgen.register_biome ("OldGrowthPineTaiga", {
 	sky_color = "#7ca3ff",
 })
 
-mcl_levelgen.register_biome ("OldGrowthSpruceTaiga", {
+mcl_levelgen.register_biome("OldGrowthSpruceTaiga", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4733,7 +4733,7 @@ mcl_levelgen.register_biome ("OldGrowthSpruceTaiga", {
 	sky_color = "#7da3ff",
 })
 
-mcl_levelgen.register_biome ("Plains", {
+mcl_levelgen.register_biome("Plains", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4818,7 +4818,7 @@ mcl_levelgen.register_biome ("Plains", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("River", {
+mcl_levelgen.register_biome("River", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4904,7 +4904,7 @@ mcl_levelgen.register_biome ("River", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("Savannah", {
+mcl_levelgen.register_biome("Savannah", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -4990,7 +4990,7 @@ mcl_levelgen.register_biome ("Savannah", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("SavannahPlateau", {
+mcl_levelgen.register_biome("SavannahPlateau", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5076,7 +5076,7 @@ mcl_levelgen.register_biome ("SavannahPlateau", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("SmallEndIslands", {
+mcl_levelgen.register_biome("SmallEndIslands", {
 	carvers = {
 	},
 	downfall = 0.500000,
@@ -5095,7 +5095,7 @@ mcl_levelgen.register_biome ("SmallEndIslands", {
 	sky_color = "#000000",
 })
 
-mcl_levelgen.register_biome ("SnowyBeach", {
+mcl_levelgen.register_biome("SnowyBeach", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5180,7 +5180,7 @@ mcl_levelgen.register_biome ("SnowyBeach", {
 	sky_color = "#7fa1ff",
 })
 
-mcl_levelgen.register_biome ("SnowyPlains", {
+mcl_levelgen.register_biome("SnowyPlains", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5264,7 +5264,7 @@ mcl_levelgen.register_biome ("SnowyPlains", {
 	sky_color = "#7fa1ff",
 })
 
-mcl_levelgen.register_biome ("SnowySlopes", {
+mcl_levelgen.register_biome("SnowySlopes", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5348,7 +5348,7 @@ mcl_levelgen.register_biome ("SnowySlopes", {
 	sky_color = "#829fff",
 })
 
-mcl_levelgen.register_biome ("SnowyTaiga", {
+mcl_levelgen.register_biome("SnowyTaiga", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5435,7 +5435,7 @@ mcl_levelgen.register_biome ("SnowyTaiga", {
 	sky_color = "#839eff",
 })
 
-mcl_levelgen.register_biome ("SoulSandValley", {
+mcl_levelgen.register_biome("SoulSandValley", {
 	carvers = {
 		air = {
 			"mcl_levelgen:nether_cave_carver",
@@ -5484,7 +5484,7 @@ mcl_levelgen.register_biome ("SoulSandValley", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("SparseJungle", {
+mcl_levelgen.register_biome("SparseJungle", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5571,7 +5571,7 @@ mcl_levelgen.register_biome ("SparseJungle", {
 	sky_color = "#77a8ff",
 })
 
-mcl_levelgen.register_biome ("StonyPeaks", {
+mcl_levelgen.register_biome("StonyPeaks", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5653,7 +5653,7 @@ mcl_levelgen.register_biome ("StonyPeaks", {
 	sky_color = "#76a8ff",
 })
 
-mcl_levelgen.register_biome ("StonyShore", {
+mcl_levelgen.register_biome("StonyShore", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5737,7 +5737,7 @@ mcl_levelgen.register_biome ("StonyShore", {
 	sky_color = "#7da2ff",
 })
 
-mcl_levelgen.register_biome ("SunflowerPlains", {
+mcl_levelgen.register_biome("SunflowerPlains", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5823,7 +5823,7 @@ mcl_levelgen.register_biome ("SunflowerPlains", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("Swamp", {
+mcl_levelgen.register_biome("Swamp", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5912,7 +5912,7 @@ mcl_levelgen.register_biome ("Swamp", {
 	sky_color = "#78a7ff",
 })
 
-mcl_levelgen.register_biome ("Taiga", {
+mcl_levelgen.register_biome("Taiga", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -5999,7 +5999,7 @@ mcl_levelgen.register_biome ("Taiga", {
 	sky_color = "#7da3ff",
 })
 
-mcl_levelgen.register_biome ("TheEnd", {
+mcl_levelgen.register_biome("TheEnd", {
 	carvers = {
 	},
 	downfall = 0.500000,
@@ -6022,7 +6022,7 @@ mcl_levelgen.register_biome ("TheEnd", {
 	sky_color = "#000000",
 })
 
-mcl_levelgen.register_biome ("WarmOcean", {
+mcl_levelgen.register_biome("WarmOcean", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6110,7 +6110,7 @@ mcl_levelgen.register_biome ("WarmOcean", {
 	sky_color = "#7ba4ff",
 })
 
-mcl_levelgen.register_biome ("WarpedForest", {
+mcl_levelgen.register_biome("WarpedForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:nether_cave_carver",
@@ -6161,7 +6161,7 @@ mcl_levelgen.register_biome ("WarpedForest", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("WindsweptForest", {
+mcl_levelgen.register_biome("WindsweptForest", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6250,7 +6250,7 @@ mcl_levelgen.register_biome ("WindsweptForest", {
 	sky_color = "#7da2ff",
 })
 
-mcl_levelgen.register_biome ("WindsweptGravellyHills", {
+mcl_levelgen.register_biome("WindsweptGravellyHills", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6339,7 +6339,7 @@ mcl_levelgen.register_biome ("WindsweptGravellyHills", {
 	sky_color = "#7da2ff",
 })
 
-mcl_levelgen.register_biome ("WindsweptHills", {
+mcl_levelgen.register_biome("WindsweptHills", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6428,7 +6428,7 @@ mcl_levelgen.register_biome ("WindsweptHills", {
 	sky_color = "#7da2ff",
 })
 
-mcl_levelgen.register_biome ("WindsweptSavannah", {
+mcl_levelgen.register_biome("WindsweptSavannah", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6513,7 +6513,7 @@ mcl_levelgen.register_biome ("WindsweptSavannah", {
 	sky_color = "#6eb1ff",
 })
 
-mcl_levelgen.register_biome ("WoodedMesa", {
+mcl_levelgen.register_biome("WoodedMesa", {
 	carvers = {
 		air = {
 			"mcl_levelgen:cave_carver",
@@ -6604,8 +6604,8 @@ mcl_levelgen.register_biome ("WoodedMesa", {
 -- Biome groups.
 ------------------------------------------------------------------------
 
-local function indexof (list, val)
-	for i, v in ipairs (list) do
+local function indexof(list, val)
+	for i, v in ipairs(list) do
 		if v == val then
 			return i
 		end
@@ -6613,46 +6613,46 @@ local function indexof (list, val)
 	return -1
 end
 
-function mcl_levelgen.build_biome_list (id_or_group_list)
+function mcl_levelgen.build_biome_list(id_or_group_list)
 	local names = {}
-	for _, id in ipairs (id_or_group_list) do
-		if string.find (id, "#") == 1 then
-			local group = string.sub (id, 2)
-			for name, biome in pairs (registered_biomes) do
+	for _, id in ipairs(id_or_group_list) do
+		if string.find(id, "#") == 1 then
+			local group = string.sub(id, 2)
+			for name, biome in pairs(registered_biomes) do
 				if biome.groups[group]
-					and indexof (names, name) == -1 then
-					table.insert (names, name)
+					and indexof(names, name) == -1 then
+					table.insert(names, name)
 				end
 			end
 		else
 			if not registered_biomes[id] then
-				error ("Biome does not exist: " .. id)
+				error("Biome does not exist: " .. id)
 			end
-			if indexof (names, id) == -1 then
-				table.insert (names, id)
+			if indexof(names, id) == -1 then
+				table.insert(names, id)
 			end
 		end
 	end
 	return names
 end
 
-function mcl_levelgen.modify_biome_groups (biomes_or_groups, groups)
-	for _, id in ipairs (mcl_levelgen.build_biome_list (biomes_or_groups)) do
+function mcl_levelgen.modify_biome_groups(biomes_or_groups, groups)
+	for _, id in ipairs(mcl_levelgen.build_biome_list(biomes_or_groups)) do
 		local biome = registered_biomes[id]
-		assert (biome)
+		assert(biome)
 
-		for group, value in pairs (groups) do
+		for group, value in pairs(groups) do
 			if biome.groups[group] ~= nil
 				and biome.groups[group] ~= value then
-				print (string.format ("Warning: overriding biome %s's `%s' group to `%s'",
-						      id, group, tostring (value)))
+				print(string.format("Warning: overriding biome %s's `%s' group to `%s'",
+						      id, group, tostring(value)))
 			end
 			biome.groups[group] = value
 		end
 	end
 end
 
-mcl_levelgen.modify_biome_groups ({ "#is_deep_ocean", }, {
+mcl_levelgen.modify_biome_groups({ "#is_deep_ocean", }, {
 	is_ocean = true,
 	is_deep_ocean = true,
 })
@@ -6661,27 +6661,27 @@ mcl_levelgen.modify_biome_groups ({ "#is_deep_ocean", }, {
 -- Biome ID assignment and post-processing.
 ------------------------------------------------------------------------
 
-local seed = mcl_levelgen.ull (0, 1234)
-local rng = mcl_levelgen.jvm_random (seed)
+local seed = mcl_levelgen.ull(0, 1234)
+local rng = mcl_levelgen.jvm_random(seed)
 -- N.B: Not to be confused with the `temperature' level generation noise.
 local TEMPERATURE_NOISE
-	= mcl_levelgen.make_simplex_noise (rng, { 0, })
-local seed = mcl_levelgen.ull (0, 3456)
-local rng = mcl_levelgen.jvm_random (seed)
+	= mcl_levelgen.make_simplex_noise(rng, { 0, })
+local seed = mcl_levelgen.ull(0, 3456)
+local rng = mcl_levelgen.jvm_random(seed)
 local FROZEN_BIOME_NOISE
-	= mcl_levelgen.make_simplex_noise (rng, { -2, -1, 0, })
-local seed = mcl_levelgen.ull (0, 2345)
-local rng = mcl_levelgen.jvm_random (seed)
+	= mcl_levelgen.make_simplex_noise(rng, { -2, -1, 0, })
+local seed = mcl_levelgen.ull(0, 2345)
+local rng = mcl_levelgen.jvm_random(seed)
 local BIOME_SELECTOR_NOISE
-	= mcl_levelgen.make_simplex_noise (rng, { 0, })
+	= mcl_levelgen.make_simplex_noise(rng, { 0, })
 mcl_levelgen.BIOME_SELECTOR_NOISE = BIOME_SELECTOR_NOISE
 
 -- luacheck: push ignore 511
 if false then
 	for x = -256, 255 do
 		for z = -256, 255 do
-			local value = TEMPERATURE_NOISE (x * 0.05, z * 0.05, false) * 7.0
-			print (value)
+			local value = TEMPERATURE_NOISE(x * 0.05, z * 0.05, false) * 7.0
+			print(value)
 		end
 	end
 end
@@ -6689,8 +6689,8 @@ end
 if false then
 	for x = -256, 255 do
 		for z = -256, 255 do
-			local value = FROZEN_BIOME_NOISE (x * 0.05, z * 0.05, false) * 7.0
-			print (value)
+			local value = FROZEN_BIOME_NOISE(x * 0.05, z * 0.05, false) * 7.0
+			print(value)
 		end
 	end
 end
@@ -6704,27 +6704,27 @@ mcl_levelgen.biome_name_to_id_map = biome_name_to_id_map
 mcl_levelgen.biome_id_to_name_map = biome_id_to_name_map
 mcl_levelgen.registered_biomes_id = registered_biomes_id
 
-function mcl_levelgen.assign_biome_ids (assignments)
+function mcl_levelgen.assign_biome_ids(assignments)
 	local maxid = -1
 	local isnew = {}
 
-	for biome, id in pairs (assignments) do
+	for biome, id in pairs(assignments) do
 		local biomedata = registered_biomes[biome]
 		if biomedata then
-			assert (id <= 255)
+			assert(id <= 255)
 			biome_name_to_id_map[biome] = id
 			biome_id_to_name_map[id] = biome
 			registered_biomes_id[id] = biomedata
 		end
-		maxid = mathmax (maxid, id)
+		maxid = mathmax(maxid, id)
 	end
 
 	-- Assign IDs to biomes not in the map.
-	for biome, data in pairs (registered_biomes) do
+	for biome, data in pairs(registered_biomes) do
 		if not biome_name_to_id_map[biome] then
 			maxid = maxid + 1
 			if maxid >= 255 then
-				error ("Biome IDs exhausted")
+				error("Biome IDs exhausted")
 			end
 			biome_name_to_id_map[biome] = maxid
 			biome_id_to_name_map[maxid] = biome
@@ -6734,39 +6734,39 @@ function mcl_levelgen.assign_biome_ids (assignments)
 		end
 	end
 
-	verbose_print ("Biome ID assignments: ")
-	verbose_print ("  (* = New ID assignment)")
+	verbose_print("Biome ID assignments: ")
+	verbose_print("  (* = New ID assignment)")
 	for id = 0, maxid do
 		local name = biome_id_to_name_map[id]
 		if name then
-			verbose_print (string.format ("%3d%-2s%s", id,
+			verbose_print(string.format("%3d%-2s%s", id,
 						      isnew[id] and "*" or "",
 						      name))
 		end
 	end
 
-	for _, fn in ipairs (biome_id_callbacks) do
-		fn ()
+	for _, fn in ipairs(biome_id_callbacks) do
+		fn()
 	end
 end
 
-function mcl_levelgen.register_on_biome_ids_available (fn)
-	table.insert (biome_id_callbacks, fn)
+function mcl_levelgen.register_on_biome_ids_available(fn)
+	table.insert(biome_id_callbacks, fn)
 end
 
 -- Biome properties.
 
-local function get_temperature_in_biome (biome, x, y, z)
+local function get_temperature_in_biome(biome, x, y, z)
 	local biome = registered_biomes[biome]
 	local temp = biome.temperature
 
 	-- Apply temperature modifier.
 	if biome.temperature_modifier == "frozen" then
 		local temp_offset
-			= FROZEN_BIOME_NOISE (x * 0.05, z * 0.05) * 7.0
-		local selector = BIOME_SELECTOR_NOISE (x * 0.2, z * 0.2)
+			= FROZEN_BIOME_NOISE(x * 0.05, z * 0.05) * 7.0
+		local selector = BIOME_SELECTOR_NOISE(x * 0.2, z * 0.2)
 		if temp_offset + selector < 0.3 then
-			local selector1 = BIOME_SELECTOR_NOISE (x * 0.09, z * 0.09)
+			local selector1 = BIOME_SELECTOR_NOISE(x * 0.09, z * 0.09)
 			if selector1 < 0.8 then
 				temp = 0.2
 			end
@@ -6775,7 +6775,7 @@ local function get_temperature_in_biome (biome, x, y, z)
 
 	-- And altitude chill.
 	if y > 80 then
-		local chill = TEMPERATURE_NOISE (x / 8.0, z / 8.0) * 8.0
+		local chill = TEMPERATURE_NOISE(x / 8.0, z / 8.0) * 8.0
 		return temp - (chill + y - 80) * 0.05 / 40
 	end
 	return temp
@@ -6783,15 +6783,15 @@ end
 
 mcl_levelgen.get_temperature_in_biome = get_temperature_in_biome
 
-local function is_temp_snowy (biome, x, y, z)
-	local temp = get_temperature_in_biome (biome, x, y, z)
+local function is_temp_snowy(biome, x, y, z)
+	local temp = get_temperature_in_biome(biome, x, y, z)
 	return temp < 0.15
 end
 
 mcl_levelgen.is_temp_snowy = is_temp_snowy
 
-local function is_temp_rainy (biome, x, y, z)
-	local temp = get_temperature_in_biome (biome, x, y, z)
+local function is_temp_rainy(biome, x, y, z)
+	local temp = get_temperature_in_biome(biome, x, y, z)
 	return temp >= 0.15
 end
 
@@ -6801,41 +6801,41 @@ mcl_levelgen.is_temp_rainy = is_temp_rainy
 -- Biome position randomization.
 ------------------------------------------------------------------------
 
-local tmp, tmp1 = mcl_levelgen.ull (0, 0), mcl_levelgen.ull (0, 0)
+local tmp, tmp1 = mcl_levelgen.ull(0, 0), mcl_levelgen.ull(0, 0)
 local lcj_next = mcl_levelgen.lcj_next
 local extkull = mcl_levelgen.extkull
 local ashrull = mcl_levelgen.ashrull
 
-local function munge_distance (seed, tqx, tqy, tqz, tpx, tpy, tpz)
+local function munge_distance(seed, tqx, tqy, tqz, tpx, tpy, tpz)
 	tmp[1], tmp[2] = seed[1], seed[2]
 	local tmp1 = tmp1
-	extkull (tmp1, tqx)
-	lcj_next (tmp, tmp1)
-	extkull (tmp1, tqy)
-	lcj_next (tmp, tmp1)
-	extkull (tmp1, tqz)
-	lcj_next (tmp, tmp1)
-	extkull (tmp1, tqx)
-	lcj_next (tmp, tmp1)
-	extkull (tmp1, tqy)
-	lcj_next (tmp, tmp1)
-	extkull (tmp1, tqz)
-	lcj_next (tmp, tmp1)
+	extkull(tmp1, tqx)
+	lcj_next(tmp, tmp1)
+	extkull(tmp1, tqy)
+	lcj_next(tmp, tmp1)
+	extkull(tmp1, tqz)
+	lcj_next(tmp, tmp1)
+	extkull(tmp1, tqx)
+	lcj_next(tmp, tmp1)
+	extkull(tmp1, tqy)
+	lcj_next(tmp, tmp1)
+	extkull(tmp1, tqz)
+	lcj_next(tmp, tmp1)
 	tmp1[1], tmp1[2] = tmp[1], tmp[2]
-	ashrull (tmp1, 24)
-	local bp = band (tmp1[1], 1023) / 1024.0
+	ashrull(tmp1, 24)
+	local bp = band(tmp1[1], 1023) / 1024.0
 	local dx = (bp - 0.5) * 0.9
 
-	lcj_next (tmp, seed)
+	lcj_next(tmp, seed)
 	tmp1[1], tmp1[2] = tmp[1], tmp[2]
-	ashrull (tmp1, 24)
-	local bp = band (tmp1[1], 1023) / 1024.0
+	ashrull(tmp1, 24)
+	local bp = band(tmp1[1], 1023) / 1024.0
 	local dy = (bp - 0.5) * 0.9
 
-	lcj_next (tmp, seed)
+	lcj_next(tmp, seed)
 	tmp1[1], tmp1[2] = tmp[1], tmp[2]
-	ashrull (tmp1, 24)
-	local bp = band (tmp1[1], 1023) / 1024.0
+	ashrull(tmp1, 24)
+	local bp = band(tmp1[1], 1023) / 1024.0
 	local dz = (bp - 0.5) * 0.9
 	return (tpz + dz) * (tpz + dz)
 		+ (tpy + dy) * (tpy + dy)
@@ -6850,25 +6850,25 @@ end
 -- Value is guaranteed to fall within one QuartBlock's distance of X,
 -- Y, Z's absolute position on each axis.
 
-function mcl_levelgen.munge_biome_coords (seed, x, y, z)
+function mcl_levelgen.munge_biome_coords(seed, x, y, z)
 	x = x - 2
 	y = y - 2
 	z = z - 2
-	local qx = arshift (x, 2)
-	local qy = arshift (y, 2)
-	local qz = arshift (z, 2)
-	x = band (x, 3) / 4.0
-	y = band (y, 3) / 4.0
-	z = band (z, 3) / 4.0
+	local qx = arshift(x, 2)
+	local qy = arshift(y, 2)
+	local qz = arshift(z, 2)
+	x = band(x, 3) / 4.0
+	y = band(y, 3) / 4.0
+	z = band(z, 3) / 4.0
 
 	local nearest_transform = 0
 	local max_distance = huge
 
 	for i = 0, 7 do
-		local dx = rshift (band (i, 4), 2)
-		local dy = rshift (band (i, 2), 1)
-		local dz = band (i, 1)
-		local dist = munge_distance (seed, qx + dx, qy + dy,
+		local dx = rshift(band(i, 4), 2)
+		local dy = rshift(band(i, 2), 1)
+		local dz = band(i, 1)
+		local dist = munge_distance(seed, qx + dx, qy + dy,
 					     qz + dz, x - dx, y - dy,
 					     z - dz)
 		if max_distance > dist then
@@ -6877,13 +6877,13 @@ function mcl_levelgen.munge_biome_coords (seed, x, y, z)
 		end
 	end
 
-	x = rshift (band (nearest_transform, 4), 2)
-	y = rshift (band (nearest_transform, 2), 1)
-	z = band (nearest_transform, 1)
+	x = rshift(band(nearest_transform, 4), 2)
+	y = rshift(band(nearest_transform, 2), 1)
+	z = band(nearest_transform, 1)
 	return qx + x, qy + y, qz + z
 end
 
-if mcl_levelgen.detect_luajit () then
+if mcl_levelgen.detect_luajit() then
 	local str = [[
 	local tonumber = tonumber
 	local rshift = bit.rshift
@@ -6948,15 +6948,15 @@ if mcl_levelgen.detect_luajit () then
 	-- end
 	return munge_distance
 ]]
-	local fn = loadstring (str)
-	munge_distance = fn ()
+	local fn = loadstring(str)
+	munge_distance = fn()
 end
 
 -- Convert a level seed SEED into a biome seed and return the result.
 
-function mcl_levelgen.get_biome_seed (seed)
-	local tmp = mcl_levelgen.ull (0, 0)
-	mcl_levelgen.biomeseedull (tmp, seed)
+function mcl_levelgen.get_biome_seed(seed)
+	local tmp = mcl_levelgen.ull(0, 0)
+	mcl_levelgen.biomeseedull(tmp, seed)
 	return tmp
 end
 
@@ -6964,28 +6964,28 @@ end
 -- Biome locating.
 ------------------------------------------------------------------------
 
-function mcl_levelgen.locate_biome_in_area (preset, x, y, z, radius, rng,
+function mcl_levelgen.locate_biome_in_area(preset, x, y, z, radius, rng,
 					    predicate, arg)
-	local qx = toquart (x)
-	local qz = toquart (z)
-	local qy = toquart (y)
-	local qradius = toquart (radius)
+	local qx = toquart(x)
+	local qz = toquart(z)
+	local qy = toquart(y)
+	local qradius = toquart(radius)
 	local biome, pos_x, pos_z
 	local cnt_matching = 0
 
-	preset:index_biomes_begin (qradius * 2 + 1, qradius * 2 + 1,
+	preset:index_biomes_begin(qradius * 2 + 1, qradius * 2 + 1,
 				   qx - qradius, qz - qradius)
 	for dz = -qradius, qradius do
 		for dx = -qradius, qradius do
 			local x, z = qx + dx, qz + dz
 			local located_biome
-				= preset:index_biomes_cached (x, qy, z)
-			if predicate (located_biome, arg) then
+				= preset:index_biomes_cached(x, qy, z)
+			if predicate(located_biome, arg) then
 			-- Select a random biome from within this area.
-				if not biome or rng:next_within (cnt_matching + 1) == 0 then
+				if not biome or rng:next_within(cnt_matching + 1) == 0 then
 					biome = located_biome
-					pos_x = toblock (x)
-					pos_z = toblock (z)
+					pos_x = toblock(x)
+					pos_z = toblock(z)
 				end
 				cnt_matching = cnt_matching + 1
 			end
@@ -6996,22 +6996,22 @@ end
 
 local ipos2 = mcl_levelgen.ipos2
 
-function mcl_levelgen.get_biomes_chebyshev (preset, x, y, z, r)
-	local qx1 = toquart (x - r)
-	local qy1 = toquart (y - r)
-	local qz1 = toquart (z - r)
-	local qx2 = toquart (x + r)
-	local qy2 = toquart (y + r)
-	local qz2 = toquart (z + r)
+function mcl_levelgen.get_biomes_chebyshev(preset, x, y, z, r)
+	local qx1 = toquart(x - r)
+	local qy1 = toquart(y - r)
+	local qz1 = toquart(z - r)
+	local qx2 = toquart(x + r)
+	local qy2 = toquart(y + r)
+	local qz2 = toquart(z + r)
 
-	preset:index_biomes_begin (qx2 - qx1 + 1, qz2 - qz1 + 1, qx1, qz1)
+	preset:index_biomes_begin(qx2 - qx1 + 1, qz2 - qz1 + 1, qx1, qz1)
 	local seen = {}
 	local biomes = {}
 
-	for qz, qx, qy in ipos2 (qz1, qx1, qy1, qz2, qx2, qy2) do
-		local biome = preset:index_biomes_cached (qx, qy, qz)
+	for qz, qx, qy in ipos2(qz1, qx1, qy1, qz2, qx2, qy2) do
+		local biome = preset:index_biomes_cached(qx, qy, qz)
 		if not seen[biomes] then
-			insert (biomes, biome)
+			insert(biomes, biome)
 		end
 	end
 	return biomes
@@ -7029,37 +7029,37 @@ local mathmin = math.min
 local SPAWN_MALUS_START = 2500 * 2500
 local SPAWN_PENALTY_VALUE = 10000 * 10000
 
-local function spawn_distance (a, targets, x, z)
+local function spawn_distance(a, targets, x, z)
 	-- Minecraft disregards depth.
 	local depth = a[5]
 	a[5] = 0
-	local distance = distance_total (targets[1], a)
+	local distance = distance_total(targets[1], a)
 	for i = 2, #targets do
-		local d = distance_total (targets[i], a)
-		distance = mathmin (distance, d)
+		local d = distance_total(targets[i], a)
+		distance = mathmin(distance, d)
 	end
 	a[5] = depth
 
 	-- Minecraft applies a penalty as the spawn position drifts
 	-- further away from 0, 0.
 	local d_scaled = (x * x + z * z) / SPAWN_MALUS_START
-	local d_origin = rtz (d_scaled * d_scaled * SPAWN_PENALTY_VALUE)
+	local d_origin = rtz(d_scaled * d_scaled * SPAWN_PENALTY_VALUE)
 	return distance + d_origin
 end
 
 local TWO_PI = math.pi * 2
 
-local function find_fittest (in_dist, x, y, z, spawn_target,
+local function find_fittest(in_dist, x, y, z, spawn_target,
 			     dist_max, dist_increment, sample)
 	local cur_dist = dist_increment
 	local angle = 0.0
 	local x1, z1 = x, z
 
 	while cur_dist <= dist_max do
-		local x = rtz (x + mathsin (angle) * cur_dist)
-		local z = rtz (z + mathcos (angle) * cur_dist)
-		local extents = sample (x, y, z)
-		local dist = spawn_distance (extents, spawn_target, x, z)
+		local x = rtz(x + mathsin(angle) * cur_dist)
+		local z = rtz(z + mathcos(angle) * cur_dist)
+		local extents = sample(x, y, z)
+		local dist = spawn_distance(extents, spawn_target, x, z)
 
 		if dist < in_dist then
 			in_dist = dist
@@ -7076,25 +7076,25 @@ local function find_fittest (in_dist, x, y, z, spawn_target,
 	return in_dist, x1, z1
 end
 
-function mcl_levelgen.biome_spawn_position (spawn_targets, y, sample)
+function mcl_levelgen.biome_spawn_position(spawn_targets, y, sample)
 	local x, z = 0, 0
 	local packed = {}
-	for i, target in ipairs (spawn_targets) do
-		packed[i] = pack_extents_quantize (target)
+	for i, target in ipairs(spawn_targets) do
+		packed[i] = pack_extents_quantize(target)
 	end
-	local in_dist = spawn_distance (sample (x, y, z), packed, x, z)
-	in_dist, x, z = find_fittest (in_dist, x, y, z, packed,
+	local in_dist = spawn_distance(sample(x, y, z), packed, x, z)
+	in_dist, x, z = find_fittest(in_dist, x, y, z, packed,
 				      2048.0, 512.0, sample)
-	in_dist, x, z = find_fittest (in_dist, x, y, z, packed,
+	in_dist, x, z = find_fittest(in_dist, x, y, z, packed,
 				      512.0, 32.0, sample)
 	return x, z, in_dist
 end
 
-local function vertical_search_positions (center, interval, y_min, y_max)
+local function vertical_search_positions(center, interval, y_min, y_max)
 	local dist_min = center - y_min + 1
 	local dist_max = y_max - center + 1
-	local r = mathmax (floor (dist_min / interval),
-			   floor (dist_max / interval))
+	local r = mathmax(floor(dist_min / interval),
+			   floor(dist_max / interval))
 	local list = { center, }
 
 	for i = 1, r do
@@ -7102,10 +7102,10 @@ local function vertical_search_positions (center, interval, y_min, y_max)
 		local kabove = center + i * interval
 
 		if kbelow >= y_min then
-			insert (list, kbelow)
+			insert(list, kbelow)
 		end
 		if kabove <= y_max then
-			insert (list, kabove)
+			insert(list, kabove)
 		end
 	end
 	return list
@@ -7113,25 +7113,25 @@ end
 
 local ispiral1 = mcl_levelgen.ispiral1
 
-function mcl_levelgen.locate_biome_spirally (preset, x, y, z, radius, horiz_interval,
+function mcl_levelgen.locate_biome_spirally(preset, x, y, z, radius, horiz_interval,
 					     vert_interval, predicate, data)
-	local r = floor (radius / horiz_interval)
+	local r = floor(radius / horiz_interval)
 	local search_ys
 	-- NOTE: Minecraft's /locate command apparently forgoes the
 	-- -64 layer.
-		= vertical_search_positions (y, vert_interval, preset.min_y + 1,
+		= vertical_search_positions(y, vert_interval, preset.min_y + 1,
 					     preset.min_y + preset.height - 1)
-	for dx, dz in ispiral1 (0, 0, r) do
+	for dx, dz in ispiral1(0, 0, r) do
 		local x = dx * horiz_interval + x
-		local qx = toquart (x)
+		local qx = toquart(x)
 		local z = dz * horiz_interval + z
-		local qz = toquart (z)
+		local qz = toquart(z)
 
-		preset:index_biomes_begin (1, 1, qx, qz)
-		for _, y in ipairs (search_ys) do
-			local qy = toquart (y)
-			local biome = preset:index_biomes_cached (qx, qy, qz)
-			if predicate (biome, data) then
+		preset:index_biomes_begin(1, 1, qx, qz)
+		for _, y in ipairs(search_ys) do
+			local qy = toquart(y)
+			local biome = preset:index_biomes_cached(qx, qy, qz)
+			if predicate(biome, data) then
 				return x, y, z
 			end
 		end
@@ -7146,38 +7146,38 @@ end
 ------------------------------------------------------------------------
 
 local test_dispatchers = {
-	[0] = function ()
-		return function ()
+	[0] = function()
+		return function()
 			return false
 		end
 	end,
-	function (a)
-		return function (biome)
+	function(a)
+		return function(biome)
 			return biome == a
 		end
 	end,
-	function (a, b)
-		return function (biome)
+	function(a, b)
+		return function(biome)
 			return biome == a or biome == b
 		end
 	end,
-	function (a, b, c)
-		return function (biome)
+	function(a, b, c)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
 		end
 	end,
-	function (a, b, c, d)
-		return function (biome)
+	function(a, b, c, d)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
 				or biome == d
 		end
 	end,
-	function (a, b, c, d, e)
-		return function (biome)
+	function(a, b, c, d, e)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
@@ -7185,8 +7185,8 @@ local test_dispatchers = {
 				or biome == e
 		end
 	end,
-	function (a, b, c, d, e, f)
-		return function (biome)
+	function(a, b, c, d, e, f)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
@@ -7195,8 +7195,8 @@ local test_dispatchers = {
 				or biome == f
 		end
 	end,
-	function (a, b, c, d, e, f, g)
-		return function (biome)
+	function(a, b, c, d, e, f, g)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
@@ -7206,8 +7206,8 @@ local test_dispatchers = {
 				or biome == g
 		end
 	end,
-	function (a, b, c, d, e, f, g, h)
-		return function (biome)
+	function(a, b, c, d, e, f, g, h)
+		return function(biome)
 			return biome == a
 				or biome == b
 				or biome == c
@@ -7220,10 +7220,10 @@ local test_dispatchers = {
 	end,
 }
 
-local function test_dispatcher_generic (...)
+local function test_dispatcher_generic(...)
 	local args = {...}
-	return function (biome)
-		for _, biome1 in ipairs (args) do
+	return function(biome)
+		for _, biome1 in ipairs(args) do
 			if biome == biome1 then
 				return true
 			end
@@ -7232,7 +7232,7 @@ local function test_dispatcher_generic (...)
 	end
 end
 
-function mcl_levelgen.make_biome_test (ids_or_tags)
-	local list = mcl_levelgen.build_biome_list (ids_or_tags)
-	return (test_dispatchers[#list] or test_dispatcher_generic) (unpack (list))
+function mcl_levelgen.make_biome_test(ids_or_tags)
+	local list = mcl_levelgen.build_biome_list(ids_or_tags)
+	return (test_dispatchers[#list] or test_dispatcher_generic)(unpack(list))
 end

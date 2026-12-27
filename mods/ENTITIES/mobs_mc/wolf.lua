@@ -1,7 +1,7 @@
 --License for code WTFPL and otherwise stated in readmes
 
 local S = core.get_translator("mobs_mc")
-local pr = PcgRandom (os.time () *10)
+local pr = PcgRandom(os.time() *10)
 local mob_class = mcl_mobs.mob_class
 
 ------------------------------------------------------------------------
@@ -103,7 +103,7 @@ local colors = {
 	["unicolor_light_blue"] = "#B0B0FF",
 }
 
-local function wolf_variant (prefix, biomes)
+local function wolf_variant(prefix, biomes)
 	return {
 		wild_texture = "mobs_mc_" .. prefix .. ".png",
 		tame_texture = "mobs_mc_" .. prefix .. "_tame.png",
@@ -113,53 +113,53 @@ local function wolf_variant (prefix, biomes)
 end
 
 local wolf_variants = {
-	pale = wolf_variant ("wolf", nil),
-	spotted = wolf_variant ("wolf_spotted", {
+	pale = wolf_variant("wolf", nil),
+	spotted = wolf_variant("wolf_spotted", {
 		"#is_savannah",
 	}),
-	snowy = wolf_variant ("wolf_snowy", {
+	snowy = wolf_variant("wolf_snowy", {
 		"Grove",
 	}),
-	black = wolf_variant ("wolf_black", {
+	black = wolf_variant("wolf_black", {
 		"OldGrowthPineTaiga",
 	}),
-	ashen = wolf_variant ("wolf_ashen", {
+	ashen = wolf_variant("wolf_ashen", {
 		"SnowyTaiga",
 	}),
-	rusty = wolf_variant ("wolf_rusty", {
+	rusty = wolf_variant("wolf_rusty", {
 		"#is_jungle",
 	}),
-	woods = wolf_variant ("wolf_woods", {
+	woods = wolf_variant("wolf_woods", {
 		"Forest",
 	}),
-	chestnut = wolf_variant ("wolf_chestnut", {
+	chestnut = wolf_variant("wolf_chestnut", {
 		"OldGrowthSpruceTaiga",
 	}),
-	striped = wolf_variant ("wolf_striped", {
+	striped = wolf_variant("wolf_striped", {
 		"#is_badlands",
 	}),
 }
 
 local variant_by_biome = {}
 
-core.register_on_mods_loaded (function ()
-	for name, variant in pairs (wolf_variants) do
+core.register_on_mods_loaded(function()
+	for name, variant in pairs(wolf_variants) do
 		if variant.biomes then
-			local biomes = mcl_biome_dispatch.build_biome_list (variant.biomes)
-			for _, biome in ipairs (biomes) do
+			local biomes = mcl_biome_dispatch.build_biome_list(variant.biomes)
+			for _, biome in ipairs(biomes) do
 				variant_by_biome[biome] = name
 			end
 		end
 	end
 end)
 
-function wolf:on_breed (parent2)
-	local self_pos = self.object:get_pos ()
-	local child = mcl_mobs.spawn_child (self_pos, self.name)
+function wolf:on_breed(parent2)
+	local self_pos = self.object:get_pos()
+	local child = mcl_mobs.spawn_child(self_pos, self.name)
 	if child then
-		local ent_c = child:get_luaentity ()
+		local ent_c = child:get_luaentity()
 		-- Use texture of one of the parents
-		local p = math.random (1, 2)
+		local p = math.random(1, 2)
 		if p == 1 then
 			ent_c._wolf_variant = self._wolf_variant
 			ent_c._collar_color = self._collar_color
@@ -169,32 +169,32 @@ function wolf:on_breed (parent2)
 		end
 		ent_c.tamed = true
 		ent_c.owner = self.owner
-		ent_c.base_texture = ent_c:compute_textures ()
-		ent_c:set_textures (ent_c.base_texture)
-		ent_c:after_tame ()
+		ent_c.base_texture = ent_c:compute_textures()
+		ent_c:set_textures(ent_c.base_texture)
+		ent_c:after_tame()
 	end
 end
 
-function wolf:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function wolf:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
 	if self.tamed then
-		self.object:set_properties ({
+		self.object:set_properties({
 			hp_max = 40.0,
 		})
 	end
 	return true
 end
 
-function wolf:after_tame ()
-	self.object:set_properties ({
+function wolf:after_tame()
+	self.object:set_properties({
 		hp_max = 40.0,
 	})
 	self.health = 40
 end
 
-function wolf:wetness_modifier ()
+function wolf:wetness_modifier()
 	if not self._is_wet then
 		return nil
 	else
@@ -202,40 +202,40 @@ function wolf:wetness_modifier ()
 	end
 end
 
-function wolf:compute_textures ()
+function wolf:compute_textures()
 	if not self._wolf_variant then
 		self._wolf_variant = "pale"
 	end
 	local variant = wolf_variants[self._wolf_variant]
-	assert (variant)
+	assert(variant)
 	if self.tamed then
 		return {
-			table.concat ({
+			table.concat({
 				variant.tame_texture,
 				"^",
 				"(mobs_mc_wolf_collar.png",
 				"^[colorize:",
 				self._collar_color,
 				":192)",
-				self:wetness_modifier (),
+				self:wetness_modifier(),
 			}),
 			"blank.png", -- Wolf armor.
 			"blank.png", -- Wolf armor overlay.
 		}
 	elseif self.attack then
 		return {
-			table.concat ({
+			table.concat({
 				variant.angry_texture,
-				self:wetness_modifier (),
+				self:wetness_modifier(),
 			}),
 			"blank.png",
 			"blank.png",
 		}
 	else
 		return {
-			table.concat ({
+			table.concat({
 				variant.wild_texture,
-				self:wetness_modifier (),
+				self:wetness_modifier(),
 			}),
 			"blank.png",
 			"blank.png",
@@ -243,53 +243,53 @@ function wolf:compute_textures ()
 	end
 end
 
-function wolf:update_textures ()
+function wolf:update_textures()
 	if not self._wolf_variant then
 		-- Establish which variant to spawn.
-		local self_pos = self.object:get_pos ()
-		local biome = mcl_biome_dispatch.get_biome_name (self_pos)
+		local self_pos = self.object:get_pos()
+		local biome = mcl_biome_dispatch.get_biome_name(self_pos)
 		local variant
 			= (biome and variant_by_biome[biome]) or "pale"
 		self._wolf_variant = variant
 	end
 
-	self.base_texture = self:compute_textures ()
+	self.base_texture = self:compute_textures()
 	self.base_mesh = self.initial_properties.mesh
 	self.base_size = self.initial_properties.visual_size
 	self.base_colbox = self.initial_properties.collisionbox
 	self.base_selbox = self.initial_properties.selectionbox
 end
 
-local SIXTY_FIVE_DEG = math.rad (65)
+local SIXTY_FIVE_DEG = math.rad(65)
 
-function wolf:get_tail_height ()
+function wolf:get_tail_height()
 	local health_max = 40 -- get_properties as always is far too expensive.
 	return self.health / health_max * SIXTY_FIVE_DEG
 end
 
-function wolf:update_tail ()
+function wolf:update_tail()
 	local anim = self._current_animation
 	if self.tamed and (anim == "stand" or anim == "walk"
 				or anim == "shake")
 		and self.object.set_bone_override then
 		-- Update tail height.
-		self.object:set_bone_override ("tail", {
+		self.object:set_bone_override("tail", {
 			rotation = {
-				vec = vector.new (-self:get_tail_height (), 0, 0),
+				vec = vector.new(-self:get_tail_height(), 0, 0),
 				absolute = false,
 			},
 		})
 	end
 end
 
-function wolf:do_custom (dtime)
+function wolf:do_custom(dtime)
 	if self.health ~= self._old_health then
 		self._old_health = self.health
-		self:update_tail ()
+		self:update_tail()
 	end
 end
 
-function wolf:set_animation (anim, custom_frame)
+function wolf:set_animation(anim, custom_frame)
 	if self._shaking and anim == "stand" then
 		anim = "shake"
 	end
@@ -298,37 +298,37 @@ function wolf:set_animation (anim, custom_frame)
 		and self._current_animation ~= anim
 		and self.tamed
 		and self.object.set_bone_override then
-		self.object:set_bone_override ("tail", {
+		self.object:set_bone_override("tail", {
 		       rotation = {
-			       vec = vector.new (-self:get_tail_height (), 0, 0),
+			       vec = vector.new(-self:get_tail_height(), 0, 0),
 			       absolute = false,
 		       },
 		})
 	elseif anim ~= self._current_animation
 		and self.object.set_bone_override then
-		self.object:set_bone_override ("tail", nil)
+		self.object:set_bone_override("tail", nil)
 	end
 
-	mob_class.set_animation (self, anim, custom_frame)
+	mob_class.set_animation(self, anim, custom_frame)
 end
 
-function wolf:add_shake_particles ()
+function wolf:add_shake_particles()
 	local start = self.child and 0.15 or 0.3
-	core.add_particlespawner ({
+	core.add_particlespawner({
 		time = 1.0,
 		amount = 180,
 		exptime = 100,
 		vel = {
-			min = vector.new (-1.0, 4.0, -1.0),
-			max = vector.new (1.0, 4.0, 1.0),
+			min = vector.new(-1.0, 4.0, -1.0),
+			max = vector.new(1.0, 4.0, 1.0),
 		},
 		acc = {
-			min = vector.new (0, -9.81, 0),
-			max = vector.new (0, -9.81, 0),
+			min = vector.new(0, -9.81, 0),
+			max = vector.new(0, -9.81, 0),
 		},
 		pos = {
-			min = vector.new (-0.3, start, -0.3),
-			max = vector.new (0.3, start, 0.3),
+			min = vector.new(-0.3, start, -0.3),
+			max = vector.new(0.3, start, 0.3),
 		},
 		size = {
 			min = 1.5,
@@ -346,31 +346,31 @@ function wolf:add_shake_particles ()
 	})
 end
 
-function wolf:check_head_swivel (attach_pos, dtime, clear)
+function wolf:check_head_swivel(attach_pos, dtime, clear)
 	if not self._interested_in then
-		mob_class.check_head_swivel (self, attach_pos, dtime, clear)
+		mob_class.check_head_swivel(self, attach_pos, dtime, clear)
 	end
 end
 
-local TWENTY_SEVEN_DEG = math.rad (27)
-local SIXTY_DEG = math.rad (60)
+local TWENTY_SEVEN_DEG = math.rad(27)
+local SIXTY_DEG = math.rad(60)
 
-local function visually_display_interest_1 (self, yaw, dx, dy, dz)
-	local yaw = math.atan2 (dz, dx) - math.pi / 2 - yaw
-	local pitch = math.atan2 (dy, math.sqrt (dz * dz + dx * dx))
-	local head_pitch = math.min (math.max (-SIXTY_DEG, pitch), SIXTY_DEG)
-	local norm_yaw = mcl_util.norm_radians (yaw)
-	local head_yaw = math.min (math.max (-SIXTY_DEG, norm_yaw), SIXTY_DEG)
-	self.object:set_bone_override ("body.head", {
+local function visually_display_interest_1(self, yaw, dx, dy, dz)
+	local yaw = math.atan2(dz, dx) - math.pi / 2 - yaw
+	local pitch = math.atan2(dy, math.sqrt(dz * dz + dx * dx))
+	local head_pitch = math.min(math.max(-SIXTY_DEG, pitch), SIXTY_DEG)
+	local norm_yaw = mcl_util.norm_radians(yaw)
+	local head_yaw = math.min(math.max(-SIXTY_DEG, norm_yaw), SIXTY_DEG)
+	self.object:set_bone_override("body.head", {
 		rotation = {
-			vec = vector.new (0, TWENTY_SEVEN_DEG, 0),
+			vec = vector.new(0, TWENTY_SEVEN_DEG, 0),
 			absolute = false,
 			interpolate = 0.15,
 		},
 	})
-	self.object:set_bone_override ("head.control", {
+	self.object:set_bone_override("head.control", {
 		rotation = {
-			vec = vector.new (-head_pitch, 0, head_yaw),
+			vec = vector.new(-head_pitch, 0, head_yaw),
 			absolute = false,
 			interpolate = 0.15,
 		},
@@ -378,22 +378,22 @@ local function visually_display_interest_1 (self, yaw, dx, dy, dz)
 	self._old_head_swivel_vector = nil
 end
 
-function wolf:visually_display_interest (dtime, self_pos, target_pos)
+function wolf:visually_display_interest(dtime, self_pos, target_pos)
 	local ax, ay, az
-		= mcl_attachments.get_attachment_offsets (self.object)
+		= mcl_attachments.get_attachment_offsets(self.object)
 	local dz = target_pos.z - self_pos.z + ax
 	local dx = target_pos.x - self_pos.x + ay
-	local dy = target_pos.y - (self_pos.y + az + self:get_eye_height ())
-	local yaw = self:get_yaw ()
+	local dy = target_pos.y - (self_pos.y + az + self:get_eye_height())
+	local yaw = self:get_yaw()
 
 	if not self._beg_vector
 		or self._beg_yaw ~= yaw
 		or self._beg_vector.x ~= dx
 		or self._beg_vector.y ~= dy
 		or self._beg_vector.z ~= dz then
-		self._beg_vector = vector.new (dx, dy, dz)
+		self._beg_vector = vector.new(dx, dy, dz)
 		self._beg_yaw = yaw
-		visually_display_interest_1 (self, yaw, dx, dy, dz)
+		visually_display_interest_1(self, yaw, dx, dy, dz)
 		self._beg_rotate_time = nil
 	elseif not self._active_activity
 		or self._active_activity == "sit_if_ordered" then
@@ -403,7 +403,7 @@ function wolf:visually_display_interest (dtime, self_pos, target_pos)
 			local t = self._beg_rotate_time + dtime
 
 			if t > 0.5 then
-				self:look_at (target_pos)
+				self:look_at(target_pos)
 				t = 0
 			end
 			self._beg_rotate_time = t
@@ -413,22 +413,22 @@ function wolf:visually_display_interest (dtime, self_pos, target_pos)
 	end
 end
 
-function wolf:visually_cancel_interest ()
+function wolf:visually_cancel_interest()
 	if self.object.set_bone_override then
-		self.object:set_bone_override ("body.head", nil)
-		self.object:set_bone_override ("head.control", nil)
+		self.object:set_bone_override("body.head", nil)
+		self.object:set_bone_override("head.control", nil)
 		self._old_head_swivel_vector = nil
 	end
 	self._beg_rotate_time = nil
 	self._beg_vector = nil
 end
 
-function wolf:is_interested_in (player)
-	local wielditem = player:get_wielded_item ()
-	local name = wielditem:get_name ()
+function wolf:is_interested_in(player)
+	local wielditem = player:get_wielded_item()
+	local name = wielditem:get_name()
 	if name == "mcl_mobitems:bone" then
 		return true
-	elseif self.tamed and self:is_food (name) then
+	elseif self.tamed and self:is_food(name) then
 		return true
 	end
 	return false
@@ -459,47 +459,47 @@ local wolf_food = {
 	["mcl_mobitems:rabbit_stew"] = 10,
 }
 
-function wolf:is_food (name)
+function wolf:is_food(name)
 	return wolf_food[name] ~= nil
 end
 
-function wolf:actionable_on_rightclick (clicker)
-	local wielditem = clicker:get_wielded_item ()
-	local wield_food = wolf:is_food (wielditem:get_name())
+function wolf:actionable_on_rightclick(clicker)
+	local wielditem = clicker:get_wielded_item()
+	local wield_food = wolf:is_food(wielditem:get_name())
 	return self.tamed or wield_food
 end
 
-function wolf:on_rightclick (clicker)
-	if not clicker:is_player () then
+function wolf:on_rightclick(clicker)
+	if not clicker:is_player() then
 		return
 	end
 
-	local playername = clicker:get_player_name ()
-	local creative = core.is_creative_enabled (playername)
-	local stack = clicker:get_wielded_item ()
-	local name = stack:get_name ()
-	local self_pos = self.object:get_pos ()
+	local playername = clicker:get_player_name()
+	local creative = core.is_creative_enabled(playername)
+	local stack = clicker:get_wielded_item()
+	local name = stack:get_name()
+	local self_pos = self.object:get_pos()
 
 	if self.tamed then
 		local heal = wolf_food[name]
-		local props = self.object:get_properties ()
+		local props = self.object:get_properties()
 		if heal and self.health < props.hp_max then
-			self:heal_mob (heal, props.hp_max)
+			self:heal_mob(heal, props.hp_max)
 
 			if not creative then
-				stack:take_item ()
-				clicker:set_wielded_item (stack)
+				stack:take_item()
+				clicker:set_wielded_item(stack)
 			end
 			return
 		end
 
 		if playername == self.owner
-			and core.get_item_group (name, "dye") == 1 then
+			and core.get_item_group(name, "dye") == 1 then
 			local consumed = false
 			-- Dye if possible.
-			for group, color in pairs (colors) do
+			for group, color in pairs(colors) do
 				-- Check if color is supported
-				if core.get_item_group (name, group) == 1 then
+				if core.get_item_group(name, group) == 1 then
 					if color ~= self._collar_color then
 						self._collar_color = color
 						consumed = true
@@ -510,11 +510,11 @@ function wolf:on_rightclick (clicker)
 
 			if consumed then
 				if not creative then
-					stack:take_item ()
-					clicker:set_wielded_item (stack)
+					stack:take_item()
+					clicker:set_wielded_item(stack)
 				end
-				self.base_texture = self:compute_textures ()
-				self:set_textures (self.base_texture)
+				self.base_texture = self:compute_textures()
+				self:set_textures(self.base_texture)
 			end
 			return
 		end
@@ -523,7 +523,7 @@ function wolf:on_rightclick (clicker)
 		-- TODO: wolf armor.
 		--------------------------------------------------------
 
-		if heal and self:feed_tame (clicker, nil, true, false, false, false) then
+		if heal and self:feed_tame(clicker, nil, true, false, false, false) then
 			return
 		end
 
@@ -535,21 +535,21 @@ function wolf:on_rightclick (clicker)
 			end
 		end
 	elseif name == "mcl_mobitems:bone" and not self.attack then
-		local r = pr:next (1, 3)
+		local r = pr:next(1, 3)
 		if r == 1 then
-			self:just_tame (self_pos, clicker)
-			self.base_texture = self:compute_textures ()
-			self:set_textures (self.base_texture)
+			self:just_tame(self_pos, clicker)
+			self.base_texture = self:compute_textures()
+			self:set_textures(self.base_texture)
 			self.order = "sit"
-			self:after_tame ()
+			self:after_tame()
 		else
-			mcl_mobs.effect (vector.offset (self_pos, 0, 0.7, 0),
+			mcl_mobs.effect(vector.offset(self_pos, 0, 0.7, 0),
 					5, "mcl_particles_mob_death.png^[colorize:#000000:255",
 					2, 4, 2.0, 0.1)
 		end
 		if not creative then
-			stack:take_item ()
-			clicker:set_wielded_item (stack)
+			stack:take_item()
+			clicker:set_wielded_item(stack)
 		end
 	end
 end
@@ -562,10 +562,10 @@ local player_damage_sources = {}
 local mobs_damaged_by_player = {}
 local serials = {}
 
-mcl_damage.register_modifier (function (obj, damage, reason)
-	if obj:is_player () then
+mcl_damage.register_modifier(function(obj, damage, reason)
+	if obj:is_player() then
 		if reason.source then
-			local name = obj:get_player_name ()
+			local name = obj:get_player_name()
 			local serial = (serials[name] or 0) + 1
 			player_damage_sources[name] = {
 				reason.source, serial, 5.0,
@@ -573,11 +573,11 @@ mcl_damage.register_modifier (function (obj, damage, reason)
 			serials[name] = serial
 		end
 	else
-		local entity = obj:get_luaentity ()
+		local entity = obj:get_luaentity()
 		if entity.is_mob then
 			local source = reason.source
-			if source and source:is_player () then
-				local name = source:get_player_name ()
+			if source and source:is_player() then
+				local name = source:get_player_name()
 				local serial = (serials[name] or 0) + 1
 				mobs_damaged_by_player[name] = {
 					obj, serial, 5.0,
@@ -589,8 +589,8 @@ mcl_damage.register_modifier (function (obj, damage, reason)
 	return damage
 end)
 
-core.register_globalstep (function (dtime)
-	for key, value in pairs (player_damage_sources) do
+core.register_globalstep(function(dtime)
+	for key, value in pairs(player_damage_sources) do
 		local ttl = value[3]
 		ttl = ttl - dtime
 		if ttl > 0 then
@@ -600,7 +600,7 @@ core.register_globalstep (function (dtime)
 		end
 	end
 
-	for key, value in pairs (mobs_damaged_by_player) do
+	for key, value in pairs(mobs_damaged_by_player) do
 		local ttl = value[3]
 		ttl = ttl - dtime
 		if ttl > 0 then
@@ -615,21 +615,21 @@ end)
 -- Wolf AI.
 ------------------------------------------------------------------------
 
-function wolf:ai_step (dtime)
+function wolf:ai_step(dtime)
 	local moveresult = self._moveresult
-	mob_class.ai_step (self, dtime)
+	mob_class.ai_step(self, dtime)
 
 	if (self._immersion_depth and self._immersion_depth > 0)
-		or mcl_weather.is_exposed_to_rain (self:get_nodepos ()) then
+		or mcl_weather.is_exposed_to_rain(self:get_nodepos()) then
 		if not self._is_wet then
 			self._is_wet = true
-			self.base_texture = self:compute_textures ()
-			self:set_textures (self.base_texture)
+			self.base_texture = self:compute_textures()
+			self:set_textures(self.base_texture)
 		end
 		if self._shaking then
 			self._shaking = nil
 			if self._current_animation == "shake" then
-				self:set_animation ("stand")
+				self:set_animation("stand")
 			end
 		end
 	elseif self._is_wet and not self._active_activity
@@ -637,8 +637,8 @@ function wolf:ai_step (dtime)
 		and (moveresult.touching_ground
 			or moveresult.standing_on_object) then
 		self._shaking = 1.0
-		self:set_animation ("shake")
-		self:add_shake_particles ()
+		self:set_animation("shake")
+		self:add_shake_particles()
 	end
 
 	if self._shaking then
@@ -646,15 +646,15 @@ function wolf:ai_step (dtime)
 		if t <= 0 then
 			self._shaking = nil
 			if self._current_animation == "shake" then
-				if self:navigation_finished () then
-					self:set_animation ("stand")
+				if self:navigation_finished() then
+					self:set_animation("stand")
 				else
-					self:set_animation ("walk")
+					self:set_animation("walk")
 				end
 			end
 			self._is_wet = false
-			self.base_texture = self:compute_textures ()
-			self:set_textures (self.base_texture)
+			self.base_texture = self:compute_textures()
+			self:set_textures(self.base_texture)
 		else
 			self._shaking = t
 		end
@@ -663,21 +663,21 @@ function wolf:ai_step (dtime)
 	if (not self.attack and self._was_attacking)
 		or (not self._was_attacking and self.attack) then
 		self._was_attacking = self.attack
-		self.base_texture = self:compute_textures ()
-		self:set_textures (self.base_texture)
+		self.base_texture = self:compute_textures()
+		self:set_textures(self.base_texture)
 	end
 
 end
 
-function wolf:is_frightened ()
+function wolf:is_frightened()
 	return self._frozen_for > 0
-		or mcl_burning.is_burning (self.object)
+		or mcl_burning.is_burning(self.object)
 end
 
-function wolf:should_attack_owner_assailant_or_target (object)
-	local entity = object:get_luaentity ()
+function wolf:should_attack_owner_assailant_or_target(object)
+	local entity = object:get_luaentity()
 	if entity then
-		local obj_pos = mcl_attachments.get_attachment_pos (object)
+		local obj_pos = mcl_attachments.get_attachment_pos(object)
 		return entity.is_mob
 			and entity.name ~= "mobs_mc:creeper"
 			and entity.name ~= "mobs_mc:creeper_charged"
@@ -685,22 +685,22 @@ function wolf:should_attack_owner_assailant_or_target (object)
 			and (entity.name ~= "mobs_mc:wolf"
 				or not self.owner or entity.owner ~= self.owner)
 			and not entity.tamed
-			and self:test_object_and_restriction (object, obj_pos)
-	elseif object:is_player () then
-		local obj_pos = mcl_attachments.get_attachment_pos (object)
-		return object:get_player_name () ~= self.owner
-			and self:test_object_and_restriction (object, obj_pos)
+			and self:test_object_and_restriction(object, obj_pos)
+	elseif object:is_player() then
+		local obj_pos = mcl_attachments.get_attachment_pos(object)
+		return object:get_player_name() ~= self.owner
+			and self:test_object_and_restriction(object, obj_pos)
 	end
 	return false
 end
 
-function wolf:breeding_possible ()
+function wolf:breeding_possible()
 	return self.tamed and self._active_activity ~= "sit_if_ordered"
-		and mob_class.breeding_possible (self)
+		and mob_class.breeding_possible(self)
 end
 
-function wolf:get_staticdata_table ()
-	local supertable = mob_class.get_staticdata_table (self)
+function wolf:get_staticdata_table()
+	local supertable = mob_class.get_staticdata_table(self)
 	if supertable then
 		supertable._owner_attacked_serial = nil
 		supertable._owner_target_serial = nil
@@ -710,18 +710,18 @@ function wolf:get_staticdata_table ()
 	return supertable
 end
 
-local function unpack3 (tem)
+local function unpack3(tem)
 	return tem[1], tem[2], tem[3]
 end
 
-function wolf:get_wolf_owner_assailant ()
+function wolf:get_wolf_owner_assailant()
 	if self.owner then
 		local data = player_damage_sources[self.owner]
-		local source, serial, _ = unpack3 (data or {})
+		local source, serial, _ = unpack3(data or {})
 
 		if serial and serial > self._owner_attacked_serial
-			and source:is_valid ()
-			and self:should_attack_owner_assailant_or_target (source) then
+			and source:is_valid()
+			and self:should_attack_owner_assailant_or_target(source) then
 			self._owner_attacked_serial = serial
 			return source
 		end
@@ -730,14 +730,14 @@ function wolf:get_wolf_owner_assailant ()
 	return nil
 end
 
-function wolf:get_wolf_owner_target ()
+function wolf:get_wolf_owner_target()
 	if self.owner then
 		local data = mobs_damaged_by_player[self.owner]
-		local target, serial, _ = unpack3 (data or {})
+		local target, serial, _ = unpack3(data or {})
 
 		if serial and serial > self._owner_target_serial
-			and target:is_valid ()
-			and self:should_attack_owner_assailant_or_target (target) then
+			and target:is_valid()
+			and self:should_attack_owner_assailant_or_target(target) then
 			self._owner_target_serial = serial
 			return target
 		end
@@ -746,7 +746,7 @@ function wolf:get_wolf_owner_target ()
 	return nil
 end
 
-function wolf:attack_melee (attach_pos, self_pos, dtime, target_pos, line_of_sight)
+function wolf:attack_melee(attach_pos, self_pos, dtime, target_pos, line_of_sight)
 	if not self.attacking then
 		self._leaping = false
 	end
@@ -764,50 +764,50 @@ function wolf:attack_melee (attach_pos, self_pos, dtime, target_pos, line_of_sig
 	end
 
 	-- Possibly leap at the target.
-	local dist = vector.distance (attach_pos, target_pos)
-	local chance = math.round (5 * dtime / 0.05)
-	local r = math.random (chance)
+	local dist = vector.distance(attach_pos, target_pos)
+	local chance = math.round(5 * dtime / 0.05)
+	local r = math.random(chance)
 
 	if self.attacking
 		and dist > 2 and dist < 4 and r == 1
 		and moveresult.touching_ground
 			or moveresult.standing_on_object then
 		self._leaping = true
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
-		local leap = vector.direction (attach_pos, target_pos)
-		local v = self.object:get_velocity ()
+		self:cancel_navigation()
+		self:halt_in_tracks()
+		local leap = vector.direction(attach_pos, target_pos)
+		local v = self.object:get_velocity()
 		leap.x = leap.x * 8.0 + v.x * 0.2
 		leap.y = 8.0
 		leap.z = leap.z * 8.0 + v.z * 0.2
-		self:set_yaw (math.atan2 (leap.z, leap.x) - math.pi / 2)
-		self.object:set_velocity (leap)
+		self:set_yaw(math.atan2(leap.z, leap.x) - math.pi / 2)
+		self.object:set_velocity(leap)
 		return
 	end
 
-	mob_class.attack_melee (self, attach_pos, self_pos, dtime, target_pos, line_of_sight)
+	mob_class.attack_melee(self, attach_pos, self_pos, dtime, target_pos, line_of_sight)
 end
 
-local function wolf_check_beg (self, self_pos, dtime)
+local function wolf_check_beg(self, self_pos, dtime)
 	if self._interested_in then
 		local target = self._interested_in
-		if not target:is_valid ()
+		if not target:is_valid()
 			or self.attack or self._avoiding_llama
-			or not self:is_interested_in (target) then
-			self:visually_cancel_interest ()
+			or not self:is_interested_in(target) then
+			self:visually_cancel_interest()
 			self._interested_in = nil
 			return false
 		end
-		local pos = mcl_util.target_eye_pos (target)
-		self:visually_display_interest (dtime, self_pos, pos)
+		local pos = mcl_util.target_eye_pos(target)
+		self:visually_display_interest(dtime, self_pos, pos)
 		return false
 	elseif not self.attack and not self._avoiding_llama
-		and self:check_timer ("interest", 0.25) then
+		and self:check_timer("interest", 0.25) then
 		local nearest, dist
-		for player in mcl_util.connected_players (self_pos, 8.0) do
-			if self:is_interested_in (player) then
-				local player_pos = player:get_pos ()
-				local distance = vector.distance (self_pos, player_pos)
+		for player in mcl_util.connected_players(self_pos, 8.0) do
+			if self:is_interested_in(player) then
+				local player_pos = player:get_pos()
+				local distance = vector.distance(self_pos, player_pos)
 				if not nearest or dist > distance then
 					nearest = player
 					dist = distance
@@ -819,11 +819,11 @@ local function wolf_check_beg (self, self_pos, dtime)
 	return false
 end
 
-function wolf:should_runaway_from_mob (entity)
+function wolf:should_runaway_from_mob(entity)
 	return (entity.name == "mobs_mc:llama"
 			or entity.name == "mobs_mc:trader_llama")
 		and entity._llama_strength
-		and entity._llama_strength >= pr:next (0, 4)
+		and entity._llama_strength >= pr:next(0, 4)
 end
 
 wolf.ai_functions = {
@@ -837,32 +837,32 @@ wolf.ai_functions = {
 	mob_class.check_pace,
 }
 
-local function wolf_wild_p (self)
+local function wolf_wild_p(self)
 	return not self.tamed
 end
 
-local function wolf_defend_owner_rule (self, self_pos, dtime, obj, is_current)
+local function wolf_defend_owner_rule(self, self_pos, dtime, obj, is_current)
 	if obj and is_current then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, nil)
+		return self:track_current_target(self_pos, dtime, obj, dist, nil)
 	end
 
-	local obj1 = self:get_wolf_owner_assailant ()
-	if obj1 and (vector.distance (obj1:get_pos (), self_pos)
+	local obj1 = self:get_wolf_owner_assailant()
+	if obj1 and (vector.distance(obj1:get_pos(), self_pos)
 		     <= self.tracking_distance) then
 		return obj1
 	end
 	return nil
 end
 
-local function wolf_support_owner_rule (self, self_pos, dtime, obj, is_current)
+local function wolf_support_owner_rule(self, self_pos, dtime, obj, is_current)
 	if obj and is_current then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, nil)
+		return self:track_current_target(self_pos, dtime, obj, dist, nil)
 	end
 
-	local obj1 = self:get_wolf_owner_target ()
-	if obj1 and (vector.distance (obj1:get_pos (), self_pos)
+	local obj1 = self:get_wolf_owner_target()
+	if obj1 and (vector.distance(obj1:get_pos(), self_pos)
 		     <= self.tracking_distance) then
 		return obj1
 	end
@@ -870,42 +870,42 @@ local function wolf_support_owner_rule (self, self_pos, dtime, obj, is_current)
 end
 
 wolf._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = wolf_defend_owner_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = wolf_support_owner_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_retaliation_target_rule (nil, true, {
+	mcl_mobs.build_retaliation_target_rule(nil, true, {
 		"mobs_mc:wolf",
 	}),
-	mcl_mobs.build_nearest_target_rule ("animal", {
+	mcl_mobs.build_nearest_target_rule("animal", {
 		"mobs_mc:sheep",
 		"mobs_mc:rabbit",
 	}, wolf_wild_p, nil, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:skeleton", {
+	mcl_mobs.build_nearest_target_rule("mobs_mc:skeleton", {
 		"mobs_mc:skeleton",
 		"mobs_mc:witherskeleton",
 		"mobs_mc:stray",
 	}, nil, nil, nil),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:wolf", wolf)
+mcl_mobs.register_mob("mobs_mc:wolf", wolf)
 
 ------------------------------------------------------------------------
 -- Wolf spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_egg ("mobs_mc:wolf", S("Wolf"), "#d7d3d3", "#ceaf96", 0)
+mcl_mobs.register_egg("mobs_mc:wolf", S("Wolf"), "#d7d3d3", "#ceaf96", 0)
 
 ------------------------------------------------------------------------
 -- Modern Wolf spawning.
 ------------------------------------------------------------------------
 
-local wolf_spawner_taiga = table.merge (mobs_mc.animal_spawner, {
+local wolf_spawner_taiga = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:wolf",
 	weight = 8,
 	pack_min = 4,
@@ -915,19 +915,19 @@ local wolf_spawner_taiga = table.merge (mobs_mc.animal_spawner, {
 	},
 })
 
-function wolf_spawner_taiga:test_supporting_node (node)
-	return core.get_item_group (node.name, "grass_block") > 0
+function wolf_spawner_taiga:test_supporting_node(node)
+	return core.get_item_group(node.name, "grass_block") > 0
 		or node.name == "mcl_core:snowblock"
 		or node.name == "mcl_core:coarse_dirt"
 		or node.name == "mcl_core:podzol"
 end
 
-function wolf_spawner_taiga:describe_supporting_nodes ()
-	return S ("on grass, snow blocks, coarse dirt, or podzol")
+function wolf_spawner_taiga:describe_supporting_nodes()
+	return S("on grass, snow blocks, coarse dirt, or podzol")
 end
 
-function wolf_spawner_taiga:prepare_to_spawn (pack_size, center)
-	local biome = mcl_biome_dispatch.get_biome_name (center)
+function wolf_spawner_taiga:prepare_to_spawn(pack_size, center)
+	local biome = mcl_biome_dispatch.get_biome_name(center)
 	local variant
 		= (biome and variant_by_biome[biome]) or "pale"
 	return {
@@ -935,7 +935,7 @@ function wolf_spawner_taiga:prepare_to_spawn (pack_size, center)
 	}
 end
 
-local wolf_spawner_sparse_jungle = table.merge (wolf_spawner_taiga, {
+local wolf_spawner_sparse_jungle = table.merge(wolf_spawner_taiga, {
 	pack_min = 2,
 	pack_max = 4,
 	biomes = {
@@ -943,7 +943,7 @@ local wolf_spawner_sparse_jungle = table.merge (wolf_spawner_taiga, {
 	},
 })
 
-local wolf_spawner_savannah = table.merge (wolf_spawner_taiga, {
+local wolf_spawner_savannah = table.merge(wolf_spawner_taiga, {
 	pack_min = 4,
 	pack_max = 8,
 	biomes = {
@@ -951,7 +951,7 @@ local wolf_spawner_savannah = table.merge (wolf_spawner_taiga, {
 	},
 })
 
-local wolf_spawner_mesa = table.merge (wolf_spawner_taiga, {
+local wolf_spawner_mesa = table.merge(wolf_spawner_taiga, {
 	weight = 2,
 	pack_min = 4,
 	pack_max = 8,
@@ -960,7 +960,7 @@ local wolf_spawner_mesa = table.merge (wolf_spawner_taiga, {
 	},
 })
 
-local wolf_spawner_forest = table.merge (wolf_spawner_taiga, {
+local wolf_spawner_forest = table.merge(wolf_spawner_taiga, {
 	weight = 5,
 	pack_min = 4,
 	pack_max = 4,
@@ -969,7 +969,7 @@ local wolf_spawner_forest = table.merge (wolf_spawner_taiga, {
 	},
 })
 
-local wolf_spawner_grove = table.merge (wolf_spawner_taiga, {
+local wolf_spawner_grove = table.merge(wolf_spawner_taiga, {
 	weight = 1,
 	pack_min = 1,
 	pack_max = 1,
@@ -978,18 +978,18 @@ local wolf_spawner_grove = table.merge (wolf_spawner_taiga, {
 	},
 })
 
-mcl_mobs.register_spawner (wolf_spawner_taiga)
-mcl_mobs.register_spawner (wolf_spawner_sparse_jungle)
-mcl_mobs.register_spawner (wolf_spawner_savannah)
-mcl_mobs.register_spawner (wolf_spawner_mesa)
-mcl_mobs.register_spawner (wolf_spawner_forest)
-mcl_mobs.register_spawner (wolf_spawner_grove)
+mcl_mobs.register_spawner(wolf_spawner_taiga)
+mcl_mobs.register_spawner(wolf_spawner_sparse_jungle)
+mcl_mobs.register_spawner(wolf_spawner_savannah)
+mcl_mobs.register_spawner(wolf_spawner_mesa)
+mcl_mobs.register_spawner(wolf_spawner_forest)
+mcl_mobs.register_spawner(wolf_spawner_grove)
 
 ------------------------------------------------------------------------
 -- Legacy tamed Wolf (``dog'').
 ------------------------------------------------------------------------
 
-local dog = table.copy (wolf)
+local dog = table.copy(wolf)
 
 function dog:mob_activate()
 	local staticdata = {
@@ -998,12 +998,12 @@ function dog:mob_activate()
 		tamed = true,
 		order = self.order,
 	}
-	local wolf = self:replace_with ("mobs_mc:wolf", false, staticdata)
+	local wolf = self:replace_with("mobs_mc:wolf", false, staticdata)
 	if wolf then
-		local entity = wolf:get_luaentity ()
-		entity:after_tame ()
+		local entity = wolf:get_luaentity()
+		entity:after_tame()
 	end
-	self.object:remove ()
+	self.object:remove()
 end
 
-mcl_mobs.register_mob ("mobs_mc:dog", dog)
+mcl_mobs.register_mob("mobs_mc:dog", dog)

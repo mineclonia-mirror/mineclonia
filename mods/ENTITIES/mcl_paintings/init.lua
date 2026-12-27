@@ -219,7 +219,7 @@ core.register_craftitem("mcl_paintings:painting", {
 		end
 		return itemstack
 	end,
-	_get_all_virtual_items = function ()
+	_get_all_virtual_items = function()
 		local output = {deco = {}}
 		for name, def in pairs(registered_paintings) do
 			local stack = ItemStack("mcl_paintings:painting")

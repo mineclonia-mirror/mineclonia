@@ -49,16 +49,16 @@ function mcl_armor.head_entity_equip(obj)
 					  ZERO_VECTOR)
 			mcl_armor.head_entity[obj:get_player_name()] = entity
 		else
-			local luaentity = obj:get_luaentity ()
+			local luaentity = obj:get_luaentity()
 			if luaentity and luaentity._head_armor_bone then
 				local bone = luaentity._head_armor_bone
 				local pos = luaentity._head_armor_position
 				local scale = luaentity._head_armor_visual_scale
 				local rot = luaentity._head_armor_rotation
-				entity:set_attach (obj, bone, pos, rot or ZERO_VECTOR)
+				entity:set_attach(obj, bone, pos, rot or ZERO_VECTOR)
 				if scale then
-					entity:set_properties (obj, {
-						visual_size = vector.new (scale * 8.1,
+					entity:set_properties(obj, {
+						visual_size = vector.new(scale * 8.1,
 									  scale * 8.1,
 									  scale * 8.1),
 					})
@@ -67,7 +67,7 @@ function mcl_armor.head_entity_equip(obj)
 			end
 		end
 	else
-		mcl_armor.head_entity_unequip (obj)
+		mcl_armor.head_entity_unequip(obj)
 	end
 end
 
@@ -342,31 +342,31 @@ function mcl_armor.register_protection_enchantment(def)
 	}
 end
 
-function mcl_armor.elytra_usable (elytra)
-	local durability = mcl_util.calculate_durability (elytra)
-	local remaining = math.floor ((65536 - elytra:get_wear ())
+function mcl_armor.elytra_usable(elytra)
+	local durability = mcl_util.calculate_durability(elytra)
+	local remaining = math.floor((65536 - elytra:get_wear())
 					* durability / 65536)
 	return remaining > 1
 end
 
-function mcl_armor.disable_elytra (elytra)
-	local meta = elytra:get_meta ()
-	if elytra:get_name () == "mcl_armor:elytra_enchanted" then
+function mcl_armor.disable_elytra(elytra)
+	local meta = elytra:get_meta()
+	if elytra:get_name() == "mcl_armor:elytra_enchanted" then
 		local img = "mcl_armor_broken_elytra.png" .. mcl_enchanting.overlay
-		meta:set_string ("inventory_image", img)
+		meta:set_string("inventory_image", img)
 	else
-		meta:set_string ("inventory_image", "mcl_armor_broken_elytra.png")
+		meta:set_string("inventory_image", "mcl_armor_broken_elytra.png")
 	end
 end
 
-function mcl_armor.reenable_elytra (elytra)
-	if mcl_armor.elytra_usable (elytra) then
-		local meta = elytra:get_meta ()
-		if elytra:get_name () == "mcl_armor:elytra_enchanted" then
+function mcl_armor.reenable_elytra(elytra)
+	if mcl_armor.elytra_usable(elytra) then
+		local meta = elytra:get_meta()
+		if elytra:get_name() == "mcl_armor:elytra_enchanted" then
 			local img = "mcl_armor_inv_elytra.png" .. mcl_enchanting.overlay
-			meta:set_string ("inventory_image", img)
+			meta:set_string("inventory_image", img)
 		else
-			meta:set_string ("inventory_image", "mcl_armor_inv_elytra.png")
+			meta:set_string("inventory_image", "mcl_armor_inv_elytra.png")
 		end
 	end
 end
@@ -393,8 +393,8 @@ function mcl_armor.update(obj)
 			end
 
 			if not itemstack:is_empty() then
-				if core.get_item_group (itemname, "elytra") > 0
-					and mcl_armor.elytra_usable (itemstack) then
+				if core.get_item_group(itemname, "elytra") > 0
+					and mcl_armor.elytra_usable(itemstack) then
 					info.elytra_present = true
 				end
 				local def = itemstack:get_definition()
@@ -431,9 +431,9 @@ function mcl_armor.update(obj)
 				end
 				if i == 5 then
 					info.depth_strider_level
-						= mcl_enchanting.get_enchantment (itemstack, "depth_strider")
+						= mcl_enchanting.get_enchantment(itemstack, "depth_strider")
 					info.soul_speed_level
-						= mcl_enchanting.get_enchantment (itemstack, "soul_speed")
+						= mcl_enchanting.get_enchantment(itemstack, "soul_speed")
 				end
 			end
 		end
@@ -533,15 +533,15 @@ function mcl_armor.is_trimmed(itemstack)
 	return itemstack:get_meta():get_string("mcl_armor:trim_overlay") ~= ""
 end
 
-function mcl_armor.get_armor_coverage (object)
-	local entity = object:get_luaentity ()
+function mcl_armor.get_armor_coverage(object)
+	local entity = object:get_luaentity()
 	local factor
 	if entity and entity.is_mob then
 		if not entity.armor_list then
 			return 0
 		end
 		local npieces = 0
-		for _, item in pairs (entity.armor_list) do
+		for _, item in pairs(entity.armor_list) do
 			if item ~= "" then
 				npieces = npieces + 1
 			end
@@ -549,14 +549,14 @@ function mcl_armor.get_armor_coverage (object)
 		factor = npieces / 4
 	else
 		local npieces = 0
-		local inv = mcl_util.get_inventory (object, true)
+		local inv = mcl_util.get_inventory(object, true)
 
 		if not inv then
 			return 0
 		end
 
-		for _, desc in pairs (mcl_armor.elements) do
-			if inv and not inv:get_stack ("armor", desc.index):is_empty () then
+		for _, desc in pairs(mcl_armor.elements) do
+			if inv and not inv:get_stack("armor", desc.index):is_empty() then
 				npieces = npieces + 1
 			end
 		end
@@ -565,21 +565,21 @@ function mcl_armor.get_armor_coverage (object)
 	return factor
 end
 
-function mcl_armor.get_headpiece_factor (object, mob_name)
-	if object:is_player () then
+function mcl_armor.get_headpiece_factor(object, mob_name)
+	if object:is_player() then
 		local factors = mcl_armor.player_view_range_factors[object]
 		return (factors and factors[mob_name]) or 1.0
 	end
 
-	local luaentity = object:get_luaentity ()
+	local luaentity = object:get_luaentity()
 
 	if luaentity
 		and luaentity.is_mob
 		and luaentity.armor_list
 		and luaentity.armor_list.head
 		and luaentity.armor_list.head ~= "" then
-		local stack = ItemStack (luaentity.armor_list.head)
-		local def = stack:get_definition ()
+		local stack = ItemStack(luaentity.armor_list.head)
+		local def = stack:get_definition()
 		if def and mob_name == def._mcl_armor_mob_range_factor
 			and def._mcl_armor_mob_range_factor then
 			return def._mcl_armor_mob_range_factor

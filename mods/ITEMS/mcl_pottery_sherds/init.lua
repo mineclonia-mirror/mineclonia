@@ -218,7 +218,7 @@ core.register_node("mcl_pottery_sherds:pot", {
 		meta:set_string("wield_overlay", img)
 		meta:set_string("description", def.description.. "\n" .. core.colorize(mcl_colors.GREEN,table.concat(facedescs, "\n")))
 	end,
-	on_construct = function (pos)
+	on_construct = function(pos)
 		update_entities(pos)
 	end,
 	after_place_node = function(pos, _, itemstack, _)

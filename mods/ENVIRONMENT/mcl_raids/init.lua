@@ -53,83 +53,83 @@ function mcl_raids.drop_obanner(pos)
 	core.add_item(pos,it)
 end
 
-function mcl_raids.is_banner_item (stack, layers)
-	local name = stack:get_name ()
+function mcl_raids.is_banner_item(stack, layers)
+	local name = stack:get_name()
 	if name ~= "mcl_banners:banner_item_white" then return false end
 	if not layers then
-		local metadata = stack:get_meta ()
-		layers = mcl_banners.read_layers (metadata)
+		local metadata = stack:get_meta()
+		layers = mcl_banners.read_layers(metadata)
 	end
 	return mcl_banners.is_same_layers(layers, oban_layers)
 end
 
-local pr = PcgRandom (os.time () + 970)
+local pr = PcgRandom(os.time() + 970)
 local r = 1 / 2147483647
 
-local function is_opaque (node)
-	return core.get_item_group (node.name, "opaque") > 0
+local function is_opaque(node)
+	return core.get_item_group(node.name, "opaque") > 0
 end
 
-local function is_clear (node)
+local function is_clear(node)
 	local def = core.registered_nodes[node.name]
-	return core.get_item_group (node.name, "liquid") == 0
+	return core.get_item_group(node.name, "liquid") == 0
 		and def and not def.walkable
 end
 
-local function is_opaque_or_snow (node)
-	if is_opaque (node) then
+local function is_opaque_or_snow(node)
+	if is_opaque(node) then
 		return true
 	end
-	local snow = core.get_item_group (node.name, "top_snow")
+	local snow = core.get_item_group(node.name, "top_snow")
 	return snow > 0 and snow <= 4
 end
 
-function mcl_raids.do_spawn_pos_phase (phaseno, center, attempts)
+function mcl_raids.do_spawn_pos_phase(phaseno, center, attempts)
 	local spread = phaseno == 0 and 2 or 2 - phaseno
 
 	-- Perform twenty attempts to select a valid spawn position
 	-- per phase.
 	for i = 1, attempts or 20 do
-		local random = pr:next (0, 2147483647) * r * math.pi * 2
-		local xoff = math.floor (math.cos (random) * 32 * spread)
-			+ pr:next (0, 4)
-		local zoff = math.floor (math.sin (random) * 32 * spread)
-			+ pr:next (0, 4)
-		local new_pos = vector.offset (center, xoff, 0, zoff)
-		local surface = mcl_raids.find_surface_position (new_pos)
-		local below = vector.offset (surface, 0, -1, 0)
-		local above = vector.offset (surface, 0, 1, 0)
+		local random = pr:next(0, 2147483647) * r * math.pi * 2
+		local xoff = math.floor(math.cos(random) * 32 * spread)
+			+ pr:next(0, 4)
+		local zoff = math.floor(math.sin(random) * 32 * spread)
+			+ pr:next(0, 4)
+		local new_pos = vector.offset(center, xoff, 0, zoff)
+		local surface = mcl_raids.find_surface_position(new_pos)
+		local below = vector.offset(surface, 0, -1, 0)
+		local above = vector.offset(surface, 0, 1, 0)
 
 		-- Is this surface outside of any village or is this
 		-- the final attempt?
 		if phaseno == 2
-			or mcl_villages.get_poi_heat (surface) <= 4 then
+			or mcl_villages.get_poi_heat(surface) <= 4 then
 			-- Is this surface walkable and loaded...
-			local node = core.get_node (surface)
-			local node_above = core.get_node (above)
-			local node_below = core.get_node (below)
+			local node = core.get_node(surface)
+			local node_above = core.get_node(above)
+			local node_below = core.get_node(below)
 			if node.name ~= "ignore"
 				and node_above.name ~= "ignore"
 				and node_below.name ~= "ignore"
-				and is_clear (node_above)
-				and is_clear (node)
-				and is_opaque_or_snow (node_below) then
+				and is_clear(node_above)
+				and is_clear(node)
+				and is_opaque_or_snow(node_below) then
 				return surface
 			end
 		end
 	end
 end
 
-function mcl_raids.select_spawn_position (center)
-	local pos = mcl_raids.do_spawn_pos_phase (0, center, 20)
+function mcl_raids.select_spawn_position(center)
+	local pos = mcl_raids.do_spawn_pos_phase(0, center, 20)
 	if pos then
 		return pos
 	end
-	local pos = mcl_raids.do_spawn_pos_phase (1, center, 20)
+	local pos = mcl_raids.do_spawn_pos_phase(1, center, 20)
 	if pos then
 		return pos
 	end
-	local pos = mcl_raids.do_spawn_pos_phase (2, center, 20)
+	local pos = mcl_raids.do_spawn_pos_phase(2, center, 20)
 	return pos
 end
 
@@ -152,46 +152,46 @@ core.register_chatcommand("dump_banner_layers",{
 -- Raid event accounting.
 ------------------------------------------------------------------------
 
-local mod_storage = core.get_mod_storage ()
-local raid_debug = core.settings:get_bool ("raid_debug", false)
+local mod_storage = core.get_mod_storage()
+local raid_debug = core.settings:get_bool("raid_debug", false)
 mcl_raids.raid_table = {}
 
-core.register_on_shutdown (function ()
+core.register_on_shutdown(function()
 	-- Persist active raids.
-	local serialized = core.serialize (mcl_raids.raid_table)
-	mod_storage:set_string ("saved_raid", serialized)
+	local serialized = core.serialize(mcl_raids.raid_table)
+	mod_storage:set_string("saved_raid", serialized)
 end)
 
-core.register_on_mods_loaded (function ()
+core.register_on_mods_loaded(function()
 	-- Restore previously active raids.
-	local raids = mod_storage:get_string ("saved_raid")
+	local raids = mod_storage:get_string("saved_raid")
 	if raids then
-		raids = core.deserialize (raids)
+		raids = core.deserialize(raids)
 		if raids then
 			mcl_raids.raid_table = raids
 			if raid_debug then
 				local blurb
 					= "[mcl_raids] Loading active raids: "
-					.. dump (raids)
-				core.log ("action", blurb)
+					.. dump(raids)
+				core.log("action", blurb)
 			end
 		end
 	end
 end)
 
-local function table_remove (tbl, element)
-	local index = table.indexof (tbl, element)
+local function table_remove(tbl, element)
+	local index = table.indexof(tbl, element)
 	if index ~= -1 then
-		table.remove (tbl, index)
+		table.remove(tbl, index)
 	end
 end
 
 local raidmobs_by_uuid = {}
 
-local function total_raider_hp (self)
+local function total_raider_hp(self)
 	local hp = 0
 
-	for _, health in pairs (self.member_hp) do
+	for _, health in pairs(self.member_hp) do
 		hp = hp + health
 	end
 	return hp
@@ -199,15 +199,15 @@ end
 
 local bossbars_by_player = {}
 
-core.register_on_joinplayer (function (player)
+core.register_on_joinplayer(function(player)
 	bossbars_by_player[player] = {}
 end)
 
-core.register_on_leaveplayer (function (player)
+core.register_on_leaveplayer(function(player)
 	bossbars_by_player[player] = nil
 end)
 
-local function update_bossbar (self)
+local function update_bossbar(self)
 	local progress, name
 	if self.status == "ongoing" then
 		local max_waves = self.num_ordinary_waves
@@ -215,119 +215,119 @@ local function update_bossbar (self)
 			max_waves = max_waves + 1
 		end
 		if self.pre_raid_time >= 0 then
-			name = S ("Raid (@1 of @2)",
-				  tostring (self.waves_spawned + 1),
-				  tostring (max_waves))
+			name = S("Raid (@1 of @2)",
+				  tostring(self.waves_spawned + 1),
+				  tostring(max_waves))
 			progress = 1 - self.pre_raid_time / 15
 		elseif self.waves_spawned > 0 then
 			local wave = self.waves[self.waves_spawned]
-			name = S ("Raid (@1 of @2)",
-				  tostring (self.waves_spawned),
-				  tostring (max_waves))
-			progress = total_raider_hp (self)
+			name = S("Raid (@1 of @2)",
+				  tostring(self.waves_spawned),
+				  tostring(max_waves))
+			progress = total_raider_hp(self)
 				/ (wave and wave.hp_max or 1.0)
 		else
 			progress = 0
-			name = S ("Raid")
+			name = S("Raid")
 		end
 	elseif self.status == "loss" then
-		name = S ("Raid (defeat)")
+		name = S("Raid (defeat)")
 		progress = 0.0
 	elseif self.status == "victory" then
-		name = S ("Raid (victory)")
+		name = S("Raid (victory)")
 		progress = 1.0
 	end
 
 	self.bossbar_name = name
 	self.bossbar_progress = progress
 
-	for player, bossbars in pairs (bossbars_by_player) do
+	for player, bossbars in pairs(bossbars_by_player) do
 		local id = bossbars[self.uuid]
 		if id then
 			local def = {
 				color = "red",
 				text = name,
-				percentage = math.min (progress * 100, 100),
+				percentage = math.min(progress * 100, 100),
 			}
-			mcl_bossbars.update_bar (id, def, 1)
+			mcl_bossbars.update_bar(id, def, 1)
 		end
 	end
 end
 
-local function enroll_in_raid_2 (self, entity)
-	entity._get_active_raid = function (raidmob)
+local function enroll_in_raid_2(self, entity)
+	entity._get_active_raid = function(raidmob)
 		return self.status ~= "stopped" and self
 	end
 	self.member_hp[entity._raid_uuid] = entity.health
 end
 
-local function enroll_in_raid_1 (self, entity, waveobj)
-	entity._raid_uuid = mcl_util.generate_uuid ()
+local function enroll_in_raid_1(self, entity, waveobj)
+	entity._raid_uuid = mcl_util.generate_uuid()
 	entity._attached_to_raid = self.uuid
 	entity._raid_wave_number = waveobj.number
 	entity.raidmob = true
 	entity._time_outside_raid = 0.0
 	raidmobs_by_uuid[entity._raid_uuid] = entity.object
-	enroll_in_raid_2 (self, entity)
+	enroll_in_raid_2(self, entity)
 	return entity._raid_uuid
 end
 
-function mcl_raids.enroll_in_raid (self, entity)
+function mcl_raids.enroll_in_raid(self, entity)
 	if entity.health > 0 and self.status == "ongoing" then
 		local wave = self.waves[self.waves_spawned]
 		if not wave then
 			return
 		end
-		local uuid = enroll_in_raid_1 (self, entity, wave)
-		table.insert (wave.members, uuid)
+		local uuid = enroll_in_raid_1(self, entity, wave)
+		table.insert(wave.members, uuid)
 		wave.hp_max
 			= wave.hp_max + entity.initial_properties.hp_max
 
 		if raid_debug then
-			core.log ("action", table.concat ({
+			core.log("action", table.concat({
 				"[mcl_raids] Enrolling ",
 				entity.name, " {", uuid,
 				"} into raid {", self.uuid, "} at ",
-				vector.to_string (self.center),
+				vector.to_string(self.center),
 			}))
 		end
 	end
 end
 
-function mcl_raids.report_mob_damage_event (entity, hp, mcl_reason)
+function mcl_raids.report_mob_damage_event(entity, hp, mcl_reason)
 	if entity._get_active_raid then
-		local raid = entity:_get_active_raid ()
+		local raid = entity:_get_active_raid()
 		if not raid then
 			return
 		end
 
 		if raid_debug then
-			core.log ("action", table.concat ({
+			core.log("action", table.concat({
 				"[mcl_raids] Raid mob damaged; HP: ",
-				tostring (hp), ", mob: ", entity.name,
+				tostring(hp), ", mob: ", entity.name,
 				" {", entity._raid_uuid, "}, raid: ",
 				raid.uuid,
 			}))
 		end
 
 		if hp <= 0 then
-			for _, wave in pairs (raid.waves) do
+			for _, wave in pairs(raid.waves) do
 				if wave.leader == entity._raid_uuid then
 					wave.leader = nil
 				end
-				table_remove (wave.members, entity._raid_uuid)
+				table_remove(wave.members, entity._raid_uuid)
 			end
 			raid.member_hp[entity._raid_uuid] = nil
 			raid.member_unloaded_time[entity._raid_uuid] = nil
 
 			local source = mcl_reason.source
-			if source and source:is_player () then
-				local player = source:get_player_name ()
-				if table.indexof (raid.heroes, player) == -1 then
-					table.insert (raid.heroes, player)
+			if source and source:is_player() then
+				local player = source:get_player_name()
+				if table.indexof(raid.heroes, player) == -1 then
+					table.insert(raid.heroes, player)
 				end
 				if raid_debug then
-				    core.log ("action", table.concat ({
+				    core.log("action", table.concat({
 					    "[mcl_raids]: ", player, " has been cited ",
 					    "for heroism in raid ", raid.uuid,
 				    }))
@@ -338,11 +338,11 @@ function mcl_raids.report_mob_damage_event (entity, hp, mcl_reason)
 			raid.member_hp[entity._raid_uuid] = entity.health
 		end
 
-		update_bossbar (raid)
+		update_bossbar(raid)
 	end
 end
 
-function mcl_raids.load_raidmob (entity)
+function mcl_raids.load_raidmob(entity)
 	-- Search for an extant raid into which to enroll ENTITY,
 	-- or clear ENTITY's raid metadata if none exists.
 	if entity._raid_uuid
@@ -354,9 +354,9 @@ function mcl_raids.load_raidmob (entity)
 			and raid.waves_spawned > 0 then
 			local uuid = entity._raid_uuid
 			raidmobs_by_uuid[uuid] = entity.object
-			enroll_in_raid_2 (raid, entity)
+			enroll_in_raid_2(raid, entity)
 			if raid_debug then
-				core.log ("action", table.concat ({
+				core.log("action", table.concat({
 					"[mcl_raids] Reloading raidmob ",
 					entity.name, " {", uuid,
 					"} into raid ", raid.uuid,
@@ -367,12 +367,12 @@ function mcl_raids.load_raidmob (entity)
 			local wave = entity._raid_wave_number
 			local waveobj = raid.waves[wave]
 			if not waveobj
-				or table.indexof (waveobj.members, uuid) == -1 then
-				core.log ("action", "[mcl_raids]  Raidmob is "
+				or table.indexof(waveobj.members, uuid) == -1 then
+				core.log("action", "[mcl_raids]  Raidmob is "
 					  .. "rejoining as a member of a different wave!")
 				waveobj = raid.waves[raid.waves_spawned]
 				if waveobj then
-					table.insert (waveobj.members, uuid)
+					table.insert(waveobj.members, uuid)
 				end
 			end
 		else
@@ -383,8 +383,8 @@ function mcl_raids.load_raidmob (entity)
 	end
 end
 
-function mcl_raids.unload_raidmob (entity, remove)
-	local raid = entity._get_active_raid ()
+function mcl_raids.unload_raidmob(entity, remove)
+	local raid = entity._get_active_raid()
 	if entity._raid_uuid then
 		raidmobs_by_uuid[entity._raid_uuid] = nil
 	end
@@ -392,7 +392,7 @@ function mcl_raids.unload_raidmob (entity, remove)
 		return
 	end
 	if raid_debug then
-		core.log ("action", table.concat ({
+		core.log("action", table.concat({
 			"[mcl_raids] Unloading raidmob ",
 			entity.name, " {", entity._raid_uuid,
 			"} from raid ", raid.uuid,
@@ -401,11 +401,11 @@ function mcl_raids.unload_raidmob (entity, remove)
 		}))
 	end
 	if remove then
-		for _, wave in pairs (raid.waves) do
+		for _, wave in pairs(raid.waves) do
 			if wave.leader == entity._raid_uuid then
 				wave.leader = nil
 			end
-			table_remove (wave.members, entity._raid_uuid)
+			table_remove(wave.members, entity._raid_uuid)
 		end
 		raid.member_hp[entity._raid_uuid] = nil
 		raid.member_unloaded_time[entity._raid_uuid] = nil
@@ -416,7 +416,7 @@ function mcl_raids.unload_raidmob (entity, remove)
 	end
 end
 
-function mcl_raids.find_surface_position (node_pos)
+function mcl_raids.find_surface_position(node_pos)
 	if node_pos.y < mcl_vars.mg_overworld_min then
 		return node_pos
 	else
@@ -424,12 +424,12 @@ function mcl_raids.find_surface_position (node_pos)
 		-- overworld to the bottom of the world, and locate
 		-- the first opaque or liquid non-leaf block.
 
-		local v = vector.copy (node_pos)
-		v.y = math.max (node_pos.y, 256)
+		local v = vector.copy(node_pos)
+		v.y = math.max(node_pos.y, 256)
 		local lim
-			= math.max (mcl_vars.mg_overworld_min, node_pos.y - 512)
+			= math.max(mcl_vars.mg_overworld_min, node_pos.y - 512)
 		while v.y >= lim do
-			local node = core.get_node (v)
+			local node = core.get_node(v)
 			local def = core.registered_nodes[node.name]
 			if node.name ~= "ignore"
 				and def and (def.groups.liquid or def.walkable) then
@@ -442,7 +442,7 @@ function mcl_raids.find_surface_position (node_pos)
 	end
 end
 
-function mcl_raids.promote_to_raidcaptain (entity)
+function mcl_raids.promote_to_raidcaptain(entity)
 	if entity.raidmob and entity._raid_uuid
 		and entity._attached_to_raid then
 		local raid = mcl_raids.raid_table[entity._attached_to_raid]
@@ -451,15 +451,15 @@ function mcl_raids.promote_to_raidcaptain (entity)
 			local waveobj = raid.waves[wave]
 			if waveobj then
 				if raid_debug then
-					local blurb = table.concat ({
+					local blurb = table.concat({
 						"[mcl_raids] Promoting ",
 						entity.name, " {",
 						entity._raid_uuid, "} to ",
 						"leader of wave ",
-						tostring (wave), " of raid ",
+						tostring(wave), " of raid ",
 						raid.uuid,
 					})
-					core.log ("action", blurb)
+					core.log("action", blurb)
 				end
 				waveobj.leader = entity._raid_uuid
 			end
@@ -467,7 +467,7 @@ function mcl_raids.promote_to_raidcaptain (entity)
 	end
 end
 
-local function register_raid (level, center)
+local function register_raid(level, center)
 	-- Register a raid and return its UUID and data tables.
 	local raid_data = {
 		has_started = false,
@@ -478,7 +478,7 @@ local function register_raid (level, center)
 		post_raid_time = 0,
 		status = "ongoing",
 		waves_spawned = 0,
-		center = vector.copy (center),
+		center = vector.copy(center),
 		waves = {},
 		spawn_pos = nil,
 		num_ordinary_waves = 1 + mcl_vars.difficulty * 2,
@@ -496,21 +496,21 @@ local function register_raid (level, center)
 		-- Names of players who have slain raiders.
 		heroes = {},
 	}
-	local uuid = mcl_util.generate_uuid ()
+	local uuid = mcl_util.generate_uuid()
 	raid_data.uuid = uuid
 	mcl_raids.raid_table[uuid] = raid_data
-	update_bossbar (raid_data)
+	update_bossbar(raid_data)
 	return raid_data.uuid, raid_data
 end
 
-local function stop_raid (self)
+local function stop_raid(self)
 	self.status = "stopped"
 	self.is_active = false
 	mcl_raids.raid_table[self.uuid] = nil
-	for player, bossbars in pairs (bossbars_by_player) do
+	for player, bossbars in pairs(bossbars_by_player) do
 		local id = bossbars[self.uuid]
 		if id then
-			mcl_bossbars.remove_bar (id)
+			mcl_bossbars.remove_bar(id)
 			bossbars[self.uuid] = nil
 		end
 	end
@@ -523,39 +523,39 @@ for x = -2, 2 do
 	for y = -2, 2 do
 		for z = -2, 2 do
 			if x ~= 0 or y ~= 0 or z ~= 0 then
-				local v = vector.new (x, y, z)
-				table.insert (test_positions, v)
+				local v = vector.new(x, y, z)
+				table.insert(test_positions, v)
 			end
 		end
 	end
 end
-local ZERO_VECTOR = vector.zero ()
-table.sort (test_positions, function (a, b)
-	return vector.distance (a, ZERO_VECTOR)
-		< vector.distance (b, ZERO_VECTOR)
+local ZERO_VECTOR = vector.zero()
+table.sort(test_positions, function(a, b)
+	return vector.distance(a, ZERO_VECTOR)
+		< vector.distance(b, ZERO_VECTOR)
 end)
 
-local function recenter_raid (self)
-	local center = mcl_villages.section_position (self.center)
-	local tem = vector.zero ()
-	for _, off in ipairs (test_positions) do
+local function recenter_raid(self)
+	local center = mcl_villages.section_position(self.center)
+	local tem = vector.zero()
+	for _, off in ipairs(test_positions) do
 		tem.x = center.x + off.x
 		tem.y = center.y + off.y
 		tem.z = center.z + off.z
 
-		if mcl_villages.get_poi_heat_of_section (tem) >= 5 then
-			self.center = mcl_villages.center_of_section (tem)
+		if mcl_villages.get_poi_heat_of_section(tem) >= 5 then
+			self.center = mcl_villages.center_of_section(tem)
 			if raid_debug then
-				core.log ("action", table.concat ({
+				core.log("action", table.concat({
 					"Raid ", self.uuid, " recentered on ",
-					vector.to_string (self.center),
+					vector.to_string(self.center),
 				}))
 			end
 			return true
 		end
 	end
 	if raid_debug then
-		core.log ("action", table.concat ({
+		core.log("action", table.concat({
 			"Raid ", self.uuid, " failed to be recentered",
 		}))
 	end
@@ -564,27 +564,27 @@ end
 
 local RAID_TIMEOUT_SECONDS = 2400
 
-local function count_living_raiders (self)
+local function count_living_raiders(self)
 	local cnt = 0
-	for _, wave in pairs (self.waves) do
+	for _, wave in pairs(self.waves) do
 		cnt = cnt + #wave.members
 	end
 	return cnt
 end
 
 local active_block_range
-	= tonumber (core.settings:get ("active_block_range")) or 4
+	= tonumber(core.settings:get("active_block_range")) or 4
 
-local function is_spawn_pos_loaded (spawn_pos)
-	local section = mcl_villages.section_position (spawn_pos)
-	for player in mcl_util.connected_players () do
-		local pos = player:get_pos ();
-		local x = math.floor (pos.x / 16)
-		local y = math.floor (pos.y / 16)
-		local z = math.floor (pos.z / 16)
-		if math.abs (x - section.x) < active_block_range
-			and math.abs (y - section.y) < active_block_range
-			and math.abs (z - section.z) < active_block_range then
+local function is_spawn_pos_loaded(spawn_pos)
+	local section = mcl_villages.section_position(spawn_pos)
+	for player in mcl_util.connected_players() do
+		local pos = player:get_pos();
+		local x = math.floor(pos.x / 16)
+		local y = math.floor(pos.y / 16)
+		local z = math.floor(pos.z / 16)
+		if math.abs(x - section.x) < active_block_range
+			and math.abs(y - section.y) < active_block_range
+			and math.abs(z - section.z) < active_block_range then
 			return true
 		end
 	end
@@ -593,9 +593,9 @@ end
 
 local RAID_DISTANCE_SQR = 96 * 96
 
-local function find_active_raid (pos)
+local function find_active_raid(pos)
 	local distance, nearest
-	for _, raid in pairs (mcl_raids.raid_table) do
+	for _, raid in pairs(mcl_raids.raid_table) do
 		local dx = pos.x - raid.center.x
 		local dy = pos.y - raid.center.y
 		local dz = pos.z - raid.center.z
@@ -611,14 +611,14 @@ end
 
 mcl_raids.find_active_raid = find_active_raid
 
-local function update_players (self)
-	for player, bossbars in pairs (bossbars_by_player) do
-		local pos = player:get_pos ()
+local function update_players(self)
+	for player, bossbars in pairs(bossbars_by_player) do
+		local pos = player:get_pos()
 		local id = bossbars[self.uuid]
-		local raid = find_active_raid (pos)
+		local raid = find_active_raid(pos)
 		if not pos or raid ~= self then
 			if id then
-				mcl_bossbars.remove_bar (id)
+				mcl_bossbars.remove_bar(id)
 				bossbars[self.uuid] = nil
 			end
 		elseif not id and self.bossbar_name then
@@ -626,10 +626,10 @@ local function update_players (self)
 			local def = {
 				color = "red",
 				text = self.bossbar_name,
-				percentage = math.min (progress * 100, 100),
+				percentage = math.min(progress * 100, 100),
 			}
 			bossbars[self.uuid]
-				= mcl_bossbars.add_bar (player, def, false, 1)
+				= mcl_bossbars.add_bar(player, def, false, 1)
 		end
 	end
 end
@@ -652,18 +652,18 @@ local mobs_and_spawn_count_by_wave = {
 	},
 }
 
-local function num_ordinary_spawns (self, mobtype, wave)
+local function num_ordinary_spawns(self, mobtype, wave)
 	local tbl = mobs_and_spawn_count_by_wave[mobtype]
-	return tbl and tbl[math.min (wave, self.num_ordinary_waves)] or 0
+	return tbl and tbl[math.min(wave, self.num_ordinary_waves)] or 0
 end
 
-local function num_special_spawns (self, mobtype, wave, is_bonus_wave)
+local function num_special_spawns(self, mobtype, wave, is_bonus_wave)
 	local max_special_spawns = 0
 
 	if mobtype == "mobs_mc:vindicator"
 		or mobtype == "mobs_mc:pillager" then
 		if mcl_vars.difficulty == 1 then
-			max_special_spawns = pr:next (0, 1)
+			max_special_spawns = pr:next(0, 1)
 		elseif mcl_vars.difficulty == 2 then
 			max_special_spawns = 1
 		elseif mcl_vars.difficulty == 3 then
@@ -683,43 +683,43 @@ local function num_special_spawns (self, mobtype, wave, is_bonus_wave)
 			max_special_spawns = 1
 		end
 	end
-	return pr:next (0, max_special_spawns)
+	return pr:next(0, max_special_spawns)
 end
 
-local PERSISTENT_MOB_STATICDATA = core.serialize ({
+local PERSISTENT_MOB_STATICDATA = core.serialize({
 	persistent = true,
 	_raid_spawn = true,
 })
 
-local RAVAGER_ATTACHMENT_POS = vector.new (0, 16.5, -3.0)
-local RAVAGER_ATTACHMENT_ROT = vector.zero ()
+local RAVAGER_ATTACHMENT_POS = vector.new(0, 16.5, -3.0)
+local RAVAGER_ATTACHMENT_ROT = vector.zero()
 
-local function spawn_group (self, pos)
+local function spawn_group(self, pos)
 	local wave = self.waves_spawned + 1
 	local captain = nil
-	local floor = vector.offset (pos, 0, -0.5, 0)
+	local floor = vector.offset(pos, 0, -0.5, 0)
 	local raiders_spawned = {}
 
 	if raid_debug then
 		local blurb
-			= string.format ("Spawning mobs for wave %d of raid %s at: %s",
-					 wave, self.uuid, vector.to_string (floor))
-		core.log ("action", blurb)
+			= string.format("Spawning mobs for wave %d of raid %s at: %s",
+					 wave, self.uuid, vector.to_string(floor))
+		core.log("action", blurb)
 	end
 	local max_hp = 0
 
 	local is_bonus_wave = self.bad_omen_level > 1
 		and wave > self.num_ordinary_waves
-	for mob, _ in pairs (mobs_and_spawn_count_by_wave) do
-		local count = num_ordinary_spawns (self, mob, wave)
-		count = count + num_special_spawns (self, mob, wave, is_bonus_wave)
+	for mob, _ in pairs(mobs_and_spawn_count_by_wave) do
+		local count = num_ordinary_spawns(self, mob, wave)
+		count = count + num_special_spawns(self, mob, wave, is_bonus_wave)
 
 		for i = 1, count do
 			local staticdata = PERSISTENT_MOB_STATICDATA
-			local obj = core.add_entity (floor, mob, staticdata)
+			local obj = core.add_entity(floor, mob, staticdata)
 
 			if obj then
-				local luaentity = obj:get_luaentity ()
+				local luaentity = obj:get_luaentity()
 				if not captain and luaentity._can_serve_as_captain then
 					captain = obj
 				end
@@ -740,19 +740,19 @@ local function spawn_group (self, pos)
 
 					if jockey_type then
 						local rider
-							= core.add_entity (floor, jockey_type, staticdata)
+							= core.add_entity(floor, jockey_type, staticdata)
 						if rider then
-							local entity = rider:get_luaentity ()
+							local entity = rider:get_luaentity()
 							local pos = RAVAGER_ATTACHMENT_POS
 							local rot = RAVAGER_ATTACHMENT_ROT
-							entity:jock_to_existing (obj, "", pos, rot)
+							entity:jock_to_existing(obj, "", pos, rot)
 							max_hp = max_hp + entity.initial_properties.hp_max
-							table.insert (raiders_spawned, rider)
+							table.insert(raiders_spawned, rider)
 						end
 					end
 				end
 			end
-			table.insert (raiders_spawned, obj)
+			table.insert(raiders_spawned, obj)
 		end
 	end
 
@@ -765,21 +765,21 @@ local function spawn_group (self, pos)
 		number = wave,
 		hp_max = max_hp,
 	}
-	for _, mob in pairs (raiders_spawned) do
-		local entity = mob:get_luaentity ()
-		local uuid = enroll_in_raid_1 (self, entity, waveobj)
+	for _, mob in pairs(raiders_spawned) do
+		local entity = mob:get_luaentity()
+		local uuid = enroll_in_raid_1(self, entity, waveobj)
 		if mob == captain then
 			waveobj.leader = uuid
-			entity:promote_to_raidcaptain ()
+			entity:promote_to_raidcaptain()
 		end
-		entity:apply_raid_buffs (wave)
-		table.insert (waveobj.members, uuid)
+		entity:apply_raid_buffs(wave)
+		table.insert(waveobj.members, uuid)
 		if raid_debug then
-			core.log ("action", table.concat ({
+			core.log("action", table.concat({
 				"[mcl_raids] Spawned ",
 				entity.name, " {", uuid,
 				"} into raid {", self.uuid, "} at ",
-				vector.to_string (self.center),
+				vector.to_string(self.center),
 			}))
 		end
 	end
@@ -787,24 +787,24 @@ local function spawn_group (self, pos)
 	self.wave_spawn_pos = nil
 end
 
-local return_nil = function (_)
+local return_nil = function(_)
 	return nil
 end
 
-local function update_raiders (self, dtime)
-	for raider, health in pairs (self.member_hp) do
+local function update_raiders(self, dtime)
+	for raider, health in pairs(self.member_hp) do
 		local obj = raidmobs_by_uuid[raider]
 		-- If obj is present, update HEALTH and evaluate
 		-- whether it remains in a village.  Remove it from
 		-- the raid if it has ventured more than 112 blocks
 		-- from the raid center.
 		if obj then
-			local entity = obj:get_luaentity ()
-			local pos = obj:get_pos ()
+			local entity = obj:get_luaentity()
+			local pos = obj:get_pos()
 			if entity and entity._raid_wave_number
 				and entity._raid_uuid then
 				local waveno = entity._raid_wave_number
-				local dist = vector.distance (pos, self.center)
+				local dist = vector.distance(pos, self.center)
 				local timeout = false
 				health = entity.health
 
@@ -815,7 +815,7 @@ local function update_raiders (self, dtime)
 					-- raid after being inactive
 					-- longer than a minute,
 					-- remove this entity.
-					if mcl_villages.get_poi_heat (pos) < 5 then
+					if mcl_villages.get_poi_heat(pos) < 5 then
 						local t = entity._time_outside_raid or 0.0
 						entity._time_outside_raid = t + 1.0
 						if t >= 1.0 then
@@ -825,18 +825,18 @@ local function update_raiders (self, dtime)
 				end
 
 				if raid_debug and timeout then
-					local blurb = table.concat ({
+					local blurb = table.concat({
 						entity.name, " {",
 						entity._raid_uuid, "} timed",
 						" out and is being removed from",
 						" raid ", self.uuid,
 					})
-					core.log ("action", blurb)
+					core.log("action", blurb)
 				end
 
 				if timeout or dist > 112.0 then
 					local wave = self.waves[waveno]
-					table_remove (wave.members, entity._raid_uuid)
+					table_remove(wave.members, entity._raid_uuid)
 					if wave.leader == raider then
 						wave.leader = nil
 					end
@@ -857,15 +857,15 @@ local function update_raiders (self, dtime)
 			-- rejoining if they should be reloaded.
 			if t > 120 then
 				if raid_debug then
-					local blurb = table.concat ({
+					local blurb = table.concat({
 						"Provisionally expelling unloaded raider ",
 						"{", raider, "}"
 					})
-					core.log ("action", blurb)
+					core.log("action", blurb)
 				end
 				self.member_hp[raider] = nil
-				for _, wave in pairs (self.waves) do
-					table_remove (wave.members, raider)
+				for _, wave in pairs(self.waves) do
+					table_remove(wave.members, raider)
 					if wave.leader == raider then
 						wave.leader = nil
 					end
@@ -875,20 +875,20 @@ local function update_raiders (self, dtime)
 	end
 end
 
-local function maybe_update_players (self, dtime)
+local function maybe_update_players(self, dtime)
 	local t = self.player_update_timer or 0.0
 	if t <= 0 then
-		update_players (self)
+		update_players(self)
 		self.player_update_timer = 1.0
 	end
 	self.player_update_timer = t - dtime
 end
 
-local function tick_raid (self, dtime)
+local function tick_raid(self, dtime)
 	if self.status == "loss" or self.status == "victory" then
 		local t = self.post_raid_time
 		if t > 30.0 then
-			stop_raid (self)
+			stop_raid(self)
 			return
 		end
 		self.post_raid_time = t + dtime
@@ -897,26 +897,26 @@ local function tick_raid (self, dtime)
 		return
 	end
 	if mcl_vars.difficulty == 0 then
-		stop_raid (self)
+		stop_raid(self)
 		return
 	end
 
 	-- Don't tick raids that are not loaded.
 	if not self.center
-		or not is_spawn_pos_loaded (self.center) then
-		maybe_update_players (self, dtime)
+		or not is_spawn_pos_loaded(self.center) then
+		maybe_update_players(self, dtime)
 		return
 	end
 
 	-- Recenter raid if all POIs in the current center are lost.
 	-- Failing this, consider the raid a defeat.
-	if mcl_villages.get_poi_heat (self.center) < 5
-		and not recenter_raid (self) then
+	if mcl_villages.get_poi_heat(self.center) < 5
+		and not recenter_raid(self) then
 		if self.waves_spawned > 0 then
 			self.status = "loss"
-			update_bossbar (self)
+			update_bossbar(self)
 		else
-			stop_raid (self)
+			stop_raid(self)
 		end
 		return
 	end
@@ -924,7 +924,7 @@ local function tick_raid (self, dtime)
 	local t = self.time_active
 	self.time_active = t + dtime
 	if t >= RAID_TIMEOUT_SECONDS then
-		stop_raid (self)
+		stop_raid(self)
 		return
 	end
 
@@ -940,23 +940,23 @@ local function tick_raid (self, dtime)
 	--- load-time if a UUID field is detected.
 
 	-- Spawn more waves if need be.
-	local living = count_living_raiders (self)
+	local living = count_living_raiders(self)
 	local max_waves = self.num_ordinary_waves
 	if self.bad_omen_level > 1 then
 		max_waves = max_waves + 1
 	end
 	local center = self.center
-	maybe_update_players (self, dtime)
+	maybe_update_players(self, dtime)
 	if living == 0 and self.waves_spawned <= max_waves then
 		-- Tick or reset cooldown.
 		if self.pre_raid_time <= 0 then
 			self.pre_raid_time = 15
-			update_bossbar (self)
+			update_bossbar(self)
 			return
 		else
 			if (not self.wave_spawn_pos and self.spawn_pos_timer <= 0)
 				or (self.wave_spawn_pos
-				    and not is_spawn_pos_loaded (self.wave_spawn_pos)) then
+				    and not is_spawn_pos_loaded(self.wave_spawn_pos)) then
 				local phaseno, pos = 0
 				-- Select a new raid spawn position.
 
@@ -966,8 +966,8 @@ local function tick_raid (self, dtime)
 					phaseno = 1
 				end
 
-				pos = mcl_raids.do_spawn_pos_phase (phaseno, center)
-				if pos and is_spawn_pos_loaded (pos) then
+				pos = mcl_raids.do_spawn_pos_phase(phaseno, center)
+				if pos and is_spawn_pos_loaded(pos) then
 					self.wave_spawn_pos = pos
 				else
 					self.wave_spawn_pos = nil
@@ -979,7 +979,7 @@ local function tick_raid (self, dtime)
 			self.spawn_pos_timer = t - dtime
 			local t = self.pre_raid_time
 			self.pre_raid_time = t - dtime
-			update_bossbar (self)
+			update_bossbar(self)
 		end
 	end
 
@@ -987,9 +987,9 @@ local function tick_raid (self, dtime)
 	self.update_timer = t - dtime
 
 	if t <= 0 then
-		update_raiders (self, 1.0 - t)
-		update_players (self)
-		update_bossbar (self)
+		update_raiders(self, 1.0 - t)
+		update_players(self)
+		update_bossbar(self)
 		self.update_timer = 1.0
 	end
 
@@ -1000,55 +1000,55 @@ local function tick_raid (self, dtime)
 		-- If no spawning position could be located, terminate
 		-- the raid.
 		if not self.wave_spawn_pos then
-			stop_raid (self)
+			stop_raid(self)
 			return
 		else
 			self.has_started = true
-			spawn_group (self, self.wave_spawn_pos)
+			spawn_group(self, self.wave_spawn_pos)
 		end
 	elseif living == 0 and self.waves_spawned >= max_waves then
 		-- Victory.
 		self.status = "victory"
-		update_bossbar (self)
+		update_bossbar(self)
 
-		for _, player in pairs (self.heroes) do
-			local obj = core.get_player_by_name (player)
-			awards.unlock (player, "mcl:hero_of_the_village")
+		for _, player in pairs(self.heroes) do
+			local obj = core.get_player_by_name(player)
+			awards.unlock(player, "mcl:hero_of_the_village")
 			if obj then
-				mcl_potions.give_effect ("hero_of_village", obj, 0, 2400)
+				mcl_potions.give_effect("hero_of_village", obj, 0, 2400)
 			end
 		end
 	end
 end
 
-local function step_raids (dtime)
-	for _, raid in pairs (mcl_raids.raid_table) do
-		tick_raid (raid, dtime)
+local function step_raids(dtime)
+	for _, raid in pairs(mcl_raids.raid_table) do
+		tick_raid(raid, dtime)
 	end
 end
 
-core.register_globalstep (step_raids)
+core.register_globalstep(step_raids)
 
 ------------------------------------------------------------------------
 -- Raid mechanics.
 ------------------------------------------------------------------------
 
-function mcl_raids.should_enchant (raid)
+function mcl_raids.should_enchant(raid)
 	if raid.bad_omen_level < 2 then
 		return false
 	elseif raid.bad_omen_level < 3 then
-		return pr:next (1, 10) == 1
+		return pr:next(1, 10) == 1
 	elseif raid.bad_omen_level < 4 then
-		return pr:next (1, 4) == 1
+		return pr:next(1, 4) == 1
 	elseif raid.bad_omen_level < 5 then
-		return pr:next (1, 2) == 1
+		return pr:next(1, 2) == 1
 	else
-		return pr:next (1, 8) <= 6
+		return pr:next(1, 8) <= 6
 	end
 end
 
-function mcl_raids.is_wave_active (raid)
-	for _, wave in pairs (raid.waves) do
+function mcl_raids.is_wave_active(raid)
+	for _, wave in pairs(raid.waves) do
 		if #wave.members > 0 then
 			return true
 		end
@@ -1109,7 +1109,7 @@ function mcl_raids.start_raid(player)
 	meta:set_int("mcl_potions:raid_omen_level", 0)
 end
 
-mcl_player.register_globalstep_slow(function (player, _)
+mcl_player.register_globalstep_slow(function(player, _)
 	local pos = player:get_pos()
 	local nodepos = mcl_util.get_nodepos(pos)
 	local level = mcl_potions.get_effect_level(player, "bad_omen")

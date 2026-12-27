@@ -180,13 +180,13 @@ end
 -- the Minetest wiki.
 ------------------------------------------------------------------------
 
-local mod_storage = core.get_mod_storage ()
+local mod_storage = core.get_mod_storage()
 
-local function round_trunc (pos)
-	return math.floor (pos + 0.5)
+local function round_trunc(pos)
+	return math.floor(pos + 0.5)
 end
 
-local function id_dimension (y)
+local function id_dimension(y)
 	if y >= mcl_vars.mg_overworld_min then
 		return "overworld_"
 	elseif y >= mcl_vars.mg_nether_min and y <= mcl_vars.mg_nether_max then
@@ -199,26 +199,26 @@ local function id_dimension (y)
 	end
 end
 
-function mcl_worlds.chunk_inhabited_time (pos)
-	local chunk_x = math.floor (round_trunc (pos.x) / 16)
-	local chunk_z = math.floor (round_trunc (pos.z) / 16)
-	local chunkstring = id_dimension (pos.y) .. chunk_x .. "," .. chunk_z
+function mcl_worlds.chunk_inhabited_time(pos)
+	local chunk_x = math.floor(round_trunc(pos.x) / 16)
+	local chunk_z = math.floor(round_trunc(pos.z) / 16)
+	local chunkstring = id_dimension(pos.y) .. chunk_x .. "," .. chunk_z
 
-	return mod_storage:get_float (chunkstring)
+	return mod_storage:get_float(chunkstring)
 end
 
-function mcl_worlds.tick_chunk_inhabited_time (pos, player, dtime)
-	if core.check_player_privs (player, "no_regional_difficulty") then
+function mcl_worlds.tick_chunk_inhabited_time(pos, player, dtime)
+	if core.check_player_privs(player, "no_regional_difficulty") then
 		return
 	end
-	local chunk_x = math.floor (round_trunc (pos.x) / 16)
-	local chunk_z = math.floor (round_trunc (pos.z) / 16)
-	local chunkstring = id_dimension (pos.y) .. chunk_x .. "," .. chunk_z
-	local time = mod_storage:get_float (chunkstring) + dtime
-	mod_storage:set_float (chunkstring, time)
+	local chunk_x = math.floor(round_trunc(pos.x) / 16)
+	local chunk_z = math.floor(round_trunc(pos.z) / 16)
+	local chunkstring = id_dimension(pos.y) .. chunk_x .. "," .. chunk_z
+	local time = mod_storage:get_float(chunkstring) + dtime
+	mod_storage:set_float(chunkstring, time)
 end
 
-core.register_privilege ("no_regional_difficulty", {
+core.register_privilege("no_regional_difficulty", {
 	description = "Exempt players from increasing the regional difficulty of chunks they inhabit",
 	give_to_singleplayer = false,
 	give_to_admin = false,
@@ -229,12 +229,12 @@ core.register_privilege ("no_regional_difficulty", {
 -- Ref: https://minecraft.wiki/w/Regional_difficulty
 ------------------------------------------------------------------------
 
-function mcl_worlds.get_regional_difficulty (pos)
+function mcl_worlds.get_regional_difficulty(pos)
 	if mcl_vars.difficulty == 0 then
 		return 0
 	end
-	local inhabited_time = mcl_worlds.chunk_inhabited_time (pos)
-	local total_daytime = core.get_day_count () * 24000
+	local inhabited_time = mcl_worlds.chunk_inhabited_time(pos)
+	local total_daytime = core.get_day_count() * 24000
 	local daytime_factor, chunk_factor
 	if total_daytime > 1512000 then -- 63 days
 		daytime_factor = 0.25
@@ -242,14 +242,14 @@ function mcl_worlds.get_regional_difficulty (pos)
 		daytime_factor = 0
 	else
 		total_daytime
-			= total_daytime + core.get_timeofday () * 24000
+			= total_daytime + core.get_timeofday() * 24000
 		daytime_factor = (total_daytime - 72000) / 5760000
 	end
-	chunk_factor = math.min (inhabited_time / 360000, 1.0)
+	chunk_factor = math.min(inhabited_time / 360000, 1.0)
 	if mcl_vars.difficulty < 3 then
 		chunk_factor = chunk_factor * 0.75
 	end
-	local phase = mcl_moon.get_moon_brightness ()
+	local phase = mcl_moon.get_moon_brightness()
 	if phase / 4 > daytime_factor then
 		chunk_factor = chunk_factor + daytime_factor
 	else
@@ -269,27 +269,27 @@ function mcl_worlds.get_regional_difficulty (pos)
 end
 
 -- This is a multiplier for mob buffs.
-function mcl_worlds.get_special_difficulty (pos)
-	local regional = mcl_worlds.get_regional_difficulty (pos)
+function mcl_worlds.get_special_difficulty(pos)
+	local regional = mcl_worlds.get_regional_difficulty(pos)
 	if regional < 2.0 then
 		return 0.0
 	end
 	return regional > 4.0 and 1.0 or (regional - 2.0) / 2
 end
 
--- local function fill_area_db ()
+-- local function fill_area_db()
 -- 	for x = 0, 4095 do
--- 		local clock = os.clock ()
+-- 		local clock = os.clock()
 -- 		for z = 0, 4095 do
--- 			mcl_worlds.tick_chunk_inhabited_time ({
+-- 			mcl_worlds.tick_chunk_inhabited_time({
 -- 					x = (x - 2048) * 16,
 -- 					y = 0,
 -- 					z = (z - 2048) * 16,
 -- 			}, 1)
 -- 		end
--- 		local time = os.clock () - clock
--- 		print ("Next X " .. x)
--- 		print (string.format ("Previous iteration took %.4f s (%.2f ms per chunk)\n",
+-- 		local time = os.clock() - clock
+-- 		print("Next X " .. x)
+-- 		print(string.format("Previous iteration took %.4f s (%.2f ms per chunk)\n",
 -- 				      time, time * 1000 / 4096))
 -- 	end
 -- end

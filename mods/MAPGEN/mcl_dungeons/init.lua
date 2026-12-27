@@ -393,25 +393,25 @@ end
 
 mcl_mapgen_core.register_generator("dungeons", nil, dungeons_nodes, 999999)
 
-local modpath = core.get_modpath (core.get_current_modname ())
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+local modpath = core.get_modpath(core.get_current_modname())
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")
 
-local function handle_dungeon_meta (_, data)
-	local pr = PcgRandom (data.loot_seed)
-	for _, chest in ipairs (data.chests) do
-		local loot = mcl_loot.get_multi_loot (loottable, pr)
-		local meta = core.get_meta (chest)
-		local inv = meta:get_inventory ()
-		if core.get_node (chest).name == "mcl_chests:chest" then
-			mcl_structures.construct_nodes (chest, chest, {
+local function handle_dungeon_meta(_, data)
+	local pr = PcgRandom(data.loot_seed)
+	for _, chest in ipairs(data.chests) do
+		local loot = mcl_loot.get_multi_loot(loottable, pr)
+		local meta = core.get_meta(chest)
+		local inv = meta:get_inventory()
+		if core.get_node(chest).name == "mcl_chests:chest" then
+			mcl_structures.construct_nodes(chest, chest, {
 				"mcl_chests:chest",
 			})
-			mcl_loot.fill_inventory (inv, "main", loot,
-						 PseudoRandom (chest.chest_seed))
+			mcl_loot.fill_inventory(inv, "main", loot,
+						 PseudoRandom(chest.chest_seed))
 		end
 	end
-	mcl_mobspawners.setup_spawner (data.position, data.mob)
+	mcl_mobspawners.setup_spawner(data.position, data.mob)
 end
 
-mcl_levelgen.register_notification_handler ("mcl_dungeons:dungeon_meta",
+mcl_levelgen.register_notification_handler("mcl_dungeons:dungeon_meta",
 					    handle_dungeon_meta)

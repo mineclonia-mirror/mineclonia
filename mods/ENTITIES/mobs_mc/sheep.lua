@@ -1,4 +1,4 @@
-local S = core.get_translator ("mobs_mc")
+local S = core.get_translator("mobs_mc")
 local mob_class = mcl_mobs.mob_class
 
 local function sheared_textures(unicolor_group)
@@ -71,13 +71,13 @@ local sheep = {
 	visual = "mesh",
 	mesh = "mobs_mc_sheepfur.b3d",
 	textures = {
-		sheep_texture ("unicolor_white"),
+		sheep_texture("unicolor_white"),
 	},
 	color = "unicolor_white",
 	makes_footstep_sound = true,
 	movement_speed = 4.6,
 	runaway = true,
-	drops = get_sheep_drops (),
+	drops = get_sheep_drops(),
 	sounds = {
 		random = {name="mobs_sheep", gain=0.4},
 		death = "mobs_sheep",
@@ -110,21 +110,21 @@ local sheep = {
 -- Sheep mechanics.
 ------------------------------------------------------------------------
 
-function sheep:set_color (color)
-	self.base_texture = sheep_texture (color)
-	self:set_textures (self.base_texture)
-	self.drops = get_sheep_drops (color)
+function sheep:set_color(color)
+	self.base_texture = sheep_texture(color)
+	self:set_textures(self.base_texture)
+	self.drops = get_sheep_drops(color)
 	self.color = color
 end
 
-function sheep:on_spawn ()
+function sheep:on_spawn()
 	-- Although the mobs framework takes measures not to run
 	-- on_spawn on existing mobs, the old framework did not do so
 	-- if on_spawn was not defined, with the result that old sheep
 	-- whose colors were already defined may still enter this
 	-- function.
-	if not rawget (self, "color") then
-		local r = math.random (0,100000)
+	if not rawget(self, "color") then
+		local r = math.random(0,100000)
 		local color
 		if r <= 81836 then -- 81.836%
 			color = "unicolor_white"
@@ -139,13 +139,13 @@ function sheep:on_spawn ()
 		else-- 0.164%
 			color = "unicolor_light_red"
 		end
-		self:set_color (color)
+		self:set_color(color)
 	else
-		self:set_color (self.color)
+		self:set_color(self.color)
 	end
 end
 
-function sheep:on_rightclick (clicker)
+function sheep:on_rightclick(clicker)
 	if self:follow_holding(clicker)
 		and self:feed_tame(clicker, 4, true, false) then
 		return
@@ -163,7 +163,7 @@ function sheep:on_rightclick (clicker)
 		local cgroup = "unicolor_"..mcl_dyes.colors[idef._color].unicolor
 		self.color = cgroup
 		self.base_texture = sheep_texture(cgroup)
-		self:set_textures (self.base_texture)
+		self:set_textures(self.base_texture)
 		self.drops = get_sheep_drops(cgroup)
 		return
 	end
@@ -176,7 +176,7 @@ function sheep:on_rightclick (clicker)
 		self.color = self.color or "unicolor_white"
 		core.add_item(pos, ItemStack(unicolor_to_wool(self.color).." "..math.random(1,3)))
 		self.base_texture = sheared_textures(self.color)
-		self:set_textures (self.base_texture)
+		self:set_textures(self.base_texture)
 		self.drops = {{ name = "mcl_mobitems:mutton", chance = 1, min = 1, max = 2 },}
 		if not core.is_creative_enabled(clicker:get_player_name()) then
 			local wear = mcl_autogroup.get_wear(item_name, "shearsy")
@@ -187,8 +187,8 @@ function sheep:on_rightclick (clicker)
 	end
 end
 
-function sheep:on_breed (parent2)
-	local pos = self.object:get_pos ()
+function sheep:on_breed(parent2)
+	local pos = self.object:get_pos()
 	local child = mcl_mobs.spawn_child(pos, self.name)
 	if child then
 		local ent_c = child:get_luaentity()
@@ -213,11 +213,11 @@ function sheep:on_breed (parent2)
 		ent_c.initial_color_set = true
 		ent_c.tamed = true
 		ent_c.owner = self.owner
-		ent_c:set_textures (ent_c.base_texture)
+		ent_c:set_textures(ent_c.base_texture)
 	end
 end
 
-function sheep:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
+function sheep:_on_dispense(dropitem, pos, droppos, dropnode, dropdir)
 	if core.get_item_group(dropitem:get_name(), "shears") > 0 then
 		local pos = self.object:get_pos()
 		self.base_texture = { "blank.png", "mobs_mc_sheep.png" }
@@ -230,24 +230,24 @@ function sheep:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
 		self.drops = {{ name = "mcl_mobitems:mutton", chance = 1, min = 1, max = 2 },}
 		return dropitem
 	end
-	return mob_class._on_dispense (self, dropitem, pos, droppos, dropnode, dropdir)
+	return mob_class._on_dispense(self, dropitem, pos, droppos, dropnode, dropdir)
 end
 
 ------------------------------------------------------------------------
 -- Sheep AI.
 ------------------------------------------------------------------------
 
-function sheep:who_are_you_looking_at ()
+function sheep:who_are_you_looking_at()
 	if self._grazing then
 		self._locked_object = nil
 	else
-		mob_class.who_are_you_looking_at (self)
+		mob_class.who_are_you_looking_at(self)
 	end
 end
 
 local scale_chance = mcl_mobs.scale_chance
 
-local function play_graze_sound (self, self_pos, node_graze)
+local function play_graze_sound(self, self_pos, node_graze)
 	local def = core.registered_nodes[node_graze.name]
 	if def and def.sounds and def.sounds.dug then
 		local sound_graze = def.sounds.dug
@@ -258,35 +258,35 @@ local function play_graze_sound (self, self_pos, node_graze)
 	end
 end
 
-local function sheep_graze (self, self_pos, dtime)
+local function sheep_graze(self, self_pos, dtime)
 	local base_chance = self.child and 50 or 1000
 	if self._grazing then
 		self._grazing = self._grazing - dtime
 		if self._grazing <= 0.4
 			and not self._node_destroyed then
 
-			local node = core.get_node (self_pos)
+			local node = core.get_node(self_pos)
 			local consumed = false
 			if node.name == "mcl_flowers:tallgrass" or
 				node.name == "mcl_flowers:fern" or
 				node.name == "mcl_flowers:short_dry_grass" or
 				node.name == "mcl_flowers:tall_dry_grass" then
 				if mobs_mc.is_mob_griefing_enabled("sheep") then
-					core.remove_node (self_pos)
+					core.remove_node(self_pos)
 				end
-				play_graze_sound (self, self_pos, node)
+				play_graze_sound(self, self_pos, node)
 				consumed = true
 			else
-				local offset = vector.copy (self_pos)
-				offset.y = math.floor (offset.y + 0.5) - 1
-				local below = core.get_node (offset)
+				local offset = vector.copy(self_pos)
+				offset.y = math.floor(offset.y + 0.5) - 1
+				local below = core.get_node(offset)
 				if below.name == "mcl_core:dirt_with_grass" then
 					if mobs_mc.is_mob_griefing_enabled("sheep") then
-						core.set_node (offset, {
+						core.set_node(offset, {
 							name = "mcl_core:dirt",
 						})
 					end
-					play_graze_sound (self, self_pos, below)
+					play_graze_sound(self, self_pos, below)
 					consumed = true
 				end
 			end
@@ -299,7 +299,7 @@ local function sheep_graze (self, self_pos, dtime)
 
 				-- Reset textures.
 				self.gotten = false
-				self:set_color (self.color)
+				self:set_color(self.color)
 			end
 		end
 		if self._grazing <= 0 then
@@ -307,26 +307,26 @@ local function sheep_graze (self, self_pos, dtime)
 			return false
 		end
 		return true
-	elseif math.random (scale_chance (base_chance, dtime)) == 1 then
+	elseif math.random(scale_chance(base_chance, dtime)) == 1 then
 		local node_valid = false
-		local node = core.get_node (self_pos)
+		local node = core.get_node(self_pos)
 		if node.name == "mcl_flowers:tallgrass" then
 			node_valid = true
 		else
-			local offset = vector.copy (self_pos)
-			offset.y = math.floor (offset.y + 0.5) - 1
-			local below = core.get_node (offset)
+			local offset = vector.copy(self_pos)
+			offset.y = math.floor(offset.y + 0.5) - 1
+			local below = core.get_node(offset)
 			if below.name == "mcl_core:dirt_with_grass" then
 				node_valid = true
 			end
 		end
 
 		if node_valid then
-			self:cancel_navigation ()
-			self:halt_in_tracks ()
+			self:cancel_navigation()
+			self:halt_in_tracks()
 			self._grazing = 2.0
 			self._node_destroyed = false
-			self:set_animation ("eat")
+			self:set_animation("eat")
 			return "_grazing"
 		end
 	end
@@ -342,21 +342,21 @@ sheep.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:sheep", sheep)
+mcl_mobs.register_mob("mobs_mc:sheep", sheep)
 
 ------------------------------------------------------------------------
 -- Sheep spawning.
 ------------------------------------------------------------------------
 
-mcl_mobs.register_egg ("mobs_mc:sheep", S("Sheep"), "#e7e7e7", "#ffb5b5", 0)
+mcl_mobs.register_egg("mobs_mc:sheep", S("Sheep"), "#e7e7e7", "#ffb5b5", 0)
 
 ------------------------------------------------------------------------
 -- Modern Sheep spawning.
 ------------------------------------------------------------------------
 
-local sheep_spawner = table.merge (mobs_mc.animal_spawner, {
+local sheep_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:sheep",
 	biomes = mobs_mc.farm_animal_biomes,
 	weight = 12,
 })
-mcl_mobs.register_spawner (sheep_spawner)
+mcl_mobs.register_spawner(sheep_spawner)

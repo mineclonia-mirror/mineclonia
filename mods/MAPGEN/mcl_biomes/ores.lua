@@ -318,7 +318,7 @@ if core.settings:get_bool("mcl_generate_ores", true) then
 	-- - ~33% of nodes exposed to air
 	-- -> (100 * <air exposure reduction factor> / 6)% nodes lost
 	-- -> adapt tries to account for too large/small reduction, because of
-	--    coarse value range for clust_num_ores (cluster size may need to
+	--    coarse value range for clust_num_ores(cluster size may need to
 	--    be adjusted similarly to get better scarcity values)
 	--
 	-- Challenges:

@@ -9,7 +9,7 @@ mcl_player.register_player_setting("mcl_weather:enable_clouds", {
 })
 
 function mcl_weather.set_sky_box_clear(player, sky, fog)
-	if mcl_serverplayer.is_csm_at_least (player, 2) then
+	if mcl_serverplayer.is_csm_at_least(player, 2) then
 		return
 	end
 
@@ -47,7 +47,7 @@ function mcl_weather.set_sky_box_clear(player, sky, fog)
 end
 
 function mcl_weather.set_sky_color(player, def)
-	if mcl_serverplayer.is_csm_at_least (player, 2) then
+	if mcl_serverplayer.is_csm_at_least(player, 2) then
 		return
 	end
 
@@ -64,19 +64,19 @@ function mcl_weather.set_sky_color(player, def)
 	})
 end
 
-local function get_sky_color (pos)
-	local nodepos = mcl_util.get_nodepos (pos)
-	return mcl_biome_dispatch.get_sky_color (nodepos)
+local function get_sky_color(pos)
+	local nodepos = mcl_util.get_nodepos(pos)
+	return mcl_biome_dispatch.get_sky_color(nodepos)
 end
 
-local function get_fog_color (pos)
-	local nodepos = mcl_util.get_nodepos (pos)
-	return mcl_biome_dispatch.get_fog_color (nodepos)
+local function get_fog_color(pos)
+	local nodepos = mcl_util.get_nodepos(pos)
+	return mcl_biome_dispatch.get_fog_color(nodepos)
 end
 
-local function get_both_colors (pos)
-	local nodepos = mcl_util.get_nodepos (pos)
-	return mcl_biome_dispatch.get_sky_and_fog_colors (nodepos)
+local function get_both_colors(pos)
+	local nodepos = mcl_util.get_nodepos(pos)
+	return mcl_biome_dispatch.get_sky_and_fog_colors(nodepos)
 end
 
 mcl_weather.skycolor = {
@@ -157,7 +157,7 @@ mcl_weather.skycolor = {
 
 	-- Wrapper for updating day/night ratio that respects night vision
 	override_day_night_ratio = function(player, ratio)
-		if not mcl_serverplayer.is_csm_at_least (player, 2) then
+		if not mcl_serverplayer.is_csm_at_least(player, 2) then
 			local meta = player:get_meta()
 			local has_night_vision = meta:get_int("night_vision") == 1
 			local has_darkness = meta:get_int("darkness") == 1
@@ -216,7 +216,7 @@ mcl_weather.skycolor = {
 				})
 			end
 			if dim == "overworld" then
-				local biomesky, biomefog = get_both_colors (pos)
+				local biomesky, biomefog = get_both_colors(pos)
 				if (mcl_weather.state == "none") then
 					-- Clear weather
 					mcl_weather.set_sky_box_clear(player,biomesky,biomefog)
@@ -266,7 +266,7 @@ mcl_weather.skycolor = {
 					end
 				end
 			elseif dim == "end" then
-				local biomesky = get_sky_color (pos) or "#000000"
+				local biomesky = get_sky_color(pos) or "#000000"
 				local t = "mcl_playerplus_end_sky.png"
 				player:set_sky({ type = "skybox",
 					base_color = biomesky,
@@ -278,7 +278,7 @@ mcl_weather.skycolor = {
 				player:set_stars({visible = false})
 				mcl_weather.skycolor.override_day_night_ratio(player, 0.5)
 			elseif dim == "nether" then
-				local biomefog = get_fog_color (pos) or "#330808"
+				local biomefog = get_fog_color(pos) or "#330808"
 				mcl_weather.set_sky_color(player, {
 					type = "regular",
 					sky_color = {
@@ -341,15 +341,15 @@ mcl_weather.skycolor = {
 		get_players = function(players_in)
 			local players = {}
 			if players_in == nil then
-				for player in mcl_util.connected_players () do
-					if not mcl_serverplayer.is_csm_at_least (player, 2) then
-						table.insert (players, player)
+				for player in mcl_util.connected_players() do
+					if not mcl_serverplayer.is_csm_at_least(player, 2) then
+						table.insert(players, player)
 					end
 				end
 			else
-				for _, player in ipairs (players_in) do
-					if not mcl_serverplayer.is_csm_at_least (player, 2) then
-						table.insert (players, player)
+				for _, player in ipairs(players_in) do
+					if not mcl_serverplayer.is_csm_at_least(player, 2) then
+						table.insert(players, player)
 					end
 				end
 			end

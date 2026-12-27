@@ -15,9 +15,9 @@ local function use(itemstack, player, pointed_thing)
 		return rc
 	end
 
-	local itemstack = player:get_wielded_item ()
-	local itemname = itemstack:get_name ()
-	local pointed_thing = mcl_util.get_pointed_thing (player, true)
+	local itemstack = player:get_wielded_item()
+	local itemname = itemstack:get_name()
+	local pointed_thing = mcl_util.get_pointed_thing(player, true)
 
 	if mcl_hunger.is_player_full(player) and not mcl_hunger.can_eat_when_full(player, itemstack) then
 		return

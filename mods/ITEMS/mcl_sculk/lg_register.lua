@@ -17,24 +17,24 @@
 local sculk_default_logic = {}
 local get_sturdy_faces = mcl_levelgen.get_sturdy_faces
 local cid_air = core.CONTENT_AIR
-local cid_water_source = core.get_content_id ("mcl_core:water_source")
+local cid_water_source = core.get_content_id("mcl_core:water_source")
 
-function sculk_default_logic:spread_sculk_vein (x, y, z)
+function sculk_default_logic:spread_sculk_vein(x, y, z)
 	-- Attach a vein block to all adjacent faces.
 	-- TODO: implement sculk veins as multi-face blocks.
-	for _, face in ipairs (FACE_ORDINALS) do
+	for _, face in ipairs(FACE_ORDINALS) do
 		local dir = face_directions[face]
 		local opposite = face_opposites[face]
-		local sturdy = get_sturdy_faces (x + dir[1], y + dir[2], z + dir[3])
+		local sturdy = get_sturdy_faces(x + dir[1], y + dir[2], z + dir[3])
 
 	end
 end
 
-function sculk_default_logic:consume_charge (current)
+function sculk_default_logic:consume_charge(current)
 	return current
 end
 
-local function logic_for_block (cid)
+local function logic_for_block(cid)
 	return sculk_default_logic
 end
 ]]--
@@ -69,7 +69,7 @@ end
 local insert = table.insert
 local get_block = mcl_levelgen.get_block
 
-local function iterator_step (self, rng, org_x, org_y, org_z,
+local function iterator_step(self, rng, org_x, org_y, org_z,
 			      allow_spread)
 	if self.charge <= 0 then
 		return
@@ -78,40 +78,40 @@ local function iterator_step (self, rng, org_x, org_y, org_z,
 	local x = self.x
 	local y = self.y
 	local z = self.z
-	local cid, param2 = get_block (x, y, z)
-	local sculk_logic = logic_for_block (cid)
+	local cid, param2 = get_block(x, y, z)
+	local sculk_logic = logic_for_block(cid)
 end
 
-local function sculk_iterate (iterators, rng, org_x, org_y, org_z)
-	for _, iterator in ipairs (iterators) do
-		iterator_step (iterator, rng, org_x, org_y, org_z)
+local function sculk_iterate(iterators, rng, org_x, org_y, org_z)
+	for _, iterator in ipairs(iterators) do
+		iterator_step(iterator, rng, org_x, org_y, org_z)
 	end
 end
 ]]--
 
 -- XXX: not yet implemented.
 
-mcl_levelgen.register_feature ("mcl_sculk:sculk_patch", {
-	place = function (_, _, _, _, _, _)
+mcl_levelgen.register_feature("mcl_sculk:sculk_patch", {
+	place = function(_, _, _, _, _, _)
 		return false
 	end,
 })
 
-local ZERO = function (_) return 0 end
+local ZERO = function(_) return 0 end
 local uniform_height = mcl_levelgen.uniform_height
 
-mcl_levelgen.register_configured_feature ("mcl_sculk:sculk_patch_ancient_city", {
+mcl_levelgen.register_configured_feature("mcl_sculk:sculk_patch_ancient_city", {
 	feature = "mcl_sculk:sculk_patch",
 	amount_per_charge = 32,
 	catalyst_chance = 0.5,
 	charge_count = 10,
-	extra_rare_growths = uniform_height (1, 3),
+	extra_rare_growths = uniform_height(1, 3),
 	growth_rounds = 0,
 	spread_attempts = 64,
 	spread_rounds = 1,
 })
 
-mcl_levelgen.register_configured_feature ("mcl_sculk:sculk_patch_deep_dark", {
+mcl_levelgen.register_configured_feature("mcl_sculk:sculk_patch_deep_dark", {
 	feature = "mcl_sculk:sculk_patch",
 	amount_per_charge = 32,
 	catalyst_chance = 0.5,
@@ -125,18 +125,18 @@ mcl_levelgen.register_configured_feature ("mcl_sculk:sculk_patch_deep_dark", {
 -- local overworld = mcl_levelgen.overworld_preset
 -- local OVERWORLD_MIN = overworld.min_y
 
-mcl_levelgen.register_placed_feature ("mcl_sculk:sculk_patch_deep_dark", {
+mcl_levelgen.register_placed_feature("mcl_sculk:sculk_patch_deep_dark", {
 	configured_feature = "mcl_sculk:sculk_patch_deep_dark",
 	placement_modifiers = {
-		-- mcl_levelgen.build_count (TWO_HUNDRED_AND_FIFTY_SIX),
-		-- mcl_levelgen.build_in_square (),
-		-- mcl_levelgen.build_height_range (uniform_height (OVERWORLD_MIN, 256)),
-		-- mcl_levelgen.build_in_biome (),
+		-- mcl_levelgen.build_count(TWO_HUNDRED_AND_FIFTY_SIX),
+		-- mcl_levelgen.build_in_square(),
+		-- mcl_levelgen.build_height_range(uniform_height(OVERWORLD_MIN, 256)),
+		-- mcl_levelgen.build_in_biome(),
 		-- Not yet implemented.
 	},
 })
 
-mcl_levelgen.register_placed_feature ("mcl_sculk:sculk_vein", {
+mcl_levelgen.register_placed_feature("mcl_sculk:sculk_vein", {
 	configured_feature = "mcl_sculk:sculk_patch_deep_dark",
 	placement_modifiers = {
 		-- Not yet implemented.

@@ -12,15 +12,15 @@ local floor = math.floor
 local mathabs = math.abs
 local ipos3 = mcl_levelgen.ipos3
 
-local function is_job_site (name)
-	for _, poitype in ipairs (mobs_mc.jobsites) do
+local function is_job_site(name)
+	for _, poitype in ipairs(mobs_mc.jobsites) do
 		if poitype == name then
 			return true
-		elseif poitype:sub (1, 6) == "group:" then
+		elseif poitype:sub(1, 6) == "group:" then
 			local len = #poitype
-			local group = poitype:sub (7, len)
+			local group = poitype:sub(7, len)
 
-			if core.get_item_group (name, group) > 0 then
+			if core.get_item_group(name, group) > 0 then
 				return true
 			end
 		end
@@ -28,15 +28,15 @@ local function is_job_site (name)
 	return false
 end
 
-local function is_walkable (name)
+local function is_walkable(name)
 	local def = core.registered_nodes[name]
 	return def and def.walkable
 end
 
-local function generate_bell_schematic (schem_name)
-	local schematic = core.read_schematic (schem_name, {})
+local function generate_bell_schematic(schem_name)
+	local schematic = core.read_schematic(schem_name, {})
 	if not schematic then
-		error ("Could not load schematic: " .. schem_name)
+		error("Could not load schematic: " .. schem_name)
 	end
 
 	local size = schematic.size
@@ -47,25 +47,25 @@ local function generate_bell_schematic (schem_name)
 	local endpoints = {}
 	local bell_x, bell_y, bell_z
 
-	for x, y, z in ipos3 (0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
+	for x, y, z in ipos3(0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
 		local idx = z * zstride + y * ystride + x * xstride + 1
 		if ndata[idx].name == "mcl_villages:no_paths" then
 			ndata[idx].name = "air"
 		elseif ndata[idx].name == "mcl_villages:path_endpoint" then
 			ndata[idx].name = "air"
-			table.insert (endpoints, { x, y, z, })
-		elseif core.get_item_group (ndata[idx].name, "bell") >= 1 then
+			table.insert(endpoints, { x, y, z, })
+		elseif core.get_item_group(ndata[idx].name, "bell") >= 1 then
 			bell_x, bell_y, bell_z = x, y, z
 			schematic.bell = { x, y, size.z - z - 1, }
 		end
 	end
 
-	local cx = floor (size.x / 2)
-	local cy = floor (size.y / 2)
-	local cz = floor (size.z / 2)
+	local cx = floor(size.x / 2)
+	local cy = floor(size.y / 2)
+	local cz = floor(size.z / 2)
 
 	if cx == 0 or cy == 0 or cz == 0 then
-		error ("Bell schematic is too small to "
+		error("Bell schematic is too small to "
 		       .. "derive any useful orientation from")
 	end
 
@@ -73,11 +73,11 @@ local function generate_bell_schematic (schem_name)
 	schematic.beds = {}
 	schematic.pois = {}
 	if not schematic.bell then
-		error ("Bell schematic failed to define bell")
+		error("Bell schematic failed to define bell")
 	end
 	schematic.connecting = nil
 
-	local function get_block (x, y, z)
+	local function get_block(x, y, z)
 		if x < 0 or y < 0 or z < 0
 			or x >= size.x
 			or y >= size.y
@@ -89,26 +89,26 @@ local function generate_bell_schematic (schem_name)
 		return ndata[idx].name
 	end
 
-	local function find_surface (x, y, z)
+	local function find_surface(x, y, z)
 		for y = y, y + 6 do
-			local block = get_block (x, y, z)
+			local block = get_block(x, y, z)
 			if not block then
 				return nil, nil, nil
 			end
-			if is_walkable (block) then
+			if is_walkable(block) then
 				return x, y, z
 			end
 		end
 		return nil, nil, nil
 	end
 
-	local function test_clearance (x, y, z)
-		local block = get_block (x, y, z)
-		local block_1 = get_block (x, y + 1, z)
+	local function test_clearance(x, y, z)
+		local block = get_block(x, y, z)
+		local block_1 = get_block(x, y + 1, z)
 		if not block then
 			return false
 		end
-		return not is_walkable (block) and not is_walkable (block_1)
+		return not is_walkable(block) and not is_walkable(block_1)
 	end
 
 	-- Decide where in the bell to spawn a golem.  Search a 6x6x6
@@ -118,14 +118,14 @@ local function generate_bell_schematic (schem_name)
 
 	local maxdist = math.huge
 	local bell_spawn_x, bell_spawn_y, bell_spawn_z
-	for x, y, z in ipos3 (bell_x - 6, bell_y - 6, bell_z - 6,
+	for x, y, z in ipos3(bell_x - 6, bell_y - 6, bell_z - 6,
 			      bell_x + 6, bell_y, bell_z + 6) do
-		local sx, sy, sz = find_surface (x, y, z)
+		local sx, sy, sz = find_surface(x, y, z)
 		if sx then
-			if test_clearance (sx, sy + 1, sz)
-				and test_clearance (sx + 1, sy + 1, sz)
-				and test_clearance (sx, sy + 1, sz + 1)
-				and test_clearance (sx + 1, sy + 1, sz + 1) then
+			if test_clearance(sx, sy + 1, sz)
+				and test_clearance(sx + 1, sy + 1, sz)
+				and test_clearance(sx, sy + 1, sz + 1)
+				and test_clearance(sx + 1, sy + 1, sz + 1) then
 				local x = sx + 0.5
 				local z = sz + 0.5
 				local y = sy + 1
@@ -142,7 +142,7 @@ local function generate_bell_schematic (schem_name)
 		end
 	end
 	if not bell_spawn_x then
-		error ("No valid positions exist in bell schematic in which golems may spawn")
+		error("No valid positions exist in bell schematic in which golems may spawn")
 	end
 	schematic.bell_spawn = {
 		bell_spawn_x,
@@ -150,18 +150,18 @@ local function generate_bell_schematic (schem_name)
 		size.z - bell_spawn_z - 1,
 	}
 
-	for _, pos in ipairs (endpoints) do
-		local x, y, z = unpack (pos)
+	for _, pos in ipairs(endpoints) do
+		local x, y, z = unpack(pos)
 		local dx, dz = x - cx, z - cz
 		local orientation
 
-		if mathabs (dx) >= mathabs (dz) then
+		if mathabs(dx) >= mathabs(dz) then
 			orientation = dx >= 0 and "90" or "270"
 		else
 			orientation = dz > 0 and "0" or "180"
 		end
 
-		table.insert (schematic.exits, {
+		table.insert(schematic.exits, {
 			orientation = orientation,
 			x = x,
 			y = y,
@@ -177,10 +177,10 @@ end
 -- for all no_paths nodes and convert the solitary path endpoint into
 -- an entrance.
 
-local function generate_buildinglike_schematic (schem_name)
-	local schematic = core.read_schematic (schem_name, {})
+local function generate_buildinglike_schematic(schem_name)
+	local schematic = core.read_schematic(schem_name, {})
 	if not schematic then
-		error ("Could not load schematic: " .. schem_name)
+		error("Could not load schematic: " .. schem_name)
 	end
 
 	local size = schematic.size
@@ -192,32 +192,32 @@ local function generate_buildinglike_schematic (schem_name)
 	local beds = {}
 	local pois = {}
 
-	for x, y, z in ipos3 (0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
+	for x, y, z in ipos3(0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
 		local idx = z * zstride + y * ystride + x * xstride + 1
 		if ndata[idx].name == "mcl_villages:no_paths" then
 			ndata[idx].name = "air"
 		elseif ndata[idx].name == "mcl_villages:path_endpoint" then
 			ndata[idx].name = "air"
-			table.insert (endpoints, { x, y, z, })
-		elseif core.get_item_group (ndata[idx].name, "bed_bottom") >= 1 then
-			table.insert (beds, { x, y, size.z - z - 1, })
-		elseif is_job_site (ndata[idx].name) then
-			table.insert (pois, {
+			table.insert(endpoints, { x, y, z, })
+		elseif core.get_item_group(ndata[idx].name, "bed_bottom") >= 1 then
+			table.insert(beds, { x, y, size.z - z - 1, })
+		elseif is_job_site(ndata[idx].name) then
+			table.insert(pois, {
 				x, y, size.z - z - 1,
 				ndata[idx].name,
 			})
 		end
 	end
 
-	local cx = floor (size.x / 2)
-	local cy = floor (size.y / 2)
-	local cz = floor (size.z / 2)
+	local cx = floor(size.x / 2)
+	local cy = floor(size.y / 2)
+	local cz = floor(size.z / 2)
 
 	if cx == 0 or cy == 0 or cz == 0 then
-		error ("Building schematic is too small to "
+		error("Building schematic is too small to "
 		       .. "derive any useful orientation from")
 	elseif #endpoints ~= 1 then
-		error ("Expected one connecting block, but received "
+		error("Expected one connecting block, but received "
 		       .. #endpoints .. " (file = " .. schem_name .. ")")
 	end
 
@@ -225,11 +225,11 @@ local function generate_buildinglike_schematic (schem_name)
 	schematic.beds = beds
 	schematic.pois = pois
 
-	local x, y, z = unpack (endpoints[1])
+	local x, y, z = unpack(endpoints[1])
 	local dx, dz = x - cx, z - cz
 	local orientation
 
-	if mathabs (dx) >= mathabs (dz) then
+	if mathabs(dx) >= mathabs(dz) then
 		orientation = dx >= 0 and "90" or "270"
 	else
 		orientation = dz > 0 and "0" or "180"
@@ -249,10 +249,10 @@ end
 -- exits.  If there are no entrances to the north, arrange to select a
 -- random exit to serve as an entrance.
 
-local function generate_junction_schematic (schem_name)
-	local schematic = core.read_schematic (schem_name, {})
+local function generate_junction_schematic(schem_name)
+	local schematic = core.read_schematic(schem_name, {})
 	if not schematic then
-		error ("Could not load schematic: " .. schem_name)
+		error("Could not load schematic: " .. schem_name)
 	end
 
 	local size = schematic.size
@@ -264,29 +264,29 @@ local function generate_junction_schematic (schem_name)
 	local beds = {}
 	local pois = {}
 
-	for x, y, z in ipos3 (0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
+	for x, y, z in ipos3(0, 0, 0, size.x - 1, size.y - 1, size.z - 1) do
 		local idx = z * zstride + y * ystride + x * xstride + 1
 		if ndata[idx].name == "mcl_villages:no_paths" then
 			ndata[idx].name = "air"
 		elseif ndata[idx].name == "mcl_villages:path_endpoint" then
 			ndata[idx].name = "air"
-			table.insert (endpoints, { x, y, z, })
-		elseif core.get_item_group (ndata[idx].name, "bed_bottom") >= 1 then
-			table.insert (beds, { x, y, size.z - z - 1, })
-		elseif is_job_site (ndata[idx].name) then
-			table.insert (pois, {
+			table.insert(endpoints, { x, y, z, })
+		elseif core.get_item_group(ndata[idx].name, "bed_bottom") >= 1 then
+			table.insert(beds, { x, y, size.z - z - 1, })
+		elseif is_job_site(ndata[idx].name) then
+			table.insert(pois, {
 				x, y, size.z - z - 1,
 				ndata[idx].name,
 			})
 		end
 	end
 
-	local cx = floor (size.x / 2)
-	local cy = floor (size.y / 2)
-	local cz = floor (size.z / 2)
+	local cx = floor(size.x / 2)
+	local cy = floor(size.y / 2)
+	local cz = floor(size.z / 2)
 
 	if cx == 0 or cy == 0 or cz == 0 then
-		error ("Building schematic is too small to "
+		error("Building schematic is too small to "
 		       .. "derive any useful orientation from")
 	end
 
@@ -294,12 +294,12 @@ local function generate_junction_schematic (schem_name)
 	schematic.beds = beds
 	schematic.pois = pois
 
-	for _, endpoint in ipairs (endpoints) do
-		local x, y, z = unpack (endpoint)
+	for _, endpoint in ipairs(endpoints) do
+		local x, y, z = unpack(endpoint)
 		local dx, dz = x - cx, z - cz
 		local orientation
 
-		if mathabs (dx) >= mathabs (dz) then
+		if mathabs(dx) >= mathabs(dz) then
 			orientation = dx >= 0 and "90" or "270"
 		else
 			orientation = dz > 0 and "0" or "180"
@@ -307,7 +307,7 @@ local function generate_junction_schematic (schem_name)
 
 		if orientation == "0" then
 			if schematic.connecting then
-				error ("Multiple connecting nodes in junction schematic")
+				error("Multiple connecting nodes in junction schematic")
 			end
 
 			schematic.connecting = {
@@ -317,7 +317,7 @@ local function generate_junction_schematic (schem_name)
 				z = size.z - z - 1,
 			}
 		else
-			table.insert (schematic.exits, {
+			table.insert(schematic.exits, {
 				orientation = orientation,
 				x = x,
 				y = y,
@@ -643,12 +643,12 @@ local names_standalone = {
 
 local schematic_meta = {}
 
-function mcl_villages.load_default_schematics ()
-	for _, name in ipairs (names_bell) do
+function mcl_villages.load_default_schematics()
+	for _, name in ipairs(names_bell) do
 		local id = "mcl_villages:" .. name
 		local file = mcl_villages.modpath .. "/schematics/" .. name .. ".mts"
-		local schematic = generate_bell_schematic (file)
-		mcl_levelgen.register_portable_schematic (id, schematic, true)
+		local schematic = generate_bell_schematic(file)
+		mcl_levelgen.register_portable_schematic(id, schematic, true)
 		local meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -660,11 +660,11 @@ function mcl_villages.load_default_schematics ()
 		schematic_meta[id] = meta
 	end
 
-	for _, name in ipairs (names_building) do
+	for _, name in ipairs(names_building) do
 		local id = "mcl_villages:" .. name
 		local file = mcl_villages.modpath .. "/schematics/" .. name .. ".mts"
-		local schematic = generate_buildinglike_schematic (file)
-		mcl_levelgen.register_portable_schematic (id, schematic, true)
+		local schematic = generate_buildinglike_schematic(file)
+		mcl_levelgen.register_portable_schematic(id, schematic, true)
 		local meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -674,11 +674,11 @@ function mcl_villages.load_default_schematics ()
 		schematic_meta[id] = meta
 	end
 
-	for _, name in ipairs (names_junction) do
+	for _, name in ipairs(names_junction) do
 		local id = "mcl_villages:" .. name
 		local file = mcl_villages.modpath .. "/schematics/" .. name .. ".mts"
-		local schematic = generate_junction_schematic (file)
-		mcl_levelgen.register_portable_schematic (id, schematic, true)
+		local schematic = generate_junction_schematic(file)
+		mcl_levelgen.register_portable_schematic(id, schematic, true)
 		local meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -688,10 +688,10 @@ function mcl_villages.load_default_schematics ()
 		schematic_meta[id] = meta
 	end
 
-	for _, name in ipairs (names_standalone) do
+	for _, name in ipairs(names_standalone) do
 		local id = "mcl_villages:" .. name
 		local file = mcl_villages.modpath .. "/schematics/" .. name .. ".mts"
-		mcl_levelgen.register_portable_schematic (id, file, true)
+		mcl_levelgen.register_portable_schematic(id, file, true)
 		schematic_meta[id] = {
 			connecting = nil,
 			exits = {},
@@ -699,11 +699,11 @@ function mcl_villages.load_default_schematics ()
 	end
 end
 
-mcl_villages.load_default_schematics ()
+mcl_villages.load_default_schematics()
 
-core.register_on_mods_loaded (function ()
-	core.ipc_set ("mcl_villages:schematic_meta", schematic_meta)
-	mcl_villages.finalize_building_definitions ()
+core.register_on_mods_loaded(function()
+	core.ipc_set("mcl_villages:schematic_meta", schematic_meta)
+	mcl_villages.finalize_building_definitions()
 end)
 
 ------------------------------------------------------------------------
@@ -1449,166 +1449,166 @@ local type_loot_tables = {
 	snowy = village_snowy_house,
 }
 
-local function verify_loot_table (name, loot)
+local function verify_loot_table(name, loot)
 	if loot.stacks_max < loot.stacks_min then
-		local blurb = string.format ("Invalid loot table %s; stack_max %d < stack_min %d",
+		local blurb = string.format("Invalid loot table %s; stack_max %d < stack_min %d",
 					     name, loot.stacks_max, loot.stacks_min)
-		core.log ("error", blurb)
+		core.log("error", blurb)
 	end
 
-	for i, item in ipairs (loot.items) do
+	for i, item in ipairs(loot.items) do
 		if item.amount_min or item.amount_max then
 			if not item.amount_max or not item.amount_min then
 				local blurb = "Item %d in loot table %s defines an incomplete stack size range"
-				core.log ("error", string.format (blurb, i, loot))
+				core.log("error", string.format(blurb, i, loot))
 			end
 		end
 
-		local stack = ItemStack (item.itemstring)
-		if not core.registered_items[stack:get_name ()] then
-			core.log ("error", "Item does not exist: " .. stack:get_name ())
+		local stack = ItemStack(item.itemstring)
+		if not core.registered_items[stack:get_name()] then
+			core.log("error", "Item does not exist: " .. stack:get_name())
 		end
 	end
 end
 
-for name, loot in pairs (schematic_loot_tables) do
-	verify_loot_table (name, loot)
+for name, loot in pairs(schematic_loot_tables) do
+	verify_loot_table(name, loot)
 end
 
-for name, loot in pairs (type_loot_tables) do
-	verify_loot_table (name, loot)
+for name, loot in pairs(type_loot_tables) do
+	verify_loot_table(name, loot)
 end
 
 local level_to_minetest_position = mcl_levelgen.level_to_minetest_position
-local v = vector.zero ()
+local v = vector.zero()
 
-local function handle_village_chest (_, data)
-	local x, y, z = level_to_minetest_position (data.x, data.y, data.z)
+local function handle_village_chest(_, data)
+	local x, y, z = level_to_minetest_position(data.x, data.y, data.z)
 	local loot_table = schematic_loot_tables[data.schematic]
 		or type_loot_tables[data.type]
 		or village_plains_house
 	v.x = x
 	v.y = y
 	v.z = z
-	core.load_area (v)
-	local node = core.get_node (v)
+	core.load_area(v)
+	local node = core.get_node(v)
 	if node.name == "mcl_chests:chest_small" then
-		local pr = PcgRandom (data.loot_seed)
-		local loot = mcl_loot.get_loot (loot_table, pr)
-		local meta = core.get_meta (v)
-		local inv = meta:get_inventory ()
-		mcl_structures.construct_nodes (v, v, {"mcl_chests:chest_small",})
-		mcl_loot.fill_inventory (inv, "main", loot, pr)
+		local pr = PcgRandom(data.loot_seed)
+		local loot = mcl_loot.get_loot(loot_table, pr)
+		local meta = core.get_meta(v)
+		local inv = meta:get_inventory()
+		mcl_structures.construct_nodes(v, v, {"mcl_chests:chest_small",})
+		mcl_loot.fill_inventory(inv, "main", loot, pr)
 	end
 end
 
-mcl_levelgen.register_notification_handler ("mcl_villages:village_chest",
+mcl_levelgen.register_notification_handler("mcl_villages:village_chest",
 					    handle_village_chest)
 
-local v0 = vector.zero ()
-local v1 = vector.zero ()
-local v2 = vector.zero ()
+local v0 = vector.zero()
+local v1 = vector.zero()
+local v2 = vector.zero()
 
 local rng
 
 if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
-	rng = mcl_levelgen.overworld_preset.factory ("mcl_villages:zombie_villager_spawning")
-	rng = rng:fork_positional ():create_reseedable ()
+	rng = mcl_levelgen.overworld_preset.factory("mcl_villages:zombie_villager_spawning")
+	rng = rng:fork_positional():create_reseedable()
 end
 
 local on_villager_placed = mcl_villages.on_villager_placed
 
-local function handle_villager (_, data)
+local function handle_villager(_, data)
 	local bed, bell, poi = data.bed, data.bell, data.poi
 	v0.x, v0.y, v0.z
-		= level_to_minetest_position (bed[1], bed[2], bed[3])
+		= level_to_minetest_position(bed[1], bed[2], bed[3])
 	v1.x, v1.y, v1.z
-		= level_to_minetest_position (bell[1], bell[2], bell[3])
+		= level_to_minetest_position(bell[1], bell[2], bell[3])
 	if poi then
 		v2.x, v2.y, v2.z
-			= level_to_minetest_position (poi[1], poi[2], poi[3])
+			= level_to_minetest_position(poi[1], poi[2], poi[3])
 	end
-	core.load_area (v0)
+	core.load_area(v0)
 
 	if data.is_zombie then
-		rng:reseed_positional (v0.x, v0.y, v0.z)
-		local value = rng:next_within (5)
+		rng:reseed_positional(v0.x, v0.y, v0.z)
+		local value = rng:next_within(5)
 		if value == 0 then
-			core.add_entity (vector.offset (v0, 0, -0.1, 0),
+			core.add_entity(vector.offset(v0, 0, -0.1, 0),
 					 "mobs_mc:villager_zombie",
-					 core.serialize ({ persistent = true, }))
+					 core.serialize({ persistent = true, }))
 		end
 		return
 	end
 
-	local reservation = mcl_villages.get_poi (v0)
+	local reservation = mcl_villages.get_poi(v0)
 	if not reservation
 		or reservation.data ~= "mcl_villages:worldgen_reservation" then
-		core.log ("warning", ("[mcl_villages]: Existing or unreserved bed at "
-				      .. vector.to_string (v0) .. " assigned to villager"))
+		core.log("warning", ("[mcl_villages]: Existing or unreserved bed at "
+				      .. vector.to_string(v0) .. " assigned to villager"))
 		return
 	end
-	mcl_villages.remove_poi (reservation.id)
-	local object = core.add_entity (vector.offset (v0, 0, -0.1, 0),
+	mcl_villages.remove_poi(reservation.id)
+	local object = core.add_entity(vector.offset(v0, 0, -0.1, 0),
 					"mobs_mc:villager")
 	if not object then
 		return
 	end
-	local villager = object:get_luaentity ()
-	villager:claim_home (v0)
-	villager:claim_bell (v1)
+	local villager = object:get_luaentity()
+	villager:claim_home(v0)
+	villager:claim_bell(v1)
 
 	if poi then
-		local reservation = mcl_villages.get_poi (v2)
+		local reservation = mcl_villages.get_poi(v2)
 		if not reservation
 			or reservation.data ~= "mcl_villages:worldgen_reservation" then
-			core.log ("warning", ("[mcl_villages]: Existing or unreserved POI at "
-					      .. vector.to_string (v2) .. " assigned to villager"))
+			core.log("warning", ("[mcl_villages]: Existing or unreserved POI at "
+					      .. vector.to_string(v2) .. " assigned to villager"))
 			return
 		end
-		mcl_villages.remove_poi (reservation.id)
-		villager:claim_poi (v2, {
+		mcl_villages.remove_poi(reservation.id)
+		villager:claim_poi(v2, {
 			name = poi[4],
 			param2 = 0,
 		})
 	end
 
 	if #on_villager_placed > 0 then
-		rng:reseed_positional (v0.x, v0.y, v0.z)
-		local ull = rng:next_long ()
-		for _, callback in ipairs (on_villager_placed) do
-			callback (villager, ull)
+		rng:reseed_positional(v0.x, v0.y, v0.z)
+		local ull = rng:next_long()
+		for _, callback in ipairs(on_villager_placed) do
+			callback(villager, ull)
 		end
 	end
 end
 
-mcl_levelgen.register_notification_handler ("mcl_villages:villager", handle_villager)
+mcl_levelgen.register_notification_handler("mcl_villages:villager", handle_villager)
 
-local function handle_village_start_available (_, data)
-	for _, poi in ipairs (data) do
+local function handle_village_start_available(_, data)
+	for _, poi in ipairs(data) do
 		v2.x, v2.y, v2.z
-			= level_to_minetest_position (poi[1], poi[2], poi[3])
-		local poi = mcl_villages.get_poi (v2)
+			= level_to_minetest_position(poi[1], poi[2], poi[3])
+		local poi = mcl_villages.get_poi(v2)
 		if not poi then
-			mcl_villages.insert_poi (v2, "mcl_villages:worldgen_reservation")
+			mcl_villages.insert_poi(v2, "mcl_villages:worldgen_reservation")
 		end
 	end
 end
 
-mcl_levelgen.register_notification_handler ("mcl_villages:village_start_available",
+mcl_levelgen.register_notification_handler("mcl_villages:village_start_available",
 					    handle_village_start_available)
 
-local function handle_spawn_iron_golem (_, data)
+local function handle_spawn_iron_golem(_, data)
 	local x, y, z = data[1], data[2], data[3]
 	v0.x, v0.y, v0.z
-		= level_to_minetest_position (x, y - 0.5, z)
-	core.add_entity (v0, "mobs_mc:iron_golem")
+		= level_to_minetest_position(x, y - 0.5, z)
+	core.add_entity(v0, "mobs_mc:iron_golem")
 end
 
-mcl_levelgen.register_notification_handler ("mcl_villages:spawn_iron_golem",
+mcl_levelgen.register_notification_handler("mcl_villages:spawn_iron_golem",
 					    handle_spawn_iron_golem)
 
-core.ipc_set ("mcl_villages:material_substitutions",
+core.ipc_set("mcl_villages:material_substitutions",
 	      mcl_villages.material_substitions) -- XXX: typo...
 
 ------------------------------------------------------------------------
@@ -1618,7 +1618,7 @@ core.ipc_set ("mcl_villages:material_substitutions",
 ------------------------------------------------------------------------
 
 if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
-	core.register_lbm ({
+	core.register_lbm({
 		label = "Construct generated POIs with formspecs",
 		name = "mcl_villages:construct_pois",
 		nodenames = {
@@ -1629,14 +1629,14 @@ if mcl_levelgen.levelgen_enabled or mcl_levelgen.enable_ersatz then
 			"mcl_stonecutter:stonecutter",
 		},
 		run_at_every_load = true,
-		bulk_action = function (pos_list, _)
-			for _, pos in ipairs (pos_list) do
-				local meta = core.get_meta (pos)
-				if meta:get_string ("formspec") == "" then
-					local node = core.get_node (pos)
+		bulk_action = function(pos_list, _)
+			for _, pos in ipairs(pos_list) do
+				local meta = core.get_meta(pos)
+				if meta:get_string("formspec") == "" then
+					local node = core.get_node(pos)
 					local def = core.registered_nodes[node.name]
 					if def then
-						def.on_construct (pos)
+						def.on_construct(pos)
 					end
 				end
 			end
@@ -1728,15 +1728,15 @@ end
 
 local supplemental_building_definitions = {}
 
-function mcl_villages.register_building_v2 (name, def)
+function mcl_villages.register_building_v2(name, def)
 	if schematic_meta[name] then
-		error ("The building schematic `" ..
+		error("The building schematic `" ..
 		       name .. "' has already been defined")
 	end
 	local schematic, meta
 
 	if def.type == "bell" then
-		schematic = generate_bell_schematic (def.file)
+		schematic = generate_bell_schematic(def.file)
 		meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -1746,7 +1746,7 @@ function mcl_villages.register_building_v2 (name, def)
 			pois = schematic.pois,
 		}
 	elseif def.type == "building" then
-		schematic = generate_buildinglike_schematic (def.file)
+		schematic = generate_buildinglike_schematic(def.file)
 		meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -1754,7 +1754,7 @@ function mcl_villages.register_building_v2 (name, def)
 			pois = schematic.pois,
 		}
 	elseif def.type == "junction" then
-		schematic = generate_junction_schematic (def.file)
+		schematic = generate_junction_schematic(def.file)
 		meta = {
 			connecting = schematic.connecting,
 			exits = schematic.exits,
@@ -1762,12 +1762,12 @@ function mcl_villages.register_building_v2 (name, def)
 			pois = schematic.pois,
 		}
 	else
-		error ("Invalid village building type: " .. def.type)
+		error("Invalid village building type: " .. def.type)
 	end
 	schematic_meta[name] = meta
-	mcl_levelgen.register_portable_schematic (name, schematic, true)
-	for _, variant in ipairs (def.variants) do
-		assert (variant == "plains" or variant == "taiga"
+	mcl_levelgen.register_portable_schematic(name, schematic, true)
+	for _, variant in ipairs(def.variants) do
+		assert(variant == "plains" or variant == "taiga"
 			or variant == "desert" or variant == "snowy"
 			or variant == "savannah",
 			"Invalid village variant: " .. variant)
@@ -1777,9 +1777,9 @@ function mcl_villages.register_building_v2 (name, def)
 		and def.list ~= "house_buildings"
 		and def.list ~= "farms"
 		and def.list ~= "well" then
-		error ("Invalid building list: " .. def.list)
+		error("Invalid building list: " .. def.list)
 	end
-	table.insert (supplemental_building_definitions, {
+	table.insert(supplemental_building_definitions, {
 		id = name,
 		list = def.list,
 		variants = def.variants,
@@ -1788,21 +1788,21 @@ function mcl_villages.register_building_v2 (name, def)
 	schematic_loot_tables[name] = def.loot_table
 end
 
-local function compare_ids (a, b)
+local function compare_ids(a, b)
 	return a.id < b.id
 end
 
-function mcl_villages.finalize_building_definitions ()
-	table.sort (supplemental_building_definitions, compare_ids)
-	for _, def in ipairs (supplemental_building_definitions) do
-		for _, variant in ipairs (def.variants) do
+function mcl_villages.finalize_building_definitions()
+	table.sort(supplemental_building_definitions, compare_ids)
+	for _, def in ipairs(supplemental_building_definitions) do
+		for _, variant in ipairs(def.variants) do
 			local list = village_templates[variant][def.list]
-			local weight = type (def.weight == "table")
+			local weight = type(def.weight == "table")
 				and def.weight[variant] or def.weight
 			for i = 1, weight do
-				table.insert (list, def.id)
+				table.insert(list, def.id)
 			end
 		end
 	end
-	core.ipc_set ("mcl_villages:village_templates", village_templates)
+	core.ipc_set("mcl_villages:village_templates", village_templates)
 end

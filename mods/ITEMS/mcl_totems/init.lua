@@ -30,10 +30,10 @@ local particle_colors = {"98BF22", "C49E09", "337D0B", "B0B021", "1E9200"} -- TO
 -- Save the player from death when holding totem of undying in hand
 mcl_damage.register_modifier(function(obj, damage, reason)
 	if not reason.flags.bypasses_totem then
-		local hp = mcl_util.get_hp (obj)
-		local entity = obj:get_luaentity ()
-		if hp - damage <= 0 and (obj:is_player () or (entity and entity.is_mob)) then
-			local wield = mcl_util.get_wielditem (obj)
+		local hp = mcl_util.get_hp(obj)
+		local entity = obj:get_luaentity()
+		if hp - damage <= 0 and (obj:is_player() or (entity and entity.is_mob)) then
+			local wield = mcl_util.get_wielditem(obj)
 			local in_offhand = false
 			if wield:get_name() ~= "mcl_totems:totem" then
 				local inv = obj:get_inventory()
@@ -45,7 +45,7 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 			if wield:get_name() == "mcl_totems:totem" then
 				local ppos = obj:get_pos()
 
-				if obj:is_player () then
+				if obj:is_player() then
 					if obj:get_breath() < 11 then
 						obj:set_breath(10)
 					end
@@ -60,8 +60,8 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 					end
 					awards.unlock(obj:get_player_name(), "mcl:postMortal")
 				else
-					entity.breath = math.max (entity.breath, 10)
-					entity:set_wielditem (ItemStack ())
+					entity.breath = math.max(entity.breath, 10)
+					entity:set_wielditem(ItemStack())
 				end
 
 				-- Effects
@@ -97,13 +97,13 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 				--
 				-- Totems also clear all effects
 				-- before applying theirs.
-				mcl_potions._reset_effects (obj, true)
-				mcl_potions.give_effect_by_level ("regeneration", obj, 2, 45);
-				mcl_potions.give_effect ("fire_resistance", obj, 1, 40);
-				mcl_potions.give_effect_by_level ("absorption", obj, 2, 5);
+				mcl_potions._reset_effects(obj, true)
+				mcl_potions.give_effect_by_level("regeneration", obj, 2, 45);
+				mcl_potions.give_effect("fire_resistance", obj, 1, 40);
+				mcl_potions.give_effect_by_level("absorption", obj, 2, 5);
 
 				-- Big totem overlay
-				if obj:is_player () and not hud_totem[obj] then
+				if obj:is_player() and not hud_totem[obj] then
 					hud_totem[obj] = obj:hud_add({
 						type = "image",
 						text = "mcl_totems_totem.png",
@@ -121,7 +121,7 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 				end
 
 				-- Set HP to exactly 1
-				return math.max (0, hp - 1)
+				return math.max(0, hp - 1)
 			end
 		end
 	end

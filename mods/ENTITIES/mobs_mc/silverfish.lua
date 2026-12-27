@@ -51,25 +51,25 @@ local silverfish = {
 -- Silverfish AI.
 ------------------------------------------------------------------------
 
-local pr = PcgRandom (os.time () - 1140)
+local pr = PcgRandom(os.time() - 1140)
 
-function silverfish:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function silverfish:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 	local t = self._reinforcement_time - dtime
 	if t > -dtime then
-		local self_pos = self.object:get_pos ()
-		local p0 = vector.offset (self_pos, -10, -5, -10)
-		local p1 = vector.offset (self_pos, 10, 5, 10)
+		local self_pos = self.object:get_pos()
+		local p0 = vector.offset(self_pos, -10, -5, -10)
+		local p1 = vector.offset(self_pos, 10, 5, 10)
 		local silverfish_nodes
-			= core.find_nodes_in_area (p0, p1, {"group:spawns_silverfish"})
-		for _, p in pairs (silverfish_nodes) do
-			core.remove_node (p)
-			core.add_entity (p, "mobs_mc:silverfish")
-			mcl_mobs.effect (p, 32, "mcl_particles_smoke.png",
+			= core.find_nodes_in_area(p0, p1, {"group:spawns_silverfish"})
+		for _, p in pairs(silverfish_nodes) do
+			core.remove_node(p)
+			core.add_entity(p, "mobs_mc:silverfish")
+			mcl_mobs.effect(p, 32, "mcl_particles_smoke.png",
 					0.5, 1.5, 1, 1, 0)
 			-- Spread silverfish revival over a number of
 			-- server steps.
-			if pr:next (1, 2) == 1 then
+			if pr:next(1, 2) == 1 then
 				break
 			end
 		end
@@ -77,8 +77,8 @@ function silverfish:ai_step (dtime)
 	self._reinforcement_time = t
 end
 
-function silverfish:receive_damage (mcl_reason, damage)
-	local result = mob_class.receive_damage (self, mcl_reason, damage)
+function silverfish:receive_damage(mcl_reason, damage)
+	local result = mob_class.receive_damage(self, mcl_reason, damage)
 	if self.health > 0 then
 		-- Potentially summon friends from nearby infested
 		-- blocks unless mob griefing is disabled.
@@ -90,12 +90,12 @@ function silverfish:receive_damage (mcl_reason, damage)
 end
 
 local directions = {
-	vector.new (0, 0, 1),
-	vector.new (0, 0, -1),
-	vector.new (0, 1, 0),
-	vector.new (0, -1, 0),
-	vector.new (1, 0, 0),
-	vector.new (-1, 0, 0),
+	vector.new(0, 0, 1),
+	vector.new(0, 0, -1),
+	vector.new(0, 1, 0),
+	vector.new(0, -1, 0),
+	vector.new(1, 0, 0),
+	vector.new(-1, 0, 0),
 }
 
 local replacements = {
@@ -109,25 +109,25 @@ local replacements = {
 
 local scale_chance = mcl_mobs.scale_chance
 
-local function silverfish_return_to_block (self, self_pos, dtime)
+local function silverfish_return_to_block(self, self_pos, dtime)
 	if not mobs_mc.is_mob_griefing_enabled("silverfish") then
 		return false
 	end
-	local chance = scale_chance (50, dtime)
-	if pr:next (1, chance) == 1 then
-		local dir = directions[pr:next (1, #directions)]
-		local node_pos = mcl_util.get_nodepos (self_pos)
+	local chance = scale_chance(50, dtime)
+	if pr:next(1, chance) == 1 then
+		local dir = directions[pr:next(1, #directions)]
+		local node_pos = mcl_util.get_nodepos(self_pos)
 		node_pos.x = node_pos.x + dir.x
 		node_pos.y = node_pos.y + dir.y
 		node_pos.z = node_pos.z + dir.z
 
-		local node = core.get_node (node_pos)
+		local node = core.get_node(node_pos)
 		local replacement = replacements[node.name]
 		if replacement then
-			core.set_node (node_pos, {name = replacement})
-			mcl_mobs.effect (self_pos, 32, "mcl_particles_smoke.png",
+			core.set_node(node_pos, {name = replacement})
+			mcl_mobs.effect(self_pos, 32, "mcl_particles_smoke.png",
 					0.5, 1.5, 1, 1, 0)
-			self:safe_remove ()
+			self:safe_remove()
 			return true
 		end
 	end
@@ -142,14 +142,14 @@ silverfish.ai_functions = {
 }
 
 silverfish._targeting_rules = {
-	mcl_mobs.build_retaliation_target_rule (nil, true, {
+	mcl_mobs.build_retaliation_target_rule(nil, true, {
 		"mobs_mc:silverfish",
 	}),
-	mcl_mobs.build_nearest_target_rule ("player", nil, nil, nil, nil),
-	mcl_mobs.build_alert_receiver_rule (),
+	mcl_mobs.build_nearest_target_rule("player", nil, nil, nil, nil),
+	mcl_mobs.build_alert_receiver_rule(),
 }
 
-mcl_mobs.register_mob ("mobs_mc:silverfish", silverfish)
+mcl_mobs.register_mob("mobs_mc:silverfish", silverfish)
 
 ------------------------------------------------------------------------
 -- Modern Silverfish spawning.
@@ -157,19 +157,19 @@ mcl_mobs.register_mob ("mobs_mc:silverfish", silverfish)
 
 local default_spawner = mcl_mobs.default_spawner
 
-local silverfish_spawner = table.merge (default_spawner, {
+local silverfish_spawner = table.merge(default_spawner, {
 	name = "mobs_mc:silverfish",
 	biomes = {},
 	is_canonical = true,
 })
 
-function silverfish_spawner:test_spawn_position (mob_def, spawn_pos, node_pos, sdata, node_cache,
+function silverfish_spawner:test_spawn_position(mob_def, spawn_pos, node_pos, sdata, node_cache,
 						 spawn_flag)
 	return mcl_vars.difficulty > 0
-		and default_spawner.test_spawn_position (self, mob_def, spawn_pos,
+		and default_spawner.test_spawn_position(self, mob_def, spawn_pos,
 							 node_pos, sdata, node_cache,
 							 spawn_flag)
 end
 
-mcl_mobs.register_spawner (silverfish_spawner)
-mcl_mobs.register_egg ("mobs_mc:silverfish", S("Silverfish"), "#6d6d6d", "#313131", 0)
+mcl_mobs.register_spawner(silverfish_spawner)
+mcl_mobs.register_egg("mobs_mc:silverfish", S("Silverfish"), "#6d6d6d", "#313131", 0)

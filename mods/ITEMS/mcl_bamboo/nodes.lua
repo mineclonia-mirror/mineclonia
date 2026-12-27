@@ -98,7 +98,7 @@ local bamboo_def = {
 		local param2 = bamboo_below and node_below.param2 or mcl_bamboo.random(pos)
 		return result, param2
 	end),
-	after_place_node = function (pos)
+	after_place_node = function(pos)
 		local node_below = core.get_node(vector.offset(pos,0,-1,0))
 		local bamboo_below = core.get_item_group(node_below.name, "bamboo_tree") > 0
 		if bamboo_below then

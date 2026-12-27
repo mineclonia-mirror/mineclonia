@@ -59,9 +59,9 @@ function mcl_player.register_on_visual_change(func)
 	table.insert(mcl_player.registered_on_visual_change, func)
 end
 
-local function player_collision (player)
-	local cbox = player:get_properties ().collisionbox
-	return mcl_mobs.common_collision (cbox, player, player:get_pos ())
+local function player_collision(player)
+	local cbox = player:get_properties().collisionbox
+	return mcl_mobs.common_collision(cbox, player, player:get_pos())
 end
 
 local function dir_to_pitch(dir)
@@ -181,7 +181,7 @@ function mcl_player.player_set_model(player, model_name)
 		})
 		update_player_textures(player)
 		mcl_player.player_set_animation(player, "stand")
-		mcl_serverplayer.post_load_model (player, model)
+		mcl_serverplayer.post_load_model(player, model)
 	end
 end
 
@@ -241,7 +241,7 @@ local function set_swimming(player, anim, anim_speed)
 	mcl_util.set_properties(player, player_props_swimming)
 end
 
-function mcl_player.position_wielditem (wielded_itemname, wielded_def, player)
+function mcl_player.position_wielditem(wielded_itemname, wielded_def, player)
 	-- Specific wielditem positions according to item
 	if wielded_def and wielded_def._mcl_toollike_wield then
 		set_bone_pos(player, "Wield_Item", vector.new(0, 4.7, 3.1), vector.new(-90, 225, 90))
@@ -260,10 +260,10 @@ end
 
 local ENTITY_CRAMMING_MAX = 24
 
-mcl_player.register_globalstep (function (player, dtime)
+mcl_player.register_globalstep(function(player, dtime)
 	local tbl = mcl_player.players[player]
-	local cx, cz, count = player_collision (player)
-	local self_pos = player:get_pos ()
+	local cx, cz, count = player_collision(player)
+	local self_pos = player:get_pos()
 
 	if tbl.cram_timer then
 		local t = tbl.cram_timer - dtime
@@ -272,27 +272,27 @@ mcl_player.register_globalstep (function (player, dtime)
 
 	if count > ENTITY_CRAMMING_MAX
 		and not tbl.cram_timer
-		and math.random (mcl_mobs.scale_chance (4, dtime)) == 1 then
+		and math.random(mcl_mobs.scale_chance(4, dtime)) == 1 then
 		tbl.cram_timer = 0.5
 		local reason = {
 			type = "cramming",
 		}
-		mcl_damage.finish_reason (reason)
-		mcl_util.deal_damage (player, 6.0, reason)
-		if player:get_hp () == 0 then
+		mcl_damage.finish_reason(reason)
+		mcl_util.deal_damage(player, 6.0, reason)
+		if player:get_hp() == 0 then
 			return
 		end
 	end
 
 	if tbl._has_impulse
-		and not vector.equals (self_pos, tbl._has_impulse) then
+		and not vector.equals(self_pos, tbl._has_impulse) then
 		tbl._has_impulse = nil
 	end
 
-	if mcl_serverplayer.is_csm_capable (player) then
-		local mag = math.sqrt (cx * cx + cz * cz)
+	if mcl_serverplayer.is_csm_capable(player) then
+		local mag = math.sqrt(cx * cx + cz * cz)
 		if not tbl._has_impulse and mag > 0.01 then
-			player:add_velocity (vector.new (cx, 0, cz))
+			player:add_velocity(vector.new(cx, 0, cz))
 			-- Don't apply velocity adjustments unless the
 			-- client has already responded to the
 			-- previous one by moving.
@@ -301,12 +301,12 @@ mcl_player.register_globalstep (function (player, dtime)
 		return
 	end
 
-	local mag = math.sqrt (cx * cx + cz * cz)
+	local mag = math.sqrt(cx * cx + cz * cz)
 	if mag > 0.01 then
-		local mag1 = math.min (mag, 4.0)
+		local mag1 = math.min(mag, 4.0)
 		local f = mag1 / mag
 		if not tbl._has_impulse then
-			player:add_velocity (vector.new (cx * f, 0, cz * f))
+			player:add_velocity(vector.new(cx * f, 0, cz * f))
 			tbl._has_impulse = self_pos
 		end
 	end
@@ -337,11 +337,11 @@ mcl_player.register_globalstep (function (player, dtime)
 	tbl.vel_yaw = player_vel_yaw
 
 	if not elytra and (parent or tbl.attached) then
-		if mcl_tridents.obj_attached_to_riptide_trident_p (player) then
-			mcl_player.player_set_animation (player, "spin_attack")
-			set_bone_pos (player, "Body_Control", nil, vector.new (90, 0, 0))
-			set_bone_pos (player, "Head_Control", nil, vector.zero ())
-			mcl_util.set_properties (player, player_props_swimming)
+		if mcl_tridents.obj_attached_to_riptide_trident_p(player) then
+			mcl_player.player_set_animation(player, "spin_attack")
+			set_bone_pos(player, "Body_Control", nil, vector.new(90, 0, 0))
+			set_bone_pos(player, "Head_Control", nil, vector.zero())
+			mcl_util.set_properties(player, player_props_swimming)
 		else
 			local hyaw = player_vel_yaw - yaw
 			if parent then
@@ -479,7 +479,7 @@ mcl_player.register_globalstep (function (player, dtime)
 		end
 	end
 
-	mcl_player.position_wielditem (wielded_itemname, wielded_def, player)
+	mcl_player.position_wielditem(wielded_itemname, wielded_def, player)
 
 	-- controls right and left arms pitch when shooting a bow or blocking
 	if mcl_shields.is_blocking(player) == 2 then

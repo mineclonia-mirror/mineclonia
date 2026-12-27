@@ -31,7 +31,7 @@ function mcl_lush_caves.grow_big_dripleaf(pos)
 end
 
 local function dig_adjacent(pos)
-	core.after(0.05, function ()
+	core.after(0.05, function()
 		local above = vector.offset(pos,0,1,0)
 		if core.get_item_group(core.get_node(above).name, "dripleaf") == 1 then
 			core.dig_node(above)
@@ -43,20 +43,20 @@ local function dig_adjacent(pos)
 	end)
 end
 
-local v = vector.zero ()
+local v = vector.zero()
 
-local function dripleaf_stem_flood (pos, oldnode, new_node)
+local function dripleaf_stem_flood(pos, oldnode, new_node)
 	v.x = pos.x
 	v.y = pos.y - 1
 	v.z = pos.z
-	if core.get_item_group (new_node.name, "lava") > 0 then
-		return mcl_core.basic_flood (pos, oldnode, new_node)
+	if core.get_item_group(new_node.name, "lava") > 0 then
+		return mcl_core.basic_flood(pos, oldnode, new_node)
 	else
-		local node = core.get_node (v)
+		local node = core.get_node(v)
 		if node.name == oldnode.name then
 			-- Permit flooding if this is not the
 			-- bottommost node in a column.
-			return mcl_core.basic_flood (pos, oldnode, new_node)
+			return mcl_core.basic_flood(pos, oldnode, new_node)
 		else
 			-- Otherwise forbid flooding as a substitute
 			-- for true waterlogging.
@@ -65,18 +65,18 @@ local function dripleaf_stem_flood (pos, oldnode, new_node)
 	end
 end
 
-local function dripleaf_leaf_flood (pos, oldnode, new_node)
+local function dripleaf_leaf_flood(pos, oldnode, new_node)
 	v.x = pos.x
 	v.y = pos.y - 1
 	v.z = pos.z
-	if core.get_item_group (new_node.name, "lava") > 0 then
-		return mcl_core.basic_flood (pos, oldnode, new_node)
+	if core.get_item_group(new_node.name, "lava") > 0 then
+		return mcl_core.basic_flood(pos, oldnode, new_node)
 	else
-		local node = core.get_node (v)
-		if core.get_item_group (node, "dripleaf") == 1 then
+		local node = core.get_node(v)
+		if core.get_item_group(node, "dripleaf") == 1 then
 			-- Permit flooding if this is not the
 			-- bottommost node in a column.
-			return mcl_core.basic_flood (pos, oldnode, new_node)
+			return mcl_core.basic_flood(pos, oldnode, new_node)
 		else
 			-- Otherwise forbid flooding as a substitute
 			-- for true waterlogging.
@@ -133,14 +133,14 @@ core.register_node("mcl_lush_caves:dripleaf_small", {
 	_mcl_shears_drop = true,
 	node_placement_prediction = "",
 	sounds = mcl_sounds.node_sound_leaves_defaults(),
-	on_place = mcl_util.generate_on_place_plant_function(function (pos)
+	on_place = mcl_util.generate_on_place_plant_function(function(pos)
 		local node = core.get_node(vector.offset(pos,0,-1,0))
 		if table.indexof(dripleaf_allowed, node.name) == -1 then
 			return false
 		end
 		return true
 	end),
-	after_place_node = function (pos, placer)
+	after_place_node = function(pos, placer)
 		local above = vector.offset(pos, 0, 1, 0)
 		local node = core.get_node(above).name
 		local def = core.registered_nodes[node]
@@ -155,7 +155,7 @@ core.register_node("mcl_lush_caves:dripleaf_small", {
 		core.swap_node(pos, {name="mcl_lush_caves:dripleaf_small_stem", param2=dir})
 	end,
 	after_dig_node = dig_adjacent,
-	_on_bone_meal = function (_, player, _, pos)
+	_on_bone_meal = function(_, player, _, pos)
 		local node = core.get_node(pos)
 		local dir = node.param2
 		core.swap_node(pos, {name="mcl_lush_caves:dripleaf_big_stem", param2=dir})
@@ -206,7 +206,7 @@ core.register_node("mcl_lush_caves:dripleaf_big_stem", {
 	},
 	sounds = mcl_sounds.node_sound_leaves_defaults(),
 	after_dig_node = dig_adjacent,
-	_on_bone_meal = function (_, _, _, pos)
+	_on_bone_meal = function(_, _, _, pos)
 		local top = mcl_util.traverse_tower_group(pos, 1, "dripleaf")
 		mcl_lush_caves.grow_big_dripleaf(top)
 	end,
@@ -236,7 +236,7 @@ local dripleaf_big = {
 	},
 	node_placement_prediction = "",
 	sounds = mcl_sounds.node_sound_leaves_defaults(),
-	on_place = mcl_util.generate_on_place_plant_function(function (pos)
+	on_place = mcl_util.generate_on_place_plant_function(function(pos)
 		local below = core.get_node(vector.offset(pos,0,-1,0))
 		local allowed = table.copy(dripleaf_allowed)
 		allowed[#allowed+1] = "mcl_lush_caves:dripleaf_big"
@@ -249,7 +249,7 @@ local dripleaf_big = {
 		end
 		return true, param2
 	end),
-	after_place_node = function (pos)
+	after_place_node = function(pos)
 		local below = core.get_node(vector.offset(pos,0,-1,0))
 		if below.name == "mcl_lush_caves:dripleaf_big" then
 			core.swap_node(vector.offset(pos,0,-1,0),
@@ -257,7 +257,7 @@ local dripleaf_big = {
 		end
 	end,
 	after_dig_node = dig_adjacent,
-	_on_bone_meal = function (_, _, _, pos)
+	_on_bone_meal = function(_, _, _, pos)
 		mcl_lush_caves.grow_big_dripleaf(pos)
 	end,
 	floodable = true,

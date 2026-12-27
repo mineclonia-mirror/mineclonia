@@ -97,7 +97,7 @@ end
 Repeat mcl_loot.get_loot multiple times for various loot_definitions.
 Useful for filling chests.
 
-* multi_loot_definitions: Table of loot_definitions (see mcl_loot.get_loot)
+* multi_loot_definitions: Table of loot_definitions(see mcl_loot.get_loot)
 * pr: PcgRandom object used for the randomness
 
 Returns: Table of ItemStacks ]]
@@ -151,7 +151,7 @@ function mcl_loot.fill_inventory(inv, listname, items, pr, cb, cb_data)
 	for i=1, math.min(#items, size) do
 		local item = items[i]
 		if cb then
-			cb (item, pr, cb_data)
+			cb(item, pr, cb_data)
 		end
 		local slot = slots[i]
 		local old_item = inv:get_stack(listname, slot)
@@ -165,7 +165,7 @@ function mcl_loot.fill_inventory(inv, listname, items, pr, cb, cb_data)
 	-- try again in a non-random fashion
 	for l=1, math.min(#leftovers, size) do
 		if cb then
-			cb (leftovers[l], pr, cb_data)
+			cb(leftovers[l], pr, cb_data)
 		end
 		inv:add_item(listname, leftovers[l])
 	end

@@ -21,7 +21,7 @@ local function spawn_witch(p1,p2)
 			cat.base_texture = {
 				cat._default_texture,
 			}
-			cat:set_textures (cat.base_texture)
+			cat:set_textures(cat.base_texture)
 			cat.can_despawn = false
 		end
 		return

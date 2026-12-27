@@ -415,7 +415,7 @@ end)
 -- Cache for cleaned and lowercased entry names
 local sortable_names = {}
 
-local function make_sortable (txt)
+local function make_sortable(txt)
 	local result = sortable_names[txt]
 	if result then return result end
 	-- Drop escape commands (namespace/colour/style)
@@ -424,7 +424,7 @@ local function make_sortable (txt)
 	return result
 end
 
-local function entry_name_sorter (entry1, entry2)
+local function entry_name_sorter(entry1, entry2)
 	if not entry1 or not entry2 then return entry1 == nil end
 	local a = make_sortable(entry1.name or "")
 	local b = make_sortable(entry2.name or "")

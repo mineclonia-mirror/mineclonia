@@ -39,15 +39,15 @@ local psdef= {
 
 local textures = {"weather_pack_rain_raindrop_1.png", "weather_pack_rain_raindrop_2.png"}
 
-function mcl_weather.is_exposed_to_rain (pos)
+function mcl_weather.is_exposed_to_rain(pos)
 	if not mcl_weather.rain.raining
-		or not mcl_worlds.has_weather (pos) then
+		or not mcl_worlds.has_weather(pos) then
 		return false
 	end
-	local name = mcl_biome_dispatch.get_biome_name (pos)
-	return not mcl_biome_dispatch.is_position_arid (name)
-		and mcl_weather.is_outdoor (pos)
-		and not mcl_biome_dispatch.is_position_cold (name, pos)
+	local name = mcl_biome_dispatch.get_biome_name(pos)
+	return not mcl_biome_dispatch.is_position_arid(name)
+		and mcl_weather.is_outdoor(pos)
+		and not mcl_biome_dispatch.is_position_cold(name, pos)
 end
 
 -- NOTE: this function does not take into account the presence of snow
@@ -55,9 +55,9 @@ end
 
 function mcl_weather.has_rain(pos)
 	if not mcl_worlds.has_weather(pos) then return false end
-	local name = mcl_biome_dispatch.get_biome_name (pos)
-	return not mcl_biome_dispatch.is_position_arid (name)
-		and mcl_weather.can_see_outdoors (pos)
+	local name = mcl_biome_dispatch.get_biome_name(pos)
+	return not mcl_biome_dispatch.is_position_arid(name)
+		and mcl_weather.can_see_outdoors(pos)
 end
 
 function mcl_weather.rain.sound_handler(player)
@@ -67,7 +67,7 @@ function mcl_weather.rain.sound_handler(player)
 	})
 end
 
--- set skybox based on time (uses skycolor api).  Sets the cloud color of
+-- set skybox based on time(uses skycolor api).  Sets the cloud color of
 -- the current weather (rain or thunderstorm) for `player` if given,
 -- otherwise for every connected player.
 function mcl_weather.rain.set_sky_box(player)
@@ -197,15 +197,15 @@ function mcl_weather.rain.make_weather()
 	end
 
 	for player in mcl_util.connected_players() do
-		local pos = mcl_util.get_nodepos (player:get_pos ())
-		if mcl_serverplayer.is_csm_at_least (player, 5) then
+		local pos = mcl_util.get_nodepos(player:get_pos())
+		if mcl_serverplayer.is_csm_at_least(player, 5) then
 			-- These clients produce rain and snow themselves; only
 			-- the cloud color is sent to them.
-			mcl_weather.rain.remove_sound (player)
-			if mcl_weather.set_player_weather (player, "none") then
-				mcl_weather.rain.set_sky_box (player)
+			mcl_weather.rain.remove_sound(player)
+			if mcl_weather.set_player_weather(player, "none") then
+				mcl_weather.rain.set_sky_box(player)
 			end
-		elseif mcl_weather.is_underwater (player) or not mcl_weather.has_rain(pos) then
+		elseif mcl_weather.is_underwater(player) or not mcl_weather.has_rain(pos) then
 			mcl_weather.rain.remove_sound(player)
 			if mcl_weather.set_player_weather(player, "none") then
 				mcl_weather.rain.set_sky_box(player)
@@ -276,10 +276,10 @@ if mcl_weather.allow_abm then
 		chance = 1,
 		action = function(pos)
 			if mcl_weather.rain.raining
-				and mcl_weather.is_outdoor (pos)
-				and mcl_weather.has_rain (pos)
-				and not mcl_weather.has_snow (pos)
-				and not mcl_levelgen.is_protected_chunk (pos) then
+				and mcl_weather.is_outdoor(pos)
+				and mcl_weather.has_rain(pos)
+				and not mcl_weather.has_snow(pos)
+				and not mcl_levelgen.is_protected_chunk(pos) then
 				mcl_cauldrons.add_level(pos, 1, "water")
 			end
 		end
@@ -293,9 +293,9 @@ if mcl_weather.allow_abm then
 		chance = 3,
 		action = function(pos, node)
 			if mcl_weather.rain.raining
-				and mcl_weather.is_outdoor (pos)
-				and mcl_weather.has_rain (pos)
-				and not mcl_levelgen.is_protected_chunk (pos) then
+				and mcl_weather.is_outdoor(pos)
+				and mcl_weather.has_rain(pos)
+				and not mcl_levelgen.is_protected_chunk(pos) then
 				if node.name == "mcl_farming:soil" then
 					core.set_node(pos, {name="mcl_farming:soil_wet"})
 				end

@@ -47,7 +47,7 @@ mcl_item_entity.register_pickup_achievement("mcl_fishing:salmon_cooked", "mcl:co
 local enabled_damage = core.settings:get_bool("enable_damage")
 local online_players
 
-local function find_closest_player (player, object, range) -- Find players closest to object
+local function find_closest_player(player, object, range) -- Find players closest to object
 	if not online_players then online_players = core.get_connected_players() end
 	if #online_players <= 1 then return player end
 	local result, distance, pos = player, range+1, object:get_pos()
@@ -537,15 +537,15 @@ core.register_entity(":__builtin:item", {
 		--
 		-- 1. serializeString16 can handle max. 65535 bytes.
 		-- 2. The following engine metadata is always saved:
-		--    • 1 byte (version)
-		--    • 2 byte (length prefix)
+		--    • 1 byte(version)
+		--    • 2 byte(length prefix)
 		--    • 14 byte “__builtin:item”
-		--    • 4 byte (length prefix)
-		--    • 2 byte (health)
-		--    • 3 × 4 byte = 12 byte (position)
-		--    • 4 byte (yaw)
-		--    • 1 byte (version 2)
-		--    • 2 × 4 byte = 8 byte (pitch and roll)
+		--    • 4 byte(length prefix)
+		--    • 2 byte(health)
+		--    • 3 × 4 byte = 12 byte(position)
+		--    • 4 byte(yaw)
+		--    • 1 byte(version 2)
+		--    • 2 × 4 byte = 8 byte(pitch and roll)
 		-- 3. This leaves 65487 bytes for the serialization.
 		if #data > 65487 then -- would crash the engine
 			local stack = ItemStack(self.itemstring)

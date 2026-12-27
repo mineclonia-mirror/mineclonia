@@ -84,8 +84,8 @@ end
 
 local is_mushroom_islands
 
-core.register_on_mods_loaded (function ()
-	is_mushroom_islands = mcl_biome_dispatch.make_biome_test ({
+core.register_on_mods_loaded(function()
+	is_mushroom_islands = mcl_biome_dispatch.make_biome_test({
 		"MushroomIslands",
 	})
 end)
@@ -157,19 +157,19 @@ function mcl_lightning.strike_func(pos, pos2, objects, for_trap)
 	if core.get_item_group(core.get_node({ x = pos2.x, y = pos2.y - 1, z = pos2.z }).name, "liquid") < 1 then
 		if core.get_node(pos2).name == "air" then
 			-- Low chance for a lightning to spawn skeleton trap horse.
-			local difficulty = mcl_worlds.get_regional_difficulty (pos2)
-			local random = rng:next (0, 26000) / 26000
+			local difficulty = mcl_worlds.get_regional_difficulty(pos2)
+			local random = rng:next(0, 26000) / 26000
 			if random <= difficulty * 0.01 then
-				local nodepos = mcl_util.get_nodepos (pos2)
-				local name = mcl_biome_dispatch.get_biome_name (nodepos)
-				if for_trap or is_mushroom_islands (name) then
+				local nodepos = mcl_util.get_nodepos(pos2)
+				local name = mcl_biome_dispatch.get_biome_name(nodepos)
+				if for_trap or is_mushroom_islands(name) then
 					return
 				end
 
 				local entity
 					= core.add_entity(pos2, "mobs_mc:skeleton_horse")
 				if entity then
-					local luaentity = entity:get_luaentity ()
+					local luaentity = entity:get_luaentity()
 					luaentity._is_trap = true
 					-- Mark this object as
 					-- persistent; it will despawn
@@ -207,7 +207,7 @@ function mcl_lightning.strike(pos, for_trap)
 		end
 	end
 	if do_strike and pos and pos2 then
-		mcl_lightning.strike_func(pos, pos2, core.get_objects_inside_radius (pos2, 3.5), for_trap)
+		mcl_lightning.strike_func(pos, pos2, core.get_objects_inside_radius(pos2, 3.5), for_trap)
 	end
 end
 

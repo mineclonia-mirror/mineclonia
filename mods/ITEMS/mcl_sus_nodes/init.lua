@@ -72,15 +72,15 @@ local sus_node_loot = {
 			{
 				itemstring = "mcl_candles:candle_1",
 				weight = 2,
-				func = function (stack, pr)
+				func = function(stack, pr)
 					local colors = {
 						"red",
 						"green",
 						"purple",
 						"brown",
 					}
-					local color = colors[pr:next (1, #colors)]
-					mcl_candles.set_candle_properties (stack, color)
+					local color = colors[pr:next(1, #colors)]
+					mcl_candles.set_candle_properties(stack, color)
 				end,
 			},
 			{
@@ -227,24 +227,24 @@ local sus_node_loot = {
 
 local function get_random_item(pos)
 	local meta = core.get_meta(pos)
-	local str = meta:get_string ("mcl_sus_nodes:desert_well_loot_seed")
+	local str = meta:get_string("mcl_sus_nodes:desert_well_loot_seed")
 	if str ~= "" then
-		local seed = tonumber (str) or 0
-		local pr = PcgRandom (seed)
-		return mcl_loot.get_loot (desert_well_loot, pr)[1]
+		local seed = tonumber(str) or 0
+		local pr = PcgRandom(seed)
+		return mcl_loot.get_loot(desert_well_loot, pr)[1]
 	else
-		local str = meta:get_string ("mcl_sus_nodes:loot_seed")
-		local kind = meta:get_string ("mcl_sus_nodes:loot_type")
+		local str = meta:get_string("mcl_sus_nodes:loot_seed")
+		local kind = meta:get_string("mcl_sus_nodes:loot_type")
 
 		if sus_node_loot[kind] then
-			local seed = tonumber (str) or 0
-			local pr = PcgRandom (seed)
-			local loot = mcl_loot.get_loot (sus_node_loot[kind], pr)
+			local seed = tonumber(str) or 0
+			local pr = PcgRandom(seed)
+			local loot = mcl_loot.get_loot(sus_node_loot[kind], pr)
 			return loot[1]
 		else
 			local struct = meta:get_string("structure")
 			local structdef = mcl_structures.registered_structures[struct]
-			local pr = PcgRandom (core.hash_node_position(pos))
+			local pr = PcgRandom(core.hash_node_position(pos))
 			if struct ~= "" and structdef and structdef.loot and structdef.loot["SUS"] then
 				local lootitems = mcl_loot.get_multi_loot(structdef.loot["SUS"], pr)
 				if #lootitems > 0 then
@@ -456,34 +456,34 @@ register_sus_node("gravel","mcl_core:gravel",{
 -- Level generator interface.
 ------------------------------------------------------------------------
 
-local function handle_suspicious_sand_meta (name, data)
+local function handle_suspicious_sand_meta(name, data)
 	if data.name == "desert_well" then
-		local meta = core.get_meta (data.pos)
-		meta:set_string ("mcl_sus_nodes:desert_well_loot_seed",
-				 tostring (data.loot_seed))
+		local meta = core.get_meta(data.pos)
+		meta:set_string("mcl_sus_nodes:desert_well_loot_seed",
+				 tostring(data.loot_seed))
 	end
 end
 
-mcl_levelgen.register_notification_handler ("mcl_sus_nodes:suspicious_sand_meta",
+mcl_levelgen.register_notification_handler("mcl_sus_nodes:suspicious_sand_meta",
 					    handle_suspicious_sand_meta)
 
-local v = vector.zero ()
+local v = vector.zero()
 local level_to_minetest_position
 	= mcl_levelgen.level_to_minetest_position
 
-local function handle_suspicious_sand_structure_meta (name, data)
-	-- print (#data)
-	for _, data in ipairs (data) do
-		v.x, v.y, v.z = level_to_minetest_position (data[1], data[2], data[3])
-		core.load_area (v)
-		local meta = core.get_meta (v)
-		-- print ("--->", data[4], data[5])
-		meta:set_string ("mcl_sus_nodes:loot_seed", tostring (data[4]))
-		meta:set_string ("mcl_sus_nodes:loot_type", data[5])
+local function handle_suspicious_sand_structure_meta(name, data)
+	-- print(#data)
+	for _, data in ipairs(data) do
+		v.x, v.y, v.z = level_to_minetest_position(data[1], data[2], data[3])
+		core.load_area(v)
+		local meta = core.get_meta(v)
+		-- print("--->", data[4], data[5])
+		meta:set_string("mcl_sus_nodes:loot_seed", tostring(data[4]))
+		meta:set_string("mcl_sus_nodes:loot_type", data[5])
 	end
 end
 
-mcl_levelgen.register_notification_handler ("mcl_sus_nodes:suspicious_sand_structure_meta",
+mcl_levelgen.register_notification_handler("mcl_sus_nodes:suspicious_sand_structure_meta",
 					    handle_suspicious_sand_structure_meta)
 
 ------------------------------------------------------------------------

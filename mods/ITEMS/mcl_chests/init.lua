@@ -38,8 +38,8 @@ local tiles_chest_ender_small_present
 
 local is_christmas = mcl_util.is_christmas
 
-local function select_texture_maybe_present (textures)
-	if textures.present and is_christmas () then
+local function select_texture_maybe_present(textures)
+	if textures.present and is_christmas() then
 		return textures.present
 	else
 		return textures.default
@@ -119,11 +119,11 @@ core.register_entity("mcl_chests:chest", {
 		local obj = self.object
 		obj:set_armor_groups({ immortal = 1 })
 		obj:set_properties({
-			textures = select_texture_maybe_present (textures),
+			textures = select_texture_maybe_present(textures),
 			mesh = mesh_prefix .. (double and "_double" or "") .. ".b3d",
 		})
 		self._texture_list = textures
-		self._present_texture = is_christmas ()
+		self._present_texture = is_christmas()
 		self:set_yaw(dir)
 		self.players = {}
 	end,
@@ -164,12 +164,12 @@ core.register_entity("mcl_chests:chest", {
 	on_step = function(self)
 		if not self:check() then
 			self.object:remove()
-		elseif is_christmas () ~= self._present_texture
+		elseif is_christmas() ~= self._present_texture
 			and self._texture_list then
-			self.object:set_properties ({
-				textures = select_texture_maybe_present (self._texture_list),
+			self.object:set_properties({
+				textures = select_texture_maybe_present(self._texture_list),
 			})
-			self._present_texture = is_christmas ()
+			self._present_texture = is_christmas()
 		end
 	end,
 	_mcl_pistons_unmovable = true,
@@ -270,7 +270,7 @@ local function player_chest_open(player, pos, node_name, textures, param2, doubl
 	else
 		core.sound_play(sound .. "_open", { pos = pos, gain = 0.5, max_hear_distance = 16 }, true)
 	end
-	mobs_mc.enrage_piglins (player, true)
+	mobs_mc.enrage_piglins(player, true)
 end
 
 -- Simple protection checking functions
@@ -423,7 +423,7 @@ local function register_chest(basename, desc, longdesc, usagehelp, tt_help, tile
 		_doc_items_hidden = hidden,
 		drawtype = "mesh",
 		mesh = "mcl_chests_chest.obj",
-		tiles = select_texture_maybe_present (small_textures),
+		tiles = select_texture_maybe_present(small_textures),
 		is_ground_content = false,
 		paramtype = "light",
 		paramtype2 = "facedir",
@@ -471,7 +471,7 @@ local function register_chest(basename, desc, longdesc, usagehelp, tt_help, tile
 			fixed = {-0.4375, -0.5, -0.4375, 0.4375, 0.375, 0.4375},
 		},
 		tiles = animate_chests and {"blank.png^[resize:16x16"}
-			or select_texture_maybe_present (small_textures),
+			or select_texture_maybe_present(small_textures),
 		use_texture_alpha = "clip",
 		_chest_entity_textures = small_textures,
 		_chest_entity_sound = "default_chest",
@@ -627,7 +627,7 @@ local function register_chest(basename, desc, longdesc, usagehelp, tt_help, tile
 		_chest_entity_animation_type = "chest",
 		mesh = not animate_chests and "mcl_chests_chest_double_static.obj" or nil,
 		tiles = not animate_chests
-			and select_texture_maybe_present (left_textures)
+			and select_texture_maybe_present(left_textures)
 			or { "blank.png^[resize:16x16" },
 		paramtype = "light",
 		paramtype2 = "facedir",
@@ -1093,7 +1093,7 @@ core.register_node("mcl_chests:ender_chest", {
 	_doc_items_usagehelp = S("Rightclick the ender chest to access your personal interdimensional inventory."),
 	drawtype = "mesh",
 	mesh = "mcl_chests_chest.obj",
-	tiles = select_texture_maybe_present ({
+	tiles = select_texture_maybe_present({
 		default = tiles_chest_ender_small,
 		present = tiles_chest_ender_small_present,
 	}),
@@ -1150,7 +1150,7 @@ core.register_node("mcl_chests:ender_chest_small", {
 		fixed = {-0.4375, -0.5, -0.4375, 0.4375, 0.375, 0.4375},
 	},
 	tiles = animate_chests and {"blank.png"}
-		or select_texture_maybe_present ({
+		or select_texture_maybe_present({
 		default = tiles_chest_ender_small,
 		present = tiles_chest_ender_small_present,
 	}),
@@ -1673,10 +1673,10 @@ local function select_and_spawn_entity(pos, node)
 	find_or_create_entity(pos, node_name, node_def._chest_entity_textures, node.param2, double_chest, node_def._chest_entity_sound, node_def._chest_entity_mesh, node_def._chest_entity_animation_type)
 end
 
-function mcl_chests.is_opened (chest)
-	for k, v in pairs (open_chests) do
-		if vector.equals (v.pos, chest)
-			and core.get_player_by_name (k) then
+function mcl_chests.is_opened(chest)
+	for k, v in pairs(open_chests) do
+		if vector.equals(v.pos, chest)
+			and core.get_player_by_name(k) then
 			return true
 		end
 	end

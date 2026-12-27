@@ -45,61 +45,61 @@ local bat = {
 -- Bat movement and "AI".
 ------------------------------------------------------------------------
 
-local function is_opaque_solid (node)
-	local node = core.get_node (node)
+local function is_opaque_solid(node)
+	local node = core.get_node(node)
 	local def = core.registered_nodes[node.name]
 	return def and def.groups.opaque and def.groups.solid
 end
 
-local function is_walkable (node)
-	local node = core.get_node (node)
+local function is_walkable(node)
+	local node = core.get_node(node)
 	local def = core.registered_nodes[node.name]
 	return def and def.walkable
 end
 
-local function signum (number)
+local function signum(number)
 	return (number == -0.0 or number < 0) and -1
 		or (number == 0.0 and 0.0 or 1)
 end
 
 local scale_chance = mcl_mobs.scale_chance
 
-function bat:motion_step (dtime, moveresult, attach_pos)
+function bat:motion_step(dtime, moveresult, attach_pos)
 	local h_scale, v_scale
-		= mob_class.motion_step (self, dtime, moveresult, attach_pos)
+		= mob_class.motion_step(self, dtime, moveresult, attach_pos)
 	local old_y = attach_pos.y
 	local abovepos = {
-		x = math.floor (attach_pos.x + 0.5),
-		y = math.floor (attach_pos.y + 0.5) + 1,
-		z = math.floor (attach_pos.z + 0.5),
+		x = math.floor(attach_pos.x + 0.5),
+		y = math.floor(attach_pos.y + 0.5) + 1,
+		z = math.floor(attach_pos.z + 0.5),
 	}
 
 	if self._resting then
 		-- Verify that the block above is still walkable and
 		-- whole.
-		if not is_opaque_solid (abovepos) then
+		if not is_opaque_solid(abovepos) then
 			self._resting = false
-			self:set_animation ("stand")
+			self:set_animation("stand")
 		else
 			-- Be startled off by players wihin 4 nodes.
-			for player in mcl_util.connected_players (attach_pos, 4) do
+			for player in mcl_util.connected_players(attach_pos, 4) do
 				self._resting = false
-				self:set_animation ("stand")
+				self:set_animation("stand")
 				break
 			end
 		end
 
 		if self._resting then
-			self:set_animation ("hang")
-			self.object:set_pos ({
+			self:set_animation("hang")
+			self.object:set_pos({
 				x = attach_pos.x,
 				y = abovepos.y - 0.5 - 0.9,
 				z = attach_pos.z,
 			})
-			self.object:set_velocity (vector.zero ())
+			self.object:set_velocity(vector.zero())
 			-- Rotate randomly.
-			if math.random (scale_chance (200, dtime)) == 1 then
-				self:set_yaw (math.random () * math.pi * 2)
+			if math.random(scale_chance(200, dtime)) == 1 then
+				self:set_yaw(math.random() * math.pi * 2)
 			end
 			return
 		end
@@ -111,48 +111,48 @@ function bat:motion_step (dtime, moveresult, attach_pos)
 	local target_pos = self._target_pos
 
 	if not target_pos
-		or is_walkable (target_pos)
-		or math.random (scale_chance (30, dtime)) == 1
-		or vector.distance (attach_pos, target_pos) <= 2.0 then
+		or is_walkable(target_pos)
+		or math.random(scale_chance(30, dtime)) == 1
+		or vector.distance(attach_pos, target_pos) <= 2.0 then
 		-- Switch target positions.
-		local x = math.random (0, 6) - math.random (0, 6)
-		local z = math.random (0, 6) - math.random (0, 6)
-		local y = math.random (0, 5) - 2.0
+		local x = math.random(0, 6) - math.random(0, 6)
+		local z = math.random(0, 6) - math.random(0, 6)
+		local y = math.random(0, 5) - 2.0
 		attach_pos.y = old_y
-		target_pos = vector.offset (attach_pos, x, y, z)
-		target_pos.x = math.floor (target_pos.x + 0.5)
-		target_pos.y = math.floor (target_pos.y)
-		target_pos.z = math.floor (target_pos.z + 0.5)
+		target_pos = vector.offset(attach_pos, x, y, z)
+		target_pos.x = math.floor(target_pos.x + 0.5)
+		target_pos.y = math.floor(target_pos.y)
+		target_pos.z = math.floor(target_pos.z + 0.5)
 	end
 
 	attach_pos.y = old_y
 	self._target_pos = target_pos
-	local v = self.object:get_velocity ()
+	local v = self.object:get_velocity()
 	local dx = target_pos.x + 0.5 - attach_pos.x
 	local dy = target_pos.y + 0.1 - attach_pos.y
 	local dz = target_pos.z + 0.5 - attach_pos.z
-	local x_mod = (signum (dx) * 10 - v.x) * 0.1 * h_scale
-	local y_mod = (signum (dy) * 14 - v.y) * 0.1 * v_scale
-	local z_mod = (signum (dz) * 10 - v.z) * 0.1 * h_scale
+	local x_mod = (signum(dx) * 10 - v.x) * 0.1 * h_scale
+	local y_mod = (signum(dy) * 14 - v.y) * 0.1 * v_scale
+	local z_mod = (signum(dz) * 10 - v.z) * 0.1 * h_scale
 	v.x = v.x + x_mod
 	v.y = v.y + y_mod
 	v.z = v.z + z_mod
-	self.object:set_velocity (v)
-	local yaw = math.atan2 (v.z, v.x) - math.pi / 2
-	self:set_yaw (yaw)
+	self.object:set_velocity(v)
+	local yaw = math.atan2(v.z, v.x) - math.pi / 2
+	self:set_yaw(yaw)
 
-	if math.random (scale_chance (100, dtime)) == 1
-		and is_opaque_solid (abovepos) then
+	if math.random(scale_chance(100, dtime)) == 1
+		and is_opaque_solid(abovepos) then
 		self._resting = true
 	end
 	return
 end
 
-function bat:run_ai (dtime, moveresult)
+function bat:run_ai(dtime, moveresult)
 	return
 end
 
-mcl_mobs.register_mob ("mobs_mc:bat", bat)
+mcl_mobs.register_mob("mobs_mc:bat", bat)
 
 ------------------------------------------------------------------------
 -- Bat spawning.
@@ -177,31 +177,31 @@ local bat_spawner = {
 	biomes = mobs_mc.overworld_biomes,
 }
 
-function bat_spawner:test_spawn_position (spawn_pos, node_pos, sdata, node_cache,
+function bat_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 					  spawn_flag)
 	if spawn_pos.y < 0 then
 		local eligible
-			= default_spawner.test_spawn_position (self, spawn_pos, node_pos,
+			= default_spawner.test_spawn_position(self, spawn_pos, node_pos,
 							       sdata, node_cache,
 							       spawn_flag)
 
 		if eligible then
-			local light = core.get_node_light (node_pos)
+			local light = core.get_node_light(node_pos)
 			local maxlight = 3
 
-			if mcl_util.is_halloween_week () then
+			if mcl_util.is_halloween_week() then
 				maxlight = 6
 			end
 
 			return light <= maxlight
-				and not mcl_weather.can_see_outdoors (node_pos)
+				and not mcl_weather.can_see_outdoors(node_pos)
 		end
 	end
 	return false
 end
 
-function bat:describe_additional_spawning_criteria ()
-	return S ("Spawning will only be successful between light levels of 0 and 3 at most times of the year, or 0 and 6 between 20 October and 3 November.")
+function bat:describe_additional_spawning_criteria()
+	return S("Spawning will only be successful between light levels of 0 and 3 at most times of the year, or 0 and 6 between 20 October and 3 November.")
 end
 
-mcl_mobs.register_spawner (bat_spawner)
+mcl_mobs.register_spawner(bat_spawner)

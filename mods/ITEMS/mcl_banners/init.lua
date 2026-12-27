@@ -29,7 +29,7 @@ mcl_banners.colors = {
 	-- Up to date dye colours are added below.
 }
 
-local function init_colors ()
+local function init_colors()
 	local dye_colors = mcl_dyes.colors
 	for k,v in pairs(mcl_dyes.colors) do
 		mcl_banners.colors["unicolor_" .. v.unicolor] = { color_key = k }
@@ -50,14 +50,14 @@ local function round(num, idp)
 	return math.floor(num * mult + 0.5) / mult
 end
 
-function mcl_banners.read_layers (meta)
+function mcl_banners.read_layers(meta)
 	local raw = meta:get_string("layers")
 	local layers = core.deserialize(raw)
 	if type(layers) ~= "table" then return {}, "" end
 	return layers, raw
 end
 
-function mcl_banners.write_layers (meta, layers)
+function mcl_banners.write_layers(meta, layers)
 	if type(layers) ~= "table" or #layers <= 0 then
 		meta:set_string("layers", "")
 	else
@@ -65,7 +65,7 @@ function mcl_banners.write_layers (meta, layers)
 	end
 end
 
-function mcl_banners.is_same_layers (A, B)
+function mcl_banners.is_same_layers(A, B)
 	if type(A) ~= type(B) or type(A) ~= "table" or #A ~= #B then return false end
 	for i = 1, #A do
 		if A[i].pattern ~= B[i].pattern or A[i].color ~= B[i].color then
@@ -76,7 +76,7 @@ function mcl_banners.is_same_layers (A, B)
 end
 
 -- Update banner description, returning description, name
-function mcl_banners.update_description (itemstack, limit)
+function mcl_banners.update_description(itemstack, limit)
 	local def, meta = itemstack:get_definition(), itemstack:get_meta()
 	local name, itemname = meta:get_string("name"), itemstack:get_name()
 	local orig_desc = def._tt_original_description or def.description
@@ -114,7 +114,7 @@ function mcl_banners.update_description (itemstack, limit)
 end
 
 -- Create a banner description containing all the layer names
-function mcl_banners.make_advanced_banner_description (name, layers, limit)
+function mcl_banners.make_advanced_banner_description(name, layers, limit)
 	if layers == nil or #layers == 0 then return name end
 	local layerstrings = {}
 	if type(limit) ~= "number" or limit < 0 then limit = max_layer_lines end
@@ -228,7 +228,7 @@ end
 
 mcl_banners.banner_texture_builder = { -- Images are not scaled; all must have same resolution.
 	blank = "mcl_banners_banner_base.png",
-	base = function (rgb, ratio)
+	base = function(rgb, ratio)
 		return "(mcl_banners_banner_base.png^[mask:mcl_banners_base_inverted.png)"
 		    .. "^((mcl_banners_banner_base.png^[colorize:"..rgb..":"..ratio..")^[mask:mcl_banners_base.png)"
 	end,
@@ -236,11 +236,11 @@ mcl_banners.banner_texture_builder = { -- Images are not scaled; all must have s
 
 mcl_banners.item_texture_builder = {
 	blank = "mcl_banners_item_base_48.png^mcl_banners_item_overlay_48.png",
-	base = function (rgb, ratio)
+	base = function(rgb, ratio)
 		return "mcl_banners_item_base_48.png^(mcl_banners_item_overlay_48.png^[colorize:"..rgb..":"..ratio..")"
 	end,
 	layer = nil, -- function (previous_result, rgb, pattern)
-	combine = function (base, layers)
+	combine = function(base, layers)
 		if layers == "" then return base end
 		local escape = mcl_util.escape_texture
 		-- Banner Item texture size 48x48 offset 14,4.  Pattern resize required to support theme packs.
@@ -250,7 +250,7 @@ mcl_banners.item_texture_builder = {
 	end,
 }
 
-function mcl_banners.make_banner_texture (base_color, layers, builder)
+function mcl_banners.make_banner_texture(base_color, layers, builder)
 	local colorize, result
 	if mcl_banners.colors[base_color] then
 		colorize = mcl_banners.colors[base_color].rgb
@@ -447,7 +447,7 @@ core.register_node("mcl_banners:hanging_banner", {
 
 -- Banner items. Comes in 16 base colors, with patterned texture dynamically generated.
 -- Combine the items into only 1 item was opposed by erle as it hinders adding banner to map.
-local function init_banner_registration ()
+local function init_banner_registration()
 	for uni_key, colortab in pairs(mcl_banners.colors) do
 		local color_id = colortab.color_key
 		local itemstring = "mcl_banners:banner_item_" .. color_id
@@ -575,7 +575,7 @@ local function init_banner_registration ()
 
 				return itemstack
 			end,
-			_on_set_item_entity = function (stack)
+			_on_set_item_entity = function(stack)
 				return stack, {wield_item = stack:to_string()}
 			end,
 			_mcl_generate_description = mcl_banners.update_description,

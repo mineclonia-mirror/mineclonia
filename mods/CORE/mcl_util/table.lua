@@ -64,7 +64,7 @@ function table.max_index(t)
 	return max
 end
 
--- Returns the amount of elements of t that are suitable by does_it_count (optional)
+-- Returns the amount of elements of t that are suitable by does_it_count(optional)
 function table.count(t, does_it_count)
 	local r = 0
 	for k, v in pairs(t) do
@@ -97,14 +97,14 @@ end
 
 -- Attribution: https://github.com/1bardesign/batteries/blob/master/sort.lua
 
-local function sort_setup (array, less)
+local function sort_setup(array, less)
 	local n = #array
 	--trivial cases; empty or 1 element
 	local trivial = (n <= 1)
 	if not trivial then
 		--check less
-		if less (array[1], array[1]) then
-			error ("invalid order function for sorting;"
+		if less(array[1], array[1]) then
+			error("invalid order function for sorting;"
 			       .. " less(v, v) should not be true for any v.")
 		end
 	end
@@ -112,12 +112,12 @@ local function sort_setup (array, less)
 	return trivial, n, less
 end
 
-local function insertion_sort_impl (array, first, last, less)
+local function insertion_sort_impl(array, first, last, less)
 	for i = first + 1, last do
 		local k = first
 		local v = array[i]
 		for j = i, first + 1, -1 do
-			if less (v, array[j - 1]) then
+			if less(v, array[j - 1]) then
 				array[j] = array[j - 1]
 			else
 				k = j
@@ -128,12 +128,12 @@ local function insertion_sort_impl (array, first, last, less)
 	end
 end
 
-local function stable_sort (array, less)
+local function stable_sort(array, less)
 	--setup
 	local trivial, n
-	trivial, n, less = sort_setup (array, less)
+	trivial, n, less = sort_setup(array, less)
 	if not trivial then
-		insertion_sort_impl (array, 1, n, less)
+		insertion_sort_impl(array, 1, n, less)
 	end
 	return array
 end

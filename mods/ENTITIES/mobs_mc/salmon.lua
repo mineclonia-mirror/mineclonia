@@ -67,7 +67,7 @@ local salmon = {
 -- Salmon interaction.
 ------------------------------------------------------------------------
 
-function salmon:on_rightclick (clicker)
+function salmon:on_rightclick(clicker)
 	local bn = clicker:get_wielded_item():get_name()
 	if bn == "mcl_buckets:bucket_water" or bn == "mcl_buckets:bucket_river_water" then
 		self:safe_remove()
@@ -87,7 +87,7 @@ salmon.ai_functions = {
 	mob_class.check_pace,
 }
 
-mcl_mobs.register_mob ("mobs_mc:salmon", salmon)
+mcl_mobs.register_mob("mobs_mc:salmon", salmon)
 
 ------------------------------------------------------------------------
 -- Salmon spawning.
@@ -101,7 +101,7 @@ mcl_mobs.register_egg("mobs_mc:salmon", S("Salmon"), "#a00f10", "#0e8474", 0)
 ------------------------------------------------------------------------
 
 local aquatic_animal_spawner = mobs_mc.aquatic_animal_spawner
-local salmon_spawner = table.merge (aquatic_animal_spawner, {
+local salmon_spawner = table.merge(aquatic_animal_spawner, {
 	name = "mobs_mc:salmon",
 	biomes = {
 		"FrozenOcean",
@@ -114,18 +114,18 @@ local salmon_spawner = table.merge (aquatic_animal_spawner, {
 	pack_max = 5,
 })
 
-function salmon_spawner:init_group (list, sdata)
-	mob_class.school_init_group (list)
+function salmon_spawner:init_group(list, sdata)
+	mob_class.school_init_group(list)
 end
 
-function salmon_spawner:describe_criteria (tbl, omit_group_details)
-	aquatic_animal_spawner.describe_criteria (self, tbl, omit_group_details)
+function salmon_spawner:describe_criteria(tbl, omit_group_details)
+	aquatic_animal_spawner.describe_criteria(self, tbl, omit_group_details)
 	if not omit_group_details then
-		table.insert (tbl, S ("Each mob spawned will form a school with the remainder of the mobs in the group."))
+		table.insert(tbl, S("Each mob spawned will form a school with the remainder of the mobs in the group."))
 	end
 end
 
-local salmon_spawner_river = table.merge (salmon_spawner, {
+local salmon_spawner_river = table.merge(salmon_spawner, {
 	weight = 5,
 	biomes = {
 		"River",
@@ -133,5 +133,5 @@ local salmon_spawner_river = table.merge (salmon_spawner, {
 	},
 })
 
-mcl_mobs.register_spawner (salmon_spawner)
-mcl_mobs.register_spawner (salmon_spawner_river)
+mcl_mobs.register_spawner(salmon_spawner)
+mcl_mobs.register_spawner(salmon_spawner_river)

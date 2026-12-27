@@ -94,14 +94,14 @@ chicken.ai_functions = {
 	mob_class.check_pace,
 }
 
-function chicken:on_rightclick (clicker)
+function chicken:on_rightclick(clicker)
 	if self:follow_holding(clicker)
 		and self:feed_tame(clicker, 4, true, false) then
 		return
 	end
 end
 
-function chicken:do_custom (dtime)
+function chicken:do_custom(dtime)
 	-- Chickens mounted by a baby zombie never proceed to lay eggs
 	-- again.
 	if not self._is_chicken_jockey and not self.child then
@@ -111,9 +111,9 @@ function chicken:do_custom (dtime)
 		end
 		self.egg_timer = nil
 
-		local pos = self.object:get_pos ()
-		core.add_item (pos, "mcl_throwing:egg")
-		core.sound_play ("mobs_mc_chicken_lay_egg", {
+		local pos = self.object:get_pos()
+		core.add_item(pos, "mcl_throwing:egg")
+		core.sound_play("mobs_mc_chicken_lay_egg", {
 			pos = pos,
 			gain = 1.0,
 			max_hear_distance = 16,
@@ -125,13 +125,13 @@ function chicken:do_custom (dtime)
 	end
 end
 
-function chicken:despawn_allowed ()
+function chicken:despawn_allowed()
 	local nametag = self.nametag and self.nametag ~= ""
 	if self._is_chicken_jockey then
 		return not nametag and not self.persistent
 			and not self.tamed
 	else
-		return mob_class.despawn_allowed (self)
+		return mob_class.despawn_allowed(self)
 	end
 end
 
@@ -139,16 +139,16 @@ end
 -- Chicken visuals.
 ------------------------------------------------------------------------
 
-function chicken:set_animation (anim, fixed_frame)
+function chicken:set_animation(anim, fixed_frame)
 	if self._flapping then
 		anim = "flap"
 	end
-	mob_class.set_animation (self, anim, fixed_frame)
+	mob_class.set_animation(self, anim, fixed_frame)
 end
 
-function chicken:set_animation_speed (custom_speed)
+function chicken:set_animation_speed(custom_speed)
 	local anim
-	local v = self.object:get_velocity ()
+	local v = self.object:get_velocity()
 	if self._flapping then
 		anim = "flap"
 	else
@@ -158,41 +158,41 @@ function chicken:set_animation_speed (custom_speed)
 			anim = "stand"
 		end
 	end
-	self:set_animation (anim)
-	mob_class.set_animation_speed (self, custom_speed)
+	self:set_animation(anim)
+	mob_class.set_animation_speed(self, custom_speed)
 end
 
-function chicken:mob_activate (staticdata, dtime)
+function chicken:mob_activate(staticdata, dtime)
 	self._flapping = false
-	return mob_class.mob_activate (self, staticdata, dtime)
+	return mob_class.mob_activate(self, staticdata, dtime)
 end
 
-function chicken:motion_step (dtime, moveresult, attach_pos)
-	local v = self.object:get_velocity ()
+function chicken:motion_step(dtime, moveresult, attach_pos)
+	local v = self.object:get_velocity()
 	self._flapping = v.y < 0
-	mob_class.motion_step (self, dtime, moveresult, attach_pos)
+	mob_class.motion_step(self, dtime, moveresult, attach_pos)
 end
 
-mcl_mobs.register_mob ("mobs_mc:chicken", chicken)
+mcl_mobs.register_mob("mobs_mc:chicken", chicken)
 
 ------------------------------------------------------------------------
 -- Chicken spawning.
 ------------------------------------------------------------------------
 
 -- spawn eggs
-mcl_mobs.register_egg ("mobs_mc:chicken", S("Chicken"), "#a1a1a1", "#ff0000", 0)
+mcl_mobs.register_egg("mobs_mc:chicken", S("Chicken"), "#a1a1a1", "#ff0000", 0)
 
 ------------------------------------------------------------------------
 -- Modern Chicken spawning.
 ------------------------------------------------------------------------
 
-local chicken_spawner = table.merge (mobs_mc.animal_spawner, {
+local chicken_spawner = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:chicken",
 	biomes = mobs_mc.farm_animal_biomes,
 	weight = 10,
 })
 
-local chicken_spawner_jungle = table.merge (mobs_mc.animal_spawner, {
+local chicken_spawner_jungle = table.merge(mobs_mc.animal_spawner, {
 	name = "mobs_mc:chicken",
 	biomes = {
 		"#is_jungle",
@@ -200,5 +200,5 @@ local chicken_spawner_jungle = table.merge (mobs_mc.animal_spawner, {
 	weight = 10,
 })
 
-mcl_mobs.register_spawner (chicken_spawner)
-mcl_mobs.register_spawner (chicken_spawner_jungle)
+mcl_mobs.register_spawner(chicken_spawner)
+mcl_mobs.register_spawner(chicken_spawner_jungle)

@@ -292,7 +292,7 @@ for _, mode in pairs{"comp", "sub"} do
 			sunlight_propagates = false,
 			is_ground_content = false,
 			drop = "mcl_comparators:comparator_off_comp",
-			on_rightclick = function (pos, node, clicker)
+			on_rightclick = function(pos, node, clicker)
 				local protname = clicker:get_player_name()
 				if core.is_protected(pos, protname) then
 					core.record_protection_violation(pos, protname)
@@ -417,11 +417,11 @@ local function check_for_update(pos, node)
 	end
 end
 
-core.register_on_dignode(function (pos, node)
+core.register_on_dignode(function(pos, node)
 	check_for_update(pos, node)
 end)
 
-core.register_on_placenode(function (pos, newnode, _, oldnode)
+core.register_on_placenode(function(pos, newnode, _, oldnode)
 	if (newnode and measure_tab[newnode.name]) or (oldnode and measure_tab[oldnode.name]) then
 		mcl_redstone.update_comparators(pos)
 	end

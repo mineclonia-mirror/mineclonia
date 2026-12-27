@@ -69,14 +69,14 @@ local snow_golem = {
 ------------------------------------------------------------------------
 
 -- Remove pumpkin if using shears
-function snow_golem:on_rightclick (clicker)
+function snow_golem:on_rightclick(clicker)
 	local item = clicker:get_wielded_item()
 	local item_name = item:get_name()
 	if self.gotten ~= true and core.get_item_group(item_name, "shears") > 0 then
 		-- Remove pumpkin
 		self.gotten = true
 		self.base_texture = sheared_textures
-		self:set_textures (sheared_textures)
+		self:set_textures(sheared_textures)
 
 		local pos = self.object:get_pos()
 		core.sound_play("mcl_tools_shears_cut", {pos = pos}, true)
@@ -94,10 +94,10 @@ function snow_golem:on_rightclick (clicker)
 	end
 end
 
-function snow_golem:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
+function snow_golem:_on_dispense(dropitem, pos, droppos, dropnode, dropdir)
 	if core.get_item_group(dropitem:get_name(), "shears") > 0 then
 		if not self.gotten then
-			dropitem = self:use_shears ({
+			dropitem = self:use_shears({
 				"mobs_mc_snowman.png",
 				"blank.png", "blank.png",
 				"blank.png", "blank.png",
@@ -106,24 +106,24 @@ function snow_golem:_on_dispense (dropitem, pos, droppos, dropnode, dropdir)
 			return dropitem
 		end
 	end
-	return mob_class._on_dispense (self, dropitem, pos, droppos, dropnode, dropdir)
+	return mob_class._on_dispense(self, dropitem, pos, droppos, dropnode, dropdir)
 end
 
 ------------------------------------------------------------------------
 -- Snow Golem AI.
 ------------------------------------------------------------------------
 
-function snow_golem:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
+function snow_golem:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
 
 	-- Is this biome inhospitable?
-	if self:check_timer ("biome_damage", 0.5) then
-		local self_pos = mcl_util.get_nodepos (self.object:get_pos ())
-		local biome_name = mcl_biome_dispatch.get_biome_name (self_pos)
-		local temp = mcl_biome_dispatch.get_temperature_in_biome (biome_name,
+	if self:check_timer("biome_damage", 0.5) then
+		local self_pos = mcl_util.get_nodepos(self.object:get_pos())
+		local biome_name = mcl_biome_dispatch.get_biome_name(self_pos)
+		local temp = mcl_biome_dispatch.get_temperature_in_biome(biome_name,
 									  self_pos)
 		if temp > 1.0 then
-			self:damage_mob ("on_fire", 1.0)
+			self:damage_mob("on_fire", 1.0)
 		end
 	end
 
@@ -138,7 +138,7 @@ function snow_golem:ai_step (dtime)
 	self._snowtimer = self._snowtimer + dtime
 	if self.health > 0 and self._snowtimer > snow_trail_frequency then
 		self._snowtimer = 0
-		local pos = self.object:get_pos ()
+		local pos = self.object:get_pos()
 		local below = {x=pos.x, y=pos.y-1, z=pos.z}
 		local def = core.registered_nodes[core.get_node(pos).name]
 		-- Node at snow golem's position must be replacable
@@ -155,8 +155,8 @@ function snow_golem:ai_step (dtime)
 	end
 end
 
-function snow_golem:shoot_arrow (pos, dir)
-	mcl_throwing.throw ("mcl_throwing:snowball", pos, dir, nil, self.object)
+function snow_golem:shoot_arrow(pos, dir)
+	mcl_throwing.throw("mcl_throwing:snowball", pos, dir, nil, self.object)
 end
 
 snow_golem.ai_functions = {
@@ -165,10 +165,10 @@ snow_golem.ai_functions = {
 }
 
 snow_golem._targeting_rules = {
-	mcl_mobs.build_nearest_target_rule ("mob", {"monster",}, nil, nil, nil),
+	mcl_mobs.build_nearest_target_rule("mob", {"monster",}, nil, nil, nil),
 }
 
-mcl_mobs.register_mob ("mobs_mc:snowman", snow_golem)
+mcl_mobs.register_mob("mobs_mc:snowman", snow_golem)
 
 ------------------------------------------------------------------------
 -- Snow Golem summoning.

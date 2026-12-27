@@ -130,8 +130,8 @@ end
 -- For the special case where the max param2 is reached, interpret that as the
 -- 16th kelp stem.
 local floor = math.floor
-local function kelp_get_height (param2)
-	return floor (param2 / 16) + floor (param2 % 16 / 8)
+local function kelp_get_height(param2)
+	return floor(param2 / 16) + floor(param2 % 16 / 8)
 end
 
 
@@ -143,22 +143,22 @@ function kelp.get_tip(pos, height)
 	return pos_tip, core.get_node(pos_tip), height
 end
 
-local cid_water_source = core.get_content_id ("mcl_core:water_source")
-local cid_water_flowing = core.get_content_id ("mcl_core:water_flowing")
+local cid_water_source = core.get_content_id("mcl_core:water_source")
+local cid_water_flowing = core.get_content_id("mcl_core:water_flowing")
 local cid_ignore = core.CONTENT_IGNORE
 
 -- Obtain position of the first kelp unsubmerged.
-function kelp.find_unsubmerged (pos)
-	local cid, _, param2, _ = core.get_node_raw (pos.x, pos.y, pos.z)
-	local height = param2 < 16 and 1 or kelp_get_height (param2)
+function kelp.find_unsubmerged(pos)
+	local cid, _, param2, _ = core.get_node_raw(pos.x, pos.y, pos.z)
+	local height = param2 < 16 and 1 or kelp_get_height(param2)
 
 	for y = pos.y + 1, pos.y + height do
 		local walk_node, _, _, _
-			= core.get_node_raw (pos.x, y, pos.z)
+			= core.get_node_raw(pos.x, y, pos.z)
 		if walk_node ~= cid_water_source
 			and walk_node ~= cid_ignore
 			and walk_node ~= cid_water_flowing then
-			return vector.new (pos.x, y, pos.z), height, cid
+			return vector.new(pos.x, y, pos.z), height, cid
 		end
 	end
 	return nil, nil, nil
@@ -171,13 +171,13 @@ function kelp.next_param2(param2)
 	return math.min(param2+16 - param2 % 16, 255);
 end
 
-local function store_age (pos, age)
+local function store_age(pos, age)
 	if pos then
 		core.get_meta(pos):set_int("mcl_ocean:kelp_age", age)
 	end
 end
 
-local function retrieve_age (pos)
+local function retrieve_age(pos)
 	local meta = core.get_meta(pos)
 	local age_set = meta:contains("mcl_ocean:kelp_age")
 	if not age_set then
@@ -307,21 +307,21 @@ function kelp.surface_after_dig_node(pos, node)
 	return core.set_node(pos, {name=core.registered_nodes[node.name].node_dig_prediction})
 end
 
-local function detach_unsubmerged (pos)
-	local dig_pos, height, cid_kelp = kelp.find_unsubmerged (pos)
+local function detach_unsubmerged(pos)
+	local dig_pos, height, cid_kelp = kelp.find_unsubmerged(pos)
 	if dig_pos then
-		local name = core.get_name_from_content_id (cid_kelp)
+		local name = core.get_name_from_content_id(cid_kelp)
 		if name and core.registered_nodes[name] then
 			local sound = core.registered_nodes[name].sounds.dug
-			core.sound_play (sound, { gain = 0.5, pos = dig_pos }, true)
-			kelp.detach_dig (dig_pos, pos, true, nil, height)
+			core.sound_play(sound, { gain = 0.5, pos = dig_pos }, true)
+			kelp.detach_dig(dig_pos, pos, true, nil, height)
 		end
-		local new_age = kelp.roll_init_age ()
-		store_age (pos, new_age)
+		local new_age = kelp.roll_init_age()
+		store_age(pos, new_age)
 	end
 end
 
-local function grow_kelp (pos)
+local function grow_kelp(pos)
 	local node = core.get_node(pos)
 	local age = retrieve_age(pos)
 	if not age then
@@ -552,7 +552,7 @@ function kelp.register_kelp_surface(surface, surface_deftemplate, surface_docs)
 
 	surface_deftemplate.tiles = surface_deftemplate.tiles or def_tiles
 	surface_deftemplate.inventory_image = surface_deftemplate.inventory_image
-		or ("("..(type (def_tiles[1]) == "string" and def_tiles[1] or def_tiles[1].name)
+		or ("("..(type(def_tiles[1]) == "string" and def_tiles[1] or def_tiles[1].name)
 		    ..")^mcl_ocean_kelp_item.png")
 	surface_deftemplate.sounds = surface_deftemplate.sound or sounds
 	local falling_node = core.get_item_group(nodename, "falling_node")
@@ -563,12 +563,12 @@ function kelp.register_kelp_surface(surface, surface_deftemplate, surface_docs)
 	core.register_node(surfacename, surface_deftemplate)
 
 	if core.ipc_get then
-		local surfaces = core.ipc_get ("mcl_ocean:registered_kelp_surfaces") or {}
-		table.insert (surfaces, {
+		local surfaces = core.ipc_get("mcl_ocean:registered_kelp_surfaces") or {}
+		table.insert(surfaces, {
 			name = name,
 			nodename = nodename,
 		})
-		core.ipc_set ("mcl_ocean:registered_kelp_surfaces", surfaces)
+		core.ipc_set("mcl_ocean:registered_kelp_surfaces", surfaces)
 	end
 end
 
@@ -671,19 +671,19 @@ core.register_abm({
 -- Async feature generation.
 --------------------------------------------------------------------------------
 
-local function unpack4 (x)
+local function unpack4(x)
 	return x[1], x[2], x[3], x[4]
 end
 
-local v = vector.zero ()
+local v = vector.zero()
 
-mcl_levelgen.register_notification_handler ("mcl_ocean:kelp_age", function (_, poses_with_age)
-	for _, gendata in ipairs (poses_with_age) do
+mcl_levelgen.register_notification_handler("mcl_ocean:kelp_age", function(_, poses_with_age)
+	for _, gendata in ipairs(poses_with_age) do
 		local age
-		v.x, v.y, v.z, age = unpack4 (gendata)
-		local node = core.get_node (v)
-		if core.get_item_group (node.name, "kelp") >= 1 then
-			store_age (v, age)
+		v.x, v.y, v.z, age = unpack4(gendata)
+		local node = core.get_node(v)
+		if core.get_item_group(node.name, "kelp") >= 1 then
+			store_age(v, age)
 		end
 	end
 end)

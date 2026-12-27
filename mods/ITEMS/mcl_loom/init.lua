@@ -24,7 +24,7 @@ table.sort(dyerecipes)
 
 local selected_pattern_by_pos = {}
 
-local function get_formspec_preview_button (x, y, layers, base_unicolor, unicolor, pattern_id)
+local function get_formspec_preview_button(x, y, layers, base_unicolor, unicolor, pattern_id)
 	local name = "item_button_" .. preview_item_prefix .. pattern_id
 	local new_layers = layers and table.copy(layers) or {}
 	table.insert(new_layers, { color = "unicolor_"..unicolor, pattern = pattern_id })

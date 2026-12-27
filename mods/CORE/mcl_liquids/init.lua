@@ -375,24 +375,24 @@ local function register_liquid(def)
 	end
 
 	local arshift = bit.arshift
-	local is_node_generated = function (_) return true end
+	local is_node_generated = function(_) return true end
 
 	if mcl_vars.enable_mcl_levelgen then
-		core.register_on_mods_loaded (function ()
+		core.register_on_mods_loaded(function()
 			local dimension_at_layer = mcl_levelgen.dimension_at_layer
 			local is_generated = mcl_levelgen.is_generated
-			function is_node_generated (x, y, z)
-				local dim = dimension_at_layer (y)
-				return not dim or is_generated (dim, arshift (x, 4),
-								arshift (y - dim.y_global, 4),
-								arshift (z, 4))
+			function is_node_generated(x, y, z)
+				local dim = dimension_at_layer(y)
+				return not dim or is_generated(dim, arshift(x, 4),
+								arshift(y - dim.y_global, 4),
+								arshift(z, 4))
 			end
 			local default_get_node_raw = core.get_node_raw
 			local cid_ignore = core.CONTENT_IGNORE
-			function get_node_raw (x, y, z)
-				if is_node_generated (x, y, z) then
+			function get_node_raw(x, y, z)
+				if is_node_generated(x, y, z) then
 					local cid, param1, param2, pos_ok
-						= default_get_node_raw (x, y, z)
+						= default_get_node_raw(x, y, z)
 					return cid, param1, param2, pos_ok
 				else
 					return cid_ignore, 0, 0, false
@@ -529,7 +529,7 @@ local function register_liquid(def)
 		pf_found = pf_found_A
 
 		-- The map containing the real paths (decreasing liquid levels from origin
-		-- to slope) (the result)
+		-- to slope)(the result)
 		-- rmap is intentionally GC collectable, this reference will run wild!
 		local rmap = {}
 		pf_pmap[h] = orig_level
@@ -813,9 +813,9 @@ local function register_liquid(def)
 		update_next(x, y, z)
 	end
 
-	local function liquid_update_raw (poshash)
-		local px, py, pz = get_position_from_hash (poshash)
-		update_next (px, py, pz)
+	local function liquid_update_raw(poshash)
+		local px, py, pz = get_position_from_hash(poshash)
+		update_next(px, py, pz)
 	end
 
 	local function fix_ndef(ndef_name)
@@ -903,35 +903,35 @@ local function register_liquid(def)
 		--------------------------------------------------
 
 		-- Could spread down
-		local id101, _, p101 = get_node_raw (x, y-1, z)
+		local id101, _, p101 = get_node_raw(x, y-1, z)
 		if floodable_tab[id101] then return true end
-		local l101 = get_liquid_level (id101, p101)
+		local l101 = get_liquid_level(id101, p101)
 		if l101 and l101 < 8 then return true end
 
 		local next_level = level_tab[8]
 
 		-- Could spread to x-1
-		local id011, _, p011 = get_node_raw (x-1, y, z)
+		local id011, _, p011 = get_node_raw(x-1, y, z)
 		if floodable_tab[id011] then return true end
-		local l011 = get_liquid_level (id011, p011)
+		local l011 = get_liquid_level(id011, p011)
 		if l011 and l011 < next_level then return true end
 
 		-- Could spread to x+1
-		local id211, _, p211 = get_node_raw (x+1, y, z)
+		local id211, _, p211 = get_node_raw(x+1, y, z)
 		if floodable_tab[id211] then return true end
-		local l211 = get_liquid_level (id211, p211)
+		local l211 = get_liquid_level(id211, p211)
 		if l211 and l211 < next_level then return true end
 
 		-- Could spread to z-1
-		local id110, _, p110 = get_node_raw (x, y, z-1)
+		local id110, _, p110 = get_node_raw(x, y, z-1)
 		if floodable_tab[id110] then return true end
-		local l110 = get_liquid_level (id110, p110)
+		local l110 = get_liquid_level(id110, p110)
 		if l110 and l110 < next_level then return true end
 
 		-- Could spread to z+1
-		local id112, _, p112 = get_node_raw (x, y, z+1)
+		local id112, _, p112 = get_node_raw(x, y, z+1)
 		if floodable_tab[id112] then return true end
-		local l112 = get_liquid_level (id112, p112)
+		local l112 = get_liquid_level(id112, p112)
 		if l112 and l112 < next_level then return true end
 
 		return false
@@ -946,12 +946,12 @@ local function register_liquid(def)
 		run_at_every_load = true,
 		bulk_action = function(pos_list, dtime_s)
 			local pos = pos_list[1]
-			local minpos = vector.new (band (pos.x, -16),
-						   band (pos.y, -16),
-						   band (pos.z, -16))
-			local maxpos = minpos:add (15)
+			local minpos = vector.new(band(pos.x, -16),
+						   band(pos.y, -16),
+						   band(pos.z, -16))
+			local maxpos = minpos:add(15)
 
-			if not is_node_generated (minpos.x, minpos.y, minpos.z) then
+			if not is_node_generated(minpos.x, minpos.y, minpos.z) then
 				-- MapBlocks that have not yet been
 				-- regenerated must not be subject to
 				-- reflow processing.
@@ -976,7 +976,7 @@ local function register_liquid(def)
 						a.z == z or b.z == z then
 
 						if does_sl_need_update(x, y, z) then
-							liquid_update (x, y, z)
+							liquid_update(x, y, z)
 						end
 					end
 				end
@@ -988,7 +988,7 @@ local function register_liquid(def)
 					local z = pos.z
 
 					if does_sl_need_update(x, y, z) then
-						liquid_update (x, y, z)
+						liquid_update(x, y, z)
 					end
 				end
 			end
@@ -1006,13 +1006,13 @@ local function register_liquid(def)
 		--------------------------------------------------
 
 		-- Could spread down
-		local id101, _, p101 = get_node_raw (x, y-1, z)
+		local id101, _, p101 = get_node_raw(x, y-1, z)
 		if floodable_tab[id101] then return true end
-		local l101 = get_liquid_level (id101, p101)
+		local l101 = get_liquid_level(id101, p101)
 		if l101 and l101 < 8 then return true end
 
-		local id111, _, p111 = get_node_raw (x, y, z)
-		local l111 = get_liquid_level (id111, p111)
+		local id111, _, p111 = get_node_raw(x, y, z)
+		local l111 = get_liquid_level(id111, p111)
 		if not l111 then
 			-- TODO handle corrupted liquid node
 			return false
@@ -1021,27 +1021,27 @@ local function register_liquid(def)
 		local next_level = level_tab[l111] or 0
 
 		-- Could spread to x-1
-		local id011, _, p011 = get_node_raw (x-1, y, z)
+		local id011, _, p011 = get_node_raw(x-1, y, z)
 		if floodable_tab[id011] then return true end
-		local l011 = get_liquid_level (id011, p011)
+		local l011 = get_liquid_level(id011, p011)
 		if l011 and l011 < next_level then return true end
 
 		-- Could spread to x+1
-		local id211, _, p211 = get_node_raw (x+1, y, z)
+		local id211, _, p211 = get_node_raw(x+1, y, z)
 		if floodable_tab[id211] then return true end
-		local l211 = get_liquid_level (id211, p211)
+		local l211 = get_liquid_level(id211, p211)
 		if l211 and l211 < next_level then return true end
 
 		-- Could spread to z-1
-		local id110, _, p110 = get_node_raw (x, y, z-1)
+		local id110, _, p110 = get_node_raw(x, y, z-1)
 		if floodable_tab[id110] then return true end
-		local l110 = get_liquid_level (id110, p110)
+		local l110 = get_liquid_level(id110, p110)
 		if l110 and l110 < next_level then return true end
 
 		-- Could spread to z+1
-		local id112, _, p112 = get_node_raw (x, y, z+1)
+		local id112, _, p112 = get_node_raw(x, y, z+1)
 		if floodable_tab[id112] then return true end
-		local l112 = get_liquid_level (id112, p112)
+		local l112 = get_liquid_level(id112, p112)
 		if l112 and l112 < next_level then return true end
 
 		--------------------------------------------------
@@ -1071,8 +1071,8 @@ local function register_liquid(def)
 
 
 		-- Check for support from above
-		local id121, _, p121 = get_node_raw (x, y+1, z)
-		local l121 = get_liquid_level (id121, p121)
+		local id121, _, p121 = get_node_raw(x, y+1, z)
+		local l121 = get_liquid_level(id121, p121)
 		if l121 and l121 > 0 then return false end
 
 		-- The level is not supported, so we need an update
@@ -1088,7 +1088,7 @@ local function register_liquid(def)
 		bulk_action = function(pos_list, dtime_s)
 			local minpos = pos_list[1]:divide(16):floor():multiply(16)
 			local maxpos = minpos:add(15)
-			if is_node_generated (minpos.x, minpos.y, minpos.z) then
+			if is_node_generated(minpos.x, minpos.y, minpos.z) then
 				-- load neighbouring mapblocks to avoid ignore nodes
 				core.load_area(minpos:subtract(1), maxpos:add(1))
 
@@ -1204,11 +1204,11 @@ local liquid_tick = coroutine.wrap(function()
 			-- Errors must be reported by hand, for the
 			-- engine does not log errors in coroutines,
 			-- which proceed silently to terminate them.
-			local ok, err = pcall (o.tick)
+			local ok, err = pcall(o.tick)
 			if not ok then
 				local blurb
-					= "Error in liquid transformation loop: " .. tostring (err)
-				core.log ("error", blurb)
+					= "Error in liquid transformation loop: " .. tostring(err)
+				core.log("error", blurb)
 			end
 		end
 		-- We yield here because there is nothing left to do in this global step.
@@ -1233,7 +1233,7 @@ core.register_globalstep(function(dtime)
 
 	timer = timer + dtime
 	while timer > STEP_INTERVAL do
-		liquid_tick ()
+		liquid_tick()
 		timer = timer - STEP_INTERVAL
 	end
 end)
@@ -1356,15 +1356,15 @@ mcl_liquids = {
 local band = bit.band
 local LIQUID_LEVEL_MASK = 0x7
 
-function mcl_liquids.get_node_level (pos)
+function mcl_liquids.get_node_level(pos)
 	local cid, _, param2
-		= core.get_node_raw (pos.x, pos.y, pos.z)
-	for _, liquid in ipairs (registered_liquids) do
+		= core.get_node_raw(pos.x, pos.y, pos.z)
+	for _, liquid in ipairs(registered_liquids) do
 		if liquid.cid_source == cid then
 			return 8
 		elseif liquid.cid_flowing == cid then
-			return band (param2, LIQUID_LEVEL_MASK)
+			return band(param2, LIQUID_LEVEL_MASK)
 		end
 	end
-	return core.get_node_level (pos)
+	return core.get_node_level(pos)
 end

@@ -18,9 +18,9 @@ local players = {}
 -- Returns nil if player does not exist.
 function mcl_sprint.is_sprinting(playername)
 	if players[playername] then
-		local player = core.get_player_by_name (playername)
+		local player = core.get_player_by_name(playername)
 		return players[playername].sprinting
-			or mcl_serverplayer.sprinting_locally (player)
+			or mcl_serverplayer.sprinting_locally(player)
 	else
 		return nil
 	end
@@ -99,9 +99,9 @@ local function get_top_node_tile(param2, paramtype2)
 end
 mcl_sprint.get_top_node_tile = get_top_node_tile
 
-function mcl_sprint.spawn_particles (player, self_pos)
+function mcl_sprint.spawn_particles(player, self_pos)
 	-- Sprint node particles
-	local playerNode = core.get_node (vector.offset (self_pos, 0, -1, 0))
+	local playerNode = core.get_node(vector.offset(self_pos, 0, -1, 0))
 	local def = core.registered_nodes[playerNode.name]
 	if def and def.walkable then
 		core.add_particlespawner({
@@ -133,7 +133,7 @@ core.register_globalstep(function()
 	--Loop through all connected players
 	for playerName, playerInfo in pairs(players) do
 		local player = core.get_player_by_name(playerName)
-		if player and not mcl_serverplayer.is_csm_capable (player) then
+		if player and not mcl_serverplayer.is_csm_capable(player) then
 			local ctrl = player:get_player_control()
 			--Check if the player should be sprinting
 			if ctrl.aux1 and ctrl.up and not ctrl.sneak then
@@ -155,7 +155,7 @@ core.register_globalstep(function()
 					players[playerName].sprintDistance = players[playerName].sprintDistance - superficial
 				end
 
-				mcl_sprint.spawn_particles (player, playerPos)
+				mcl_sprint.spawn_particles(player, playerPos)
 			end
 
 			--Adjust player states

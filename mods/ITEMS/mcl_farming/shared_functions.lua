@@ -394,7 +394,7 @@ function mcl_farming:add_gourd(full_unconnected_stem, connected_stem_basename, s
 				for n = #neighbors, 1, -1 do
 					local offset = neighbors[n]
 					local blockpos = vector.add(stempos, offset)
-					floorpos = vector.offset (blockpos, 0, -1,0) -- replaces { x = blockpos.x, y = blockpos.y - 1, z = blockpos.z }
+					floorpos = vector.offset(blockpos, 0, -1,0) -- replaces { x = blockpos.x, y = blockpos.y - 1, z = blockpos.z }
 					floor = core.get_node(floorpos)
 					local block = core.get_node(blockpos)
 					local soilgroup = core.get_item_group(floor.name, "soil")
@@ -435,7 +435,7 @@ function mcl_farming:add_gourd(full_unconnected_stem, connected_stem_basename, s
 					-- FIXED: The following 2 lines were missing, and wasn't being set (outside of the above loop that
 					-- finds the neighbors.)
 					-- FYI - don't factor this out thinking that the loop above is setting the positions correctly.
-					floorpos = vector.offset (blockpos, 0, -1,0) -- replaces { x = blockpos.x, y = blockpos.y - 1, z = blockpos.z }
+					floorpos = vector.offset(blockpos, 0, -1,0) -- replaces { x = blockpos.x, y = blockpos.y - 1, z = blockpos.z }
 					floor = core.get_node(floorpos)
 					-- END OF FIX -------------------------------------
 					if core.get_item_group(floor.name, "dirtifies_below_solid") == 1 then

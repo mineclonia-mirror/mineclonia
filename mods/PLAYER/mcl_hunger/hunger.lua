@@ -1,14 +1,14 @@
-function mcl_hunger.can_eat_when_full (player, itemstack)
+function mcl_hunger.can_eat_when_full(player, itemstack)
 	return (mcl_hunger.active == false)
-		or (core.get_item_group (itemstack:get_name (), "can_eat_when_full") == 1)
+		or (core.get_item_group(itemstack:get_name(), "can_eat_when_full") == 1)
 		or core.is_creative_enabled(player:get_player_name())
 end
 
--- wrapper for core.item_eat (this way we make sure other mods can't break this one)
+-- wrapper for core.item_eat(this way we make sure other mods can't break this one)
 function core.do_item_eat(hunger_points, replace_with_item, itemstack, user, pointed_thing)
 	if not user or not user.is_player or not user:is_player() or user.is_fake_player then return itemstack end
 
-	local rc = mcl_util.call_on_rightclick (itemstack, user, pointed_thing)
+	local rc = mcl_util.call_on_rightclick(itemstack, user, pointed_thing)
 	if rc then
 		return rc
 	end
@@ -31,14 +31,14 @@ function core.do_item_eat(hunger_points, replace_with_item, itemstack, user, poi
 		mcl_hunger.set_hunger(user, h + hunger_points, true)
 
 	elseif not mcl_hunger.active and hunger_points then
-		mcl_damage.heal_player (user, hunger_points)
+		mcl_damage.heal_player(user, hunger_points)
 	end
 
 	if not creative then
 		itemstack:take_item()
 		local nstack = ItemStack(replace_with_item)
 		local inv = user:get_inventory()
-		if itemstack:is_empty () then
+		if itemstack:is_empty() then
 			itemstack:add_item(replace_with_item)
 		elseif inv:room_for_item("main",nstack) then
 			inv:add_item("main", nstack)
@@ -66,6 +66,6 @@ function mcl_hunger.reset_bars_poison_hunger(player)
 	end
 end
 
-function mcl_hunger.is_player_full (player)
-	return mcl_hunger.get_hunger (player) >= 20
+function mcl_hunger.is_player_full(player)
+	return mcl_hunger.get_hunger(player) >= 20
 end

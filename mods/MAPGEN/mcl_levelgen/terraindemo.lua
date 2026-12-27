@@ -1,14 +1,14 @@
-dofile ("init.lua")
-dofile ("mineshaft.lua")
-dofile ("beardifier_demo.lua")
+dofile("init.lua")
+dofile("mineshaft.lua")
+dofile("beardifier_demo.lua")
 
 local floor = math.floor
-local seed = mcl_levelgen.ull (0, 3228473)
-mcl_levelgen.assign_biome_ids ({})
-local level = mcl_levelgen.make_overworld_preset (seed)
+local seed = mcl_levelgen.ull(0, 3228473)
+mcl_levelgen.assign_biome_ids({})
+local level = mcl_levelgen.make_overworld_preset(seed)
 local overworld_terrain
-	= mcl_levelgen.make_terrain_generator (level, 80, 80)
-mcl_levelgen.load_carvers ()
+	= mcl_levelgen.make_terrain_generator(level, 80, 80)
+mcl_levelgen.load_carvers()
 
 local a, b, structuremask = {}, {}, {}
 local biomes = {}
@@ -93,48 +93,48 @@ local benchblocks = {
 	{13248,-112,13728,13327,-33,13807,},
 }
 
-local clock = os.clock ()
+local clock = os.clock()
 
-local function index (x, y, z)
+local function index(x, y, z)
 	return x * 80 * 80 + y * 80 + z + 1
 end
 
-print ("Starting to generate terrain...")
+print("Starting to generate terrain...")
 
-local function do_generate (x1, y1, z1, x2, y2, z2)
+local function do_generate(x1, y1, z1, x2, y2, z2)
 	local OVERWORLD_OFFSET = 64
 
 	local block_x = x1 / 16
 	local block_y = (OVERWORLD_OFFSET + y1) / 16
 	local block_z = z1 / 16
-	assert (block_x == floor (block_x))
-	assert (block_y == floor (block_y))
-	assert (block_z == floor (block_z))
+	assert(block_x == floor(block_x))
+	assert(block_y == floor(block_y))
+	assert(block_z == floor(block_z))
 
-	mcl_levelgen.generate_biomes_at_block (level, biomes,
+	mcl_levelgen.generate_biomes_at_block(level, biomes,
 					       block_x,
 					       level.min_y / 16,
 					       block_z, 5,
 					       level.height / 16)
-	overworld_terrain:generate (x1, OVERWORLD_OFFSET + y1,
+	overworld_terrain:generate(x1, OVERWORLD_OFFSET + y1,
 				    -z1 - 80, a, b, structuremask,
 				    index, biomes)
-	mcl_levelgen.flush_structure_gen_data ()
+	mcl_levelgen.flush_structure_gen_data()
 end
 
-jit.flush ()
+jit.flush()
 
 for i = 0, 14 do
 
-	do_generate (unpack (benchblocks[i * 4 + 1]))
-	do_generate (unpack (benchblocks[i * 4 + 2]))
-	do_generate (unpack (benchblocks[i * 4 + 3]))
-	do_generate (unpack (benchblocks[i * 4 + 4]))
+	do_generate(unpack(benchblocks[i * 4 + 1]))
+	do_generate(unpack(benchblocks[i * 4 + 2]))
+	do_generate(unpack(benchblocks[i * 4 + 3]))
+	do_generate(unpack(benchblocks[i * 4 + 4]))
 
-	print ("Generated " .. (i + 1) * 4 .. " MapChunks...")
+	print("Generated " .. (i + 1) * 4 .. " MapChunks...")
 
 end
 
-print ("Generation completed in: " .. math.floor (os.clock () - clock + 0.5) .. " s")
--- print (string.format ("%.3f%%", (nwithveins / ntotal * 100)), nwithveins, ntotal)
+print("Generation completed in: " .. math.floor(os.clock() - clock + 0.5) .. " s")
+-- print(string.format("%.3f%%", (nwithveins / ntotal * 100)), nwithveins, ntotal)
 

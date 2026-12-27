@@ -192,7 +192,7 @@ end
 -- Set array to list
 -- https://stackoverflow.com/questions/656199/search-for-an-item-in-a-lua-list
 -------------------------------------------------------------------------------
-function mcl_villages.Set (list)
+function mcl_villages.Set(list)
 	local set = {}
 	for _, l in ipairs(list) do set[l] = true end
 	return set

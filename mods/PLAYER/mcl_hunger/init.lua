@@ -97,15 +97,15 @@ mcl_player.register_globalstep(function(player, dtime)
 	local player_name = player:get_player_name()
 	local food_level = mcl_hunger.get_hunger(player)
 	local food_saturation_level = mcl_hunger.get_saturation(player)
-	local player_health = mcl_damage.get_hp (player)
-	local props = player:get_properties ()
+	local player_health = mcl_damage.get_hp(player)
+	local props = player:get_properties()
 
 	if mcl_vars.difficulty == 0 then
 		-- Heal player by 1 heart every two seconds and grant
 		-- more food points every half a second.
 		if (peaceful_heal_timer[player] or 1.0) >= 1.0 then
 			if player_health > 0 and player_health < props.hp_max then
-				mcl_damage.heal_player (player, 1)
+				mcl_damage.heal_player(player, 1)
 			end
 			peaceful_heal_timer[player] = 0
 		else
@@ -113,9 +113,9 @@ mcl_player.register_globalstep(function(player, dtime)
 				= peaceful_heal_timer[player] + dtime
 		end
 		if (peaceful_nourish_timer[player] or 0.5) >= 0.5 then
-			local hunger = mcl_hunger.get_hunger (player)
+			local hunger = mcl_hunger.get_hunger(player)
 			if hunger < 20 then
-				mcl_hunger.set_hunger (player, hunger + 1, true)
+				mcl_hunger.set_hunger(player, hunger + 1, true)
 			end
 			peaceful_nourish_timer[player] = 0
 		else
@@ -127,7 +127,7 @@ mcl_player.register_globalstep(function(player, dtime)
 
 		if food_level >= 18 then -- slow regeneration
 			if player_health > 0 and player_health < props.hp_max then
-				mcl_damage.heal_player (player, 1)
+				mcl_damage.heal_player(player, 1)
 				mcl_hunger.exhaust(player_name, mcl_hunger.EXHAUST_REGEN)
 			end
 		elseif food_level == 0 then -- starvation
@@ -142,14 +142,14 @@ mcl_player.register_globalstep(function(player, dtime)
 				maximum_starvation = 0
 			end
 			if player_health > maximum_starvation then
-				mcl_util.deal_damage (player, 1, {type = "starve"})
+				mcl_util.deal_damage(player, 1, {type = "starve"})
 			end
 		end
 
 	elseif food_tick_timer > 0.5 and food_level == 20 and food_saturation_level > 0 then -- fast regeneration
 		if player_health > 0 and player_health < props.hp_max then
 			food_tick_timer = 0
-			mcl_damage.heal_player (player, 1)
+			mcl_damage.heal_player(player, 1)
 			mcl_hunger.exhaust(player_name, mcl_hunger.EXHAUST_REGEN)
 		end
 	end
@@ -159,7 +159,7 @@ end)
 
 -- JUMP EXHAUSTION
 mcl_player.register_globalstep(function(player, dtime)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	local name = player:get_player_name()
@@ -224,7 +224,7 @@ mcl_player.register_globalstep(function(player, dtime)
 end)
 
 mcl_player.register_globalstep_slow(function(player)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	--[[ Swimming: Cause exhaustion.

@@ -503,8 +503,8 @@ local standard_noise_templates = {
 	},
 }
 
-local function copy_preset (template)
-	local copy = table.copy (template)
+local function copy_preset(template)
+	local copy = table.copy(template)
 	copy.registry = {}
 	copy.noises = {}
 	return copy
@@ -523,198 +523,198 @@ local MOUNTAIN_HEIGHT_2_MAX = 1.0
 local mathmax = math.max
 local mathmin = math.min
 
-local function lerp1d (u, s1, s2)
+local function lerp1d(u, s1, s2)
 	return (s2 - s1) * u + s1
 end
 
 local MOUNTAIN_CONTINENTALNESS_SCALE_BASE = 1.17
 local MOUNTAIN_CONTINENTALNESS_SCALE_RECIPROCAL = 1.0 / 2.17
 
-local function mountain_continentalness (low, height, high)
+local function mountain_continentalness(low, height, high)
 	local base = 1.0 - (1.0 - height) * 0.5
 	local inverse = 0.5 * (1.0 - height)
 	local scale = (low + MOUNTAIN_CONTINENTALNESS_SCALE_BASE)
 		* MOUNTAIN_CONTINENTALNESS_SCALE_RECIPROCAL
 	if low < high then
-		return mathmax (scale * base - inverse, -0.2222)
+		return mathmax(scale * base - inverse, -0.2222)
 	else
-		return mathmax (scale * base - inverse, 0.0)
+		return mathmax(scale * base - inverse, 0.0)
 	end
 end
 
-local function continentalness_origin (height)
+local function continentalness_origin(height)
 	local base = 1.0 - (1.0 - height) * 0.5
 	local inverse = 0.5 * (1.0 - height)
 	return (inverse / (MOUNTAIN_CONTINENTALNESS_SCALE_RECIPROCAL * base))
 		- MOUNTAIN_CONTINENTALNESS_SCALE_BASE
 end
 
-local function get_derivative (f0, f1, g0, g1)
+local function get_derivative(f0, f1, g0, g1)
 	-- val_diff / loc_diff
 	return (f1 - f0) / (g1 - g0)
 end
 
-local function mountain_ridge_spline (pv, mountain_height, is_high_continentalness,
+local function mountain_ridge_spline(pv, mountain_height, is_high_continentalness,
 				      maybe_amplify)
 	local points = {}
 	local mountain_low
-		= mountain_continentalness (-1.0, mountain_height, -0.7)
+		= mountain_continentalness(-1.0, mountain_height, -0.7)
 	local mountain_high
-		= mountain_continentalness (1.0, mountain_height, -0.7)
-	local origin = continentalness_origin (mountain_height)
+		= mountain_continentalness(1.0, mountain_height, -0.7)
+	local origin = continentalness_origin(mountain_height)
 
 	if -0.65 < origin and origin < 1.0 then
-		local base = mountain_continentalness (-0.65, mountain_height, -0.7)
-		local below = mountain_continentalness (-0.75, mountain_height, -0.7)
+		local base = mountain_continentalness(-0.65, mountain_height, -0.7)
+		local below = mountain_continentalness(-0.75, mountain_height, -0.7)
 		local first_deriv
-			= get_derivative (mountain_low, below, -1.0, -0.75)
-		table.insert (points, {
+			= get_derivative(mountain_low, below, -1.0, -0.75)
+		table.insert(points, {
 			location = -1.0,
-			value = maybe_amplify (mountain_low),
+			value = maybe_amplify(mountain_low),
 			derivative = first_deriv,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = -0.75,
-			value = maybe_amplify (below),
+			value = maybe_amplify(below),
 			derivative = 0.0,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = -0.65,
-			value = maybe_amplify (base),
+			value = maybe_amplify(base),
 			derivative = 0.0,
 		})
 		-- Origin onward.
-		local ground = mountain_continentalness (origin, mountain_height, -0.7)
-		local derivative = get_derivative (ground, mountain_high, origin, 1.0)
-		table.insert (points, {
+		local ground = mountain_continentalness(origin, mountain_height, -0.7)
+		local derivative = get_derivative(ground, mountain_high, origin, 1.0)
+		table.insert(points, {
 			location = origin - 0.01,
-			value = maybe_amplify (ground),
+			value = maybe_amplify(ground),
 			derivative = 0.0,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = origin,
-			value = maybe_amplify (ground),
+			value = maybe_amplify(ground),
 			derivative = derivative,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = 1.0,
-			value = maybe_amplify (mountain_high),
+			value = maybe_amplify(mountain_high),
 			derivative = derivative,
 		})
 	else
-		local derivative = get_derivative (mountain_low, mountain_high,
+		local derivative = get_derivative(mountain_low, mountain_high,
 						   -1.0, 1.0)
 		if is_high_continentalness then
-			table.insert (points, {
+			table.insert(points, {
 				location = -1.0,
-				value = maybe_amplify (mathmax (0.2, mountain_low)),
+				value = maybe_amplify(mathmax(0.2, mountain_low)),
 				derivative = 0.0,
 			})
-			table.insert (points, {
+			table.insert(points, {
 				location = 0.0,
-				value = maybe_amplify (lerp1d (0.5, mountain_low,
+				value = maybe_amplify(lerp1d(0.5, mountain_low,
 							       mountain_high)),
 				derivative = derivative,
 			})
 		else
-			table.insert (points, {
+			table.insert(points, {
 				location = -1.0,
-				value = maybe_amplify (mountain_low),
+				value = maybe_amplify(mountain_low),
 				derivative = derivative,
 			})
 		end
-		table.insert (points, {
+		table.insert(points, {
 			location = 1.0,
-			value = maybe_amplify (mountain_high),
+			value = maybe_amplify(mountain_high),
 			derivative = derivative,
 		})
 	end
-	return mcl_levelgen.spline_from_points (pv, points)
+	return mcl_levelgen.spline_from_points(pv, points)
 end
 
 mcl_levelgen.mountain_ridge_spline = mountain_ridge_spline
 
-local function ridge_spline (pv, valleys_value, low_value, mid_value,
+local function ridge_spline(pv, valleys_value, low_value, mid_value,
 			     high_value, peak_value, min_derivative,
 			     maybe_amplify)
-	local first_derivative = mathmax (0.5 * (low_value - valleys_value),
+	local first_derivative = mathmax(0.5 * (low_value - valleys_value),
 					  min_derivative)
 	local mid_derivative = 5.0 * (mid_value - low_value)
 	local points = {
 		{
 			location = -1.0,
-			value = maybe_amplify (valleys_value),
+			value = maybe_amplify(valleys_value),
 			derivative = first_derivative,
 		},
 		{
 			location = -0.4,
-			value = maybe_amplify (low_value),
-			derivative = mathmin (first_derivative,
+			value = maybe_amplify(low_value),
+			derivative = mathmin(first_derivative,
 					      mid_derivative),
 		},
 		{
 			location = 0.0,
-			value = maybe_amplify (mid_value),
+			value = maybe_amplify(mid_value),
 			derivative = mid_derivative,
 		},
 		{
 			location = 0.4,
-			value = maybe_amplify (high_value),
+			value = maybe_amplify(high_value),
 			derivative = 2.0 * (high_value - mid_value),
 		},
 		{
 			location = 1.0,
-			value = maybe_amplify (peak_value),
+			value = maybe_amplify(peak_value),
 			derivative = 0.7 * (peak_value - high_value),
 		},
 	}
-	return mcl_levelgen.spline_from_points (pv, points)
+	return mcl_levelgen.spline_from_points(pv, points)
 end
 
 mcl_levelgen.ridge_spline = ridge_spline
 
-local function erosion_spline (erosion, pv, valleys_value, mid_pv_value,
+local function erosion_spline(erosion, pv, valleys_value, mid_pv_value,
 			       peak_pv_value, mountain_height, low_pv_value,
 			       high_erosion_low_pv_value, is_high_continentalness_0,
 			       is_high_continentalness, maybe_amplify)
-	local grade0 = mountain_ridge_spline (pv, lerp1d (mountain_height,
+	local grade0 = mountain_ridge_spline(pv, lerp1d(mountain_height,
 							  MOUNTAIN_HEIGHT_1_MIN,
 							  MOUNTAIN_HEIGHT_1_MAX),
 					      is_high_continentalness, maybe_amplify)
-	local grade1 = mountain_ridge_spline (pv, lerp1d (mountain_height,
+	local grade1 = mountain_ridge_spline(pv, lerp1d(mountain_height,
 							  MOUNTAIN_HEIGHT_2_MIN,
 							  MOUNTAIN_HEIGHT_2_MAX),
 					      is_high_continentalness, maybe_amplify)
-	local grade2 = mountain_ridge_spline (pv, mountain_height, is_high_continentalness,
+	local grade2 = mountain_ridge_spline(pv, mountain_height, is_high_continentalness,
 					      maybe_amplify)
-	local grade3 = ridge_spline (pv, valleys_value - 0.15,
+	local grade3 = ridge_spline(pv, valleys_value - 0.15,
 				     0.5 * mountain_height,
 				     0.5 * mountain_height,
 				     0.5 * mountain_height,
 				     0.6 * mountain_height,
 				     0.5, maybe_amplify)
-	local grade4 = ridge_spline (pv, valleys_value,
+	local grade4 = ridge_spline(pv, valleys_value,
 				     low_pv_value * mountain_height,
 				     mid_pv_value * mountain_height,
 				     0.5 * mountain_height,
 				     0.6 * mountain_height,
 				     0.5, maybe_amplify)
-	local grade5 = ridge_spline (pv, valleys_value,
+	local grade5 = ridge_spline(pv, valleys_value,
 				     low_pv_value,
 				     low_pv_value,
 				     mid_pv_value,
 				     peak_pv_value,
 				     0.5, maybe_amplify)
-	local grade6 = ridge_spline (pv, valleys_value,
+	local grade6 = ridge_spline(pv, valleys_value,
 				     low_pv_value,
 				     low_pv_value,
 				     mid_pv_value,
 				     peak_pv_value,
 				     0.5, maybe_amplify)
-	local grade7 = mcl_levelgen.spline_from_points (pv, {
+	local grade7 = mcl_levelgen.spline_from_points(pv, {
 		{
 			location = -1.0,
-			value = maybe_amplify (valleys_value),
+			value = maybe_amplify(valleys_value),
 			derivative = 0.0,
 		},
 		{
@@ -724,11 +724,11 @@ local function erosion_spline (erosion, pv, valleys_value, mid_pv_value,
 		},
 		{
 			location = 0.0,
-			value = maybe_amplify (peak_pv_value + 0.07),
+			value = maybe_amplify(peak_pv_value + 0.07),
 			derivative = 0.0,
 		},
 	})
-	local grade8 = ridge_spline (pv, -0.02,
+	local grade8 = ridge_spline(pv, -0.02,
 				     high_erosion_low_pv_value,
 				     high_erosion_low_pv_value,
 				     mid_pv_value, peak_pv_value,
@@ -767,42 +767,42 @@ local function erosion_spline (erosion, pv, valleys_value, mid_pv_value,
 	}
 
 	if is_high_continentalness_0 then
-		table.insert (points, {
+		table.insert(points, {
 			location = 0.4,
 			value = grade6,
 			derivative = 0.0,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = 0.45,
 			value = grade7,
 			derivative = 0.0,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = 0.55,
 			value = grade7,
 			derivative = 0.0,
 		})
-		table.insert (points, {
+		table.insert(points, {
 			location = 0.58,
 			value = grade6,
 			derivative = 0.0,
 		})
 	end
-	table.insert (points, {
+	table.insert(points, {
 		location = 0.7,
 		value = grade8,
 		derivative = 0.0,
 	})
-	return mcl_levelgen.spline_from_points (erosion, points)
+	return mcl_levelgen.spline_from_points(erosion, points)
 end
 
--- Construct a function that provides the offset (i.e., terrain
+-- Construct a function that provides the offset(i.e., terrain
 -- height) of the overworld.
 
-local function overworld_offset_function (continentalness, erosion, pv,
+local function overworld_offset_function(continentalness, erosion, pv,
 					  is_amplified)
 	local spline_entries = {}
-	local function maybe_amplify (x)
+	local function maybe_amplify(x)
 		if is_amplified and x >= 0.0 then
 			return x * 2.0
 		end
@@ -810,202 +810,202 @@ local function overworld_offset_function (continentalness, erosion, pv,
 	end
 
 	-- MushroomIslands.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -1.1,
-		value = maybe_amplify (0.044),
+		value = maybe_amplify(0.044),
 		derivative = 0.0,
 	})
 	-- Deep Ocean.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -1.02,
-		value = maybe_amplify (-0.2222),
+		value = maybe_amplify(-0.2222),
 		derivative = 0.0,
 	})
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.51,
-		value = maybe_amplify (-0.2222),
+		value = maybe_amplify(-0.2222),
 		derivative = 0.0,
 	})
 	-- Ocean.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.44,
-		value = maybe_amplify (-0.12),
+		value = maybe_amplify(-0.12),
 		derivative = 0.0,
 	})
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.18,
-		value = maybe_amplify (-0.12),
+		value = maybe_amplify(-0.12),
 		derivative = 0.0,
 	})
 
 	-- Build splines that apply PV and erosion.
 	local coast_erosion_spline
-		= erosion_spline (erosion, pv, -0.15, 0.0, 0.0,
+		= erosion_spline(erosion, pv, -0.15, 0.0, 0.0,
 				  0.1, 0.0, -0.03, false, false,
 				  maybe_amplify)
 	local inland_erosion_spline
-		= erosion_spline (erosion, pv, -0.1, 0.03, 0.1,
+		= erosion_spline(erosion, pv, -0.1, 0.03, 0.1,
 				  0.1, 0.01, -0.03, false, false,
 				  maybe_amplify)
 	local far_inland_erosion_spline
-		= erosion_spline (erosion, pv, -0.1, 0.03, 0.1,
+		= erosion_spline(erosion, pv, -0.1, 0.03, 0.1,
 				  0.7, 0.01, -0.03, true, true,
 				  maybe_amplify)
 	local final_erosion_spline
-		= erosion_spline (erosion, pv, -0.05, 0.03, 0.1,
+		= erosion_spline(erosion, pv, -0.05, 0.03, 0.1,
 				  1.0, 0.01, 0.01, true, true,
 				  maybe_amplify)
 
 	-- Coast.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.16,
 		value = coast_erosion_spline,
 		derivative = 0.0,
 	})
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.15,
 		value = coast_erosion_spline,
 		derivative = 0.0,
 	})
 	-- Near Inland to Mid Inland terrain.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = -0.10,
 		value = inland_erosion_spline,
 		derivative = 0.0,
 	})
 	-- Far Inland terrain.
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = 0.25,
 		value = far_inland_erosion_spline,
 		derivative = 0.0,
 	})
-	table.insert (spline_entries, {
+	table.insert(spline_entries, {
 		location = 1.0,
 		value = final_erosion_spline,
 		derivative = 0.0,
 	})
-	return mcl_levelgen.make_spline (continentalness, spline_entries)
+	return mcl_levelgen.make_spline(continentalness, spline_entries)
 end
 
 local y_clamped_gradient = mcl_levelgen.make_y_clamped_gradient
 
-local function flat_cache (input)
-	return mcl_levelgen.make_marker_func ("flat_cache", input)
+local function flat_cache(input)
+	return mcl_levelgen.make_marker_func("flat_cache", input)
 end
 
-local function cache_2d (input)
-	return mcl_levelgen.make_marker_func ("cache_2d", input)
+local function cache_2d(input)
+	return mcl_levelgen.make_marker_func("cache_2d", input)
 end
 
-local function cache_once (input)
-	return mcl_levelgen.make_marker_func ("cache_once", input)
+local function cache_once(input)
+	return mcl_levelgen.make_marker_func("cache_once", input)
 end
 
-local function interpolated (input)
-	return mcl_levelgen.make_marker_func ("interpolated", input)
+local function interpolated(input)
+	return mcl_levelgen.make_marker_func("interpolated", input)
 end
 
-local function shift_a (input)
-	return mcl_levelgen.make_shift_a (input)
+local function shift_a(input)
+	return mcl_levelgen.make_shift_a(input)
 end
 
-local function shift_b (input)
-	return mcl_levelgen.make_shift_b (input)
+local function shift_b(input)
+	return mcl_levelgen.make_shift_b(input)
 end
 
-local function mul (a, b)
-	return mcl_levelgen.make_binary_operation ("multiply", a, b)
+local function mul(a, b)
+	return mcl_levelgen.make_binary_operation("multiply", a, b)
 end
 
-local function add (a, b)
-	return mcl_levelgen.make_binary_operation ("add", a, b)
+local function add(a, b)
+	return mcl_levelgen.make_binary_operation("add", a, b)
 end
 
-local function min (a, b)
-	return mcl_levelgen.make_binary_operation ("min", a, b)
+local function min(a, b)
+	return mcl_levelgen.make_binary_operation("min", a, b)
 end
 
-local function max (a, b)
-	return mcl_levelgen.make_binary_operation ("max", a, b)
+local function max(a, b)
+	return mcl_levelgen.make_binary_operation("max", a, b)
 end
 
-local function dabs (func)
-	return mcl_levelgen.make_unary_op ("abs", func)
+local function dabs(func)
+	return mcl_levelgen.make_unary_op("abs", func)
 end
 
-local function half_negative (x)
-	return mcl_levelgen.make_unary_op ("half_negative", x)
+local function half_negative(x)
+	return mcl_levelgen.make_unary_op("half_negative", x)
 end
 
-local function quarter_negative (x)
-	return mcl_levelgen.make_unary_op ("quarter_negative", x)
+local function quarter_negative(x)
+	return mcl_levelgen.make_unary_op("quarter_negative", x)
 end
 
-local function squeeze (x)
-	return mcl_levelgen.make_unary_op ("squeeze", x)
+local function squeeze(x)
+	return mcl_levelgen.make_unary_op("squeeze", x)
 end
 
-local function clamp (x, min, max)
-	return mcl_levelgen.make_clamp (x, min, max)
+local function clamp(x, min, max)
+	return mcl_levelgen.make_clamp(x, min, max)
 end
 
-local function cube (x)
-	return mcl_levelgen.make_unary_op ("cube", x)
+local function cube(x)
+	return mcl_levelgen.make_unary_op("cube", x)
 end
 
-local function square (x)
-	return mcl_levelgen.make_unary_op ("square", x)
+local function square(x)
+	return mcl_levelgen.make_unary_op("square", x)
 end
 
-local function const (x)
-	return mcl_levelgen.make_constant (x)
+local function const(x)
+	return mcl_levelgen.make_constant(x)
 end
 
-local function range_choice (input, min_inclusive, max_exclusive,
+local function range_choice(input, min_inclusive, max_exclusive,
 			     when_in_range, when_out_of_range)
-	return mcl_levelgen.make_range_choice (input, min_inclusive,
+	return mcl_levelgen.make_range_choice(input, min_inclusive,
 					       max_exclusive,
 					       when_in_range,
 					       when_out_of_range)
 end
 
-local function shifted_noise_2d (shiftx, shiftz, xz_scale, noise)
-	return mcl_levelgen.make_shifted_noise (shiftx, mcl_levelgen.ZERO,
+local function shifted_noise_2d(shiftx, shiftz, xz_scale, noise)
+	return mcl_levelgen.make_shifted_noise(shiftx, mcl_levelgen.ZERO,
 						shiftz, xz_scale, 0.0,
 						noise)
 end
 
-local function weird_scaled_sampler (input, noise, samplertype)
-	return mcl_levelgen.make_weird_scaled_sampler (samplertype, noise, input)
+local function weird_scaled_sampler(input, noise, samplertype)
+	return mcl_levelgen.make_weird_scaled_sampler(samplertype, noise, input)
 end
 
-local function pv (func)
-	return mul (add (dabs (add (dabs (func), const (-2.0 / 3.0))),
-			 const (-1.0 / 3.0)), const (-3.0))
+local function pv(func)
+	return mul(add(dabs(add(dabs(func), const(-2.0 / 3.0))),
+			 const(-1.0 / 3.0)), const(-3.0))
 end
 
 -- This sidesteps evaluating input twice.
-local function lerp_constant (input, k, b)
-	return add (mul (input, add (b, const (-k))), const (k))
+local function lerp_constant(input, k, b)
+	return add(mul(input, add(b, const(-k))), const(k))
 end
 
-local function noise_func (noise, xz_scale, y_scale)
-	return mcl_levelgen.make_noise_from_parms (noise, xz_scale, y_scale)
+local function noise_func(noise, xz_scale, y_scale)
+	return mcl_levelgen.make_noise_from_parms(noise, xz_scale, y_scale)
 end
 
 mcl_levelgen.lerp_constant = lerp_constant
 
 -- local function lerp (input, a, b)
 -- 	if a.constant then
--- 		return lerp_constant (input, a.constant, b)
+-- 		return lerp_constant(input, a.constant, b)
 -- 	end
 
--- 	local input_cached = cache_once (input)
+-- 	local input_cached = cache_once(input)
 -- 	local value_inverted = add (input_cached, const (-1.0))
 -- 	return add (mul (a, value_inverted), mul (b, input_cached))
 -- end
 
-local function taper_off_at_extrema (input, level_bottom, level_height,
+local function taper_off_at_extrema(input, level_bottom, level_height,
 				     top_margin_upper_offset,
 				     top_margin_lower_offset,
 				     top_margin_extreme,
@@ -1016,30 +1016,30 @@ local function taper_off_at_extrema (input, level_bottom, level_height,
 	-- Value approaches 1 as y does
 	-- desired_height - top_margin_lower_offset.
 	local upper_gradient
-		= y_clamped_gradient (desired_height - top_margin_upper_offset,
+		= y_clamped_gradient(desired_height - top_margin_upper_offset,
 				      desired_height - top_margin_lower_offset,
 				      1.0, 0.0)
 	local upper_value
-		= lerp_constant (upper_gradient, top_margin_extreme, input)
+		= lerp_constant(upper_gradient, top_margin_extreme, input)
 
 
 	-- Value approaches 1 as y does level_bottom +
 	-- bottom_margin_upper_offset.
 	local lower_gradient
-		= y_clamped_gradient (level_bottom + bottom_margin_lower_offset,
+		= y_clamped_gradient(level_bottom + bottom_margin_lower_offset,
 				      level_bottom + bottom_margin_upper_offset,
 				      0.0, 1.0)
 	local lower_value
-		= lerp_constant (lower_gradient, bottom_margin_extreme, upper_value)
+		= lerp_constant(lower_gradient, bottom_margin_extreme, upper_value)
 	return lower_value
 end
 
-local function identity (x)
+local function identity(x)
 	return x
 end
 mcl_levelgen.identity = identity
 
-local function point (location, value, derivative)
+local function point(location, value, derivative)
 	return {
 		location = location,
 		value = value,
@@ -1047,61 +1047,61 @@ local function point (location, value, derivative)
 	}
 end
 
-local function erosion_factor_function (erosion, ridges, pv, target_factor, is_last,
+local function erosion_factor_function(erosion, ridges, pv, target_factor, is_last,
 					maybe_amplify)
 	local points = {
-		point (-0.2, maybe_amplify (6.3)),
-		point (0.2, maybe_amplify (target_factor)),
+		point(-0.2, maybe_amplify(6.3)),
+		point(0.2, maybe_amplify(target_factor)),
 	}
-	local default = mcl_levelgen.spline_from_points (ridges, points)
+	local default = mcl_levelgen.spline_from_points(ridges, points)
 	local points = {
-		point (-0.6, default),
-		point (-0.5, mcl_levelgen.spline_from_points (ridges, {
-			point (-0.05, maybe_amplify (6.3)),
-			point (0.05, maybe_amplify (2.67)),
+		point(-0.6, default),
+		point(-0.5, mcl_levelgen.spline_from_points(ridges, {
+			point(-0.05, maybe_amplify(6.3)),
+			point(0.05, maybe_amplify(2.67)),
 		})),
-		point (-0.35, default),
-		point (-0.25, default),
-		point (-0.1, mcl_levelgen.spline_from_points (ridges, {
-			point (-0.05, maybe_amplify (2.67)),
-			point (0.05, maybe_amplify (6.3)),
+		point(-0.35, default),
+		point(-0.25, default),
+		point(-0.1, mcl_levelgen.spline_from_points(ridges, {
+			point(-0.05, maybe_amplify(2.67)),
+			point(0.05, maybe_amplify(6.3)),
 		})),
-		point (0.03, default),
+		point(0.03, default),
 	}
 	if is_last then
-		local ridges_spline = mcl_levelgen.spline_from_points (ridges, {
-			point (0.0, maybe_amplify (target_factor)),
-			point (0.1, maybe_amplify (0.625)),
+		local ridges_spline = mcl_levelgen.spline_from_points(ridges, {
+			point(0.0, maybe_amplify(target_factor)),
+			point(0.1, maybe_amplify(0.625)),
 		})
-		local pv_spline = mcl_levelgen.spline_from_points (pv, {
-			point (-0.9, maybe_amplify (target_factor)),
-			point (-0.69, ridges_spline),
+		local pv_spline = mcl_levelgen.spline_from_points(pv, {
+			point(-0.9, maybe_amplify(target_factor)),
+			point(-0.69, ridges_spline),
 		})
-		table.insert (points, point (0.35, maybe_amplify (target_factor)))
-		table.insert (points, point (0.45, maybe_amplify (pv_spline)))
-		table.insert (points, point (0.55, maybe_amplify (pv_spline)))
-		table.insert (points, point (0.62, maybe_amplify (target_factor)))
+		table.insert(points, point(0.35, maybe_amplify(target_factor)))
+		table.insert(points, point(0.45, maybe_amplify(pv_spline)))
+		table.insert(points, point(0.55, maybe_amplify(pv_spline)))
+		table.insert(points, point(0.62, maybe_amplify(target_factor)))
 	else
-		local pv_spline_1 = mcl_levelgen.spline_from_points (pv, {
-			point (-0.7, default),
-			point (-0.15, maybe_amplify (1.37)),
+		local pv_spline_1 = mcl_levelgen.spline_from_points(pv, {
+			point(-0.7, default),
+			point(-0.15, maybe_amplify(1.37)),
 		})
-		local pv_spline_2 = mcl_levelgen.spline_from_points (pv, {
-			point (0.45, default),
-			point (0.7, maybe_amplify (1.56)),
+		local pv_spline_2 = mcl_levelgen.spline_from_points(pv, {
+			point(0.45, default),
+			point(0.7, maybe_amplify(1.56)),
 		})
-		table.insert (points, point (0.05, pv_spline_2))
-		table.insert (points, point (0.4, pv_spline_2))
-		table.insert (points, point (0.45, pv_spline_1))
-		table.insert (points, point (0.55, pv_spline_1))
-		table.insert (points, point (0.58, maybe_amplify (target_factor)))
+		table.insert(points, point(0.05, pv_spline_2))
+		table.insert(points, point(0.4, pv_spline_2))
+		table.insert(points, point(0.45, pv_spline_1))
+		table.insert(points, point(0.55, pv_spline_1))
+		table.insert(points, point(0.58, maybe_amplify(target_factor)))
 	end
-	return mcl_levelgen.spline_from_points (erosion, points)
+	return mcl_levelgen.spline_from_points(erosion, points)
 end
 
-local function overworld_factor_function (continentalness, erosion,
+local function overworld_factor_function(continentalness, erosion,
 					  ridges, pv, is_amplified)
-	local function maybe_amplify (x)
+	local function maybe_amplify(x)
 		if is_amplified then
 			return 1.25 - 6.25 / (x + 5.0)
 		end
@@ -1111,116 +1111,116 @@ local function overworld_factor_function (continentalness, erosion,
 	local points = {
 		{
 			location = -0.19,
-			value = maybe_amplify (3.95),
+			value = maybe_amplify(3.95),
 			derivative = 0.0,
 		},
 		{
 			location = -0.15,
-			value = erosion_factor_function (erosion, ridges, pv, 6.25,
+			value = erosion_factor_function(erosion, ridges, pv, 6.25,
 							 true, identity),
 			derivative = 0.0,
 		},
 		{
 			location = -0.1,
-			value = erosion_factor_function (erosion, ridges, pv, 5.47,
+			value = erosion_factor_function(erosion, ridges, pv, 5.47,
 							 true, maybe_amplify),
 			derivative = 0.0,
 		},
 		{
 			location = 0.03,
-			value = erosion_factor_function (erosion, ridges, pv, 5.08,
+			value = erosion_factor_function(erosion, ridges, pv, 5.08,
 							 true, maybe_amplify),
 			derivative = 0.0,
 		},
 		{
 			location = 0.06,
-			value = erosion_factor_function (erosion, ridges, pv, 4.69,
+			value = erosion_factor_function(erosion, ridges, pv, 4.69,
 							 false, maybe_amplify),
 			derivative = 0.0,
 		},
 	}
-	return mcl_levelgen.make_spline (continentalness, points)
+	return mcl_levelgen.make_spline(continentalness, points)
 end
 
-local function weirdness_jaggedness_spline (ridges, val, maybe_amplify)
-	return mcl_levelgen.spline_from_points (ridges, {
-		point (-0.01, maybe_amplify (val * 0.63)),
-		point (0.01, maybe_amplify (val * 0.3)),
+local function weirdness_jaggedness_spline(ridges, val, maybe_amplify)
+	return mcl_levelgen.spline_from_points(ridges, {
+		point(-0.01, maybe_amplify(val * 0.63)),
+		point(0.01, maybe_amplify(val * 0.3)),
 	})
 end
 
 local abs = math.abs
 
-local function get_pv_value (x)
-	return -(abs (abs (x) - 2.0 / 3.0) - 1.0 / 3.0) * 3.0
+local function get_pv_value(x)
+	return -(abs(abs(x) - 2.0 / 3.0) - 1.0 / 3.0) * 3.0
 end
 
-local PV_ZERO_POINT_FOUR = get_pv_value (0.4)
-local PV_FIVE_POINT_SIX = get_pv_value (0.5 + 2.0 / 30.0)
+local PV_ZERO_POINT_FOUR = get_pv_value(0.4)
+local PV_FIVE_POINT_SIX = get_pv_value(0.5 + 2.0 / 30.0)
 
-local function pv_jaggedness_spline (ridges, pv, upper_target,
+local function pv_jaggedness_spline(ridges, pv, upper_target,
 				     center_target, maybe_amplify)
 	local pv_min = PV_ZERO_POINT_FOUR
 	local pv_max = PV_FIVE_POINT_SIX
 	local center = (pv_min + pv_max) / 2.0
 	local points = {}
-	table.insert (points, point (pv_min, 0.0))
+	table.insert(points, point(pv_min, 0.0))
 	if center_target > 0.0 then
-		table.insert (points,
-			      point (center, weirdness_jaggedness_spline (ridges,
+		table.insert(points,
+			      point(center, weirdness_jaggedness_spline(ridges,
 									  center_target,
 									  maybe_amplify)))
 	else
-		table.insert (points, point (center, 0.0))
+		table.insert(points, point(center, 0.0))
 	end
 	if upper_target > 0.0 then
-		table.insert (points,
-			      point (1.0, weirdness_jaggedness_spline (ridges,
+		table.insert(points,
+			      point(1.0, weirdness_jaggedness_spline(ridges,
 								       upper_target,
 								       maybe_amplify)))
 	else
-		table.insert (points, point (1.0, 0.0))
+		table.insert(points, point(1.0, 0.0))
 	end
-	return mcl_levelgen.spline_from_points (pv, points)
+	return mcl_levelgen.spline_from_points(pv, points)
 end
 
-local function erosion_jaggedness_spline (erosion, ridges, pv,
+local function erosion_jaggedness_spline(erosion, ridges, pv,
 					  upper_target_low_erosion,
 					  upper_target_moderate_erosion,
 					  center_target_low_erosion,
 					  center_target_moderate_erosion,
 					  maybe_amplify)
-	local low_erosion = pv_jaggedness_spline (ridges, pv,
+	local low_erosion = pv_jaggedness_spline(ridges, pv,
 						  upper_target_low_erosion,
 						  center_target_low_erosion,
 						  maybe_amplify)
 	local moderate_erosion
-		= pv_jaggedness_spline (ridges, pv,
+		= pv_jaggedness_spline(ridges, pv,
 					upper_target_moderate_erosion,
 					center_target_moderate_erosion,
 					maybe_amplify)
-	return mcl_levelgen.spline_from_points (erosion, {
-		point (-1.0, low_erosion),
-		point (-0.78, moderate_erosion),
-		point (-0.5775, moderate_erosion),
-		point (-0.375, 0.0),
+	return mcl_levelgen.spline_from_points(erosion, {
+		point(-1.0, low_erosion),
+		point(-0.78, moderate_erosion),
+		point(-0.5775, moderate_erosion),
+		point(-0.375, 0.0),
 	})
 end
 
-local function overworld_jaggedness_function (continentalness, erosion,
+local function overworld_jaggedness_function(continentalness, erosion,
 					      ridges, pv, is_amplified)
-	local function maybe_amplify (x)
+	local function maybe_amplify(x)
 		if is_amplified then
 			return x * 2
 		end
 		return x
 	end
 
-	return mcl_levelgen.make_spline (continentalness, {
-		point (-0.11, 0.0),
-		point (0.03, erosion_jaggedness_spline (erosion, ridges, pv, 1.0, 0.5,
+	return mcl_levelgen.make_spline(continentalness, {
+		point(-0.11, 0.0),
+		point(0.03, erosion_jaggedness_spline(erosion, ridges, pv, 1.0, 0.5,
 							0.0, 0.0, maybe_amplify)),
-		point (0.65, erosion_jaggedness_spline (erosion, ridges, pv, 1.0, 1.0,
+		point(0.65, erosion_jaggedness_spline(erosion, ridges, pv, 1.0, 1.0,
 							1.0, 0.0, maybe_amplify)),
 	})
 end
@@ -1231,197 +1231,197 @@ local MINECRAFT_Y_GRADIENT_MIN = -4064
 local MINECRAFT_Y_GRADIENT_MAX = 4062
 local MINECRAFT_BASE_OFFSET = -0.50375
 
-local function register_terrain_funcs (preset, registry, noises, jagged,
+local function register_terrain_funcs(preset, registry, noises, jagged,
 				       continentalness, erosion,
 				       name_offset, name_factor, name_jaggedness,
 				       name_depth, name_sloped_cheese, is_amplified)
 	-- TODO: blending?
 	local pv = registry.ridges_folded
-	local offset = add (const (MINECRAFT_BASE_OFFSET),
-			    overworld_offset_function (continentalness, erosion,
+	local offset = add(const(MINECRAFT_BASE_OFFSET),
+			    overworld_offset_function(continentalness, erosion,
 						       pv, is_amplified))
-	local offset_cached = cache_2d (offset)
-	offset = flat_cache (offset_cached)
+	local offset_cached = cache_2d(offset)
+	offset = flat_cache(offset_cached)
 	registry[name_offset] = offset
-	local factor = overworld_factor_function (continentalness, erosion,
+	local factor = overworld_factor_function(continentalness, erosion,
 						  registry.ridges, pv,
 						  is_amplified)
-	factor = flat_cache (cache_2d (factor))
+	factor = flat_cache(cache_2d(factor))
 	registry[name_factor] = factor
-	local jaggedness = overworld_jaggedness_function (continentalness,
+	local jaggedness = overworld_jaggedness_function(continentalness,
 							  erosion, registry.ridges,
 							  pv, is_amplified)
-	jaggedness = flat_cache (cache_2d (jaggedness))
+	jaggedness = flat_cache(cache_2d(jaggedness))
 	registry[name_jaggedness] = jaggedness
 
-	local depth = add (y_clamped_gradient (-64, 320, 1.5, -1.5), offset)
+	local depth = add(y_clamped_gradient(-64, 320, 1.5, -1.5), offset)
 	registry[name_depth] = depth
 
-	local jaggedness_final = mul (jaggedness, half_negative (jagged))
-	local depth_jaggedness = add (depth, jaggedness_final)
-	local product_factor = mul (depth_jaggedness, factor)
-	local gradient = mul (const (4.0), quarter_negative (product_factor))
-	registry[name_sloped_cheese] = add (gradient, registry.base_3d_noise_overworld)
+	local jaggedness_final = mul(jaggedness, half_negative(jagged))
+	local depth_jaggedness = add(depth, jaggedness_final)
+	local product_factor = mul(depth_jaggedness, factor)
+	local gradient = mul(const(4.0), quarter_negative(product_factor))
+	registry[name_sloped_cheese] = add(gradient, registry.base_3d_noise_overworld)
 end
 
 local end_islands = mcl_levelgen.make_end_island_func
 
-local function copyull (ull)
+local function copyull(ull)
 	return { ull[1], ull[2], }
 end
 
-local function translate_from_unit_range_to (input, a, b)
+local function translate_from_unit_range_to(input, a, b)
 	local center = (b + a) * 0.5
 	local scale = (b - a) * 0.5
-	return add (const (center), mul (const (scale), input))
+	return add(const(center), mul(const(scale), input))
 end
 
-local function map_unit_noise (noise, xz_scale, y_scale, a, b)
-	return translate_from_unit_range_to (noise_func (noise, xz_scale,
+local function map_unit_noise(noise, xz_scale, y_scale, a, b)
+	return translate_from_unit_range_to(noise_func(noise, xz_scale,
 							 y_scale),
 					     a, b)
 end
 
-local function get_spaghetti_2d_function (registry, noises)
-	local modulator = noise_func (noises.spaghetti_2d_modulator, 2.0, 1.0)
-	local map2 = weird_scaled_sampler (modulator, noises.spaghetti_2d, "type_2")
-	local elevation = map_unit_noise (noises.spaghetti_2d_elevation,
+local function get_spaghetti_2d_function(registry, noises)
+	local modulator = noise_func(noises.spaghetti_2d_modulator, 2.0, 1.0)
+	local map2 = weird_scaled_sampler(modulator, noises.spaghetti_2d, "type_2")
+	local elevation = map_unit_noise(noises.spaghetti_2d_elevation,
 					  1.0, 0.0, -8.0, 8.0)
-	local depth_bias = y_clamped_gradient (-64, 320, 8.0, -40.0)
-	local biased_elevation = dabs (add (elevation, depth_bias))
+	local depth_bias = y_clamped_gradient(-64, 320, 8.0, -40.0)
+	local biased_elevation = dabs(add(elevation, depth_bias))
 	local thickness_modulator = registry.spaghetti_2d_thickness_modulator
-	local modulated = cube (add (biased_elevation, thickness_modulator))
-	local value = max (add (map2, mul (const (0.083), thickness_modulator)),
+	local modulated = cube(add(biased_elevation, thickness_modulator))
+	local value = max(add(map2, mul(const(0.083), thickness_modulator)),
 			   modulated)
-	return clamp (value, -1.0, 1.0)
+	return clamp(value, -1.0, 1.0)
 end
 
-local function get_cave_entrance_function (registry, noises)
-	local rarity = cache_once (noise_func (noises.spaghetti_3d_rarity, 2.0, 1.0))
-	local thickness_3d = map_unit_noise (noises.spaghetti_3d_thickness,
+local function get_cave_entrance_function(registry, noises)
+	local rarity = cache_once(noise_func(noises.spaghetti_3d_rarity, 2.0, 1.0))
+	local thickness_3d = map_unit_noise(noises.spaghetti_3d_thickness,
 					     1.0, 1.0, -0.065, -0.088)
-	local sample_a = weird_scaled_sampler (rarity, noises.spaghetti_3d_1,
+	local sample_a = weird_scaled_sampler(rarity, noises.spaghetti_3d_1,
 					       "type_1")
-	local sample_b = weird_scaled_sampler (rarity, noises.spaghetti_3d_2,
+	local sample_b = weird_scaled_sampler(rarity, noises.spaghetti_3d_2,
 					       "type_1")
-	local sample_mixed = clamp (add (max (sample_a, sample_b), thickness_3d),
+	local sample_mixed = clamp(add(max(sample_a, sample_b), thickness_3d),
 				    -1.0, 1.0)
 	local roughness = registry.spaghetti_roughness_function
-	local entrance = noise_func (noises.cave_entrance, 0.75, 0.5)
-	local entrance_biased = add (add (entrance, const (0.37)),
-				     y_clamped_gradient (-10, 30, 0.3, 0))
-	return cache_once (min (entrance_biased, add (roughness, sample_mixed)))
+	local entrance = noise_func(noises.cave_entrance, 0.75, 0.5)
+	local entrance_biased = add(add(entrance, const(0.37)),
+				     y_clamped_gradient(-10, 30, 0.3, 0))
+	return cache_once(min(entrance_biased, add(roughness, sample_mixed)))
 end
 
-local function noodle_interpolation (input, value, input_min_inclusive,
+local function noodle_interpolation(input, value, input_min_inclusive,
 				     input_max_inclusive, value_out_of_range)
-	return interpolated (range_choice (input, input_min_inclusive,
+	return interpolated(range_choice(input, input_min_inclusive,
 					   input_max_inclusive + 1, value,
-					   const (value_out_of_range)))
+					   const(value_out_of_range)))
 end
 
 local NOODLE_RIDGE_SCALE = 64 / 24
 local NOODLE_DEFAULT_VALUE = 64
 
-local function get_noodle_function (registry, noises)
+local function get_noodle_function(registry, noises)
 	local y_pos = registry.y
 	local noodle_density
-		= noodle_interpolation (y_pos, noise_func (noises.noodle, 1.0, 1.0),
+		= noodle_interpolation(y_pos, noise_func(noises.noodle, 1.0, 1.0),
 					-60, 320, -1)
 	local noodle_thickness
-		= noodle_interpolation (y_pos,
-					map_unit_noise (noises.noodle_thickness, 1.0, 1.0,
+		= noodle_interpolation(y_pos,
+					map_unit_noise(noises.noodle_thickness, 1.0, 1.0,
 							-0.05, -0.1),
 					-60, 320, 0)
 	local ridge_a
-		= noodle_interpolation (y_pos, noise_func (noises.noodle_ridge_a,
+		= noodle_interpolation(y_pos, noise_func(noises.noodle_ridge_a,
 							   NOODLE_RIDGE_SCALE,
 							   NOODLE_RIDGE_SCALE),
 					-60, 320, 0)
 	local ridge_b
-		= noodle_interpolation (y_pos, noise_func (noises.noodle_ridge_b,
+		= noodle_interpolation(y_pos, noise_func(noises.noodle_ridge_b,
 							   NOODLE_RIDGE_SCALE,
 							   NOODLE_RIDGE_SCALE),
 					-60, 320, 0)
-	local ridges = mul (const (1.5), max (dabs (ridge_a), dabs (ridge_b)))
-	return range_choice (noodle_density, -1000000.0, 0.0,
-			     const (NOODLE_DEFAULT_VALUE),
-			     add (noodle_thickness, ridges))
+	local ridges = mul(const(1.5), max(dabs(ridge_a), dabs(ridge_b)))
+	return range_choice(noodle_density, -1000000.0, 0.0,
+			     const(NOODLE_DEFAULT_VALUE),
+			     add(noodle_thickness, ridges))
 end
 
-local function get_pillars_function (registry, noises)
-	local noise = noise_func (noises.pillar, 25.0, 0.3)
-	local rareness = map_unit_noise (noises.pillar_rareness, 1.0, 1.0,
+local function get_pillars_function(registry, noises)
+	local noise = noise_func(noises.pillar, 25.0, 0.3)
+	local rareness = map_unit_noise(noises.pillar_rareness, 1.0, 1.0,
 					 0.0, -2.0)
-	local thickness = map_unit_noise (noises.pillar_thickness, 1.0, 1.0,
+	local thickness = map_unit_noise(noises.pillar_thickness, 1.0, 1.0,
 					  0.0, 1.1)
-	local combined = add (mul (noise, const (2.0)), rareness)
-	return cache_once (mul (combined, cube (thickness)))
+	local combined = add(mul(noise, const(2.0)), rareness)
+	return cache_once(mul(combined, cube(thickness)))
 end
 
-local function common_density_functions (preset, registry, noises)
+local function common_density_functions(preset, registry, noises)
 	registry.zero = mcl_levelgen.ZERO
 	registry.y
-		= mcl_levelgen.make_y_clamped_gradient (MINECRAFT_Y_GRADIENT_MIN,
+		= mcl_levelgen.make_y_clamped_gradient(MINECRAFT_Y_GRADIENT_MIN,
 							MINECRAFT_Y_GRADIENT_MAX,
 							MINECRAFT_Y_GRADIENT_MIN,
 							MINECRAFT_Y_GRADIENT_MAX)
-	registry.shift_x = flat_cache (cache_2d (shift_a (noises.offset)))
-	registry.shift_z = flat_cache (cache_2d (shift_b (noises.offset)))
+	registry.shift_x = flat_cache(cache_2d(shift_a(noises.offset)))
+	registry.shift_z = flat_cache(cache_2d(shift_b(noises.offset)))
 
-	local function make_terrain_rng ()
+	local function make_terrain_rng()
 		local legacy, rng = preset.use_legacy_random_source
 		if legacy then
-			local seed = copyull (preset.seed)
-			rng = mcl_levelgen.jvm_random (seed)
+			local seed = copyull(preset.seed)
+			rng = mcl_levelgen.jvm_random(seed)
 		else
-			rng = preset.factory ("minecraft:terrain")
+			rng = preset.factory("minecraft:terrain")
 		end
 		return rng
 	end
 	registry.base_3d_noise_overworld
-		= mcl_levelgen.make_blended_noise_from_parms (make_terrain_rng (),
+		= mcl_levelgen.make_blended_noise_from_parms(make_terrain_rng(),
 							      0.25, 0.125, 80.0, 160.0,
 							      8.0)
 	registry.base_3d_noise_nether
-		= mcl_levelgen.make_blended_noise_from_parms (make_terrain_rng (),
+		= mcl_levelgen.make_blended_noise_from_parms(make_terrain_rng(),
 							      0.25, 0.375, 80.0, 60.0,
 							      8.0)
 	registry.base_3d_noise_end
-		= mcl_levelgen.make_blended_noise_from_parms (make_terrain_rng (),
+		= mcl_levelgen.make_blended_noise_from_parms(make_terrain_rng(),
 							      0.25, 0.25, 80.0, 160.0,
 							      4.0)
 
 	local shift_x, shift_z = registry.shift_x, registry.shift_z
-	registry.continents = flat_cache (shifted_noise_2d (shift_x, shift_z,
+	registry.continents = flat_cache(shifted_noise_2d(shift_x, shift_z,
 							    0.25,
 							    noises.continentalness))
-	registry.erosion = flat_cache (shifted_noise_2d (shift_x, shift_z,
+	registry.erosion = flat_cache(shifted_noise_2d(shift_x, shift_z,
 							 0.25,
 							 noises.erosion))
 	-- Weirdness...
-	registry.ridges = flat_cache (shifted_noise_2d (shift_x, shift_z,
+	registry.ridges = flat_cache(shifted_noise_2d(shift_x, shift_z,
 							0.25, noises.ridge))
 	-- PV...
-	registry.ridges_folded = pv (registry.ridges)
+	registry.ridges_folded = pv(registry.ridges)
 
 	-- Register unscaled noises.
-	local jaggedness = noise_func (noises.jagged, 1500.0, 0.0)
-	register_terrain_funcs (preset, registry, noises, jaggedness,
+	local jaggedness = noise_func(noises.jagged, 1500.0, 0.0)
+	register_terrain_funcs(preset, registry, noises, jaggedness,
 				registry.continents, registry.erosion,
 				"offset", "factor", "jaggedness", "depth",
 				"sloped_cheese", false)
 
 	-- Register scaled noises for the large biomes preset.
 	registry.continents_large
-		= flat_cache (shifted_noise_2d (shift_x, shift_z,
+		= flat_cache(shifted_noise_2d(shift_x, shift_z,
 						0.25,
 						noises.continentalness_large))
 	registry.erosion_large
-		= flat_cache (shifted_noise_2d (shift_x, shift_z,
+		= flat_cache(shifted_noise_2d(shift_x, shift_z,
 						0.25,
 						noises.erosion_large))
-	register_terrain_funcs (preset, registry, noises, jaggedness,
+	register_terrain_funcs(preset, registry, noises, jaggedness,
 				registry.continents_large,
 				registry.erosion_large,
 				"offset_large", "factor_large",
@@ -1429,128 +1429,128 @@ local function common_density_functions (preset, registry, noises)
 				"sloped_cheese_large", false)
 
 	-- Register scaled noises for the amplified present.
-	register_terrain_funcs (preset, registry, noises, jaggedness,
+	register_terrain_funcs(preset, registry, noises, jaggedness,
 				registry.continents, registry.erosion,
 				"offset_amplified", "factor_amplified",
 				"jaggedness_amplified", "depth_amplified",
 				"sloped_cheese_amplified", false)
 
-	registry.sloped_cheese_end = add (end_islands (copyull (preset.seed)),
+	registry.sloped_cheese_end = add(end_islands(copyull(preset.seed)),
 					  registry.base_3d_noise_end)
 
-	local spaghetti_roughness = noise_func (noises.spaghetti_roughness,
+	local spaghetti_roughness = noise_func(noises.spaghetti_roughness,
 						1.0, 1.0)
 	local spaghetti_roughness_modulator
-		= map_unit_noise (noises.spaghetti_roughness_modulator, 1.0, 1.0,
+		= map_unit_noise(noises.spaghetti_roughness_modulator, 1.0, 1.0,
 				  0.0, -0.1)
 	registry.spaghetti_roughness_function
-		= cache_once (mul (spaghetti_roughness_modulator,
-				   add (dabs (spaghetti_roughness),
-					const (-0.4))))
+		= cache_once(mul(spaghetti_roughness_modulator,
+				   add(dabs(spaghetti_roughness),
+					const(-0.4))))
 
 	registry.spaghetti_2d_thickness_modulator
-		= cache_once (map_unit_noise (noises.spaghetti_2d_thickness,
+		= cache_once(map_unit_noise(noises.spaghetti_2d_thickness,
 					      2.0, 1.0, -0.6, -1.3))
-	registry.spaghetti_2d = get_spaghetti_2d_function (registry, noises)
-	registry.entrances = get_cave_entrance_function (registry, noises)
-	registry.noodle = get_noodle_function (registry, noises)
-	registry.pillars = get_pillars_function (registry, noises)
+	registry.spaghetti_2d = get_spaghetti_2d_function(registry, noises)
+	registry.entrances = get_cave_entrance_function(registry, noises)
+	registry.noodle = get_noodle_function(registry, noises)
+	registry.pillars = get_pillars_function(registry, noises)
 end
 
 local ull = mcl_levelgen.ull
 local addull = mcl_levelgen.addull
 
-local function jvm_rng_from_key_and_delta (key, delta)
-	local delta_ull = ull (0, delta)
-	addull (delta_ull, key)
-	return mcl_levelgen.jvm_random (delta_ull)
+local function jvm_rng_from_key_and_delta(key, delta)
+	local delta_ull = ull(0, delta)
+	addull(delta_ull, key)
+	return mcl_levelgen.jvm_random(delta_ull)
 end
 
-local function initialize_noises (preset)
+local function initialize_noises(preset)
 	local use_legacy_random_source = preset.use_legacy_random_source
 	local make_normal_noise = mcl_levelgen.make_normal_noise
 	local factory = preset.factory
 
-	local function create_noise (key, template)
+	local function create_noise(key, template)
 		if use_legacy_random_source then
 			if key == "offset" then
-				return make_normal_noise (factory (template.keyword), 0,
+				return make_normal_noise(factory(template.keyword), 0,
 							  { 0.0, }, true)
 			elseif key == "temperature" then
-				local rng = jvm_rng_from_key_and_delta (preset.seed, 0)
-				return make_normal_noise (rng, -7, { 1.0, 1.0, }, false)
+				local rng = jvm_rng_from_key_and_delta(preset.seed, 0)
+				return make_normal_noise(rng, -7, { 1.0, 1.0, }, false)
 			elseif key == "vegetation" then
-				local rng = jvm_rng_from_key_and_delta (preset.seed, 1)
-				return make_normal_noise (rng, -7, { 1.0, 1.0, }, false)
+				local rng = jvm_rng_from_key_and_delta(preset.seed, 1)
+				return make_normal_noise(rng, -7, { 1.0, 1.0, }, false)
 			end
 		end
 
-		-- print ("Instantiating noise: " .. key .. " ")
-		local rng = factory (template.keyword)
-		local noise = make_normal_noise (rng, template.num_octaves,
+		-- print("Instantiating noise: " .. key .. " ")
+		local rng = factory(template.keyword)
+		local noise = make_normal_noise(rng, template.num_octaves,
 						 template.octaves, true)
-		-- print ("Instantiated noise: " .. key .. " " .. noise (0.0, 0.0, 0.0))
+		-- print("Instantiated noise: " .. key .. " " .. noise (0.0, 0.0, 0.0))
 		return noise
 	end
 
 	local metatable = {
-		__index = function (tbl, key)
-			local value = rawget (tbl, key)
+		__index = function(tbl, key)
+			local value = rawget(tbl, key)
 			if value then
 				return value
 			end
 
 			local template = standard_noise_templates[key]
-			assert (template, "Noise template is not defined: " .. key)
-			local noise = create_noise (key, template)
+			assert(template, "Noise template is not defined: " .. key)
+			local noise = create_noise(key, template)
 			tbl[key] = noise
 			return noise
 		end
 	}
-	setmetatable (preset.noises, metatable)
+	setmetatable(preset.noises, metatable)
 end
 mcl_levelgen.initialize_noises = initialize_noises
 
 local seed_from_ull = mcl_levelgen.seed_from_ull
 local mix64 = mcl_levelgen.mix64
 
-function mcl_levelgen.xoroshiro_from_seed (seed)
-	local lo, hi = ull (0, 0), ull (0, 0)
-	seed_from_ull (lo, hi, seed)
-	-- print ("unmixed", mcl_levelgen.tostringull (lo),
+function mcl_levelgen.xoroshiro_from_seed(seed)
+	local lo, hi = ull(0, 0), ull(0, 0)
+	seed_from_ull(lo, hi, seed)
+	-- print("unmixed", mcl_levelgen.tostringull (lo),
 	--        mcl_levelgen.tostringull (hi))
-	mix64 (lo)
-	mix64 (hi)
-	-- print (mcl_levelgen.tostringull (seed) .. " => "
+	mix64(lo)
+	mix64(hi)
+	-- print(mcl_levelgen.tostringull (seed) .. " => "
 	--        .. mcl_levelgen.tostringull (lo)
 	--        .. " " .. mcl_levelgen.tostringull (hi))
-	return mcl_levelgen.xoroshiro (lo, hi)
+	return mcl_levelgen.xoroshiro(lo, hi)
 end
 
-local function initialize_random (preset, seed)
+local function initialize_random(preset, seed)
 	local rng
-	preset.seed = copyull (seed)
+	preset.seed = copyull(seed)
 	if preset.use_legacy_random_source then
-		rng = mcl_levelgen.jvm_random (seed)
+		rng = mcl_levelgen.jvm_random(seed)
 	else
-		rng = mcl_levelgen.xoroshiro_from_seed (seed)
+		rng = mcl_levelgen.xoroshiro_from_seed(seed)
 	end
-	preset.factory = rng:fork_positional ()
+	preset.factory = rng:fork_positional()
 end
 mcl_levelgen.initialize_random = initialize_random
 
-local function initialize_density_functions (preset)
-	common_density_functions (preset, preset.registry, preset.noises)
+local function initialize_density_functions(preset)
+	common_density_functions(preset, preset.registry, preset.noises)
 end
 
-local function post_process (final_density)
-	return squeeze (mul (interpolated (final_density), const (0.64)))
+local function post_process(final_density)
+	return squeeze(mul(interpolated(final_density), const(0.64)))
 end
 
 local lshift = bit.lshift
 local band = bit.band
-local function toblock (x)
-	return lshift (x, 2)
+local function toblock(x)
+	return lshift(x, 2)
 end
 
 local toquart = mcl_levelgen.toquart
@@ -1560,14 +1560,14 @@ local quantize = mcl_levelgen.quantize
 
 local huge = math.huge
 
-local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut,
+local function initialize_noise_biomes(preset, large_biomes, amplified, get_lut,
 					is_nether)
 	local nodes
-	preset.biome_lut, nodes = get_lut ()
+	preset.biome_lut, nodes = get_lut()
 
 	-- Strip caching or interpolating wrappers from density
 	-- functions.
-	local function strip_markers (dfunc)
+	local function strip_markers(dfunc)
 		if dfunc.is_marker then
 			return dfunc.input
 		else
@@ -1580,54 +1580,54 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 	local n_indices = 0
 
 	local biome_flat_cache = {}
-	function biome_flat_cache:__call (x, y, z, blender)
+	function biome_flat_cache:__call(x, y, z, blender)
 		if index then
 			local i = self.offset
 			local x = index_cache[index + i]
 			if x == -huge then
-				x = self.input (x, y, z, blender)
+				x = self.input(x, y, z, blender)
 				index_cache[index + i] = x
 			end
 			return x
 		else
-			return self.input (x, y, z, blender)
+			return self.input(x, y, z, blender)
 		end
 	end
 
-	function biome_flat_cache:petrify_internal (visited)
-		local input = self.input:petrify_and_clone (visited)
+	function biome_flat_cache:petrify_internal(visited)
+		local input = self.input:petrify_and_clone(visited)
 		local offset = self.offset
-		return function (x, y, z, blender)
+		return function(x, y, z, blender)
 			local val = index_cache[index + offset]
 			if val == -huge then
-				val = input (x, y, z, blender)
+				val = input(x, y, z, blender)
 				index_cache[index + offset] = val
 			end
 			return val
 		end
 	end
 
-	function biome_flat_cache:min_value ()
-		return self.input:min_value ()
+	function biome_flat_cache:min_value()
+		return self.input:min_value()
 	end
 
-	function biome_flat_cache:max_value ()
-		return self.input:max_value ()
+	function biome_flat_cache:max_value()
+		return self.input:max_value()
 	end
 
 	local make_density_function = mcl_levelgen.make_density_function
 
 	-- Strip caching or interpolating wrappers excepting
 	-- flat_caches; used to optimize noise computation.
-	local function do_flat_cache (dfunc)
+	local function do_flat_cache(dfunc)
 		if dfunc.is_marker then
 			if dfunc.name == "flat_cache" then
-				local flat_cache = table.merge (biome_flat_cache, {
+				local flat_cache = table.merge(biome_flat_cache, {
 									input = dfunc.input,
 									offset = n_indices + 1,
 				})
 				n_indices = n_indices + 1
-				flat_cache = make_density_function (flat_cache)
+				flat_cache = make_density_function(flat_cache)
 				return flat_cache
 			end
 			return dfunc.input
@@ -1642,9 +1642,9 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 		or noises.temperature
 	local vegetation_noise = large_biomes and noises.vegetation_large
 		or noises.vegetation
-	preset.temperature = shifted_noise_2d (shift_x, shift_z, 0.25,
+	preset.temperature = shifted_noise_2d(shift_x, shift_z, 0.25,
 					       temp_noise)
-	preset.vegetation = shifted_noise_2d (shift_x, shift_z, 0.25,
+	preset.vegetation = shifted_noise_2d(shift_x, shift_z, 0.25,
 					      vegetation_noise)
 
 	if is_nether then
@@ -1669,7 +1669,7 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 		continents_cached,
 		erosion_cached,
 		depth_cached,
-		ridges_cached = wrap_petrify_multiple (do_flat_cache, identity, {
+		ridges_cached = wrap_petrify_multiple(do_flat_cache, identity, {
 		preset.temperature,
 		preset.vegetation,
 		preset.continents,
@@ -1683,7 +1683,7 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 		continents_stripped,
 		erosion_stripped,
 		depth_stripped,
-		ridges_stripped = wrap_petrify_multiple (strip_markers, identity, {
+		ridges_stripped = wrap_petrify_multiple(strip_markers, identity, {
 		preset.temperature,
 		preset.vegetation,
 		preset.continents,
@@ -1694,18 +1694,18 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 
 	local biome_lut = preset.biome_lut
 
-	preset.index_biomes = function (self, qx, qy, qz)
-		local x, y, z = toblock (qx), toblock (qy), toblock (qz)
-		return index_biome_lut (biome_lut,
-					temperature_stripped (x, 0, z),
-					vegetation_stripped (x, 0, z),
-					continents_stripped (x, 0, z),
-					erosion_stripped (x, 0, z),
-					depth_stripped (x, y, z),
-					ridges_stripped (x, 0, z))
+	preset.index_biomes = function(self, qx, qy, qz)
+		local x, y, z = toblock(qx), toblock(qy), toblock(qz)
+		return index_biome_lut(biome_lut,
+					temperature_stripped(x, 0, z),
+					vegetation_stripped(x, 0, z),
+					continents_stripped(x, 0, z),
+					erosion_stripped(x, 0, z),
+					depth_stripped(x, y, z),
+					ridges_stripped(x, 0, z))
 	end
 
-	preset.index_biomes_begin = function (self, wx, wz, xorigin, zorigin)
+	preset.index_biomes_begin = function(self, wx, wz, xorigin, zorigin)
 		for i = 1, wx * wz * n_indices do
 			index_cache[i] = -huge
 		end
@@ -1714,79 +1714,79 @@ local function initialize_noise_biomes (preset, large_biomes, amplified, get_lut
 		width_z = wz
 	end
 
-	preset.index_biomes_cached = function (self, qx, qy, qz)
-		local x, y, z = toblock (qx), toblock (qy), toblock (qz)
+	preset.index_biomes_cached = function(self, qx, qy, qz)
+		local x, y, z = toblock(qx), toblock(qy), toblock(qz)
 		local cx = qx - x_origin
 		local cz = qz - z_origin
 		index = ((cx * width_z) + cz) * n_indices
-		local t = temperature_cached (x, y, z)
-		local v = vegetation_cached (x, y, z)
-		local c = continents_cached (x, y, z)
-		local e = erosion_cached (x, y, z)
-		local d = depth_cached (x, y, z)
-		local r = ridges_cached (x, y, z)
-		return index_biome_lut (biome_lut, t, v, c, e, d, r)
+		local t = temperature_cached(x, y, z)
+		local v = vegetation_cached(x, y, z)
+		local c = continents_cached(x, y, z)
+		local e = erosion_cached(x, y, z)
+		local d = depth_cached(x, y, z)
+		local r = ridges_cached(x, y, z)
+		return index_biome_lut(biome_lut, t, v, c, e, d, r)
 	end
 
-	preset.biome_debug_string = function (self, x, y, z)
-		local t = temperature_stripped (x, y, z)
-		local v = vegetation_stripped (x, y, z)
-		local c = continents_stripped (x, y, z)
-		local e = erosion_stripped (x, y, z)
-		local d = depth_stripped (x, y, z)
-		local w = ridges_stripped (x, y, z)
-		local pv = self.registry.ridges_folded (x, y, z)
+	preset.biome_debug_string = function(self, x, y, z)
+		local t = temperature_stripped(x, y, z)
+		local v = vegetation_stripped(x, y, z)
+		local c = continents_stripped(x, y, z)
+		local e = erosion_stripped(x, y, z)
+		local d = depth_stripped(x, y, z)
+		local w = ridges_stripped(x, y, z)
+		local pv = self.registry.ridges_folded(x, y, z)
 
-		return string.format ("T: %.3f V: %.3f, C: %.3f, E: %.3f, D: %.3f, W: %0.3f, PV: %0.3f",
+		return string.format("T: %.3f V: %.3f, C: %.3f, E: %.3f, D: %.3f, W: %0.3f, PV: %0.3f",
 				      t, v, c, e, d, w, pv)
 	end
 
-	local function sample (x, y, z)
-		x = band (x, -4)
-		y = band (y, -4)
-		z = band (z, -4)
-		local t = temperature_stripped (x, y, z)
-		local v = vegetation_stripped (x, y, z)
-		local c = continents_stripped (x, y, z)
-		local e = erosion_stripped (x, y, z)
-		local d = depth_stripped (x, y, z)
-		local w = ridges_stripped (x, y, z)
+	local function sample(x, y, z)
+		x = band(x, -4)
+		y = band(y, -4)
+		z = band(z, -4)
+		local t = temperature_stripped(x, y, z)
+		local v = vegetation_stripped(x, y, z)
+		local c = continents_stripped(x, y, z)
+		local e = erosion_stripped(x, y, z)
+		local d = depth_stripped(x, y, z)
+		local w = ridges_stripped(x, y, z)
 		return {
-			quantize (t),
-			quantize (v),
-			quantize (c),
-			quantize (e),
-			quantize (d),
-			quantize (w),
+			quantize(t),
+			quantize(v),
+			quantize(c),
+			quantize(e),
+			quantize(d),
+			quantize(w),
 			0.0,
 		}
 	end
 
-	preset.biome_coordinates = function (self, x, y, z)
-		return sample (x, y, z)
+	preset.biome_coordinates = function(self, x, y, z)
+		return sample(x, y, z)
 	end
 
 	local all_biomes, seen = {}, {}
 
-	for _, node in ipairs (nodes) do
+	for _, node in ipairs(nodes) do
 		if not seen[node.value] then
-			table.insert (all_biomes, node.value)
+			table.insert(all_biomes, node.value)
 			seen[node.value] = true
 		end
 	end
 
-	preset.generated_biomes = function (self)
+	preset.generated_biomes = function(self)
 		return all_biomes
 	end
 
 	local biome_spawn_position = mcl_levelgen.biome_spawn_position
 	if #preset.spawn_target > 0 then
 		local spawn_target = preset.spawn_target
-		preset.find_spawn_position = function (self)
-			return biome_spawn_position (spawn_target, 0, sample)
+		preset.find_spawn_position = function(self)
+			return biome_spawn_position(spawn_target, 0, sample)
 		end
 	else
-		preset.find_spawn_position = function (self)
+		preset.find_spawn_position = function(self)
 			return 0, 0
 		end
 	end
@@ -1801,42 +1801,42 @@ local SURFACE_DENSITY = 1.5625
 -- Return a function that computes the density of all positions
 -- beneath the surface, as decided by SURFACE_DENSITY.
 
-local function get_underground_func (registry, noises, sloped_cheese)
+local function get_underground_func(registry, noises, sloped_cheese)
 	local spaghetti2d = registry.spaghetti_2d
 	local spaghetti_roughness = registry.spaghetti_roughness_function
 
 	-- Noise which provides the basic density of this cave.
-	local cave_layer = noise_func (noises.cave_layer, 1.0, 8.0)
-	local cave_scaled = mul (const (4.0), square (cave_layer))
+	local cave_layer = noise_func(noises.cave_layer, 1.0, 8.0)
+	local cave_scaled = mul(const(4.0), square(cave_layer))
 
 	-- Noise subtracted from the said basic density to create
 	-- cheese caves.
-	local cheese = noise_func (noises.cave_cheese, 1.0, 2.0 / 3.0)
+	local cheese = noise_func(noises.cave_cheese, 1.0, 2.0 / 3.0)
 
 	-- Blended with terrain in reverse so as not to create
 	-- unnatural recesses or protrude from terrain.
 	local cheese_terrain_blended
-		= add (clamp (add (const (0.27), cheese), -1.0, 1.0),
-		       clamp (add (const (1.5),
-				   mul (const (-0.64), sloped_cheese)),
+		= add(clamp(add(const(0.27), cheese), -1.0, 1.0),
+		       clamp(add(const(1.5),
+				   mul(const(-0.64), sloped_cheese)),
 			      0.0, 0.5))
-	local cave_final = add (cave_scaled, cheese_terrain_blended)
+	local cave_final = add(cave_scaled, cheese_terrain_blended)
 
 	-- Combine with spaghetti caves.
-	local cave_carved = min (min (cave_final, registry.entrances),
-				 add (spaghetti2d, spaghetti_roughness))
+	local cave_carved = min(min(cave_final, registry.entrances),
+				 add(spaghetti2d, spaghetti_roughness))
 
 	-- And replace with pillar noise if it is sufficiently
 	-- intense.
-	local pillars = range_choice (registry.pillars, -1000000.0, 0.03,
-				      const (-1000000.0), registry.pillars)
-	return max (cave_carved, pillars)
+	local pillars = range_choice(registry.pillars, -1000000.0, 0.03,
+				      const(-1000000.0), registry.pillars)
+	return max(cave_carved, pillars)
 end
 
 local FLUID_LEVEL_SPREAD_SCALE = 5 / 7
 
-local function check_overworld_at_extrema (density, is_amplified)
-	return taper_off_at_extrema (density, -64, 384,
+local function check_overworld_at_extrema(density, is_amplified)
+	return taper_off_at_extrema(density, -64, 384,
 				     is_amplified and 16 or 80,
 				     is_amplified and 0 or 64,
 				     -0.078125, 0, 24,
@@ -1859,16 +1859,16 @@ mcl_levelgen.ORE_VEIN_IRON_MAX = ORE_VEIN_IRON_MAX
 mcl_levelgen.ORE_VEIN_MIN_HEIGHT = ORE_VEIN_MIN_HEIGHT
 mcl_levelgen.ORE_VEIN_MAX_HEIGHT = ORE_VEIN_MAX_HEIGHT
 
-local function initialize_overworld_generation (params, large_biomes, amplified)
+local function initialize_overworld_generation(params, large_biomes, amplified)
 	local registry, noises = params.registry, params.noises
-	params.barrier_noise = noise_func (noises.aquifer_barrier, 1.0, 0.5)
+	params.barrier_noise = noise_func(noises.aquifer_barrier, 1.0, 0.5)
 	params.fluid_level_floodedness_noise
-		= noise_func (noises.aquifer_fluid_level_floodedness, 1.0, 0.67)
+		= noise_func(noises.aquifer_fluid_level_floodedness, 1.0, 0.67)
 	params.fluid_level_spread_noise
-		= noise_func (noises.aquifer_fluid_level_spread, 1.0,
+		= noise_func(noises.aquifer_fluid_level_spread, 1.0,
 			      FLUID_LEVEL_SPREAD_SCALE)
 	params.lava_noise
-		= noise_func (noises.aquifer_lava, 1.0, 1.0)
+		= noise_func(noises.aquifer_lava, 1.0, 1.0)
 
 	local factor = large_biomes and registry.factor_large
 		or (amplified and registry.factor_amplified
@@ -1881,44 +1881,44 @@ local function initialize_overworld_generation (params, large_biomes, amplified)
 		or (amplified and registry.sloped_cheese_amplified
 		    or registry.sloped_cheese)
 	local sloped_cheese_with_cave_entrances
-		= min (sloped_cheese, mul (const (5.0),
+		= min(sloped_cheese, mul(const(5.0),
 					   registry.entrances))
 	local underground_func
-		= get_underground_func (registry, noises, sloped_cheese)
+		= get_underground_func(registry, noises, sloped_cheese)
 	local sloped_cheese_or_underground
-		= range_choice (sloped_cheese,
+		= range_choice(sloped_cheese,
 				-1000000.0, SURFACE_DENSITY,
 				sloped_cheese_with_cave_entrances,
 			        underground_func)
-	local tapered = check_overworld_at_extrema (sloped_cheese_or_underground,
+	local tapered = check_overworld_at_extrema(sloped_cheese_or_underground,
 						    amplified)
-	params.final_density = min (post_process (tapered), registry.noodle)
+	params.final_density = min(post_process(tapered), registry.noodle)
 
 	-- This density function is sampled by aquifers and surface
 	-- systems to ascertain preliminary surface levels.
-	local product_factor = mul (depth, cache_2d (factor))
-	local scaled = mul (const (4.0), quarter_negative (product_factor))
+	local product_factor = mul(depth, cache_2d(factor))
+	local scaled = mul(const(4.0), quarter_negative(product_factor))
 	-- XXX: huh???  What is the significance of this offset?
-	local scaled_offset = clamp (add (scaled, const (-0.703125)),
+	local scaled_offset = clamp(add(scaled, const(-0.703125)),
 				     -64.0, 64.0)
 	local tapered_initial
-		= check_overworld_at_extrema (scaled_offset, amplified)
+		= check_overworld_at_extrema(scaled_offset, amplified)
 	params.initial_density_without_jaggedness = tapered_initial
 
 	local vein_toggle
-		= noodle_interpolation (registry.y,
-					noise_func (params.noises.ore_veininess, 1.5, 1.5),
+		= noodle_interpolation(registry.y,
+					noise_func(params.noises.ore_veininess, 1.5, 1.5),
 					ORE_VEIN_MIN_HEIGHT, ORE_VEIN_MAX_HEIGHT, 0)
 	local vein_a
-		= noodle_interpolation (registry.y,
-					noise_func (params.noises.ore_vein_a, 4.0, 4.0),
+		= noodle_interpolation(registry.y,
+					noise_func(params.noises.ore_vein_a, 4.0, 4.0),
 					ORE_VEIN_MIN_HEIGHT, ORE_VEIN_MAX_HEIGHT, 0)
 	local vein_b
-		= noodle_interpolation (registry.y,
-					noise_func (params.noises.ore_vein_b, 4.0, 4.0),
+		= noodle_interpolation(registry.y,
+					noise_func(params.noises.ore_vein_b, 4.0, 4.0),
 					ORE_VEIN_MIN_HEIGHT, ORE_VEIN_MAX_HEIGHT, 0)
-	local vein_ridged = add (const (-0.08), max (dabs (vein_a), dabs (vein_b)))
-	local vein_gap = noise_func (params.noises.ore_gap, 1.0, 1.0)
+	local vein_ridged = add(const(-0.08), max(dabs(vein_a), dabs(vein_b)))
+	local vein_gap = noise_func(params.noises.ore_gap, 1.0, 1.0)
 	params.vein_toggle = vein_toggle
 	params.vein_ridged = vein_ridged
 	params.vein_gap = vein_gap
@@ -1929,14 +1929,14 @@ end
 local ALL_VALUES = { -1.0, 1.0, }
 local ZERO = { 0.0, 0.0, }
 
-local overworld_preset_template = table.merge (level_preset_template, {
+local overworld_preset_template = table.merge(level_preset_template, {
 	min_y = -64,
 	height = 384,
 	sea_level = 63,
 	noise_size_horizontal = 1,
 	noise_size_vertical = 2,
-	noise_cell_width = toblock (1),
-	noise_cell_height = toblock (2),
+	noise_cell_width = toblock(1),
+	noise_cell_height = toblock(2),
 	aquifers_enabled = true,
 	ore_veins_enabled = true,
 	spawn_target = {
@@ -1961,27 +1961,27 @@ local overworld_preset_template = table.merge (level_preset_template, {
 	},
 })
 
-function overworld_preset_template:index_biomes_block (x, y, z)
-	return self:index_biomes (toquart (x), toquart (y), toquart (z))
+function overworld_preset_template:index_biomes_block(x, y, z)
+	return self:index_biomes(toquart(x), toquart(y), toquart(z))
 end
 
-local function initialize_overworld_surface_rules (preset)
-	preset.create_surface_rules = function (self)
-		return mcl_levelgen.overworld_surface_rule (self, true, false, true)
+local function initialize_overworld_surface_rules(preset)
+	preset.create_surface_rules = function(self)
+		return mcl_levelgen.overworld_surface_rule(self, true, false, true)
 	end
 end
 
 local construct_overworld_lut = mcl_levelgen.construct_overworld_lut
 
-function mcl_levelgen.make_overworld_preset (seed, large_biomes)
-	local preset = copy_preset (overworld_preset_template)
-	initialize_random (preset, seed)
-	initialize_noises (preset)
-	initialize_density_functions (preset)
-	initialize_noise_biomes (preset, large_biomes, false,
+function mcl_levelgen.make_overworld_preset(seed, large_biomes)
+	local preset = copy_preset(overworld_preset_template)
+	initialize_random(preset, seed)
+	initialize_noises(preset)
+	initialize_density_functions(preset)
+	initialize_noise_biomes(preset, large_biomes, false,
 				 construct_overworld_lut, false)
-	initialize_overworld_generation (preset, large_biomes)
-	initialize_overworld_surface_rules (preset)
+	initialize_overworld_generation(preset, large_biomes)
+	initialize_overworld_surface_rules(preset)
 	return preset
 end
 
@@ -1989,7 +1989,7 @@ end
 -- Nether presets.
 ------------------------------------------------------------------------
 
-local function initialize_nether_generation (preset)
+local function initialize_nether_generation(preset)
 	local registry = preset.registry
 	preset.barrier_noise = registry.zero
 	preset.fluid_level_floodedness_noise = registry.zero
@@ -2001,27 +2001,27 @@ local function initialize_nether_generation (preset)
 	preset.vein_gap = registry.zero
 
 	local nether_noise
-		= taper_off_at_extrema (registry.base_3d_noise_nether,
+		= taper_off_at_extrema(registry.base_3d_noise_nether,
 					0, 128, 24, 0, 0.9375, -8, 24, 2.5)
-	preset.final_density = post_process (nether_noise)
+	preset.final_density = post_process(nether_noise)
 end
 
-local function initialize_nether_surface_rules (preset)
-	preset.create_surface_rules = function (self)
-		return mcl_levelgen.nether_surface_rule (self)
+local function initialize_nether_surface_rules(preset)
+	preset.create_surface_rules = function(self)
+		return mcl_levelgen.nether_surface_rule(self)
 	end
 end
 
 -- Nether preset functions.
 
-local nether_preset_template = table.merge (level_preset_template, {
+local nether_preset_template = table.merge(level_preset_template, {
 	min_y = 0,
 	height = 128,
 	sea_level = 32,
 	noise_size_horizontal = 1,
 	noise_size_vertical = 2,
-	noise_cell_width = toblock (1),
-	noise_cell_height = toblock (2),
+	noise_cell_width = toblock(1),
+	noise_cell_height = toblock(2),
 	disable_mob_generation = true,
 	aquifers_enabled = false,
 	ore_veins_enabled = false,
@@ -2035,15 +2035,15 @@ nether_preset_template.index_biomes_block
 
 local construct_nether_lut = mcl_levelgen.construct_nether_lut
 
-function mcl_levelgen.make_nether_preset (seed)
-	local preset = copy_preset (nether_preset_template)
-	initialize_random (preset, seed)
-	initialize_noises (preset)
-	initialize_density_functions (preset)
-	initialize_noise_biomes (preset, false, false,
+function mcl_levelgen.make_nether_preset(seed)
+	local preset = copy_preset(nether_preset_template)
+	initialize_random(preset, seed)
+	initialize_noises(preset)
+	initialize_density_functions(preset)
+	initialize_noise_biomes(preset, false, false,
 				 construct_nether_lut, true)
-	initialize_nether_generation (preset)
-	initialize_nether_surface_rules (preset)
+	initialize_nether_generation(preset)
+	initialize_nether_surface_rules(preset)
 	return preset
 end
 
@@ -2051,14 +2051,14 @@ end
 -- End presets.
 ------------------------------------------------------------------------
 
-local end_preset_template = table.merge (level_preset_template, {
+local end_preset_template = table.merge(level_preset_template, {
 	min_y = 0,
 	height = 128,
 	sea_level = 0,
 	noise_size_horizontal = 2,
 	noise_size_vertical = 1,
-	noise_cell_width = toblock (2),
-	noise_cell_height = toblock (1),
+	noise_cell_width = toblock(2),
+	noise_cell_height = toblock(1),
 	disable_mob_generation = true,
 	aquifers_enabled = false,
 	ore_veins_enabled = false,
@@ -2074,10 +2074,10 @@ local arshift = bit.arshift
 local lshift = bit.lshift
 local end_islands = mcl_levelgen.make_end_island_func
 
-local function initialize_end_biomes (preset)
+local function initialize_end_biomes(preset)
 	-- Strip caching or interpolating wrappers from density
 	-- functions.
-	local function strip_markers (dfunc)
+	local function strip_markers(dfunc)
 		if dfunc.is_marker then
 			return dfunc.input
 		else
@@ -2091,26 +2091,26 @@ local function initialize_end_biomes (preset)
 	preset.continents = registry.zero
 	preset.depth = registry.zero
 	preset.ridges = registry.zero
-	-- Actually just `end_island_eval (simplex_octave (...))',
+	-- Actually just `end_island_eval(simplex_octave(...))',
 	-- but Minecraft can be observed performing this ridiculous
 	-- dance.
-	preset.erosion = cache_2d (end_islands (preset.seed))
+	preset.erosion = cache_2d(end_islands(preset.seed))
 
 	local erosion_stripped
-		= preset.erosion:wrap (strip_markers, identity)
+		= preset.erosion:wrap(strip_markers, identity)
 
-	preset.index_biomes = function (self, qx, qy, qz)
+	preset.index_biomes = function(self, qx, qy, qz)
 		local bx, bz
-			= toblock (qx), toblock (qz)
+			= toblock(qx), toblock(qz)
 		local sx, sz
-			= arshift (bx, 4), arshift (bz, 4)
+			= arshift(bx, 4), arshift(bz, 4)
 
 		if sx * sx + sz * sz <= 4096 then
 			return "TheEnd"
 		else
-			local erode_x = lshift (sx * 2 + 1, 3)
-			local erode_z = lshift (sz * 2 + 1, 3)
-			local value = erosion_stripped (erode_x, 0, erode_z)
+			local erode_x = lshift(sx * 2 + 1, 3)
+			local erode_z = lshift(sz * 2 + 1, 3)
+			local value = erosion_stripped(erode_x, 0, erode_z)
 			if value > 0.25 then -- (40 - 8) / 128.0
 				return "EndHighlands"
 			elseif value >= -0.0625 then -- (0 - 8) / 128.0
@@ -2124,10 +2124,10 @@ local function initialize_end_biomes (preset)
 	end
 
 	preset.index_biomes_cached = preset.index_biomes
-	preset.index_biomes_begin = function (self, wx, wz, xorigin, zorigin)
+	preset.index_biomes_begin = function(self, wx, wz, xorigin, zorigin)
 	end
-	preset.biome_debug_string = function (self, x, y, z)
-		return string.format ("E: %.3f", erosion_stripped (x, y, z))
+	preset.biome_debug_string = function(self, x, y, z)
+		return string.format("E: %.3f", erosion_stripped(x, y, z))
 	end
 	local all_biomes = {
 		"TheEnd",
@@ -2136,17 +2136,17 @@ local function initialize_end_biomes (preset)
 		"SmallEndIslands",
 		"EndBarrens",
 	}
-	preset.generated_biomes = function (_)
+	preset.generated_biomes = function(_)
 		return all_biomes
 	end
-	preset.find_spawn_position = function (_)
+	preset.find_spawn_position = function(_)
 		return 0, 0
 	end
 
 	preset.index_biomes_cached = preset.index_biomes
 end
 
-local function initialize_end_generation (preset)
+local function initialize_end_generation(preset)
 	local registry = preset.registry
 	preset.barrier_noise = registry.zero
 	preset.fluid_level_floodedness_noise = registry.zero
@@ -2158,30 +2158,30 @@ local function initialize_end_generation (preset)
 	preset.vein_gap = registry.zero
 
 	local end_islands_only
-		= taper_off_at_extrema (add (preset.erosion, const (-0.703125)),
+		= taper_off_at_extrema(add(preset.erosion, const(-0.703125)),
 					0, 128, 72, -184, -23.4375, 4, 32,
 					-0.234375)
 	preset.initial_density_without_jaggedness = end_islands_only
 	local end_noise
-		= taper_off_at_extrema (registry.sloped_cheese_end,
+		= taper_off_at_extrema(registry.sloped_cheese_end,
 					0, 128, 72, -184, -23.4375, 4, 32,
 					-0.234375)
-	preset.final_density = post_process (end_noise)
+	preset.final_density = post_process(end_noise)
 end
 
-local function initialize_end_surface_rules (preset)
-	preset.create_surface_rules = function (self)
-		return mcl_levelgen.end_surface_rule ()
+local function initialize_end_surface_rules(preset)
+	preset.create_surface_rules = function(self)
+		return mcl_levelgen.end_surface_rule()
 	end
 end
 
-function mcl_levelgen.make_end_preset (seed)
-	local preset = copy_preset (end_preset_template)
-	initialize_random (preset, seed)
-	initialize_noises (preset)
-	initialize_density_functions (preset)
-	initialize_end_biomes (preset)
-	initialize_end_generation (preset)
-	initialize_end_surface_rules (preset)
+function mcl_levelgen.make_end_preset(seed)
+	local preset = copy_preset(end_preset_template)
+	initialize_random(preset, seed)
+	initialize_noises(preset)
+	initialize_density_functions(preset)
+	initialize_end_biomes(preset)
+	initialize_end_generation(preset)
+	initialize_end_surface_rules(preset)
 	return preset
 end

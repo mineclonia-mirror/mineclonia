@@ -207,7 +207,7 @@ local function register_entity(entity_id, mesh, textures, drop, on_rightclick, o
 					core.add_item(self.object:get_pos(), drop[d])
 				end
 				if self._on_destroy_minecart then
-					self:_on_destroy_minecart (puncher)
+					self:_on_destroy_minecart(puncher)
 				end
 			elseif puncher and puncher:is_player() then
 				local inv = puncher:get_inventory()
@@ -291,7 +291,7 @@ local function register_entity(entity_id, mesh, textures, drop, on_rightclick, o
 					if entity and entity.is_mob and entity.can_ride_cart then
 						self._passenger = entity
 						mob:set_attach(self.object, "", passenger_attach_position, vector.zero())
-						mcl_attachments.spawn_attachment_entity (mob)
+						mcl_attachments.spawn_attachment_entity(mob)
 						break
 					end
 				end
@@ -755,7 +755,7 @@ register_minecart(
 			self._start_pos = self.object:get_pos()
 			mcl_player.players[clicker].attached = true
 			clicker:set_attach(self.object, "", {x=0, y=-1.75, z=-2}, {x=0, y=0, z=0})
-			mcl_attachments.spawn_attachment_entity (clicker)
+			mcl_attachments.spawn_attachment_entity(clicker)
 			core.after(0.2, function(name)
 				local player = core.get_player_by_name(name)
 				if player then
@@ -780,12 +780,12 @@ local minecart_with_chest = register_minecart(
 	nil, nil, true)
 mcl_entity_invs.register_inv("mcl_minecarts:chest_minecart","Minecart",27,false,true)
 
-function minecart_with_chest:_on_show_entity_inv (player)
-	mobs_mc.enrage_piglins (player, true)
+function minecart_with_chest:_on_show_entity_inv(player)
+	mobs_mc.enrage_piglins(player, true)
 end
 
-function minecart_with_chest:_on_destroy_minecart (player)
-	mobs_mc.enrage_piglins (player, true)
+function minecart_with_chest:_on_destroy_minecart(player)
+	mobs_mc.enrage_piglins(player, true)
 end
 
 -- Minecart with Furnace

@@ -48,37 +48,37 @@ local pillager_outpost_loot = {
 if not mcl_levelgen.is_levelgen_environment
 	and mcl_levelgen.register_notification_handler then
 
-	local v = vector.zero ()
+	local v = vector.zero()
 	local level_to_minetest_position
 		= mcl_levelgen.level_to_minetest_position
 
-	local function handle_outpost_mobs (_, data)
+	local function handle_outpost_mobs(_, data)
 		v.x, v.y, v.z
-			= level_to_minetest_position (data.x, data.y, data.z)
+			= level_to_minetest_position(data.x, data.y, data.z)
 		if data.schematic_type == "mcl_levelgen:pillager_outpost_cage_1" then
 			v.y = v.y - 0.5
-			core.add_entity (v, "mobs_mc:iron_golem")
+			core.add_entity(v, "mobs_mc:iron_golem")
 		else
-			local pr = PcgRandom (data.random_seed)
-			local n = pr:next (1, 3)
+			local pr = PcgRandom(data.random_seed)
+			local n = pr:next(1, 3)
 
 			for i = 1, n do
-				core.add_entity (v, "mobs_mc:parrot")
+				core.add_entity(v, "mobs_mc:parrot")
 			end
 		end
 	end
 
-	local function handle_outpost_loot (_, data)
-		local pr = PcgRandom (data.loot_seed)
-		v.x, v.y, v.z = level_to_minetest_position (data.x, data.y, data.z)
-		mcl_structures.construct_nodes (v, v, {
+	local function handle_outpost_loot(_, data)
+		local pr = PcgRandom(data.loot_seed)
+		v.x, v.y, v.z = level_to_minetest_position(data.x, data.y, data.z)
+		mcl_structures.construct_nodes(v, v, {
 			"mcl_chests:chest_small",
 		})
-		local meta = core.get_meta (v)
-		local inv = meta:get_inventory ()
-		if core.get_node (v).name == "mcl_chests:chest_small" then
-			local items = mcl_loot.get_multi_loot (pillager_outpost_loot, pr)
-			mcl_loot.fill_inventory (inv, "main", items, pr)
+		local meta = core.get_meta(v)
+		local inv = meta:get_inventory()
+		if core.get_node(v).name == "mcl_chests:chest_small" then
+			local items = mcl_loot.get_multi_loot(pillager_outpost_loot, pr)
+			mcl_loot.fill_inventory(inv, "main", items, pr)
 		end
 	end
 
@@ -91,17 +91,17 @@ if not mcl_levelgen.is_levelgen_environment
 		"pillager_outpost_cage_2",
 		"pillager_outpost_scarecrow",
 	}
-	for _, schem in ipairs (schematics) do
+	for _, schem in ipairs(schematics) do
 		local id = "mcl_levelgen:" .. schem
 		local name = modpath
 			.. "/schematics/mcl_levelgen_"
 			.. schem .. ".mts"
-		mcl_levelgen.register_portable_schematic (id, name, true)
+		mcl_levelgen.register_portable_schematic(id, name, true)
 	end
 
-	mcl_levelgen.register_notification_handler ("mcl_levelgen:pillager_outpost_mobs",
+	mcl_levelgen.register_notification_handler("mcl_levelgen:pillager_outpost_mobs",
 						    handle_outpost_mobs)
-	mcl_levelgen.register_notification_handler ("mcl_levelgen:pillager_outpost_loot",
+	mcl_levelgen.register_notification_handler("mcl_levelgen:pillager_outpost_loot",
 						    handle_outpost_loot)
 end
 
@@ -111,29 +111,29 @@ end
 
 local cid_chest_small
 
-local function initialize_cids ()
-	cid_chest_small = core.get_content_id ("mcl_chests:chest_small")
+local function initialize_cids()
+	cid_chest_small = core.get_content_id("mcl_chests:chest_small")
 end
 
 if core.register_on_mods_loaded then
-	core.register_on_mods_loaded (initialize_cids)
+	core.register_on_mods_loaded(initialize_cids)
 else
-	initialize_cids ()
+	initialize_cids()
 end
 
 local notify_generated = mcl_levelgen.notify_generated
 local bbox_center = mcl_levelgen.bbox_center
 
-local function placement_sentinel (piece, rng, _, _, _, _)
+local function placement_sentinel(piece, rng, _, _, _, _)
 	local schematic = piece.schematic
 
 	if schematic == "mcl_levelgen:pillager_outpost_cage_1"
 		or schematic == "mcl_levelgen:pillager_outpost_cage_2" then
-		local x, _, z = bbox_center (piece.bbox)
+		local x, _, z = bbox_center(piece.bbox)
 		local y = piece.bbox[2]
-		notify_generated ("mcl_levelgen:pillager_outpost_mobs", x, y, z, {
+		notify_generated("mcl_levelgen:pillager_outpost_mobs", x, y, z, {
 			schematic_type = schematic,
-			random_seed = mathabs (rng:next_integer ()),
+			random_seed = mathabs(rng:next_integer()),
 			x = x,
 			y = y,
 			z = z,
@@ -143,11 +143,11 @@ end
 
 local make_schematic_piece = mcl_levelgen.make_schematic_piece
 
-local function loot_processor (x, y, z, rng, cid_existing,
+local function loot_processor(x, y, z, rng, cid_existing,
 			       param2_existing, cid, param2)
 	if cid == cid_chest_small then
-		notify_generated ("mcl_levelgen:pillager_outpost_loot", x, y, z, {
-			loot_seed = mathabs (rng:next_integer ()),
+		notify_generated("mcl_levelgen:pillager_outpost_loot", x, y, z, {
+			loot_seed = mathabs(rng:next_integer()),
 			x = x,
 			y = y,
 			z = z,
@@ -157,23 +157,23 @@ local function loot_processor (x, y, z, rng, cid_existing,
 end
 
 local TOWER_PROCESSORS = {
-	mcl_levelgen.wall_update_processor (),
+	mcl_levelgen.wall_update_processor(),
 	loot_processor,
 }
 
-local function select_tower_piece (terrain, x, y, z, rng)
-	local dx = rng:next_within (32) - 16
-	local dz = rng:next_within (32) - 16
+local function select_tower_piece(terrain, x, y, z, rng)
+	local dx = rng:next_within(32) - 16
+	local dz = rng:next_within(32) - 16
 	local x = dx + x
 	local z = dz + z
-	local y = terrain:get_one_height (x, z)
+	local y = terrain:get_one_height(x, z)
 
-	if rng:next_boolean () then
-		return make_schematic_piece ("mcl_levelgen:pillager_outpost_tower_short",
+	if rng:next_boolean() then
+		return make_schematic_piece("mcl_levelgen:pillager_outpost_tower_short",
 					     x, y, z, "random", rng, true, true,
 					     TOWER_PROCESSORS, placement_sentinel, nil)
 	else
-		return make_schematic_piece ("mcl_levelgen:pillager_outpost_tower_tall",
+		return make_schematic_piece("mcl_levelgen:pillager_outpost_tower_tall",
 					     x, y, z, "random", rng, true, true,
 					     TOWER_PROCESSORS, placement_sentinel, nil)
 	end
@@ -191,16 +191,16 @@ local schematics = {
 	"mcl_levelgen:pillager_outpost_cage_1",
 }
 
-local function unpack2 (x)
+local function unpack2(x)
 	return x[1], x[2]
 end
 
 local any_collisions = mcl_levelgen.any_collisions
 
-local function select_feature_piece (tower, terrain, pieces, rng, heightcache)
+local function select_feature_piece(tower, terrain, pieces, rng, heightcache)
 	local rotation = tower.rotation
-	local idx = 1 + rng:next_within (3)
-	local x, z = unpack2 (offsets[idx])
+	local idx = 1 + rng:next_within(3)
+	local x, z = unpack2(offsets[idx])
 
 	if rotation == "90" then
 		x, z = z, -x
@@ -226,21 +226,21 @@ local function select_feature_piece (tower, terrain, pieces, rng, heightcache)
 	if height then
 		-- Cage or tent already placed.  Scatter scarecrows
 		-- around.
-		local dx = rng:next_within (4) - 6
-		local dz = rng:next_within (4) - 6
-		local piece = make_schematic_piece ("mcl_levelgen:pillager_outpost_scarecrow",
+		local dx = rng:next_within(4) - 6
+		local dz = rng:next_within(4) - 6
+		local piece = make_schematic_piece("mcl_levelgen:pillager_outpost_scarecrow",
 						    x + dx, height, z + dz, rotation,
 						    rng, true, true, nil, nil, nil)
-		if not any_collisions (pieces, piece.bbox) then
+		if not any_collisions(pieces, piece.bbox) then
 			return piece
 		else
 			return nil
 		end
 	else
-		local height = terrain:get_one_height (x, z)
+		local height = terrain:get_one_height(x, z)
 		heightcache[idx] = height
-		local selector = 1 + rng:next_within (3)
-		return make_schematic_piece (schematics[selector], x, height,
+		local selector = 1 + rng:next_within(3)
+		return make_schematic_piece(schematics[selector], x, height,
 					     z, "random", rng, true, true, nil,
 					     placement_sentinel, nil)
 	end
@@ -248,17 +248,17 @@ end
 
 local insert = table.insert
 
-local function assemble_pillager_outpost (terrain, x, y, z, rng)
-	local piece = select_tower_piece (terrain, x, y, z, rng)
+local function assemble_pillager_outpost(terrain, x, y, z, rng)
+	local piece = select_tower_piece(terrain, x, y, z, rng)
 	local pieces = { piece, }
 	-- 8 to 10 features.
-	local num_features = 8 + rng:next_within (3)
+	local num_features = 8 + rng:next_within(3)
 	local heightcache = {}
 	for i = 1, num_features do
-		local piece = select_feature_piece (piece, terrain, pieces,
+		local piece = select_feature_piece(piece, terrain, pieces,
 						    rng, heightcache)
 		if piece then
-			insert (pieces, piece)
+			insert(pieces, piece)
 		end
 	end
 	return pieces
@@ -278,53 +278,53 @@ local pillager_outpost_biomes = {
 	"Grove",
 }
 
-mcl_levelgen.modify_biome_groups (pillager_outpost_biomes, {
+mcl_levelgen.modify_biome_groups(pillager_outpost_biomes, {
 	has_pillager_outpost = true,
 })
 
 local structure_biome_test = mcl_levelgen.structure_biome_test
 local bbox_from_pieces = mcl_levelgen.bbox_from_pieces
 
-local function spawn_piece_place (self, level, terrain, rng, x1, z1, x2, z2)
+local function spawn_piece_place(self, level, terrain, rng, x1, z1, x2, z2)
 	-- Nothing here but crickets.
 end
 
-mcl_levelgen.register_structure ("mcl_levelgen:pillager_outpost", {
-	create_start = function (self, level, terrain, rng, cx, cz)
+mcl_levelgen.register_structure("mcl_levelgen:pillager_outpost", {
+	create_start = function(self, level, terrain, rng, cx, cz)
 		local x, z = cx * 16, cz * 16
-		local height = terrain:get_one_height (x, z)
+		local height = terrain:get_one_height(x, z)
 
-		if structure_biome_test (level, self, x, height, z) then
-			local pieces = assemble_pillager_outpost (terrain, x, height, z, rng)
+		if structure_biome_test(level, self, x, height, z) then
+			local pieces = assemble_pillager_outpost(terrain, x, height, z, rng)
 			-- Create a piece encompassing a 72x52x72 area
 			-- around the center of the structure for
 			-- purposes of spawning.
-			local bbox = bbox_from_pieces (pieces)
-			local cx, _, cz = bbox_center (bbox)
+			local bbox = bbox_from_pieces(pieces)
+			local cx, _, cz = bbox_center(bbox)
 			bbox[1] = cx - 35
 			bbox[2] = height - 12
 			bbox[3] = cz - 35
 			bbox[4] = cx + 36
 			bbox[5] = height + 39
 			bbox[6] = cz + 36
-			insert (pieces, {
+			insert(pieces, {
 				bbox = bbox,
 				place = spawn_piece_place,
 				no_terrain_adaptation = true,
 			})
-			return mcl_levelgen.create_structure_start (self, pieces)
+			return mcl_levelgen.create_structure_start(self, pieces)
 		end
 		return nil
 	end,
 	step = mcl_levelgen.SURFACE_STRUCTURES,
 	terrain_adaptation = "beard_thin",
-	biomes = mcl_levelgen.build_biome_list ({"#has_pillager_outpost",}),
+	biomes = mcl_levelgen.build_biome_list({"#has_pillager_outpost",}),
 })
 
-mcl_levelgen.register_structure_set ("mcl_levelgen:pillager_outposts", {
+mcl_levelgen.register_structure_set("mcl_levelgen:pillager_outposts", {
 	structures = {
 		"mcl_levelgen:pillager_outpost",
 	},
-	placement = R (0.2, "legacy_type_1", 32, 8, 165745296,
+	placement = R(0.2, "legacy_type_1", 32, 8, 165745296,
 		       "linear", nil, { "mcl_villages:villages", 10, }),
 })

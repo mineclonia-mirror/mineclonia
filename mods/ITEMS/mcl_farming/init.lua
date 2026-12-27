@@ -15,4 +15,4 @@ dofile(modpath.."/potatoes.lua")
 dofile(modpath.."/beetroot.lua")
 dofile(modpath.."/sweet_berry.lua")
 
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

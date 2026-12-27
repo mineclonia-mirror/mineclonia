@@ -47,28 +47,28 @@ local minecraft_new_height_limit = 384
 
 local singlenode = mg_name == "singlenode"
 
-local function read_mcl_levelgen_conf (name)
+local function read_mcl_levelgen_conf(name)
 	local config = {}
-	for line in io.lines (name) do
-		if line:sub (1, 1) ~= "#" then
-			local split = line:split ("=", true, 1)
+	for line in io.lines(name) do
+		if line:sub(1, 1) ~= "#" then
+			local split = line:split("=", true, 1)
 			if #split == 2 then
-				config[split[1]:trim ()] = split[2]:trim ()
+				config[split[1]:trim()] = split[2]:trim()
 			end
 		end
 	end
 	return config
 end
 
-local function get_levelgen_inhibiting_mods ()
-	local modnames = core.get_modnames ()
+local function get_levelgen_inhibiting_mods()
+	local modnames = core.get_modnames()
 	local inhibiting_mods = {}
-	for _, mod in ipairs (modnames) do
-		local modpath = core.get_modpath (mod)
+	for _, mod in ipairs(modnames) do
+		local modpath = core.get_modpath(mod)
 		if modpath then
-			local list = core.get_dir_list (modpath, false)
-			if table.indexof (list, "mcl_levelgen.conf") ~= -1 then
-				local conf = read_mcl_levelgen_conf (modpath .. "/mcl_levelgen.conf")
+			local list = core.get_dir_list(modpath, false)
+			if table.indexof(list, "mcl_levelgen.conf") ~= -1 then
+				local conf = read_mcl_levelgen_conf(modpath .. "/mcl_levelgen.conf")
 				if conf["disable_mcl_levelgen"] == "true" then
 					table.insert(inhibiting_mods, mod)
 				end

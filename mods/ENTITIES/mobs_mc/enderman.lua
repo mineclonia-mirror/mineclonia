@@ -18,7 +18,7 @@
 -- added rain damage.
 -- fixed the grass_with_dirt issue.
 
-core.register_entity ("mobs_mc:ender_eyes", {
+core.register_entity("mobs_mc:ender_eyes", {
 	initial_properties = {
 		visual = "mesh",
 		mesh = "mobs_mc_spider.b3d",
@@ -57,7 +57,7 @@ end
 --###################
 
 local mob_class = mcl_mobs.mob_class
-local pr = PcgRandom (os.time () * (-334))
+local pr = PcgRandom(os.time() * (-334))
 
 -- Texuture overrides for enderman block. Required for cactus because it's original is a nodebox
 -- and the textures have tranparent pixels.
@@ -284,37 +284,37 @@ local enderman = {
 -- Enderman visuals and mechanics.
 ------------------------------------------------------------------------
 
-function enderman:despawn_allowed ()
+function enderman:despawn_allowed()
 	return (self._taken_node == "" or not self._taken_node)
-		and mob_class.despawn_allowed (self)
+		and mob_class.despawn_allowed(self)
 end
 
-function enderman:set_animation (anim, custom_speed)
+function enderman:set_animation(anim, custom_speed)
 	if self.attack then
 		anim = "attack"
 	end
-	mob_class.set_animation (self, anim, custom_speed)
+	mob_class.set_animation(self, anim, custom_speed)
 end
 
-function enderman:mob_activate (staticdata, dtime)
-	if not mob_class.mob_activate (self, staticdata, dtime) then
+function enderman:mob_activate(staticdata, dtime)
+	if not mob_class.mob_activate(self, staticdata, dtime) then
 		return false
 	end
-	core.add_entity (self.object:get_pos(), "mobs_mc:ender_eyes")
+	core.add_entity(self.object:get_pos(), "mobs_mc:ender_eyes")
 		:set_attach(self.object, "head.top", vector.new(0,2.54,-1.99), vector.new(90,0,180))
-	core.add_entity (self.object:get_pos(), "mobs_mc:ender_eyes")
+	core.add_entity(self.object:get_pos(), "mobs_mc:ender_eyes")
 		:set_attach(self.object, "head.top", vector.new(1,2.54,-1.99), vector.new(90,0,180))
 	return true
 end
 
-function enderman:on_die (self_pos)
+function enderman:on_die(self_pos)
 	-- Drop carried node on death
 	if self._taken_node ~= nil and self._taken_node ~= "" then
-		core.add_item (self_pos, self._taken_node)
+		core.add_item(self_pos, self._taken_node)
 	end
 end
 
-function enderman:do_custom (dtime)
+function enderman:do_custom(dtime)
 	-- ARROW / DAYTIME PEOPLE AVOIDANCE BEHAVIOUR HERE.
 	-- Check for arrows and people nearby.
 
@@ -332,7 +332,7 @@ function enderman:do_custom (dtime)
 	end
 end
 
-function enderman:do_teleport (target)
+function enderman:do_teleport(target)
 	if target ~= nil then
 		local target_pos = target:get_pos()
 		-- Find all solid nodes below air in a 10×10×10 cuboid centered on the target
@@ -360,9 +360,9 @@ function enderman:do_teleport (target)
 				end
 				if telepos then
 					telesound(self.object:get_pos(), false)
-					self:halt_in_tracks (true)
-					self:cancel_navigation ()
-					self:teleport_safely (telepos)
+					self:halt_in_tracks(true)
+					self:cancel_navigation()
+					self:teleport_safely(telepos)
 					telesound(telepos, true)
 				end
 			end
@@ -394,9 +394,9 @@ function enderman:do_teleport (target)
 						if node_ok then
 							telesound(self.object:get_pos(), false)
 							local telepos = {x=nodepos.x, y=nodepos.y+1, z=nodepos.z}
-							self:teleport_safely (telepos)
-							self:halt_in_tracks (true)
-							self:cancel_navigation ()
+							self:teleport_safely(telepos)
+							self:halt_in_tracks(true)
+							self:cancel_navigation()
 							telesound(telepos, true)
 							break
 						end
@@ -414,49 +414,49 @@ end
 -- Enderman AI
 ------------------------------------------------------------------------
 
-local function is_living_damage_source (source)
-	if source and source:is_player () then
+local function is_living_damage_source(source)
+	if source and source:is_player() then
 		return true
 	elseif source then
-		local entity = source:get_luaentity ()
+		local entity = source:get_luaentity()
 		return entity and entity.is_mob
 	end
 	return nil
 end
 
-function enderman:receive_damage (mcl_reason, damage)
-	local result = mob_class.receive_damage (self, mcl_reason, damage)
-	if result and not is_living_damage_source (mcl_reason.source) then
-		self:teleport ()
+function enderman:receive_damage(mcl_reason, damage)
+	local result = mob_class.receive_damage(self, mcl_reason, damage)
+	if result and not is_living_damage_source(mcl_reason.source) then
+		self:teleport()
 	end
 	return result
 end
 
-local function enderman_grief (self, self_pos, dtime)
+local function enderman_grief(self, self_pos, dtime)
 	if not mobs_mc.is_mob_griefing_enabled("enderman") or (self._taken_node and self._taken_node ~= "") then
 		return false
 	end
 
-	local chance = math.round (20 * (dtime / 0.05))
-	if pr:next (1, math.max (1, chance)) == 1 then
+	local chance = math.round(20 * (dtime / 0.05))
+	if pr:next(1, math.max(1, chance)) == 1 then
 		local self_node_pos = {
-			x = math.floor (self_pos.x + 0.5),
-			y = math.floor (self_pos.y + 0.5),
-			z = math.floor (self_pos.z + 0.5),
+			x = math.floor(self_pos.x + 0.5),
+			y = math.floor(self_pos.y + 0.5),
+			z = math.floor(self_pos.z + 0.5),
 		}
 		local take_pos = {
-			x = math.floor (self_pos.x + 0.5 + pr:next (-2, 2)),
-			y = math.floor (self_pos.y + 0.5 + pr:next (0, 3)),
-			z = math.floor (self_pos.z + 0.5 + pr:next (-2, 2)),
+			x = math.floor(self_pos.x + 0.5 + pr:next(-2, 2)),
+			y = math.floor(self_pos.y + 0.5 + pr:next(0, 3)),
+			z = math.floor(self_pos.z + 0.5 + pr:next(-2, 2)),
 		}
-		local node = core.get_node (take_pos)
+		local node = core.get_node(take_pos)
 		-- Now verify that this is takable and that there is
 		-- line of sight.
-		if core.get_item_group (node.name, "enderman_takable") == 0 then
+		if core.get_item_group(node.name, "enderman_takable") == 0 then
 			return false
 		end
-		local los, hit_pos = self:line_of_sight (self_node_pos, take_pos)
-		if los or not vector.equals (hit_pos, take_pos) then
+		local los, hit_pos = self:line_of_sight(self_node_pos, take_pos)
+		if los or not vector.equals(hit_pos, take_pos) then
 			return false
 		end
 		-- Don't destroy protected stuff.
@@ -491,10 +491,10 @@ local function enderman_grief (self, self_pos, dtime)
 					block_type = "unknown"
 				end
 				self.base_texture = create_enderman_textures(block_type, self._taken_node)
-				self:set_textures (self.base_texture)
+				self:set_textures(self.base_texture)
 				self.animation = select_enderman_animation("block")
 				self._current_animation = nil
-				self:set_animation ("stand")
+				self:set_animation("stand")
 				if def.sounds and def.sounds.dug then
 					core.sound_play(def.sounds.dug, {pos = take_pos, max_hear_distance = 16}, true)
 				end
@@ -504,45 +504,45 @@ local function enderman_grief (self, self_pos, dtime)
 	return false
 end
 
-local function enderman_ungrief (self, self_pos, dtime)
+local function enderman_ungrief(self, self_pos, dtime)
 	if not mobs_mc.is_mob_griefing_enabled("enderman") or not self._taken_node
 		or self._taken_node == "" then
 		return false
 	end
 
-	local chance = math.round (2000 * (dtime / 0.05))
-	if pr:next (1, math.max (1, chance)) == 1 then
+	local chance = math.round(2000 * (dtime / 0.05))
+	if pr:next(1, math.max(1, chance)) == 1 then
 		-- Select a random position around self_pos in which
 		-- to attempt to place the carried block.
-		local self_x = math.floor (self_pos.x + 0.5)
-		local self_z = math.floor (self_pos.z + 0.5)
+		local self_x = math.floor(self_pos.x + 0.5)
+		local self_z = math.floor(self_pos.z + 0.5)
 		local place_pos
 		repeat
 			place_pos = {
-				x = math.floor (self_pos.x + 0.5 + pr:next (-1, 1)),
-				y = math.floor (self_pos.y + 0.5 + pr:next (0, 2)),
-				z = math.floor (self_pos.z + 0.5 + pr:next (-1, 1)),
+				x = math.floor(self_pos.x + 0.5 + pr:next(-1, 1)),
+				y = math.floor(self_pos.y + 0.5 + pr:next(0, 2)),
+				z = math.floor(self_pos.z + 0.5 + pr:next(-1, 1)),
 			}
 		until place_pos.x ~= self_x or place_pos.z ~= self_z
 
-		local node_below = vector.offset (place_pos, 0, -1, 0)
+		local node_below = vector.offset(place_pos, 0, -1, 0)
 
 		-- Also check to see if protected.
-		if core.get_node (place_pos).name == "air"
-			and not core.is_protected (place_pos, "")
+		if core.get_node(place_pos).name == "air"
+			and not core.is_protected(place_pos, "")
 		-- and whether the node below is sturdy.
-			and self:is_up_face_sturdy (node_below)
+			and self:is_up_face_sturdy(node_below)
 		-- and that the node below is not bedrock.
-			and core.get_node (node_below).name ~= "mcl_core:bedrock" then
+			and core.get_node(node_below).name ~= "mcl_core:bedrock" then
 			-- ... but only if there's a free space
-			local success = core.place_node (place_pos, {name = self._taken_node})
+			local success = core.place_node(place_pos, {name = self._taken_node})
 			if success then
 				local def = core.registered_nodes[self._taken_node]
 				-- Update animation accordingly (removes visible block)
 				self.persistent = false
 				self.animation = select_enderman_animation("normal")
 				self._current_animation = nil
-				self:set_animation ("stand")
+				self:set_animation("stand")
 				if def.sounds and def.sounds.place then
 					core.sound_play(def.sounds.place, {pos = place_pos, max_hear_distance = 16}, true)
 				end
@@ -554,51 +554,51 @@ local function enderman_ungrief (self, self_pos, dtime)
 	return false
 end
 
-function enderman:attack_melee (attach_pos, self_pos, dtime, target_pos,
+function enderman:attack_melee(attach_pos, self_pos, dtime, target_pos,
 				line_of_sight)
 	local self_eye_pos = {
 		x = attach_pos.x,
-		y = attach_pos.y + self:get_eye_height (),
+		y = attach_pos.y + self:get_eye_height(),
 		z = attach_pos.z,
 	}
 	-- Freeze if the target is looking directly at this enderman.
-	if self.attack:is_player ()
-		and self:eye_contact (self_eye_pos, self.attack, line_of_sight) then
-		self:cancel_navigation ()
-		self:halt_in_tracks ()
+	if self.attack:is_player()
+		and self:eye_contact(self_eye_pos, self.attack, line_of_sight) then
+		self:cancel_navigation()
+		self:halt_in_tracks()
 	else
-		mob_class.attack_melee (self, attach_pos, self_pos, dtime, target_pos,
+		mob_class.attack_melee(self, attach_pos, self_pos, dtime, target_pos,
 					line_of_sight)
 	end
 end
 
-function enderman:check_attack (self_pos, dtime, moveresult)
-	local attack = mob_class.check_attack (self, self_pos, dtime, moveresult)
+function enderman:check_attack(self_pos, dtime, moveresult)
+	local attack = mob_class.check_attack(self, self_pos, dtime, moveresult)
 	if attack then
-		self:set_animation ("attack")
+		self:set_animation("attack")
 	end
-	if attack and self.attack and self.attack:is_player () then
-		local target_pos = mcl_attachments.get_attachment_pos (self.attack)
-		local distance = vector.distance (self_pos, target_pos)
+	if attack and self.attack and self.attack:is_player() then
+		local target_pos = mcl_attachments.get_attachment_pos(self.attack)
+		local distance = vector.distance(self_pos, target_pos)
 		local self_eye_pos = {
 			x = self_pos.x,
-			y = self_pos.y + self:get_eye_height (),
+			y = self_pos.y + self:get_eye_height(),
 			z = self_pos.z,
 		}
 		-- Attempt to break eye contact.
 		if distance < 4 then
-			local eye_contact = self:eye_contact (self_eye_pos, self.attack)
+			local eye_contact = self:eye_contact(self_eye_pos, self.attack)
 			if eye_contact then
 				self._time_since_teleport = self._time_since_teleport + dtime
 				if self._time_since_teleport > 0.25 then
-					self:do_teleport ()
+					self:do_teleport()
 					self._time_since_teleport = 0
 				end
 			end
 		elseif distance > 16 then
 			self._time_since_teleport = self._time_since_teleport + dtime
 			if self._time_since_teleport >= 1.5 then
-				self:do_teleport (self.attack)
+				self:do_teleport(self.attack)
 				self._time_since_teleport = 0
 			end
 		end
@@ -617,52 +617,52 @@ enderman.ai_functions = {
 -- Enderman target selection
 ------------------------------------------------------------------------
 
-function enderman:eye_contact (eye_pos, object, line_of_sight)
-	local inventory = object:get_inventory ()
-	local stack = inventory:get_stack ("armor", 2)
-	if stack:get_name () == "mcl_farming:pumpkin_face" then
+function enderman:eye_contact(eye_pos, object, line_of_sight)
+	local inventory = object:get_inventory()
+	local stack = inventory:get_stack("armor", 2)
+	if stack:get_name() == "mcl_farming:pumpkin_face" then
 		return false
 	end
 
-	local player_look_dir = object:get_look_dir ()
-	local player_pos = mcl_util.target_eye_pos (object)
-	local direction = vector.direction (player_pos, eye_pos)
-	local distance = vector.distance (eye_pos, player_pos)
+	local player_look_dir = object:get_look_dir()
+	local player_pos = mcl_util.target_eye_pos(object)
+	local direction = vector.direction(player_pos, eye_pos)
+	local distance = vector.distance(eye_pos, player_pos)
 
 	if line_of_sight == nil then
-		line_of_sight = self:line_of_sight (eye_pos, player_pos)
+		line_of_sight = self:line_of_sight(eye_pos, player_pos)
 	end
 
-	local dot = vector.dot (player_look_dir, direction)
+	local dot = vector.dot(player_look_dir, direction)
 	return dot > 1.0 - 0.025 / distance and line_of_sight
 end
 
 local dist_sqr = mcl_mobs.dist_sqr
-local tmp = vector.new ()
+local tmp = vector.new()
 local huge = math.huge
 
-local function enderman_player_rule (self, self_pos, dtime, obj, is_current)
+local function enderman_player_rule(self, self_pos, dtime, obj, is_current)
 	if is_current then
 		local dist = self.tracking_distance * self.tracking_distance
-		return self:track_current_target (self_pos, dtime, obj, dist, 3.0)
+		return self:track_current_target(self_pos, dtime, obj, dist, 3.0)
 	end
 
 	local eye_pos = tmp
 	eye_pos.x = self_pos.x
-	eye_pos.y = self_pos.y + self:get_eye_height ()
+	eye_pos.y = self_pos.y + self:get_eye_height()
 	eye_pos.z = self_pos.z
 
 	if not self._pending_target then
 		local view_range = self.view_range * self.view_range
 		local d = huge
 		local target = nil
-		for player, pos1 in mcl_player.iterate_connected_players () do
-			local d1 = dist_sqr (self_pos, pos1)
-			local m = self:detection_multiplier_for_object (player)
+		for player, pos1 in mcl_player.iterate_connected_players() do
+			local d1 = dist_sqr(self_pos, pos1)
+			local m = self:detection_multiplier_for_object(player)
 			if d1 <= view_range * m * m and d1 < d
-				and self:target_visible (self_pos, player)
-				and self:test_object_and_restriction (player, pos1)
-				and self:eye_contact (eye_pos, player, nil) then
+				and self:target_visible(self_pos, player)
+				and self:test_object_and_restriction(player, pos1)
+				and self:eye_contact(eye_pos, player, nil) then
 				d = d1
 				target = player
 			end
@@ -675,8 +675,8 @@ local function enderman_player_rule (self, self_pos, dtime, obj, is_current)
 	-- A target has been selected; if the targeting delay has also
 	-- elapsed and it continues to maintain eye contact, select
 	-- it, or abandon it otherwise.
-	elseif not self._pending_target:is_valid ()
-		or not self:eye_contact (eye_pos, self._pending_target) then
+	elseif not self._pending_target:is_valid()
+		or not self:eye_contact(eye_pos, self._pending_target) then
 		self._pending_target = nil
 		self._targeting_delay = nil
 		return nil
@@ -693,20 +693,20 @@ local function enderman_player_rule (self, self_pos, dtime, obj, is_current)
 	end
 end
 
-function enderman:switch_targeting_rule (fn_old, fn_new)
+function enderman:switch_targeting_rule(fn_old, fn_new)
 	if not fn_old and fn_new then
 		self._time_since_teleport = 0
 	end
-	mob_class.switch_targeting_rule (self, fn_old, fn_new)
+	mob_class.switch_targeting_rule(self, fn_old, fn_new)
 end
 
 enderman._targeting_rules = {
-	mcl_mobs.build_target_rule ({
+	mcl_mobs.build_target_rule({
 		fn = enderman_player_rule,
 		on_complete = nil,
 	}),
-	mcl_mobs.build_retaliation_target_rule (nil, false, nil),
-	mcl_mobs.build_nearest_target_rule ("mobs_mc:endermite", {
+	mcl_mobs.build_retaliation_target_rule(nil, false, nil),
+	mcl_mobs.build_nearest_target_rule("mobs_mc:endermite", {
 		"mobs_mc:endermite",
 	}, nil, nil, nil)
 }
@@ -715,40 +715,40 @@ enderman._targeting_rules = {
 -- Enderman sundries
 ------------------------------------------------------------------------
 
-local function mc_light_value (self, self_pos)
+local function mc_light_value(self, self_pos)
 	local brightness, value
 	local pos = self_pos
-	brightness = (core.get_node_light (pos) or 0) / 15.0
+	brightness = (core.get_node_light(pos) or 0) / 15.0
 	value = brightness / (4 - 3 * brightness)
 	return value
 end
 
-function enderman:init_ai ()
-	mob_class.init_ai (self)
+function enderman:init_ai()
+	mob_class.init_ai(self)
 end
 
-function enderman:ai_step (dtime)
-	mob_class.ai_step (self, dtime)
-	local self_pos = self.object:get_pos ()
-	if mcl_worlds.pos_to_dimension (self_pos) == "overworld"
-		and core.get_timeofday () > 0.25 then
-		local light = mc_light_value (self, self_pos)
-		if light > 0.5 and mcl_weather.is_outdoor (self_pos)
-			and math.random () * 30 < (light - 0.4) * 2.0 then
+function enderman:ai_step(dtime)
+	mob_class.ai_step(self, dtime)
+	local self_pos = self.object:get_pos()
+	if mcl_worlds.pos_to_dimension(self_pos) == "overworld"
+		and core.get_timeofday() > 0.25 then
+		local light = mc_light_value(self, self_pos)
+		if light > 0.5 and mcl_weather.is_outdoor(self_pos)
+			and math.random() * 30 < (light - 0.4) * 2.0 then
 			if self.attack then
 				self.attack = nil
-				self:replace_activity (nil)
+				self:replace_activity(nil)
 			end
-			self:teleport ()
+			self:teleport()
 		end
 	end
 end
 
 -- Prevent endermen from crossing water.
-enderman.gwp_penalties = table.copy (mob_class.gwp_penalties)
+enderman.gwp_penalties = table.copy(mob_class.gwp_penalties)
 enderman.gwp_penalties.WATER = -1.0
 
-mcl_mobs.register_mob ("mobs_mc:enderman", enderman)
+mcl_mobs.register_mob("mobs_mc:enderman", enderman)
 
 ------------------------------------------------------------------------
 -- Enderman spawning.
@@ -761,7 +761,7 @@ mcl_mobs.register_egg("mobs_mc:enderman", S("Enderman"), "#252525", "#151515", 0
 -- Modern Enderman spawning.
 ------------------------------------------------------------------------
 
-local enderman_spawner_overworld = table.merge (mobs_mc.monster_spawner, {
+local enderman_spawner_overworld = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:enderman",
 	spawn_category = "monster",
 	pack_min = 1,
@@ -770,7 +770,7 @@ local enderman_spawner_overworld = table.merge (mobs_mc.monster_spawner, {
 	biomes = mobs_mc.monster_biomes,
 })
 
-local enderman_spawner_nether = table.merge (mobs_mc.monster_spawner, {
+local enderman_spawner_nether = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:enderman",
 	spawn_category = "monster",
 	pack_min = 1,
@@ -784,7 +784,7 @@ local enderman_spawner_nether = table.merge (mobs_mc.monster_spawner, {
 	max_artificial_light = 15,
 })
 
-local enderman_spawner_end = table.merge (mobs_mc.monster_spawner, {
+local enderman_spawner_end = table.merge(mobs_mc.monster_spawner, {
 	name = "mobs_mc:enderman",
 	spawn_category = "monster",
 	pack_min = 4,
@@ -797,6 +797,6 @@ local enderman_spawner_end = table.merge (mobs_mc.monster_spawner, {
 	max_light = 15,
 })
 
-mcl_mobs.register_spawner (enderman_spawner_overworld)
-mcl_mobs.register_spawner (enderman_spawner_nether)
-mcl_mobs.register_spawner (enderman_spawner_end)
+mcl_mobs.register_spawner(enderman_spawner_overworld)
+mcl_mobs.register_spawner(enderman_spawner_nether)
+mcl_mobs.register_spawner(enderman_spawner_end)

@@ -3,8 +3,8 @@ function mcl_util.get_hp(obj)
 
 	if luaentity and luaentity.is_mob then
 		return luaentity.health
-	elseif obj:is_player () then
-	   return mcl_damage.get_hp (obj)
+	elseif obj:is_player() then
+	   return mcl_damage.get_hp(obj)
 	else
 		return obj:get_hp()
 	end
@@ -104,33 +104,33 @@ function mcl_util.get_wielditem(object)
 	return ItemStack()
 end
 
-function mcl_util.get_additional_knockback (object)
-	local entity = object:get_luaentity ()
+function mcl_util.get_additional_knockback(object)
+	local entity = object:get_luaentity()
 	return entity
 		and entity.is_mob
 		and entity._attack_knockback
 		or 0
 end
 
-function mcl_util.target_eye_height (attack)
-	local luaentity = attack:get_luaentity ()
+function mcl_util.target_eye_height(attack)
+	local luaentity = attack:get_luaentity()
 
 	if luaentity and luaentity.is_mob then
-		return luaentity:get_eye_height ()
-	elseif attack:is_player () then
-		return attack:get_properties ().eye_height
+		return luaentity:get_eye_height()
+	elseif attack:is_player() then
+		return attack:get_properties().eye_height
 	end
 	return 0
 end
 
-function mcl_util.target_eye_pos (attack)
-	local luaentity = attack:get_luaentity ()
-	local pos = mcl_attachments.get_attachment_pos (attack)
+function mcl_util.target_eye_pos(attack)
+	local luaentity = attack:get_luaentity()
+	local pos = mcl_attachments.get_attachment_pos(attack)
 
 	if luaentity and luaentity.is_mob then
-		pos.y = pos.y + luaentity:get_eye_height ()
-	elseif attack:is_player () then
-		pos.y = pos.y + attack:get_properties ().eye_height
+		pos.y = pos.y + luaentity:get_eye_height()
+	elseif attack:is_player() then
+		pos.y = pos.y + attack:get_properties().eye_height
 	end
 	return pos
 end
@@ -257,7 +257,7 @@ function mcl_util.deal_damage(target, damage, mcl_reason)
 			end
 			return damage
 		elseif luaentity.is_mob then
-			if not luaentity:receive_damage (mcl_reason, damage) then
+			if not luaentity:receive_damage(mcl_reason, damage) then
 				damage = 0
 				return damage
 			end
@@ -278,10 +278,10 @@ function mcl_util.deal_damage(target, damage, mcl_reason)
 		local armorgroups = target:get_armor_groups()
 
 		if hp > 0 and armorgroups and not armorgroups.immortal then
-			if target:is_player () then
-				mcl_damage.damage_player (target, damage, mcl_reason)
+			if target:is_player() then
+				mcl_damage.damage_player(target, damage, mcl_reason)
 			else
-				target:set_hp (hp - damage, {_mcl_reason = mcl_reason})
+				target:set_hp(hp - damage, {_mcl_reason = mcl_reason})
 			end
 		end
 	end
@@ -299,11 +299,11 @@ local mathsin = math.sin
 local mathatan2 = math.atan2
 local mathasin = math.asin
 
-function mcl_util.rotation_to_irrlicht (x, y, z)
+function mcl_util.rotation_to_irrlicht(x, y, z)
 	-- https://www.geometrictools.com/Documentation/EulerAngles.pdf
-	local cx, sx = mathcos (x), mathsin (x)
-	local cy, sy = mathcos (y), mathsin (y)
-	local cz, sz = mathcos (z), mathsin (z)
+	local cx, sx = mathcos(x), mathsin(x)
+	local cy, sy = mathcos(y), mathsin(y)
+	local cz, sz = mathcos(z), mathsin(z)
 
 	-- ZXY intrinsic to ZYX extrinsic.
 	-- luacheck: push ignore 211
@@ -315,17 +315,17 @@ function mcl_util.rotation_to_irrlicht (x, y, z)
 
 	if m20 < 1 then
 		if m20 > -1 then
-			ty = mathasin (m20)
-			tz = mathatan2 (m10, m00)
-			tx = mathatan2 (m21, m22)
+			ty = mathasin(m20)
+			tz = mathatan2(m10, m00)
+			tx = mathatan2(m21, m22)
 		else
 			ty = -NINETY_DEG
-			tz = -mathatan2 (-m12, m11)
+			tz = -mathatan2(-m12, m11)
 			tx = 0
 		end
 	else
 		ty = NINETY_DEG
-		tz = mathatan2 (-m12, m11)
+		tz = mathatan2(-m12, m11)
 		tx = 0
 	end
 	return tx, ty, tz
@@ -334,11 +334,11 @@ end
 -- Teleport OBJ to POS safely, that is, without incurring fall damage
 -- if OBJ is a mob and POS below its current position.
 
-function mcl_util.teleport_safely (obj, pos)
-	local entity = obj:get_luaentity ()
+function mcl_util.teleport_safely(obj, pos)
+	local entity = obj:get_luaentity()
 	if entity and entity.is_mob then
-		entity:teleport_safely (pos)
+		entity:teleport_safely(pos)
 	else
-		obj:set_pos (pos)
+		obj:set_pos(pos)
 	end
 end

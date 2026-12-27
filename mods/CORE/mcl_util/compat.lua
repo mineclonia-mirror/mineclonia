@@ -30,9 +30,9 @@ end
 
 -- Polyfills for legacy Luanti
 
-function mcl_util.is_valid_objectref (object)
+function mcl_util.is_valid_objectref(object)
 	mcl_util.log_deprecated_call("warning", "use the object's `is_valid()` method instead")
-	return object:is_valid ()
+	return object:is_valid()
 end
 
 local function valid_object_iterator(objects)
@@ -62,7 +62,7 @@ local function valid_object_iterator_in_radius(objects, center, radius)
 			return
 		end
 		local p = obj:get_pos()
-		local distance = p and vector.distance (p, center)
+		local distance = p and vector.distance(p, center)
 		if p and distance <= radius then
 			return obj, distance
 		end
@@ -82,7 +82,7 @@ end
 -- to utilize this function for performance.
 
 if not core.get_node_raw then -- polyfill for pre minetest 5.13
-	local env = core.request_insecure_environment ()
+	local env = core.request_insecure_environment()
 
 	-- If mcl_util is a trusted mod, it may be possible to extract
 	-- the definition of `get_node_raw' from core.get_node and
@@ -91,7 +91,7 @@ if not core.get_node_raw then -- polyfill for pre minetest 5.13
 	local get_node = core.get_node
 	local i = 1
 	while env do
-		local name, upvalue = env.debug.getupvalue (get_node, i)
+		local name, upvalue = env.debug.getupvalue(get_node, i)
 		if not name then
 			break
 		end
@@ -106,11 +106,11 @@ if not core.get_node_raw then -- polyfill for pre minetest 5.13
 	end
 
 	if not core.get_node_raw then
-		local v = vector.new ()
+		local v = vector.new()
 		function core.get_node_raw(x, y, z)
 			v.x, v.y, v.z = x, y, z
-			local node = get_node (v)
-			local cid = core.get_content_id (node.name)
+			local node = get_node(v)
+			local cid = core.get_content_id(node.name)
 			return cid, node.param1, node.param2, cid ~= core.CONTENT_IGNORE
 		end
 	end

@@ -587,8 +587,8 @@ function mcl_villages.post_process_building(minp, maxp, blockseed, has_beds, has
 				local v = core.add_entity(vector.offset(bed, 0, 0.06, 0), "mobs_mc:villager")
 				if v then
 					local l = v:get_luaentity()
-					l:claim_home (bed)
-					l:claim_bell (bell)
+					l:claim_home(bed)
+					l:claim_bell(bell)
 					for _, callback in pairs(mcl_villages.on_villager_placed) do
 						callback(v, blockseed)
 					end
@@ -659,12 +659,12 @@ function mcl_villages.post_process_village(blockseed)
 			local v = core.add_entity(vector.offset(bed_pos, 0, 0.06, 0), "mobs_mc:villager")
 			if v then
 				local l = v:get_luaentity()
-				l:claim_home (bed_pos)
-				l:claim_bell (bell)
+				l:claim_home(bed_pos)
+				l:claim_bell(bell)
 
 				local job_pos = table.remove(jobs, 1)
 				if job_pos then
-					l:claim_poi (job_pos, nil)
+					l:claim_poi(job_pos, nil)
 				end
 
 				for _, callback in pairs(mcl_villages.on_villager_placed) do

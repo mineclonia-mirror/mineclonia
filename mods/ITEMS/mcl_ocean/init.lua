@@ -1,5 +1,5 @@
 mcl_ocean = {}
-local modpath = core.get_modpath (core.get_current_modname ())
+local modpath = core.get_modpath(core.get_current_modname())
 
 -- Prismarine (includes sea lantern)
 dofile(modpath.."/prismarine.lua")
@@ -17,4 +17,4 @@ dofile(modpath.."/kelp.lua")
 dofile(modpath.."/sea_pickle.lua")
 
 -- Async feature registration.
-mcl_levelgen.register_levelgen_script (modpath .. "/lg_register.lua")
+mcl_levelgen.register_levelgen_script(modpath .. "/lg_register.lua")

@@ -69,7 +69,7 @@ end
 
 -- Sea Pickle on brain coral
 
-local function register_sea_pickle (ontop, parent)
+local function register_sea_pickle(ontop, parent)
 	local sounds_coral_plant = mcl_sounds.node_sound_leaves_defaults({footstep = mcl_sounds.node_sound_dirt_defaults().footstep})
 	local canonical = "mcl_ocean:sea_pickle_1_"..ontop
 	local canonical_off = "mcl_ocean:sea_pickle_1_off_"..ontop
@@ -137,7 +137,7 @@ local function register_sea_pickle (ontop, parent)
 		end
 
 		local parent_def = core.registered_nodes[parent]
-		assert (parent_def, "Sea pickle registered w/o valid parent")
+		assert(parent_def, "Sea pickle registered w/o valid parent")
 
 		core.register_node("mcl_ocean:sea_pickle_"..s.."_"..ontop, {
 			description = desc,
@@ -231,25 +231,25 @@ local function register_sea_pickle (ontop, parent)
 	sea_pickles_off[parent] = canonical_off
 end
 
-for _, coral in ipairs (mcl_ocean.corals) do
-	register_sea_pickle ("dead_" .. coral[1] .. "_coral_block",
+for _, coral in ipairs(mcl_ocean.corals) do
+	register_sea_pickle("dead_" .. coral[1] .. "_coral_block",
 			     "mcl_ocean:dead_" .. coral[1] .. "_coral_block")
-	register_sea_pickle (coral[1] .. "_coral_block",
+	register_sea_pickle(coral[1] .. "_coral_block",
 			     "mcl_ocean:" .. coral[1] .. "_coral_block")
 end
 
-register_sea_pickle ("andesite", "mcl_core:andesite")
-register_sea_pickle ("cobble", "mcl_core:cobble")
-register_sea_pickle ("diorite", "mcl_core:diorite")
-register_sea_pickle ("dirt", "mcl_core:dirt")
-register_sea_pickle ("granite", "mcl_core:granite")
-register_sea_pickle ("gravel", "mcl_core:gravel")
-register_sea_pickle ("redsand", "mcl_core:redsand")
-register_sea_pickle ("sand", "mcl_core:sand")
-register_sea_pickle ("stone", "mcl_core:stone")
+register_sea_pickle("andesite", "mcl_core:andesite")
+register_sea_pickle("cobble", "mcl_core:cobble")
+register_sea_pickle("diorite", "mcl_core:diorite")
+register_sea_pickle("dirt", "mcl_core:dirt")
+register_sea_pickle("granite", "mcl_core:granite")
+register_sea_pickle("gravel", "mcl_core:gravel")
+register_sea_pickle("redsand", "mcl_core:redsand")
+register_sea_pickle("sand", "mcl_core:sand")
+register_sea_pickle("stone", "mcl_core:stone")
 
 if core.ipc_set then
-	core.ipc_set ("mcl_ocean:sea_pickles", sea_pickles)
+	core.ipc_set("mcl_ocean:sea_pickles", sea_pickles)
 end
 
 core.register_abm({

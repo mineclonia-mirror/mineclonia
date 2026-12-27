@@ -3,7 +3,7 @@ local S = core.get_translator(core.get_current_modname())
 local spyglass_block = {}
 local spyglass_scope = {}
 
-local function spyglass_block_or_unblock (itemstack, player, pointed_thing)
+local function spyglass_block_or_unblock(itemstack, player, pointed_thing)
 	if spyglass_scope[player] ~= nil then
 		return itemstack
 	end
@@ -60,7 +60,7 @@ local function remove_scope(player)
 end
 
 controls.register_on_release(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	if key ~= "RMB" and key ~= "zoom" then return end
@@ -70,7 +70,7 @@ controls.register_on_release(function(player, key)
 end)
 
 controls.register_on_hold(function(player, key)
-	if mcl_serverplayer.is_csm_capable (player) then
+	if mcl_serverplayer.is_csm_capable(player) then
 		return
 	end
 	if key ~= "RMB" and key ~= "zoom" then return end
