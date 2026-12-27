@@ -140,6 +140,8 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			if table.indexof(indexes, index) == -1 then
 				table.insert(indexes, index)
 			end
+
+			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
 		end
 	elseif action == "move" then
 		local from_list = inventory_info.from_list
