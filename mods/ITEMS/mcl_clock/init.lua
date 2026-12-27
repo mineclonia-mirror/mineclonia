@@ -167,6 +167,30 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 
 	meta:set_string("mcl_clock:inv_indexes", core.serialize(indexes))
 end)
+-- Compatibility: Players who already had clocks in their inventory will have the meta updated.
+core.register_on_joinplayer(function(player, last_login)
+	if not last_login then
+		return
+	end
+
+	local meta = player:get_meta()
+	local indexes = meta:get_string("mcl_clock:inv_indexes")
+
+	if indexes ~= "" then
+		return
+	end
+
+	local new_indexes = {}
+	local inv = player:get_inventory()
+
+	for index, stack in pairs(inv:get_list("main")) do
+		if stack:get_name() == "mcl_clock:clock" then
+			table.insert(new_indexes, tostring(index))
+		end
+	end
+
+	meta:set_string("mcl_clock:inv_indexes", core.serialize(new_indexes))
+end)
 
 core.register_on_chatcommand(function(name, command, params)
 	local player = core.get_player_by_name(name)
