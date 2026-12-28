@@ -107,9 +107,7 @@ core.register_craftitem("mcl_clock:clock", {
 		if self._clock_timer > 0 then return end
 		self._clock_timer = 5
 		self._clock_works = mcl_worlds.clock_works(self.object:get_pos())
-		if not self._clock_works and self._last_frame == random_frame then
-			return
-		elseif self._last_frame == current_frame then
+		if self._clock_works and self._last_frame == current_frame then
 			return
 		end
 		local frame = not self._clock_works and random_frame or current_frame
@@ -297,4 +295,14 @@ core.register_on_craft(function(itemstack, player)
 	end
 
 	update_clock_image(itemstack, clock_images[get_clock_image_frame(player)])
+end)
+
+core.register_on_item_pickup(function(itemstack, picker)
+	if itemstack:get_name() == "mcl_clock:clock" then
+		local player_name = picker:get_player_name()
+
+		core.after(0.1, function()
+			update_player_inventory(player_name)
+		end)
+	end
 end)
