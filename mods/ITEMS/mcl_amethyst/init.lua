@@ -42,14 +42,8 @@ core.register_craftitem("mcl_amethyst:amethyst_shard",{
 })
 
 -- Calcite
-core.register_node("mcl_amethyst:calcite",{
-	description = S("Calcite"),
-	_doc_items_longdesc = S("Calcite can be found as part of amethyst geodes."),
-	tiles = {"mcl_amethyst_calcite_block.png"},
-	groups = {pickaxey = 1, building_block = 1},
-	sounds = mcl_sounds.node_sound_stone_defaults(),
-	_mcl_hardness = 0.75,
-})
+local modpath = core.get_modpath(modname)
+dofile(modpath .. "/calcite.lua")
 
 -- Tinted Glass
 core.register_node("mcl_amethyst:tinted_glass",{
@@ -178,7 +172,6 @@ core.register_craft({
 })
 
 -- Amethyst Growth
-local modpath = core.get_modpath(modname)
 dofile(modpath .. "/grow.lua")
 
 -- Level generation.
