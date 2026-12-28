@@ -5,7 +5,7 @@ local clock_frames = 64
 local image_fmt = "mcl_clock_clock_%02d.png"
 local player_cache = {}
 local clock_images = {}
--- the first and last element of clock_images are the same. This is to
+-- The first and last element of clock_images are the same. This is to
 -- accomodate for `core.get_timeofday` returning values in [0, 1], where
 -- the value `0` and `1` indicate the same time.
 for i = 0, clock_frames do
@@ -13,8 +13,8 @@ for i = 0, clock_frames do
 	clock_images[i] = string.format(image_fmt, frame)
 end
 
--- random clock spinning tick in seconds.
--- Increase if there are performance problems
+-- Random clock spinning tick in seconds.
+-- Increase if there are performance problems.
 local spin_timer_tick = 0.1
 local spin_timer = 0
 local spin_velocity = 1
@@ -23,7 +23,7 @@ local random_frame = math.random(1, clock_frames)
 local current_frame = 0
 
 -- This timer makes sure the clocks get updated from time to time regardless of time_speed,
--- just in case some clocks in the world go wrong
+-- just in case some clocks in the world go wrong.
 local force_clock_update_timer = 0
 
 core.register_globalstep(function(dtime)
@@ -42,7 +42,7 @@ core.register_globalstep(function(dtime)
 end)
 
 local function get_clock_image_frame(player)
-	-- Clocks do not work in certain zones
+	-- Clocks do not work in certain zones.
 	if not mcl_worlds.clock_works(player:get_pos()) then
 		return random_frame
 	end
@@ -60,27 +60,27 @@ end
 mcl_player.register_globalstep(function(player, dtime)
 	local player_name = player:get_player_name()
 	local cache = player_cache[player_name]
-	local last_frame = cache.last_frame
-
-	if last_frame == current_frame then
+	local indexes = cache.inv_indexes
+	-- If there are no clocks in the inventory, return.
+	if #indexes == 0 then
 		return
 	end
 
-	local indexes = cache.inv_indexes
-
-	if #indexes == 0 then
+	local last_frame = cache.last_frame
+	-- If the new frame is the same as the frame already shown on the clock, return.
+	if last_frame == current_frame then
 		return
 	end
 
 	local frame = get_clock_image_frame(player)
 	local inv = player:get_inventory()
-
+	-- Caching the new frame.
 	player_cache[player_name].last_frame = frame
 
 	for _, index in pairs(indexes) do
 		local stack = inv:get_stack("main", index)
 		local name = stack:get_name()
-		-- compat to update inventories - aliases do not do this.
+		-- Compat to update inventories - aliases do not do this.
 		if core.get_item_group(name, "clock") > 0 and name ~= "mcl_clock:clock" then
 			stack:set_name("mcl_clock:clock")
 		end
@@ -125,7 +125,7 @@ core.register_craft({
 		{"", "mcl_core:gold_ingot", ""}
 	}
 })
-
+-- Keeping track of all clocks in the main inventory.
 core.register_on_player_inventory_action(function(player, action, inventory, inventory_info)
 	local player_name = player:get_player_name()
 	local indexes = table.copy(player_cache[player_name].inv_indexes)
@@ -140,7 +140,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			if table.indexof(indexes, index) == -1 then
 				table.insert(indexes, index)
 			end
-
+			-- Update the watch image immediately after it is added to the inventory.
 			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
 		end
 	elseif action == "move" then
@@ -152,7 +152,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			local to_index = inventory_info.to_index
 			local from_stack = inventory:get_stack(from_list, from_index)
 			local to_stack = inventory:get_stack(to_list, to_index)
-
+			-- If no clock was moved, return.
 			if to_stack:get_name() ~= "mcl_clock:clock" then
 				return
 			end
@@ -160,7 +160,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			if table.indexof(indexes, to_index) == -1 then
 				table.insert(indexes, to_index)
 			end
-
+			-- If the item in the old inventory slot is not a clock, remove it from the list.
 			if from_stack:get_name() ~= "mcl_clock:clock" then
 				table.remove(indexes, table.indexof(indexes, from_index))
 			end
@@ -168,9 +168,14 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 	elseif action == "take" then
 		local listname = inventory_info.listname
 		local stack = inventory_info.stack
-
+		local index = inventory_info.index
+		local leftover_stack = inventory:get_stack(listname, index)
+		-- Keeping fewer checks on a single line to avoid overly long lines.
 		if listname == "main" and stack:get_name() == "mcl_clock:clock" then
-			table.remove(indexes, table.indexof(indexes, inventory_info.index))
+			-- If the entire watch stack has been removed, remove it from the list.
+			if leftover_stack:get_name() ~= "mcl_clock:clock" then
+				table.remove(indexes, table.indexof(indexes, inventory_info.index))
+			end
 		end
 	end
 
@@ -179,7 +184,8 @@ end)
 -- Compatibility: Players who already had clocks in their inventory will have the meta updated.
 core.register_on_joinplayer(function(player, last_login)
 	local player_name = player:get_player_name()
-
+	-- If the player is new to the world, or an old player not
+	-- registered in the cache, register them.
 	if not last_login or not player_cache[player_name] then
 		player_cache[player_name] = {}
 		player_cache[player_name].last_frame = nil
@@ -187,17 +193,20 @@ core.register_on_joinplayer(function(player, last_login)
 	else
 		return
 	end
+	-- For old players who were not registered in the cache,
+	-- account for all timepieces in their inventory and register them in the cache.
+	if last_login then
+		local new_indexes = {}
+		local inv = player:get_inventory()
 
-	local new_indexes = {}
-	local inv = player:get_inventory()
-
-	for index, stack in pairs(inv:get_list("main")) do
-		if stack:get_name() == "mcl_clock:clock" then
-			table.insert(new_indexes, index)
+		for index, stack in pairs(inv:get_list("main")) do
+			if stack:get_name() == "mcl_clock:clock" then
+				table.insert(new_indexes, index)
+			end
 		end
-	end
 
-	player_cache[player_name].inv_indexes = new_indexes
+		player_cache[player_name].inv_indexes = new_indexes
+	end
 end)
 
 local function clear_cache(player_name)
@@ -250,6 +259,8 @@ core.register_on_chatcommand(function(name, command, params)
 		end
 
 		if itemstring == "mcl_clock:clock" then
+			-- core.after is necessary to ensure the inventory update runs only after
+			-- the command has executed, rather than while it is running.
 			core.after(0.1, function()
 				update_player_inventory(name)
 			end)
@@ -268,11 +279,11 @@ core.register_on_chatcommand(function(name, command, params)
 		end
 	end
 end)
-
+-- In the event of the player's death, clear the cache.
 core.register_on_dieplayer(function(player)
 	clear_cache(player:get_player_name())
 end)
-
+-- Update the watch image immediately after crafting.
 core.register_on_craft(function(itemstack, player)
 	if itemstack:get_name() ~= "mcl_clock:clock" then
 		return
