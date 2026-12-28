@@ -43,7 +43,7 @@ end)
 
 local function get_clock_image_frame(player)
 	-- Clocks do not work in certain zones.
-	if not mcl_worlds.clock_works(player:get_pos()) then
+	if not player_cache[player:get_player_name()].clock_works then
 		return random_frame
 	end
 
@@ -66,11 +66,14 @@ mcl_player.register_globalstep(function(player, dtime)
 		return
 	end
 
+	local clock_works = cache.clock_works
 	local last_frame = cache.last_frame
 	-- If the new frame is the same as the frame already shown on the clock, return.
-	if last_frame == current_frame then
+	if clock_works and last_frame == current_frame then
 		return
 	end
+	-- Caching clock_works. It needs to be cached before get_clock_image_frame is called.
+	player_cache[player_name].clock_works = mcl_worlds.clock_works(player:get_pos())
 
 	local frame = get_clock_image_frame(player)
 	local inv = player:get_inventory()
@@ -103,12 +106,14 @@ core.register_craftitem("mcl_clock:clock", {
 		self._clock_timer = (self._clock_timer or 0) - dtime
 		if self._clock_timer > 0 then return end
 		self._clock_timer = 5
-		local frame
-		if not mcl_worlds.clock_works(self.object:get_pos()) then
-			frame = random_frame
-		else
-			frame = current_frame
+		self._clock_works = mcl_worlds.clock_works(self.object:get_pos())
+		if not self._clock_works and self._last_frame == random_frame then
+			return
+		elseif self._last_frame == current_frame then
+			return
 		end
+		local frame = not self._clock_works and random_frame or current_frame
+		self._last_frame = frame
 		local stack = ItemStack("mcl_clock:clock")
 		local m = stack:get_meta()
 		m:set_string("inventory_image", clock_images[frame])
@@ -191,6 +196,8 @@ core.register_on_joinplayer(function(player, last_login)
 		player_cache[player_name].last_frame = nil
 		player_cache[player_name].inv_indexes = {}
 	else
+		-- For all players that joins the server.
+		player_cache[player_name].clock_works = mcl_worlds.clock_works(player:get_pos())
 		return
 	end
 	-- For old players who were not registered in the cache,
