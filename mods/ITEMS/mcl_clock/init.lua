@@ -69,6 +69,8 @@ mcl_player.register_globalstep(function(player, dtime)
 	local clock_works = cache.clock_works
 	local last_frame = cache.last_frame
 	-- If the new frame is the same as the frame already shown on the clock, return.
+	-- It need to check `clock_works` to ensure consistent functionality in dimensions
+	-- where the clock does not work.
 	if clock_works and last_frame == current_frame then
 		return
 	end
@@ -106,11 +108,16 @@ core.register_craftitem("mcl_clock:clock", {
 		self._clock_timer = (self._clock_timer or 0) - dtime
 		if self._clock_timer > 0 then return end
 		self._clock_timer = 5
+		-- Caching clock_works.
 		self._clock_works = mcl_worlds.clock_works(self.object:get_pos())
+		-- If the new frame is the same as the frame already shown on the clock, return.
+		-- It need to check `clock_works` to ensure consistent functionality in dimensions
+		-- where the clock does not work.
 		if self._clock_works and self._last_frame == current_frame then
 			return
 		end
 		local frame = not self._clock_works and random_frame or current_frame
+		-- Caching last_frame.
 		self._last_frame = frame
 		local stack = ItemStack("mcl_clock:clock")
 		local m = stack:get_meta()
@@ -143,7 +150,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			if table.indexof(indexes, index) == -1 then
 				table.insert(indexes, index)
 			end
-			-- Update the watch image immediately after it is added to the inventory.
+			-- Update the clock image immediately after it is added to the inventory.
 			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
 		end
 	elseif action == "move" then
@@ -175,7 +182,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		local leftover_stack = inventory:get_stack(listname, index)
 		-- Keeping fewer checks on a single line to avoid overly long lines.
 		if listname == "main" and stack:get_name() == "mcl_clock:clock" then
-			-- If the entire watch stack has been removed, remove it from the list.
+			-- If the entire clock stack has been removed, remove it from the list.
 			if leftover_stack:get_name() ~= "mcl_clock:clock" then
 				table.remove(indexes, table.indexof(indexes, inventory_info.index))
 			end
@@ -288,7 +295,7 @@ end)
 core.register_on_dieplayer(function(player)
 	clear_cache(player:get_player_name())
 end)
--- Update the watch image immediately after crafting.
+-- Update the clock image immediately after crafting.
 core.register_on_craft(function(itemstack, player)
 	if itemstack:get_name() ~= "mcl_clock:clock" then
 		return
@@ -296,7 +303,7 @@ core.register_on_craft(function(itemstack, player)
 
 	update_clock_image(itemstack, clock_images[get_clock_image_frame(player)])
 end)
-
+-- Update the image of the clock obtained as a dropped item
 core.register_on_item_pickup(function(itemstack, picker)
 	if itemstack:get_name() == "mcl_clock:clock" then
 		local player_name = picker:get_player_name()
