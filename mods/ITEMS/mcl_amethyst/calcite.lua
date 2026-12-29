@@ -47,7 +47,7 @@ core.register_node("mcl_amethyst:calcite_brick_polished",{
     is_ground_content = false,
     groups = {pickaxey = 1, building_block = 1, stonecuttable = 1},
     _mcl_hardness = 0.75,
-    _mcl_stonecutter_recipes = {"mcl_amethyst:calcite"}, {"mcl_amethyst:calcite_polished"},
+    _mcl_stonecutter_recipes = {"mcl_amethyst:calcite", "mcl_amethyst:calcite_polished"},
 })
 
 --crafting recipes
