@@ -53,7 +53,7 @@ core.register_node("mcl_pale_oak:resin_brick_block", {
 	sounds = mcl_sounds.node_sound_resin_brick_defaults(),
 	_mcl_hardness = 1.5,
 	_mcl_blast_resistance = 6,
-	groups = { pickaxey = 1, material_stone = 1 },
+	groups = { pickaxey = 1, material_stone = 1, stonecuttable = 1 },
 })
 
 core.register_node("mcl_pale_oak:chiseled_resin_brick", {
@@ -63,6 +63,7 @@ core.register_node("mcl_pale_oak:chiseled_resin_brick", {
 	_mcl_hardness = 1.5,
 	_mcl_blast_resistance = 6,
 	groups = { pickaxey = 1 },
+	_mcl_stonecutter_recipes = { "mcl_pale_oak:resin_brick_block", },
 })
 
 mcl_stairs.register_stair_and_slab("resin_brick", {
@@ -75,4 +76,4 @@ mcl_stairs.register_stair_and_slab("resin_brick", {
 	}
 })
 
-mcl_walls.register_wall("mcl_pale_oak:resinbrick", S("Resin Brick Wall"), "mcl_pale_oak:resin_brick", {"mcl_pale_oak_resin_brick_block.png"})
+mcl_walls.register_wall("mcl_pale_oak:resinbrick", S("Resin Brick Wall"), "mcl_pale_oak:resin_brick", {"mcl_pale_oak_resin_brick_block.png"}, nil, nil, nil, {_mcl_stonecutter_recipes = { "mcl_pale_oak:resin_brick_block" }})
