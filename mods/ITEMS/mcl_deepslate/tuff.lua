@@ -39,7 +39,7 @@ register_tuff_variant("", {
         description = S("Tuff"),
         _doc_items_longdesc = S("Tuff is an ornamental rock formed from volcanic ash, occurring in underground blobs below Y=16."),
         _doc_items_hidden = false,
-	is_ground_content = true,
+        is_ground_content = true,
         groups = { pickaxey = 1, building_block = 1, converts_to_moss = 1, stonecuttable = 1, overworld_carvable = 1, deepslate_ore_target = 1, },
         sounds = mcl_sounds.node_sound_stone_defaults(),
         _mcl_blast_resistance = 6,
