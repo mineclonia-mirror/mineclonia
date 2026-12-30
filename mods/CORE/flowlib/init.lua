@@ -14,9 +14,12 @@ local inv_roots = {
 	[8] = 0.35355339059327,
 }
 
-local function to_unit_vector(dir_vector)
-	local sum = dir_vector.x * dir_vector.x + dir_vector.z * dir_vector.z
-	return {x = dir_vector.x * inv_roots[sum], y = dir_vector.y, z = dir_vector.z * inv_roots[sum]}
+-- Takes scalars: the caller only needs the resulting unit vector,
+-- so the input table does not have to exist.
+local function to_unit_vector(x, y, z)
+	local sum = x * x + z * z
+	local r = inv_roots[sum]
+	return {x = x * r, y = y, z = z * r}
 end
 
 local function is_touching(realpos,nodepos,radius)
@@ -117,14 +120,36 @@ local function quick_flow_vertical(node)
 	return node.param2 >= 8 and 1 or 0
 end
 
+-- Neighbour positions handed to quick_flow_logic are transient:
+-- quick_flow_logic only feeds them to core.get_node, so a single
+-- scratch table replaces the four per-call allocations.  quick_flow
+-- runs per step for mobs standing in flowing liquid and for floating
+-- items, which showed up as vector-churn (GC) in the profile.
+local flow_scratch = {x = 0, y = 0, z = 0}
+
 local function quick_flow(pos, node)
 	if not node_is_liquid(node)  then
 		return {x = 0, y = 0, z = 0}
 	end
-	local x = quick_flow_logic(node,{x = pos.x-1, y = pos.y, z = pos.z},-1) + quick_flow_logic(node,{x = pos.x+1, y = pos.y, z = pos.z}, 1)
-	local y = quick_flow_vertical(node)
-	local z = quick_flow_logic(node,{x = pos.x, y = pos.y, z = pos.z-1},-1) + quick_flow_logic(node,{x = pos.x, y = pos.y, z = pos.z+1}, 1)
-	return to_unit_vector({x = x, y = -y, z = z})
+	local x, y, z = pos.x, pos.y, pos.z
+	local t = flow_scratch
+
+	t.x = x - 1
+	t.y = y
+	t.z = z
+	local fx = quick_flow_logic(node, t, -1)
+	t.x = x + 1
+	fx = fx + quick_flow_logic(node, t, 1)
+
+	local fy = quick_flow_vertical(node)
+
+	t.x = x
+	t.z = z - 1
+	local fz = quick_flow_logic(node, t, -1)
+	t.z = z + 1
+	fz = fz + quick_flow_logic(node, t, 1)
+
+	return to_unit_vector(fx, -fy, fz)
 end
 
 flowlib.quick_flow = quick_flow
