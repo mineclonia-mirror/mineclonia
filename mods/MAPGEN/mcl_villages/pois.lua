@@ -388,13 +388,29 @@ local dtime_total = 0
 -- local step_total_time = 0
 -- local step_max = 0
 
+-- The enqueue pass below scans every POI within
+-- POI_TICKING_DISTANCE of every connected player through the
+-- AreaStore.  Run at server-step rate, that pass was ~7% of all
+-- Lua samples on the profiled server.  POI validation and heat
+-- bookkeeping do not need to run every step: run the pass at most
+-- once per POI_ENQUEUE_INTERVAL seconds instead.  Heat propagation
+-- and the deletion sweep keep their per-step budgets below.
+local POI_ENQUEUE_INTERVAL = 0.5
+local enqueue_timer = 0
+
 core.register_globalstep(function(dtime)
 	dtime_total = dtime_total + dtime
+	enqueue_timer = enqueue_timer - dtime
 	-- local clock = os.clock()
 	-- enqueue valid POIs and remove invalid ones near connected
-	-- players.
-	for player in mcl_util.connected_players() do
-		enqueue_in_player_area(player, dtime_total)
+	-- players.  dtime_total keeps growing between passes, so the
+	-- ticket handed to enqueue_in_player_area still changes on
+	-- every pass (it deduplicates sections shared by players).
+	if enqueue_timer <= 0 then
+		enqueue_timer = POI_ENQUEUE_INTERVAL
+		for player in mcl_util.connected_players() do
+			enqueue_in_player_area(player, dtime_total)
+		end
 	end
 	if propagate_poi_deletions(NEIGHBORS_PER_STEP) then
 		propagate_poi_heat(NEIGHBORS_PER_STEP)
