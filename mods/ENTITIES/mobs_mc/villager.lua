@@ -6585,7 +6585,11 @@ function villager:gwp_reconstruct_path(context, arrival)
 	arrival.y = arrival.y + y_offset
 	arrival.x_offset = x_offset
 	arrival.y_offset = y_offset
-	while arrival.referrer ~= nil do
+	-- The A* can re-parent an already expanded node, so the referrer
+	-- chain may be cyclic; walking it forever froze the server.
+	local seen = { [arrival] = true }
+	while arrival.referrer ~= nil and not seen[arrival.referrer] do
+		seen[arrival.referrer] = true
 		table.insert(list, arrival.referrer)
 		arrival = arrival.referrer
 		-- Adjust waypoint position so as to center the mob on
