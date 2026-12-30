@@ -193,6 +193,12 @@ function bat_spawner:test_spawn_position(spawn_pos, node_pos, sdata, node_cache,
 				maxlight = 6
 			end
 
+			-- The block can be marked active before it is loaded,
+			-- in which case get_node_light() returns nil.
+			if not light then
+				return false
+			end
+
 			return light <= maxlight
 				and not mcl_weather.can_see_outdoors(node_pos)
 		end
