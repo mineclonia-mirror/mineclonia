@@ -626,8 +626,10 @@ function mob_class:on_step(dtime, moveresult)
 		self.standing_on_param2 = param2
 	end
 	local head_y = cbox[2] + (cbox[5] - cbox[2]) * 0.75
-	local pos_head = vector.offset(pos, 0, head_y, 0)
-	self.head_in = node_name_with_fallback(pos_head, "ignore")
+	-- Reuse the scratch vector (its feet values are no longer
+	-- needed here) instead of allocating one per mob per step.
+	v.x, v.y, v.z = pos.x, pos.y + head_y, pos.z
+	self.head_in = node_name_with_fallback(v, "ignore")
 
 	if self:check_jockey_status() then
 		return

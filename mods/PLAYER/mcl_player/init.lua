@@ -149,12 +149,19 @@ core.register_globalstep(function(dtime)
 end)
 
 --cache nodes near the player according to offsets defined above
+-- One scratch vector replaces the five vector.add allocations this
+-- used to make per player per server step; node_ok only reads it.
+local nodeinfo_scratch = vector.zero()
 mcl_player.register_globalstep(function(player)
 	local pos = player:get_pos()
 	local nodes = mcl_player.players[player].nodes
+	local offset = nodeinfo_scratch
 
 	for k, v in pairs(nodeinfo_pos) do
-		nodes[k] = node_ok(vector.add(pos, v))
+		offset.x = pos.x + v.x
+		offset.y = pos.y + v.y
+		offset.z = pos.z + v.z
+		nodes[k] = node_ok(offset)
 	end
 end)
 

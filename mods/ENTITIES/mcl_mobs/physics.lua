@@ -980,7 +980,10 @@ function mob_class:jump_actual(v, jump_force)
 		self:set_animation("jump")
 	end
 	self:mob_sound("jump")
-	v = vector.new(v.x, jump_force, v.z)
+	-- `v' is the fresh table object:get_velocity() just returned
+	-- (that is how every caller uses it), so adjust it in place
+	-- instead of allocating a second velocity vector per jump.
+	v.y = jump_force
 
 	-- Apply acceleration if sprinting.
 	if self._sprinting then

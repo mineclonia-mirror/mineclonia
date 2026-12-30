@@ -2,6 +2,12 @@ local mob_class = mcl_mobs.mob_class
 local ipairs = ipairs
 local get_attachment_offsets = mcl_attachments.get_attachment_offsets
 
+-- The eye position handed to line_of_sight does not need to survive
+-- the call (line_of_sight copies its inputs into its own scratch
+-- vectors), so one reusable table replaces an allocation per
+-- visibility check.
+local eye_pos_scratch = vector.zero()
+
 function mob_class:target_visible(self_pos, target)
 	-- This cache is flushed on each call to on_step.
 	if self._targets_visible[target] then
@@ -11,7 +17,10 @@ function mob_class:target_visible(self_pos, target)
 	local target_pos = mcl_util.target_eye_pos(target)
 	local dx, dy, dz = get_attachment_offsets(self.object)
 	local eye_height = self:get_eye_height()
-	local eye_pos = vector.offset(self_pos, dx, dy + eye_height, dz)
+	local eye_pos = eye_pos_scratch
+	eye_pos.x = self_pos.x + dx
+	eye_pos.y = self_pos.y + dy + eye_height
+	eye_pos.z = self_pos.z + dz
 
 	if self:line_of_sight(eye_pos, target_pos) then
 		self._targets_visible[target] = true
