@@ -118,8 +118,12 @@ end
 core.register_globalstep(function(dtime)
 	connected_player_cache = {}
 	for player in mcl_util.connected_players() do
-		for _, func in pairs(mcl_player.registered_globalsteps) do
-			if mcl_player.players[player] then
+		-- The mcl_player.players entry is created on join and
+		-- removed on leave, so it is invariant across the steps
+		-- below: check it once per player instead of once per
+		-- registered step (there are ~20 of those).
+		if mcl_player.players[player] then
+			for _, func in ipairs(mcl_player.registered_globalsteps) do
 				func(player, dtime)
 			end
 		end
@@ -134,12 +138,13 @@ core.register_globalstep(function(dtime)
 	if slow_gs_timer > 0 then return end
 	slow_gs_timer = 0.5
 	for player in mcl_util.connected_players() do
-		for _, func in pairs(mcl_player.registered_globalsteps_slow) do
-			if mcl_player.players[player] then
+		local player_info = mcl_player.players[player]
+		if player_info then
+			for _, func in ipairs(mcl_player.registered_globalsteps_slow) do
 				func(player, dtime)
 			end
+			player_info.lastPos = player:get_pos()
 		end
-		mcl_player.players[player].lastPos = player:get_pos()
 	end
 end)
 
