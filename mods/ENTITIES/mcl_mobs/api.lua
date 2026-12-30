@@ -175,6 +175,7 @@ function mob_class:get_staticdata_table()
 	tmp._collision_count = nil
 	tmp._mate_time = nil
 	tmp._yaw_fixed = nil
+	tmp._ai_accum = nil
 
 	-- Remove physics factors that are not persistent and revert
 	-- fields that were modified and disapply them.
@@ -534,6 +535,9 @@ end
 local scale_chance = mcl_mobs.scale_chance
 
 local MAX_PHYSICS_DTIME = 0.075
+-- Interval in seconds between AI decision runs for a single mob.
+-- See the note at the run_targeting_rules/run_ai call in on_step.
+local AI_DECISION_INTERVAL = 0.2
 local is_limbo_pos = mcl_biome_dispatch.is_limbo_pos
 local floor = math.floor
 local node_name_with_fallback = mcl_mobs.node_name_with_fallback
@@ -719,8 +723,43 @@ function mob_class:on_step(dtime, moveresult)
 		self:mob_sound("random", true)
 	end
 
-	self:run_targeting_rules(dtime, pos)
-	self:run_ai(dtime, moveresult)
+	-- Rate-limit AI decisions.  Physics, navigation, timers and
+	-- animations above keep running every step; only the decision
+	-- work -- the targeting rules and the ai_functions scan -- is
+	-- throttled to one run per AI_DECISION_INTERVAL seconds per
+	-- mob, with a randomized phase so the work spreads across
+	-- server steps instead of piling into the same one (the
+	-- Oysterity profile attributes ~7% of all Lua samples to these
+	-- two calls, most of it in interpretation).  The accumulated
+	-- dtime is handed to the AI when it does run, so its timers
+	-- (ai_idle_time, pace_interval, attack cooldowns, ...) advance
+	-- by the real elapsed time.
+	--
+	-- Two cases keep today's behaviour exactly: a mob sitting in a
+	-- non-interruptible activity runs every step (that path is a
+	-- single function call rather than a scan, and ticking it keeps
+	-- movement smooth), and a stale attack/target reference is
+	-- cleaned up on the very next step.
+	local ai_dtime = dtime
+	if not (self._active_activity and not self._can_interrupt_activity)
+		and not (self.attack and not self.attack:is_valid())
+		and not (self._active_target
+			 and not self._active_target:is_valid()) then
+		local acc = self._ai_accum
+		if acc == nil then
+			-- Stagger mobs across steps on their first AI run.
+			acc = math.random() * AI_DECISION_INTERVAL
+		end
+		acc = acc + dtime
+		if acc < AI_DECISION_INTERVAL then
+			self._ai_accum = acc
+			return
+		end
+		ai_dtime = acc
+	end
+	self._ai_accum = 0
+	self:run_targeting_rules(ai_dtime, pos)
+	self:run_ai(ai_dtime, moveresult)
 end
 
 core.register_chatcommand("clearmobs",{
