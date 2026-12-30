@@ -275,10 +275,17 @@ end
 function llama:count_ahead()
 	local n = 0
 	local head = self._caravan_head
+	-- join_caravan() does not check for cycles: a cyclic chain would
+	-- spin here forever (it froze the server).
+	local seen = {}
 	while head ~= nil do
 		local entity = head:get_luaentity()
+		if not entity or seen[entity] then
+			break
+		end
+		seen[entity] = true
 		n = n + 1
-		head = entity and entity._caravan_head or nil
+		head = entity._caravan_head
 	end
 	return n
 end
