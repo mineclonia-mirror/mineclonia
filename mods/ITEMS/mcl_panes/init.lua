@@ -45,8 +45,9 @@ local neighbour_offsets = {
 
 local function connects_dir(pos, name, dir)
 	local aside = vector.add(pos, dir)
+	local nname = core.get_node(aside).name
 
-	if core.get_item_group(core.get_node(aside).name, "pane") > 0 then
+	if core.get_item_group(nname, "pane") > 0 then
 		return true
 	end
 
@@ -55,9 +56,19 @@ local function connects_dir(pos, name, dir)
 		return false
 	end
 
-	local list = core.find_nodes_in_area(aside, aside, connects_to)
+	-- find_nodes_in_area on a 1x1x1 area would copy the whole group membership
+	-- (group:solid holds every walkable node) and build a discarded counts table
+	for _, ct in ipairs(connects_to) do
+		if ct:sub(1, 6) == "group:" then
+			if core.get_item_group(nname, ct:sub(7)) > 0 then
+				return true
+			end
+		elseif nname == ct then
+			return true
+		end
+	end
 
-	return #list > 0
+	return false
 end
 
 local function swap_node_if_different(pos, node, name, param2)
