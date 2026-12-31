@@ -71,15 +71,30 @@ local function connects_dir(pos, name, dir)
 	return false
 end
 
+local updating = {}
+
+local function pos_key(pos)
+	return pos.x .. "," .. pos.y .. "," .. pos.z
+end
+
 local function swap_node_if_different(pos, node, name, param2)
 	if node.name == name and node.param2 == param2 then
 		return
 	end
 
+	-- set_node re-enters update_pane via on_construct; the nested pass would
+	-- only recompute the same result, so make it a no-op
+	local key = pos_key(pos)
+	updating[key] = true
 	core.set_node(pos, {name = name, param2 = param2})
+	updating[key] = nil
 end
 
 local function update_pane(pos)
+	if updating[pos_key(pos)] then
+		return
+	end
+
 	local node = core.get_node(pos)
 
 	if core.get_item_group(node.name, "pane") <= 0 then
