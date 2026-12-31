@@ -589,6 +589,14 @@ local zoglin = table.merge(hoglin, {
 	},
 	group_attack = false,
 	runaway_from = nil,
+	drops = {
+		{
+			name = "mcl_mobitems:rotten_flesh",
+			chance = 1,
+			min = 1,
+			max = 3
+		}
+	}
 })
 
 function zoglin:tick_breeding(_)
@@ -612,7 +620,7 @@ zoglin.on_rightclick = nil
 zoglin.get_staticdata_table = mob_class.get_staticdata_table
 
 mcl_mobs.register_mob("mobs_mc:zoglin", zoglin)
-
+mcl_mobs.register_egg("mobs_mc:zoglin", S("Zoglin"), "#AD604A", "#A8A8A8", 0)
 ------------------------------------------------------------------------
 -- Legacy baby mobs.
 ------------------------------------------------------------------------
