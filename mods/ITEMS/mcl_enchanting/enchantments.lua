@@ -361,6 +361,7 @@ mcl_experience.register_on_add_xp(function(player, xp)
 
 		stack:set_wear(math.floor(new_wear))
 		inv:set_stack(list, index, stack)
+		tt.reload_itemstack_description(stack)
 	end
 
 	return xp

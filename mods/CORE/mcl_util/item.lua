@@ -66,6 +66,8 @@ function mcl_util.use_item_durability(itemstack, n)
 			itemstack:add_wear(-n)
 		end
 	end
+
+	tt.reload_itemstack_description(itemstack)
 end
 
 function mcl_util.is_item_or_in_group(itemname, group_or_item)

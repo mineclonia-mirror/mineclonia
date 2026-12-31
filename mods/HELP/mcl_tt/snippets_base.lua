@@ -7,10 +7,22 @@ local function newline(str)
 	return str
 end
 
+local function get_remaining_uses(itemstack)
+	local wear = itemstack and itemstack:get_wear() or 0
+	local uses = mcl_util.calculate_durability(itemstack)
+
+	if core.get_item_group(itemstack:get_name(), "weapon") == 1 then
+		uses = itemstack:get_tool_capabilities().punch_attack_uses
+	end
+
+	return math.round((1 - wear / 65535) * uses)
+end
+
 -- Capabilities for tools and melee weapon
-tt.register_snippet(function(itemstring, toolcaps, _)
+tt.register_snippet(function(itemstring, toolcaps, itemstack)
+	itemstack = itemstack or ItemStack(itemstring)
 	local final_result = ""
-	local defs = core.registered_items[itemstring]
+	local defs = itemstack:get_definition()
 	local tool = core.get_item_group(itemstring, "tool") == 1
 	local weapon = core.get_item_group(itemstring, "weapon") == 1
 
@@ -29,11 +41,14 @@ tt.register_snippet(function(itemstring, toolcaps, _)
 		if defs and defs._doc_items_durability == nil and base_uses > 0 then
 			local dur_str
 			local real_uses = base_uses * math.pow(3, max_level)
+			local remaining_uses = get_remaining_uses(itemstack)
 
-			if weapon and toolcaps.punch_attack_uses then real_uses = toolcaps.punch_attack_uses end
+			if weapon and toolcaps.punch_attack_uses then
+				real_uses = toolcaps.punch_attack_uses
+			end
 
 			if real_uses < 65535 then
-				dur_str = S("@1 uses", real_uses)
+				dur_str = S("@1/@2 uses", remaining_uses, real_uses)
 			else
 				dur_str = S("Unlimited uses")
 			end
