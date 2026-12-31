@@ -12,7 +12,6 @@ for i = 0, clock_frames do
 	local frame = (i + (clock_frames / 2) - 1) % clock_frames
 	clock_images[i] = string.format(image_fmt, frame)
 end
-
 -- Random clock spinning tick in seconds.
 -- Increase if there are performance problems.
 local spin_timer_tick = 0.1
@@ -21,7 +20,6 @@ local spin_velocity = 1
 
 local random_frame = math.random(1, clock_frames)
 local current_frame = 0
-
 -- This timer makes sure the clocks get updated from time to time regardless of time_speed,
 -- just in case some clocks in the world go wrong.
 local force_clock_update_timer = 0
@@ -184,7 +182,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		if listname == "main" and stack:get_name() == "mcl_clock:clock" then
 			-- If the entire clock stack has been removed, remove it from the list.
 			if leftover_stack:get_name() ~= "mcl_clock:clock" then
-				table.remove(indexes, table.indexof(indexes, inventory_info.index))
+				table.remove(indexes, table.indexof(indexes, index))
 			end
 		end
 	end
@@ -206,7 +204,7 @@ core.register_on_joinplayer(function(player, last_login)
 		return
 	end
 	-- For old players who were not registered in the cache,
-	-- account for all timepieces in their inventory and register them in the cache.
+	-- account for all clocks in their inventory and register them in the cache.
 	if last_login then
 		local new_indexes = {}
 		local inv = player:get_inventory()
@@ -232,11 +230,11 @@ local function update_player_inventory(player_name)
 
 	for index, stack in pairs(inv:get_list("main")) do
 		if stack:get_name() == "mcl_clock:clock" then
-			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
-
 			if table.indexof(player_cache[player_name].inv_indexes, index) == -1 then
 				table.insert(player_cache[player_name].inv_indexes, index)
 			end
+
+			update_clock_image(stack, clock_images[get_clock_image_frame(player)])
 		end
 	end
 end
@@ -278,7 +276,7 @@ core.register_on_chatcommand(function(name, command, params)
 			end)
 		end
 	elseif command == "pulverize" then
-		local player = core.get_player_by_name()
+		local player = core.get_player_by_name(name)
 		local wielded_item = player:get_wielded_item()
 
 		if wielded_item:get_name() == "mcl_clock:clock" then
