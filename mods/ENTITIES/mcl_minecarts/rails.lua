@@ -95,8 +95,15 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 	local emin, emax = vm:read_from_map(pos:offset(-9, -9, -9), pos:offset(9, 9, 9))
 	local a = VoxelArea:new{MinEdge = emin, MaxEdge = emax}
 	local data = vm:get_data()
-	local old_param2_data = vm:get_param2_data()
 	local param2_data = vm:get_param2_data()
+
+	-- Nodes which really changed, keyed by voxel index. The index key keeps a
+	-- single entry per node even when one pulse clears and fills the same rail
+	-- again, so each node is written back once, with its final state.
+	local changed = {}
+	-- param2 a node had before its first update in this call. This sparse
+	-- table replaces the second full get_param2_data() snapshot.
+	local orig_param2 = {}
 
 	local function get_power(ind)
 		local cid = data[ind]
@@ -105,10 +112,23 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 		end
 	end
 
-	local function update_power(ind, power)
-		local cid = data[ind]
-		data[ind] = power > 0 and golden_rail_tab[cid].c_on or golden_rail_tab[cid].c_off
-		param2_data[ind] = power
+	local function update_power(ind, pos, power)
+		local tab = golden_rail_tab[data[ind]]
+		local old = param2_data[ind]
+		local new_cid = power > 0 and tab.c_on or tab.c_off
+		if old ~= power or data[ind] ~= new_cid then
+			orig_param2[ind] = orig_param2[ind] or old
+			data[ind] = new_cid
+			param2_data[ind] = power
+			changed[ind] = pos
+		end
+
+		-- A rail which goes from unpowered to powered launches the minecarts
+		-- standing on it. "(orig_param2 or old)" is the power the node had
+		-- before this call started to touch it.
+		if (orig_param2[ind] or old) == 0 and power > 0 then
+			powered_on[ind] = pos
+		end
 	end
 
 	local clear_queue = mcl_util.queue()
@@ -118,7 +138,7 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 	end
 	if new_power then
 		local ind = a:indexp(pos)
-		update_power(ind, new_power)
+		update_power(ind, pos, new_power)
 		fill_queue:enqueue({ pos = pos, power = new_power })
 	end
 
@@ -127,7 +147,7 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 		local pos = entry.pos
 		local ind = a:indexp(pos)
 		local power = entry.power
-		update_power(ind, 0)
+		update_power(ind, pos, 0)
 
 		for _, dir in pairs(directions) do
 			if not dir.obstruct or not opaque_tab[data[a:indexp(pos:add(dir.obstruct))]] then
@@ -138,11 +158,11 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 				if power2 and power2 > 0 then
 					if power2 < power then
 						if golden_rail_tab[data[ind2]] then
-							update_power(ind, 0)
+							update_power(ind, pos, 0)
 							clear_queue:enqueue({ pos = pos2, power = power2 })
 						end
 					else
-						update_power(ind2, power2)
+						update_power(ind2, pos2, power2)
 						fill_queue:enqueue({ pos = pos2, power = power2 })
 					end
 				end
@@ -156,26 +176,35 @@ local function propagate_golden_rail_power(pos, new_power, old_power, powered_on
 		local ind = a:indexp(pos)
 		local power = entry.power
 		local power2 = power - 1
-		update_power(ind, power)
-		if old_param2_data[ind] == 0 and param2_data ~= 0 then
-			powered_on[ind] = pos
-		end
+		update_power(ind, pos, power)
 
 		for _, dir in pairs(directions) do
 			if not dir.obstruct or not opaque_tab[data[a:indexp(pos:add(dir.obstruct))]] then
 				local pos2 = pos:add(dir.rail)
 				local ind2 = a:indexp(pos2)
 				if golden_rail_tab[data[ind2]] and get_power(ind2) < power2 then
-					update_power(ind2, power2)
+					update_power(ind2, pos2, power2)
 					fill_queue:enqueue({ pos = pos2, power = power2 })
 				end
 			end
 		end
 	end
 
-	vm:set_data(data)
-	vm:set_param2_data(param2_data)
-	vm:write_to_map(false)
+	-- Write back only the rails which actually changed. Blitting the whole
+	-- region back marks every mapblock of it as modified on each pulse, even
+	-- when nothing changed, and that MapEditEvent makes the server tell the
+	-- clients to re-send those whole blocks.
+	if next(changed) then
+		for ind, p in pairs(changed) do
+			local power = param2_data[ind]
+			-- update_power() stores name and param2 as a function of the
+			-- power level, so the name follows from the power alone.
+			core.swap_node(p, {
+				name = power > 0 and "mcl_minecarts:golden_rail_on" or "mcl_minecarts:golden_rail",
+				param2 = power,
+			})
+		end
+	end
 end
 
 local function push_minecart(pos)
