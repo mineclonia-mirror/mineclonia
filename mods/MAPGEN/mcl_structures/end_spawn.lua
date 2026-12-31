@@ -97,17 +97,29 @@ local function make_endspike(pos,width,height)
 end
 
 local function make_cage(pos,width)
-	local nodes = {}
 	local r = math.max(1,math.floor(width/2) - 2)
+	local join, flat_x, flat_z = {}, {}, {}
+	-- The final node per position comes from the box geometry alone, no world
+	-- reads: a non-corner wall node has two opposite shell neighbours, i.e. a
+	-- flat bar spanning that wall's axis (a |z| = r wall runs along x), a
+	-- corner two adjacent ones (connected bar). With r == 1 the bottom rim
+	-- also touches the bedrock pedestal the caller puts at pos -> connected.
 	for x=-r,r do for y = 0,width do for z = -r,r do
 		if x == r or x == -r or z==r or z == -r then
-			table.insert(nodes,vector.add(pos,vector.new(x,y,z)))
+			local p = vector.add(pos,vector.new(x,y,z))
+			if (math.abs(x) == r and math.abs(z) == r) or (r == 1 and y == 0) then
+				table.insert(join,p)
+			elseif math.abs(z) == r then
+				table.insert(flat_x,p)
+			else
+				table.insert(flat_z,p)
+			end
 		end
 	end end end
-	core.bulk_swap_node(nodes,{ name="mcl_panes:bar_flat"} )
-	for _,p in pairs(nodes) do
-		mcl_panes.update_pane(p)
-	end
+	core.bulk_swap_node(join,{ name="mcl_panes:bar", param2 = 0 })
+	-- facedir update_pane would have computed: bar along x = 0, along z = 3
+	core.bulk_swap_node(flat_x,{ name="mcl_panes:bar_flat", param2 = 0 })
+	core.bulk_swap_node(flat_z,{ name="mcl_panes:bar_flat", param2 = 3 })
 end
 
 local function get_points_on_circle(pos,r,n)
