@@ -7,6 +7,16 @@ local adjacents = {
 	vector.new(0,-1,0)
 }
 
+-- the full 3x3x3 cube around a node
+local cube = {}
+for x = -1, 1 do
+	for y = -1, 1 do
+		for z = -1, 1 do
+			table.insert(cube, vector.new(x, y, z))
+		end
+	end
+end
+
 local function set_node_no_bedrock(pos, node)
 	if not pos then return end
 	local n = core.get_node(pos)
@@ -57,9 +67,14 @@ local function makegeode(pos, _, pr)
 			if all_amethyst then set_node_no_bedrock(v,{name="air"}) end
 		end
 
+		-- test the 3x3x3 cube directly: a group-filtered find_nodes_in_area
+		-- per calcite node copied the whole group:material_stone membership
 		for _,v in pairs(calcite) do
-			for _,vv in pairs(core.find_nodes_in_area(vector.offset(v,-1,-1,-1),vector.offset(v,1,1,1),{"group:material_stone"})) do
-				set_node_no_bedrock(vv,{name="mcl_blackstone:basalt_smooth"})
+			for _,o in pairs(cube) do
+				local vv = vector.add(v,o)
+				if core.get_item_group(core.get_node(vv).name,"material_stone") > 0 then
+					set_node_no_bedrock(vv,{name="mcl_blackstone:basalt_smooth"})
+				end
 			end
 		end
 
