@@ -2276,11 +2276,13 @@ for _, skin_item in ipairs({
 	core.register_alias(skin_item, "mcl_maps:filled_map")
 end
 
-local list = mcl_skins.get_skin_list()
-for _, skin in pairs(list) do
-	local name = "mcl_maps:filled_map_" .. skin.id
-	if not core.registered_items[name] then
-		core.register_alias(name, "mcl_maps:filled_map")
+if core.global_exists("mcl_skins") then
+	local list = mcl_skins.get_skin_list()
+	for _, skin in pairs(list) do
+		local name = "mcl_maps:filled_map_" .. skin.id
+		if not core.registered_items[name] then
+			core.register_alias(name, "mcl_maps:filled_map")
+		end
 	end
 end
 
