@@ -323,6 +323,24 @@ core.register_craft({
 		{"mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved"}
 	}
 })
+
+local function treat_lodestone_compass_data(player, index, stack)
+	local name = "mcl_compass:compass_lodestone"
+	local pointsto = stack:get_meta():get_string("pointsto")
+
+	if pointsto ~= "" then
+		if not player_cache[player][name].last_frame[pointsto] then
+			player_cache[player][name].last_frame[pointsto] = {}
+		end
+
+		local pos_cache = player_cache[player][name].last_frame[pointsto]
+
+		if table.indexof(pos_cache, index) == -1 then
+			table.insert(player_cache[player][name].last_frame[pointsto], index)
+		end
+	end
+end
+
 -- Keeping track of all compasses in the main inventory.
 core.register_on_player_inventory_action(function(player, action, inventory, inventory_info)
 	if action == "put" then
@@ -338,19 +356,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			end
 			-- Dealing with the particularities of the lodestone compass.
 			if name == "mcl_compass:compass_lodestone" then
-				local pointsto = stack:get_meta():get_string("pointsto")
-
-				if pointsto ~= "" then
-					local pos_cache = player_cache[player][name].last_frame[pointsto]
-
-					if not pos_cache then
-						player_cache[player][name].last_frame[pointsto] = {}
-					end
-
-					if table.indexof(pos_cache, index) == -1 then
-						table.insert(player_cache[player][name].last_frame[pointsto], index)
-					end
-				end
+				treat_lodestone_compass_data(player, index, stack)
 			end
 			-- Update the compass image immediately after it is added to the inventory.
 			stack:get_definition()._mcl_compass_update(stack, player, index)
@@ -381,22 +387,12 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 			end
 			-- Dealing with the particularities of the lodestone compass.
 			if name == "mcl_compass:compass_lodestone" then
+				treat_lodestone_compass_data(player, to_index, to_stack)
+
 				local ts_pointsto = to_stack:get_meta():get_string("pointsto")
 				local fs_pointsto = from_stack:get_meta():get_string("pointsto")
 
-				if ts_pointsto ~= "" then
-					local pos_cache = player_cache[player][name].last_frame[ts_pointsto]
-
-					if not pos_cache then
-						player_cache[player][name].last_frame[ts_pointsto] = {}
-					end
-
-					if table.indexof(pos_cache, to_index) == -1 then
-						table.insert(player_cache[player][name].last_frame[ts_pointsto], to_index)
-					end
-				end
-
-				if fs_pointsto == "" then
+				if ts_pointsto ~= "" and fs_pointsto == "" then
 					local pos_cache = player_cache[player][name].last_frame[ts_pointsto]
 
 					if table.indexof(pos_cache, to_index) == -1 then
@@ -474,6 +470,10 @@ core.register_on_joinplayer(function(player, last_login)
 			if core.get_item_group(name, "compass") > 0 then
 				table.insert(new_indexes[name], index)
 			end
+
+			if name == "mcl_compass:compass_lodestone" then
+				treat_lodestone_compass_data(player, index, stack)
+			end
 		end
 
 		for name, indexes in pairs(new_indexes) do
@@ -503,6 +503,10 @@ local function update_player_inventory(player)
 		if core.get_item_group(name, "compass") > 0 then
 			if table.indexof(player_cache[player][name].inv_indexes, index) == -1 then
 				table.insert(player_cache[player][name].inv_indexes, index)
+			end
+
+			if name == "mcl_compass:compass_lodestone" then
+				treat_lodestone_compass_data(player, index, stack)
 			end
 
 			stack:get_definition()._mcl_compass_update(stack, player, index)
