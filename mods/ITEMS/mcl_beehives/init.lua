@@ -230,9 +230,14 @@ core.register_abm({
 	interval = 75, --This is similar to what the situation would be for 2 bees (~5 to reach flower, 20 to harvest pollen, ~5 to return, 120 to process).
 	chance = 1,
 	action = function(pos, node)
-		local flower = core.find_node_near(pos, 5, "group:flower")
 		local tod = core.get_timeofday() * 24000 --Bees need to sleep (note in Minecraft, they don't in the Nether/End, which is ridiculous)
-		if tod > 6000 and tod < 18000 and flower and mcl_weather.get_weather() ~= "rain" then
+		if tod > 6000 and tod < 18000 and mcl_weather.get_weather() ~= "rain" then
+			local flower = core.find_node_near(pos, 5, "group:flower")
+
+			if not flower then
+				return
+			end
+
 			local node_name = node.name
 			local original_block = "mcl_beehives:bee_nest"
 			if core.get_item_group(node_name, "beehive") == 1 then
