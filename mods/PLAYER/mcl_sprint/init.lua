@@ -169,6 +169,11 @@ core.register_globalstep(function()
 				else
 					sprinting = true
 				end
+
+				if players[playerName].sprinting == sprinting then
+					return
+				end
+
 				setSprinting(playerName, sprinting)
 			elseif players[playerName]["shouldSprint"] == false then
 				setSprinting(playerName, false)
