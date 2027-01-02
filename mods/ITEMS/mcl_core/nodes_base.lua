@@ -422,33 +422,33 @@ local townaurora_particlespawner = {
 	texture = "mcl_core_mycelium_particle.png",
 }
 
---if core.settings:get("mcl_node_particles") == "full" then
-core.register_abm({
-	label = "Townaura particles",
-	nodenames = {"group:mycelium"},
-	interval = 2,
-	chance = 30,
-	action = function(pos)
-		for player, pos1 in mcl_player.iterate_connected_players() do
-			local dx = pos1.x - pos.x
-			local dy = pos1.y - pos.y
-			local dz = pos1.z - pos.z
-			if dx * dx + dy * dy + dz * dz
-				< PARTICLE_ABM_DISTANCE * PARTICLE_ABM_DISTANCE then
-				local ps = townaurora_particlespawner
-				ps.minpos.x = pos.x - 2
-				ps.minpos.y = pos.y + 0.51
-				ps.minpos.z = pos.z - 2
-				ps.maxpos.x = pos.x + 2
-				ps.maxpos.y = pos.y + 0.51
-				ps.maxpos.z = pos.z + 2
-				ps.playername = player:get_player_name()
-				core.add_particlespawner(ps)
+if core.settings:get("mcl_node_particles") == "full" then
+	core.register_abm({
+		label = "Townaura particles",
+		nodenames = {"group:mycelium"},
+		interval = 2,
+		chance = 30,
+		action = function(pos)
+			for player, pos1 in mcl_player.iterate_connected_players() do
+				local dx = pos1.x - pos.x
+				local dy = pos1.y - pos.y
+				local dz = pos1.z - pos.z
+				if dx * dx + dy * dy + dz * dz
+					< PARTICLE_ABM_DISTANCE * PARTICLE_ABM_DISTANCE then
+					local ps = townaurora_particlespawner
+					ps.minpos.x = pos.x - 2
+					ps.minpos.y = pos.y + 0.51
+					ps.minpos.z = pos.z - 2
+					ps.maxpos.x = pos.x + 2
+					ps.maxpos.y = pos.y + 0.51
+					ps.maxpos.z = pos.z + 2
+					ps.playername = player:get_player_name()
+					core.add_particlespawner(ps)
+				end
 			end
-		end
-	end,
-})
---end
+		end,
+	})
+end
 
 core.register_node("mcl_core:podzol", {
 	description = S("Podzol"),
