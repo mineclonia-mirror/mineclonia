@@ -65,7 +65,7 @@ end
 function playerphysics.remove_physics_factor(player, attribute, id)
 	local meta = player:get_meta()
 	local a = core.deserialize(meta:get_string("playerphysics:physics"))
-	if a == nil or a[attribute] == nil then
+	if a == nil or a[attribute] == nil or a[attribute][id] == nil then
 		-- Nothing to remove
 		return
 	else
