@@ -84,31 +84,27 @@ local function update_compass_img(stack, frame)
 	return stack
 end
 
-local function update_compass(stack, player)
+local function update_compass(stack, player, index)
 	local frame = random_frame
 	local pos = player:get_pos()
 	local name = stack:get_name()
 	-- Compasses only work in the overworld.
-	if player_cache[player][name].compass_works then
+	if mcl_worlds.compass_works(pos) then
 		local spawn_pos = core.setting_get_pos("static_spawnpoint") or vector.new(0, 0, 0)
 		local dir = player:get_look_horizontal()
 
 		frame = get_compass_angle(pos, spawn_pos, dir) % compass_frames
 
-		if frame == player_cache[player][name].last_frame then
+		if player_cache[player][name][index].last_frame == frame then
 			return stack
 		end
-	end
 
-	player_cache[player][name].last_frame = frame
+		player_cache[player][name][index].last_frame = frame
+	end
 
 	return update_compass_img(stack, frame)
 end
--- Lodestone compasses require special treatment. The final frame of these compasses
--- depends, first and foremost, on the position of the lodestone to which they point.
--- For each lodestone position, it is also necessary to know where in the inventory
--- each compass is located, in order to avoid iterating twice over the slots occupied
--- by the lodestone compasses.
+
 local function update_lodestone_compass(stack, player, index)
 	local frame = random_frame
 	local lpos_str = stack:get_meta():get_string("pointsto")
@@ -131,19 +127,21 @@ local function update_lodestone_compass(stack, player, index)
 			else
 				stack:get_meta():set_string("pointsto", "")
 			end
+
+			if player_cache[player][name][index].str_pos == lpos_str then
+				if player_cache[player][name][index].last_frame == frame then
+					return stack
+				end
+
+				player_cache[player][name][index].last_frame = frame
+			end
 		end
 	end
-
-	if player_cache[player][name].last_frame[lpos_str][index] == frame then
-		return stack
-	end
-
-	player_cache[player][name].last_frame[lpos_str][index] = frame
 
 	return update_compass_img(stack, frame)
 end
 
-local function update_recovery_compass(stack, player)
+local function update_recovery_compass(stack, player, index)
 	local frame = random_frame
 	local rpos_str =  player:get_meta():get_string("mcl_compass:recovery_pos")
 	local rpos = core.string_to_pos(rpos_str)
@@ -159,13 +157,13 @@ local function update_recovery_compass(stack, player)
 
 			frame = get_compass_angle(pos, rpos, dir) % compass_frames
 
-			if player_cache[player][name].last_frame == frame then
+			if player_cache[player][name][index].last_frame == frame then
 				return stack
 			end
+
+			player_cache[player][name][index].last_frame = frame
 		end
 	end
-
-	player_cache[player][name].last_frame = frame
 
 	return update_compass_img(stack, frame)
 end
@@ -174,7 +172,7 @@ mcl_player.register_globalstep(function(player, dtime)
 	local inv = player:get_inventory()
 
 	for name, cache in pairs(player_cache[player]) do
-		for _, index in pairs(cache.inv_indexes) do
+		for index, _ in pairs(cache) do
 			local stack = inv:get_stack("main", index)
 
 			if stack:get_name() == name then
@@ -185,12 +183,34 @@ mcl_player.register_globalstep(function(player, dtime)
 				end
 			end
 		end
-
-		if name == "mcl_compass:compass" then
-			player_cache[player][name].compass_works = mcl_worlds.compass_works(player:get_pos())
-		end
 	end
 end)
+
+local function add_to_player_cache(player, compass_name, stack, index)
+	if not player_cache[player][compass_name][index] then
+		player_cache[player][compass_name][index] = {}
+	end
+
+	if compass_name == "mcl_compass:compass_lodestone" then
+		local pointsto = stack:get_meta():get_string("pointsto")
+
+		if pointsto ~= "" then
+			player_cache[player][compass_name][index].str_pos = pointsto
+		end
+	end
+
+	local update = stack:get_definition()._mcl_compass_update
+
+	player_cache[player][compass_name][index].last_frame = update(stack, player, index)
+end
+
+local function remove_from_player_cache(player, compass_name, index)
+	local old_index = table.indexof(player_cache[player][compass_name], index)
+
+	if old_index ~= -1 then
+		table.remove(player_cache[player][compass_name], old_index)
+	end
+end
 
 function mcl_compass.register_compass(name, def)
 	local compass_name = "mcl_compass:"..(def.name or name)
@@ -289,22 +309,9 @@ core.register_node("mcl_compass:lodestone",{
 			awards.unlock(clicker:get_player_name(), "mcl:countryLode")
 
 			local w_index = clicker:get_wield_index()
-			local p_index = table.indexof(player_cache[clicker][old_name].inv_indexes, w_index)
 
-			if p_index ~= -1 then
-				table.remove(player_cache[clicker][old_name].inv_indexes, p_index)
-				table.insert(player_cache[clicker][new_name].inv_indexes, w_index)
-			end
-
-			if not player_cache[clicker][new_name].last_frame[str_pos] then
-				player_cache[clicker][new_name].last_frame[str_pos] = {}
-			end
-
-			p_index = table.indexof(player_cache[clicker][new_name].last_frame[str_pos], w_index)
-
-			if p_index == -1 then
-				table.insert(player_cache[clicker][new_name].last_frame[str_pos], w_index)
-			end
+			remove_from_player_cache(clicker, old_name, w_index)
+			add_to_player_cache(clicker, new_name, itemstack, w_index)
 
 			update_lodestone_compass(itemstack, clicker, w_index)
 		end
@@ -323,24 +330,6 @@ core.register_craft({
 		{"mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved"}
 	}
 })
-
-local function treat_lodestone_compass_data(player, index, stack)
-	local name = "mcl_compass:compass_lodestone"
-	local pointsto = stack:get_meta():get_string("pointsto")
-
-	if pointsto ~= "" then
-		if not player_cache[player][name].last_frame[pointsto] then
-			player_cache[player][name].last_frame[pointsto] = {}
-		end
-
-		local pos_cache = player_cache[player][name].last_frame[pointsto]
-
-		if table.indexof(pos_cache, index) == -1 then
-			table.insert(player_cache[player][name].last_frame[pointsto], index)
-		end
-	end
-end
-
 -- Keeping track of all compasses in the main inventory.
 core.register_on_player_inventory_action(function(player, action, inventory, inventory_info)
 	if action == "put" then
@@ -349,17 +338,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		local name = stack:get_name()
 
 		if listname == "main" and core.get_item_group(name, "compass") > 0 then
-			local index = inventory_info.index
-
-			if table.indexof(player_cache[player][name].inv_indexes, index) == -1 then
-				table.insert(player_cache[player][name].inv_indexes, index)
-			end
-			-- Dealing with the particularities of the lodestone compass.
-			if name == "mcl_compass:compass_lodestone" then
-				treat_lodestone_compass_data(player, index, stack)
-			end
-			-- Update the compass image immediately after it is added to the inventory.
-			stack:get_definition()._mcl_compass_update(stack, player, index)
+			add_to_player_cache(player, name, stack, inventory_info.index)
 		end
 	elseif action == "move" then
 		local from_list = inventory_info.from_list
@@ -376,29 +355,10 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 				return
 			end
 
-			if table.indexof(player_cache[player][name].inv_indexes, to_index) == -1 then
-				table.insert(player_cache[player][name].inv_indexes, to_index)
-			end
+			add_to_player_cache(player, name, to_stack, to_index)
 			-- If the item in the old inventory slot is not a compass, remove it from the list.
 			if core.get_item_group(from_stack:get_name(), "compass") == 0 then
-				local index = table.indexof(player_cache[player][name].inv_indexes, from_index)
-
-				table.remove(player_cache[player][name].inv_indexes, index)
-			end
-			-- Dealing with the particularities of the lodestone compass.
-			if name == "mcl_compass:compass_lodestone" then
-				treat_lodestone_compass_data(player, to_index, to_stack)
-
-				local ts_pointsto = to_stack:get_meta():get_string("pointsto")
-				local fs_pointsto = from_stack:get_meta():get_string("pointsto")
-
-				if ts_pointsto ~= "" and fs_pointsto == "" then
-					local pos_cache = player_cache[player][name].last_frame[ts_pointsto]
-
-					if table.indexof(pos_cache, to_index) == -1 then
-						table.insert(player_cache[player][name].last_frame[ts_pointsto], to_index)
-					end
-				end
+				remove_from_player_cache(player, name, from_index)
 			end
 		end
 	elseif action == "take" then
@@ -411,20 +371,7 @@ core.register_on_player_inventory_action(function(player, action, inventory, inv
 		if listname == "main" and core.get_item_group(name, "compass") > 0 then
 			-- If the entire compass stack has been removed, remove it from the list.
 			if core.get_item_group(leftover_stack:get_name(), "compass") == 0 then
-				local old_index = table.indexof(player_cache[player][name].inv_indexes, index)
-
-				table.remove(player_cache[player][name].inv_indexes, old_index)
-				-- Dealing with the particularities of the lodestone compass.
-				if name == "mcl_compass:compass_lodestone" then
-					local pointsto = stack:get_meta():get_string("pointsto")
-
-					if pointsto ~= "" then
-						local pos_cache = player_cache[player][name].last_frame[pointsto]
-						local p_index = table.indexof(pos_cache, index)
-
-						table.remove(player_cache[player][name].last_frame[pointsto], p_index)
-					end
-				end
+				remove_from_player_cache(player, name, index)
 			end
 		end
 	end
@@ -438,17 +385,6 @@ core.register_on_joinplayer(function(player, last_login)
 
 		for _, name in pairs(registered_compasses) do
 			player_cache[player][name] = {}
-			player_cache[player][name].inv_indexes = {}
-			-- Only the normal compass needs to be checked for this.
-			if name == "mcl_compass:compass" then
-				player_cache[player][name].compass_works = false
-			end
-			-- Dealing with the particularities of the lodestone compass.
-			if name == "mcl_compass:compass_lodestone" then
-				player_cache[player][name].last_frame = {}
-			else
-				player_cache[player][name].last_frame = nil
-			end
 		end
 	else
 		return
@@ -456,41 +392,28 @@ core.register_on_joinplayer(function(player, last_login)
 	-- For old players who were not registered in the cache,
 	-- account for all compasses in their inventory and register them in the cache.
 	if last_login then
-		local new_indexes = {}
-
-		for _, name in pairs(registered_compasses) do
-			new_indexes[name] = {}
-		end
-
-		local inv = player:get_inventory()
-
-		for index, stack in pairs(inv:get_list("main")) do
+		for index, stack in pairs(player:get_inventory():get_list("main")) do
 			local name = stack:get_name()
 
 			if core.get_item_group(name, "compass") > 0 then
-				table.insert(new_indexes[name], index)
-			end
+				if not player_cache[player][name][index] then
+					player_cache[player][name][index] = {}
+				end
 
-			if name == "mcl_compass:compass_lodestone" then
-				treat_lodestone_compass_data(player, index, stack)
+				if name ~= "mcl_compass:compass_lodestone" then
+					player_cache[player][name][index].last_frame = -1
+				else
+					player_cache[player][name][index].last_frame = {}
+					player_cache[player][name][index].str_pos = ""
+				end
 			end
-		end
-
-		for name, indexes in pairs(new_indexes) do
-			player_cache[player][name].inv_indexes = indexes
 		end
 	end
 end)
 
 local function clear_cache(player)
 	for _, name in pairs(registered_compasses) do
-		player_cache[player][name].inv_indexes = {}
-		-- Dealing with the particularities of the lodestone compass.
-		if name == "mcl_compass:compass_lodestone" then
-			player_cache[player][name].last_frame = {}
-		else
-			player_cache[player][name].last_frame = nil
-		end
+		player_cache[player][name] = {}
 	end
 end
 
@@ -501,15 +424,7 @@ local function update_player_inventory(player)
 		local name = stack:get_name()
 
 		if core.get_item_group(name, "compass") > 0 then
-			if table.indexof(player_cache[player][name].inv_indexes, index) == -1 then
-				table.insert(player_cache[player][name].inv_indexes, index)
-			end
-
-			if name == "mcl_compass:compass_lodestone" then
-				treat_lodestone_compass_data(player, index, stack)
-			end
-
-			stack:get_definition()._mcl_compass_update(stack, player, index)
+			add_to_player_cache(player, name, stack, index)
 		end
 	end
 end
@@ -556,11 +471,8 @@ core.register_on_chatcommand(function(name, command, params)
 
 		if core.get_item_group(name, "compass") > 0 then
 			local wield_index = player:get_wield_index()
-			local inv_index = table.indexof(player_cache[player][name].inv_indexes, wield_index)
 
-			if inv_index ~= -1 then
-				table.remove(player_cache[player][name].inv_indexes, inv_index)
-			end
+			remove_from_player_cache(player, name, wield_index)
 		end
 	end
 end)
