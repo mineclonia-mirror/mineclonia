@@ -46,6 +46,8 @@ function playerphysics.add_physics_factor(player, attribute, id, value)
 		a = { [attribute] = { [id] = value } }
 	elseif a[attribute] == nil then
 		a[attribute] = { [id] = value }
+	elseif a[attribute][id] == value then
+		return
 	else
 		a[attribute][id] = value
 	end
